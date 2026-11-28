@@ -1,0 +1,116 @@
+{
+  "0": {
+    "friday": "2026-11-27",
+    "source": "https://presitracker.fr/",
+    "candidates": [
+      {
+        "id": "marine-le-pen",
+        "name": "Marine Le Pen",
+        "value": 32.7,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "jean-luc-melenchon",
+        "name": "Jean-Luc Mélenchon",
+        "value": 18.1,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "david-lisnard",
+        "name": "David Lisnard",
+        "value": 11.7,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "raphael-glucksmann",
+        "name": "Raphaël Glucksmann",
+        "value": 10.9,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "edouard-philippe",
+        "name": "Édouard Philippe",
+        "value": 10.5,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "francois-hollande",
+        "name": "François Hollande",
+        "value": 8.0,
+        "asOf": "21 octobre 2026"
+      },
+      {
+        "id": "gabriel-attal",
+        "name": "Gabriel Attal",
+        "value": 5.6,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "bruno-retailleau",
+        "name": "Bruno Retailleau",
+        "value": 4.9,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "eric-zemmour",
+        "name": "Éric Zemmour",
+        "value": 3.2,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "teddy-riner",
+        "name": "Teddy Riner",
+        "value": 3.1,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "francois-ruffin",
+        "name": "François Ruffin",
+        "value": 2.9,
+        "asOf": "15 novembre 2026"
+      },
+      {
+        "id": "marine-tondelier",
+        "name": "Marine Tondelier",
+        "value": 2.2,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "nicolas-dupont-aignan",
+        "name": "Nicolas Dupont-Aignan",
+        "value": 1.8,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "fabien-roussel",
+        "name": "Fabien Roussel",
+        "value": 1.8,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "dominique-de-villepin",
+        "name": "Dominique de Villepin",
+        "value": 1.7,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "natacha-polony",
+        "name": "Natacha Polony",
+        "value": 1.6,
+        "asOf": "15 novembre 2026"
+      },
+      {
+        "id": "nathalie-arthaud",
+        "name": "Nathalie Arthaud",
+        "value": 0.8,
+        "asOf": "26 novembre 2026"
+      },
+      {
+        "id": "karim-bouamrane",
+        "name": "Karim Bouamrane",
+        "value": 0.6,
+        "asOf": "11 novembre 2026"
+      }
+    ]
+  }
+}

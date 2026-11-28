@@ -883,3 +883,19 @@ h1,h2 { font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
 .home-profile small { color:var(--orC); font-weight:500; }
 .profile-lunch { margin:16px 0; }
 .profile-lunch select { width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--card); }
+
+.home-totals { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.home-totals > div { display:flex; flex-direction:column; gap:4px; padding:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+.home-totals > div:last-child { border-color:var(--or); color:var(--orC); }
+.home-totals strong { font-size:clamp(24px,7vw,36px); line-height:1.1; font-variant-numeric:tabular-nums; }
+.weekly-card { border:1px solid var(--or); background:linear-gradient(145deg,color-mix(in srgb,var(--or) 10%,var(--card)),var(--card)); }
+.weekly-card h2 { color:var(--orC); }
+#weekly-form:not([hidden]) { display:grid; gap:10px; margin:12px 0; }
+#weekly-form label { font-weight:650; }
+#weekly-form label span { color:var(--vert); }
+#weekly-form label:nth-child(2) span { color:var(--rouge); }
+#weekly-form select { width:100%; min-height:44px; margin-top:3px; padding:6px 10px; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; }
+.weekly-card details { margin-top:8px; color:var(--mut); }
+.weekly-card details p { margin:6px 0; }
+.weekly-card details a { color:var(--orC); }
+.home-tasks a small { color:var(--mut); margin-left:auto; white-space:nowrap; }

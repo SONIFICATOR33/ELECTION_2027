@@ -95,6 +95,12 @@ class LocalStore {
     if (this.me()?.pid !== GROUP_ADMIN) throw new StoreError('auth', 'Accès réservé à Vince.');
     return Object.entries(this.db.privateProfiles || {}).map(([pid, name]) => [this.db.players[pid]?.pseudo || pid, name]);
   }
+  async saveWeekly(week, picks) {
+    if (!this.me() || this.fallback) throw new Error('Reconnecte-toi pour jouer.');
+    const player = this.db.pronos[this.me().pid] ||= {};
+    (player.weekly ||= {})[week] = picks;
+    this.write();
+  }
   async save(patch, gp) {
     const pid = this.db.me; if (!pid) throw new StoreError('auth', 'Choisis d’abord ton pseudo.');
     const p = this.db.pronos[pid] || (this.db.pronos[pid] = { weeks: {} });
@@ -232,6 +238,14 @@ class FirebaseStore {
     }
     this.cache = { players, pronos }; this.cacheAt = Date.now();
     return this.cache;
+  }
+  async saveWeekly(week, picks) {
+    if (!this._me) throw new Error('Reconnecte-toi pour jouer.');
+    const { F } = this;
+    await F.updateDoc(F.doc(this.db, 'pronos', this._me.pid), {
+      ['weekly.' + week]: picks, updatedAt: F.serverTimestamp()
+    });
+    this.cache = null;
   }
   async save(patch, gp) {
     const { F } = this; if (!this._me) throw new StoreError('auth', 'Choisis d’abord ton pseudo.');
