@@ -990,6 +990,8 @@ body:has(#v-accueil.on) { background:#000; }
 #casting-news { font-size:16px; width:min(92vw,460px); max-height:85dvh; overflow:auto; padding:22px; border:1px solid var(--or); border-radius:20px; color:var(--ink); background:var(--bg); }
 #casting-news::backdrop { background:rgb(0 0 0 / .76); }
 #casting-news .dialog-toolbar { float:right; margin:-8px -8px 0 8px; }
+#casting-news .dialog-close { width:52px; height:52px; border:2px solid var(--orC); background:var(--orC); color:var(--bg); }
+#casting-news .dialog-close svg { width:28px; height:28px; stroke-width:2.5; }
 #casting-news .casting-news-kicker { margin:0 0 10px; color:var(--orC); font-size:14px; }
 #casting-news h2 { margin:0 0 12px; font:700 clamp(26px,6vw,32px)/1.15 "Bodoni Moda",Georgia,serif; color:var(--orC); }
 #casting-news p { line-height:1.55; }
@@ -999,6 +1001,3 @@ body:has(#v-accueil.on) { background:#000; }
 #casting-news summary { cursor:pointer; min-height:44px; padding:10px 0; color:var(--mut); font-size:14px; }
 #casting-news details p { margin:6px 0 14px; font-size:14px; }
 .casting-news-pronos { color:var(--orC); font-size:14px; }
-.casting-news-actions { display:grid; gap:10px; margin-top:20px; }
-.casting-news-actions button { width:100%; min-height:44px; margin:0; }
-.casting-news-actions .big { border:0; border-radius:12px; background:var(--vert); color:var(--bg); }
