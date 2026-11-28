@@ -879,7 +879,7 @@ h1,h2 { font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
 @media(max-width:350px){.home-games .home-game{padding:10px}.home-games{gap:6px}}
 
 .home-profile { display:inline-flex; flex-direction:column; align-items:center; flex-shrink:0; gap:4px; color:var(--ink); text-decoration:none; }
-.home-profile img { width:72px; height:72px; border:0; }
+.home-profile img { width:clamp(88px,26vw,104px); height:auto; aspect-ratio:1; border:1px solid var(--line); }
 .home-profile b { text-decoration:underline; text-underline-offset:3px; }
 .profile-lunch { margin:16px 0; }
 .profile-lunch select { width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--card); }
@@ -901,10 +901,26 @@ h1,h2 { font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
 .weekly-card details a { color:var(--orC); }
 .home-tasks a small { color:var(--mut); margin-left:auto; white-space:nowrap; }
 
-#v-accueil .home-panel { border:0; border-radius:18px; padding:18px; background:color-mix(in srgb,var(--ink) 5%,var(--bg)); }
+body:has(#v-accueil.on) { background:#000; }
+#v-accueil {
+  color-scheme:dark; background:#000; color:#eee;
+  --bg:#000; --card:#000; --nuit:#000; --ink:#eee; --ivoire:#eee;
+  --mut:#b5b5b5; --line:#414141; --or:#ccb380; --orC:#e7d4ac;
+  --vert:#81d7b2; --rouge:#f89da9;
+}
+.elysee-signature { display:flex; gap:10px; align-items:center; margin-bottom:9px; font:600 21px/1.2 Georgia,serif; letter-spacing:.04em; }
+.elysee-signature i { width:22px; height:14px; background:linear-gradient(to right,#4264a5 33%,#eee 33% 66%,#da575e 66%); }
+.home-shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.home-shortcuts a { display:grid; padding:10px 14px; border:1px solid #494238; border-radius:10px; text-decoration:none; font-weight:700; color:var(--orC); }
+.home-shortcuts a + a { color:var(--vert); border-color:#304b41; }
+.home-shortcuts small { color:var(--mut); font-weight:500; }
+#v-accueil .home-panel { --accent:var(--orC); scroll-margin-top:12px; border:0; border-radius:0; padding:16px 0; background:#000; }
+#v-accueil .leaders-bubble { background:#101010; }
+#v-accueil .game-action { color:var(--accent); background:#000; border:1px solid var(--accent); }
 #v-accueil .home-panel h2 { color:var(--ink); font-size:var(--text-title); }
 #v-accueil .home-panel .game-heading strong { border:0; padding:2px 0; }
-#v-accueil .home-gouve { background:color-mix(in srgb,var(--vert) 8%,var(--bg)); }
+#v-accueil .home-gouve { --accent:var(--vert); border-top:1px solid var(--line); }
+#v-accueil :is(#weekly-title,#gouve-title) { color:var(--accent); font-size:clamp(22px,5vw,28px); }
 .home-tasks { margin:22px 0 14px; }
 .home-tasks .page-links a { border:0; color:var(--ink); }
 .home-tasks .home-score-line { border:0; }

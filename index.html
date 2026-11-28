@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icons/drapeau-180.png">
 <link rel="icon" href="icons/drapeau-192.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=126">
+<link rel="stylesheet" href="css/app.css?v=127">
 </head>
 <body>
 <main>
@@ -60,15 +60,20 @@
 <section class="view" id="v-accueil" aria-labelledby="welcome-title">
   <div class="wrap stack">
     <header class="home-hello">
-      <h1 id="welcome-title">Bienvenue</h1>
-      <a class="home-profile" href="#profil" data-go="profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="72" height="72"><b>Mon profil</b></a>
+      <div><div class="elysee-signature"><i aria-hidden="true"></i>Élysée</div><h1 id="welcome-title">Bienvenue</h1></div>
+      <a class="home-profile" href="#profil" data-go="profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="104" height="104"><b>Mon profil</b></a>
     </header>
-    <article class="card home-panel weekly-card" aria-labelledby="weekly-title">
+    <nav class="home-shortcuts" aria-label="Les deux jeux">
+      <a href="#pronos-accueil">Mes pronos <small>Points</small></a>
+      <a href="#gouve-accueil">Mon gouve <small>👍 reçus</small></a>
+    </nav>
+    <article id="pronos-accueil" class="home-panel weekly-card" aria-labelledby="weekly-title">
       <h2 id="weekly-title">Mon prono de la semaine</h2>
+      <p class="fine">Choisis deux candidats parmi les dix premiers des sondages.</p>
       <p id="weekly-gain" hidden></p>
       <form id="weekly-form">
-        <label><span aria-hidden="true">↗</span> Qui monte le plus ?<select name="up" required></select></label>
-        <label><span aria-hidden="true">↘</span> Qui descend le plus ?<select name="down" required></select></label>
+        <label><span aria-hidden="true">↗</span> La plus forte hausse<select name="up" required></select></label>
+        <label><span aria-hidden="true">↘</span> La plus forte baisse<select name="down" required></select></label>
         <button class="big" type="submit" disabled>Enregistrer mon prono</button>
       </form>
       <p id="weekly-status" class="fine" role="status"></p>
@@ -113,8 +118,8 @@
       <p class="fine" id="home-journey-end" hidden>Tu es à jour. Tu peux modifier tes pronos tant qu’ils sont ouverts.</p>
     </details>
     </article>
-    <article class="home-panel home-game home-gouve">
-      <div class="game-heading"><h2>Mon gouve</h2><strong data-player-thumbs title="Pouces reçus">…</strong></div>
+    <article id="gouve-accueil" class="home-panel home-game home-gouve" aria-labelledby="gouve-title">
+      <div class="game-heading"><h2 id="gouve-title">Mon gouve</h2><strong data-player-thumbs title="Pouces reçus">…</strong></div>
       <p id="home-gouve-rank" class="fine" hidden></p>
       <dl class="leaders" data-home-gouve-leaders aria-label="Classement des pouces reçus"></dl>
       <p class="fine" id="home-team-count"></p>
