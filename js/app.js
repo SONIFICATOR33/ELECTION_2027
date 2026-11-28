@@ -2,7 +2,7 @@ import { weeklyFriday, weeklyIndex, weeklyAward } from './weekly.js';
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=125';
-import { playersView } from './players-view.js?v=128';
+import { playersView } from './players-view.js?v=129';
 import { accountView } from './account-view.js?v=119';
 import { portraitView } from './portrait-view.js?v=116';
 import { GROUP_ADMIN } from './groups.js?v=125';

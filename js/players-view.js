@@ -137,8 +137,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
   function renderLeaders() {
     const pid = getStore().me()?.pid;
     const own = rows.find(row => row.pid === pid);
-    document.querySelector('[data-player-points]').textContent = display ? fmt(own?.total || 0) + ' pts' : '—';
-    document.querySelector('[data-player-thumbs]').textContent = votesReady ? fmt(scores[pid]?.points || 0) + ' 👍' : '—';
+    for (const score of document.querySelectorAll('[data-player-points]')) {
+      score.textContent = display ? fmt(own?.total || 0) + ' pts' : '—';
+    }
+    for (const score of document.querySelectorAll('[data-player-thumbs]')) {
+      score.textContent = votesReady ? fmt(scores[pid]?.points || 0) + ' 👍' : '—';
+    }
     const topPoints = display ? rows.filter(row => row.total > 0).map(row => ({ ...row, value: row.total })) : [];
     const topVotes = votesReady ? rows.map(row => ({ ...row, value: scores[row.pid]?.points || 0 }))
       .sort((a, b) => b.value - a.value || alphabetical(a, b)) : [];

@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icons/drapeau-180.png">
 <link rel="icon" href="icons/drapeau-192.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=128">
+<link rel="stylesheet" href="css/app.css?v=129">
 </head>
 <body>
 <main>
@@ -66,6 +66,10 @@
         <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="116" height="116"></a>
         <div><h1 id="welcome-title">Bienvenue</h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
       </div>
+      <dl class="cover-scores" aria-label="Mes scores">
+        <div><dt>Points de pronos</dt><dd data-player-points>…</dd></div>
+        <div><dt>Pouces reçus</dt><dd data-player-thumbs>…</dd></div>
+      </dl>
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
       <ol id="home-milestones" aria-label="Dates du jeu"></ol>
     </header>
@@ -591,7 +595,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=128"></script>
+<script type="module" src="js/app.js?v=129"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>
