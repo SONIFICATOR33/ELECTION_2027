@@ -190,6 +190,21 @@ service cloud.firestore {
           ? get(saved).data.team : (exists(legacy) ? get(legacy).data.value : null);
       }
       function filled(name) { return name is string && name.matches('(?s).*[^\\s].*'); }
+      function enoughRoles(t) {
+        return (filled(t.coeur) ? 1 : 0) + (filled(t.pm) ? 1 : 0)
+          + (filled(t.min.get('Intérieur', '')) ? 1 : 0)
+          + (filled(t.min.get('Économie et Finances', '')) ? 1 : 0)
+          + (filled(t.min.get('Affaires étrangères', '')) ? 1 : 0)
+          + (filled(t.min.get('Armées', '')) ? 1 : 0)
+          + (filled(t.min.get('Justice', '')) ? 1 : 0)
+          + (filled(t.min.get('Éducation nationale', '')) ? 1 : 0)
+          + (filled(t.min.get('Santé', '')) ? 1 : 0)
+          + (filled(t.min.get('Travail et Emploi', '')) ? 1 : 0)
+          + (filled(t.min.get('Écologie et Énergie', '')) ? 1 : 0)
+          + (filled(t.min.get('Agriculture', '')) ? 1 : 0)
+          + (filled(t.min.get('Culture', '')) ? 1 : 0)
+          >= 10;
+      }
       function validVote() {
         let v = request.resource.data;
         return v.keys().hasOnly(['team', 'voter', 'rating', 'composition', 'createdAt'])
@@ -198,18 +213,7 @@ service cloud.firestore {
           && v.team != v.voter && ballot == v.team + '~' + v.voter
           && exists(/databases/$(db)/documents/players/$(v.team))
           && validTeam(v.composition) && v.composition == currentTeam(v.team)
-          && filled(v.composition.coeur) && filled(v.composition.pm)
-          && v.composition.min.keys().hasAll(['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture'])
-          && filled(v.composition.min['Intérieur'])
-          && filled(v.composition.min['Économie et Finances'])
-          && filled(v.composition.min['Affaires étrangères'])
-          && filled(v.composition.min['Armées'])
-          && filled(v.composition.min['Justice'])
-          && filled(v.composition.min['Éducation nationale'])
-          && filled(v.composition.min['Santé'])
-          && filled(v.composition.min['Travail et Emploi'])
-          && filled(v.composition.min['Écologie et Énergie'])
-          && filled(v.composition.min['Agriculture'])
+          && enoughRoles(v.composition)
           && v.createdAt == request.time;
       }
       allow read: if registered();
@@ -291,7 +295,7 @@ service cloud.firestore {
         && t.pm is string && t.pm.size() <= 60
         && t.jl is string && t.jl.size() <= 120
         && t.jn is string && t.jn.size() <= 120
-        && t.min is map && t.min.size() <= 10;
+        && t.min is map && t.min.size() <= 11;
     }
   }
 }

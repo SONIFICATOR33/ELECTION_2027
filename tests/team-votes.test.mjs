@@ -113,10 +113,14 @@ test('un ancien like garde son pouce ; les valeurs invalides sont exclues du cla
 test('incomplete gouves keep historical thumbs but cannot receive a new vote', async () => {
   const { client, data, votes } = setup();
   await client('bob').setTeamVote('alice', composition, 3);
-  const incomplete = normalizeTeam({ ...composition, pm: '' });
+  const ten = normalizeTeam({ ...composition, min: Object.fromEntries(Object.entries(composition.min).slice(0,8)) });
+  data.set('pronos/alice', { team: ten });
+  await client('claire').setTeamVote('alice',ten,0);
+  await client('claire').removeTeamVote('alice');
+  const incomplete = normalizeTeam({ ...ten, pm: '' });
   data.set('pronos/alice', { team: incomplete });
   assert.equal(teamVoteScores({alice: incomplete},votes(),'bob').alice.points,3);
-  await assert.rejects(client('claire').setTeamVote('alice',incomplete,1),/12\/12/);
+  await assert.rejects(client('claire').setTeamVote('alice',incomplete,1),/10 postes/);
   await client('bob').removeTeamVote('alice');
   assert.equal(votes().length,0);
 });

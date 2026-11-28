@@ -1,4 +1,4 @@
-import { POSTES } from './data.js?v=109';
+import { POSTES } from './data.js?v=125';
 // Une même forme pour les anciens brouillons et les sauvegardes du compte.
 export function normalizeTeam(value) {
   const t = value && typeof value === 'object' ? value : {};
@@ -25,6 +25,11 @@ export const TEAM_ROLE_COUNT = POSTES.length + 2;
 export function countTeamRoles(value) {
   const team = normalizeTeam(value);
   return [team.coeur, team.pm, ...POSTES.map(post => team.min[post])].filter(name => name?.trim()).length;
+}
+
+export const MIN_VOTING_ROLES = 10;
+export function canReceiveVotes(value) {
+  return countTeamRoles(value) >= MIN_VOTING_ROLES;
 }
 
 export function completeTeam(value) {

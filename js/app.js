@@ -1,18 +1,18 @@
 import { weeklyFriday, weeklyIndex, weeklyAward } from './weekly.js';
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
-import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=124';
-import { playersView } from './players-view.js?v=124';
+import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=125';
+import { playersView } from './players-view.js?v=125';
 import { accountView } from './account-view.js?v=119';
 import { portraitView } from './portrait-view.js?v=116';
-import { GROUP_ADMIN } from './groups.js?v=109';
-import { normalizeTeam, hasTeam, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js?v=114';
+import { GROUP_ADMIN } from './groups.js?v=125';
+import { normalizeTeam, hasTeam, countTeamRoles, TEAM_ROLE_COUNT, MIN_VOTING_ROLES } from './team-state.js?v=125';
 /* =====================================================================
    LES PRONOS DES MEMBRÉS — interface
    ===================================================================== */
-import * as D from './data.js?v=124';
+import * as D from './data.js?v=125';
 import * as S from './scoring.js';
-import { openStore } from './store.js?v=122';
+import { openStore } from './store.js?v=125';
 import { snd } from './sound.js';
 import { guilloche } from './guilloche.js';
 import { initFiches, portraitThumb } from './fiches.js?v=51';
@@ -592,10 +592,10 @@ function renderTeamGauge() {
 }
 function renderPublish() {
   renderTeamGauge();
-  const n = teamCount(), ok = n === 12, b = $('#teamShare');
+  const n = teamCount(), ok = n === TEAM_ROLE_COUNT, b = $('#teamShare');
   b.disabled = !ok; b.classList.toggle('off', !ok);
   b.textContent = 'Partager mon gouve';
-  $('#pubHelp').textContent = ok ? '' : `${n}/12 postes remplis`;
+  $('#pubHelp').textContent = `${n}/${TEAM_ROLE_COUNT} postes pourvus · ${n >= MIN_VOTING_ROLES ? 'Votes ouverts' : 'Votes dès ' + MIN_VOTING_ROLES + ' postes'}`;
 }
 $('#v-team').addEventListener('change', e => {
   const d = e.target.closest('.sel'); if (!d || e.target.tagName !== 'SELECT') return;
@@ -658,7 +658,7 @@ teamImageShare.onclick = async () => {
 };
 
 $('#teamShare').onclick = async event => {
-  if (teamCount() < 12) { snd.error(); toast('Complète d’abord ton gouvernement'); return; }
+  if (teamCount() < TEAM_ROLE_COUNT) { snd.error(); toast('Complète d’abord ton gouvernement'); return; }
   const button = event.currentTarget;
   button.disabled = true;
   try {
@@ -684,7 +684,8 @@ async function drawTeam(t = draft.team, pseudo = ME?.pseudo || '') {
   try { await Promise.all([document.fonts.load('600 60px "Manrope"'), document.fonts.load('700 54px "Manrope"'), document.fonts.load('500 26px "Manrope"')]); } catch {}
   const position = teamPosition(t);
   const gaugeWidth = 912;
-  const gaugeBottom = 1010 + gaugeHeight(position) * gaugeWidth / 640;
+  const extraHeight = (Math.ceil(D.POSTES.length / 2) - 5) * 107;
+  const gaugeBottom = extraHeight + 1010 + gaugeHeight(position) * gaugeWidth / 640;
   const cv = document.createElement('canvas'), W = cv.width = 1080, H = cv.height = Math.ceil(gaugeBottom + 115);
   const x = cv.getContext('2d');
   const font = '"Manrope", system-ui, sans-serif';
@@ -741,12 +742,12 @@ async function drawTeam(t = draft.team, pseudo = ME?.pseudo || '') {
   if (t.jl && t.jn) {
     x.fillStyle = colors[0];
     x.font = '700 30px ' + font;
-    x.fillText(fit(x, 'Joker · ' + t.jl + ' · ' + t.jn, W - 2 * margin), margin, 903);
+    x.fillText(fit(x, 'Joker · ' + t.jl + ' · ' + t.jn, W - 2 * margin), margin, 903 + extraHeight);
   }
 
   x.fillStyle = black;
   x.beginPath();
-  x.roundRect(margin, 934, W - 2 * margin, gaugeBottom + 20 - 934, 24);
+  x.roundRect(margin, 934 + extraHeight, W - 2 * margin, gaugeBottom + 20 - 934 - extraHeight, 24);
   x.fill();
   x.strokeStyle = '#383838';
   x.lineWidth = 2;
@@ -754,8 +755,8 @@ async function drawTeam(t = draft.team, pseudo = ME?.pseudo || '') {
   x.textAlign = 'center';
   x.fillStyle = cream;
   x.font = '600 42px ' + font;
-  x.fillText('Polarité politique', W / 2, 995);
-  drawTeamGauge(x, margin + 30, 1010, gaugeWidth, position);
+  x.fillText('Polarité politique', W / 2, 995 + extraHeight);
+  drawTeamGauge(x, margin + 30, 1010 + extraHeight, gaugeWidth, position);
   x.fillStyle = colors[0];
   x.font = '600 26px ' + font;
   x.fillText('Prône ton Président · Just for fun', W / 2, H - 50);

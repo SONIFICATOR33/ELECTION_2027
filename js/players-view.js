@@ -4,11 +4,11 @@ import { showTeamComments } from './team-comments.js?v=56';
 import { monthlyPhotos } from './history.js';
 import { by, RESULTS, U1, U2 } from './data.js?v=50';
 import { classement, current } from './scoring.js?v=122';
-import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js?v=109';
-import { normalizeTeam, hasTeam, sameTeam, completeTeam, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js?v=114';
-import { teamVoteScores } from './team-votes.js?v=109';
-import { teamPosition } from './team-gauge.js?v=124';
-import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js?v=109';
+import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js?v=125';
+import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js?v=125';
+import { teamVoteScores } from './team-votes.js?v=125';
+import { teamPosition } from './team-gauge.js?v=125';
+import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js?v=125';
 import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js?v=92';
 import { portraitThumb } from './fiches.js?v=51';
 
@@ -100,17 +100,17 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     remainingBadge.hidden = !available;
     remainingBadge.textContent = available ? String(remaining) : '';
     find('#tab-gouves').setAttribute('aria-label', available ? `Gouves, ${remaining} à noter` : 'Gouves');
-    const total = ready ? rows.filter(row => row.pid !== getStore().me().pid && completeTeam(display.teams[row.pid])).length : 0;
+    const total = ready ? rows.filter(row => row.pid !== getStore().me().pid && canReceiveVotes(display.teams[row.pid])).length : 0;
     find('#players-vote-count').textContent = total ? `${total - remaining} sur ${total}` : '';
     find('#players-vote-status').textContent = !ready
       ? voteError || (!display && !retry.hidden ? 'Gouvernements indisponibles.' : 'Chargement des votes…')
-      : total ? (total === 1 ? 'gouve complet noté' : 'gouves complets notés') : 'Aucun gouve complet à noter pour le moment.';
+      : total ? (total === 1 ? 'gouve noté' : 'gouves notés') : 'Aucun gouve à noter pour le moment.';
     document.querySelector('#home-invitation').hidden = ready && !available && !failed;
     document.querySelector('#home-vote-help').hidden = !available || failed;
     homeVote.textContent = failed ? 'Réessayer' : 'Découvrir un gouve →';
     homeVoteStatus.textContent = failed ? voteError || 'Gouvernements indisponibles pour le moment.'
       : !ready ? 'Chargement des gouvernements…'
-      : available ? (remaining === 1 ? '1 gouve attend ta note' : remaining + ' gouves attendent ta note') : total ? 'Tu as noté tous les gouves.' : 'Aucun gouve complet à découvrir.';
+      : available ? (remaining === 1 ? '1 gouve attend ta note' : remaining + ' gouves attendent ta note') : total ? 'Tu as noté tous les gouves.' : 'Aucun gouve à découvrir.';
     homeVoteStatus.hidden = !homeVoteStatus.textContent;
   }
 
@@ -297,8 +297,8 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
       state = 'rated';
       ballot = '✓ Noté';
       voteLabel = ` · ${score.rating} ${score.rating > 1 ? 'pouces' : 'pouce'}`;
-    } else if (full && votesReady) { state = 'pending'; ballot = 'À noter'; }
-    else if (full || !available) ballot = '—';
+    } else if (canReceiveVotes(team) && votesReady) { state = 'pending'; ballot = 'À noter'; }
+    else if (canReceiveVotes(team) || !available) ballot = '—';
     const badge = `<span class="vote-badge" data-state="${state}">${ballot}<span class="visually-hidden">${voteLabel}</span></span>`;
     let indicator = '';
     if (positions) {
@@ -369,7 +369,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     const score = scores[openTeam.id], points = score?.points || 0, voters = score?.voters || 0;
     const changed = !hasTeam(display.teams[openTeam.id]) || !sameTeam(openTeam.composition, display.teams[openTeam.id]);
     const pending = votePending === openTeam;
-    const incomplete = !completeTeam(display.teams[openTeam.id]);
+    const incomplete = !canReceiveVotes(display.teams[openTeam.id]);
     const disabled = !votesReady || changed || pending || incomplete;
     const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.rating : undefined;
     const voted = score?.rating != null;
@@ -385,7 +385,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
       (openTeam.discovery && voted ? (discoveryQueue().length
         ? '<button class="big" data-vote-next' + (pending ? ' disabled' : '') + '>Gouve suivant</button>'
         : '<p role="status">Tu as voté pour tous les gouvernements disponibles. Merci !</p>') : '') +
-      (incomplete ? '<p role="status">Gouve en cours : les votes ouvrent à 12/12 postes.</p>' : '') +
+      (incomplete ? '<p role="status">Gouve en cours : les votes ouvrent dès 10 postes sur 13.</p>' : '') +
       (pending ? '<p role="status">Enregistrement…</p>' : '') +
       (changed ? '<p role="status">Ce gouvernement a changé. Rouvre sa fiche pour voir sa nouvelle composition.</p>' : '');
     if (focused != null && !disabled) panel.querySelector('[data-rating="' + focused + '"]')?.focus({ preventScroll: true });

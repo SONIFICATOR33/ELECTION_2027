@@ -95,7 +95,7 @@ export const PEOPLE_GROUPS = [
   ['Société civile · Autres personnalités', ['Pierre de Villiers', 'Éric Dupond-Moretti', 'Michel-Édouard Leclerc', 'Roselyne Bachelot', 'Stéphane Bern']],
   ['Syndicalisme', ['Laurent Berger', 'Sophie Binet', 'Marylise Léon']]
 ];
-export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture'];
+export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture', 'Culture'];
 
 /* ---------- Sondages (repris à la main chaque semaine) ---------- */
 export const POLL_UPDATE_DATE = new Date('2026-11-26T12:00:00Z');
