@@ -162,7 +162,7 @@
       </a>
       <a class="space-card" href="#team" data-go="team" data-space-card="gouvernement">
         <div class="space-card-line"><strong>Mon gouve</strong><span data-space-status>0 %</span></div>
-        <progress max="12" value="0" aria-label="Progression du gouvernement"></progress>
+        <progress max="13" value="0" aria-label="Progression du gouvernement"></progress>
         <small data-space-count></small>
         <div class="space-summary" data-space-summary hidden>
           <span data-space-photo aria-hidden="true" hidden></span>
@@ -332,13 +332,13 @@
       <div id="t-pm"></div>
     </article>
     <article class="card">
-      <h2>Les 10 ministères clés</h2>
+      <h2>Les 11 ministères clés</h2>
       <div id="mins"></div>
     </article>
     <article class="card">
       <h2>Le joker</h2>
       <p class="help">Invente un ministère et nomme quelqu'un, politique ou pas.</p>
-      <div class="jk"><input type="text" id="t-jl" list="joker-postes" placeholder="Ministère de…" autocomplete="off" maxlength="60"><datalist id="joker-postes"><option value="Culture"></option></datalist><div id="t-jn"></div></div>
+      <div class="jk"><input type="text" id="t-jl" placeholder="Ministère de…" autocomplete="off" maxlength="60"><div id="t-jn"></div></div>
     </article>
     <p class="help" id="pubHelp"></p>
     <button class="big" id="teamShare" disabled>Partager mon gouve</button>
@@ -463,7 +463,7 @@
         <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="true">Gouves <span id="ranking-remaining" hidden></span></button>
       </div>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
-        <p class="ranking-help">Note les gouvernements complets des autres joueurs, de 0 à 3 pouces. Touche une ligne pour ouvrir le gouve.</p>
+        <p class="ranking-help">Dès 10 postes pourvus sur 13, tu peux noter un autre gouve de 0 à 3 pouces. Touche une ligne pour ouvrir le gouve.</p>
         <div class="vote-progress">
           <div role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
@@ -478,7 +478,7 @@
           </details>
         </div>
         <details class="card rules campaign-fold"><summary>Règles du vote</summary>
-          <p>Chaque joueur peut donner de 0 à 3 pouces à un gouve complet. Le classement additionne les pouces reçus. « 0 · Non » compte comme un vote. Rouvre la fiche pour modifier ou annuler ta note.</p>
+          <p>Chaque joueur peut donner de 0 à 3 pouces à un gouve avec au moins 10 postes pourvus sur 13. Le classement additionne les pouces reçus. « 0 · Non » compte comme un vote. Rouvre la fiche pour modifier ou annuler ta note.</p>
         </details>
         <p class="fine" id="players-sync" hidden>Ton gouvernement attend une connexion pour être partagé. <button class="linkbtn" id="players-resync">Réessayer la synchronisation</button></p>
       </section>
@@ -587,7 +587,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=124"></script>
+<script type="module" src="js/app.js?v=125"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>

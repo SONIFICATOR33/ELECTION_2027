@@ -13,11 +13,11 @@ test('potential includes saved photos and decreases only for missed photos',()=>
 test('equal displayed percentages have equal ranks including podium boundary',()=>{
  assert.deepEqual(displayedRanks([32.1,17.3,9.9,9.9,9.4]).map(x=>x.rank),[1,2,3,3,5]);
 });
-test('all twelve named roles are necessary for new votes; joker cannot replace one',()=>{
+test('thirteen named roles complete the team; joker cannot replace one',()=>{
  const team={coeur:'P',pm:'PM',min:Object.fromEntries(POSTES.map(p=>[p,'M']))};
  assert.equal(completeTeam(team),true);
- assert.equal(countTeamRoles(team),12);
- assert.equal(countTeamRoles({...team,pm:' ',min:{...team.min,[POSTES[0]]:'',inconnu:'Joker'},jn:'Joker'}),10);
+ assert.equal(countTeamRoles(team),13);
+ assert.equal(countTeamRoles({...team,pm:' ',min:{...team.min,[POSTES[0]]:'',inconnu:'Joker'},jn:'Joker'}),11);
  assert.equal(countTeamRoles(null),0);
  for(const post of POSTES)assert.equal(completeTeam({...team,min:{...team.min,[post]:' '},jn:'Joker'}),false);
  assert.equal(completeTeam({...team,pm:''}),false);
