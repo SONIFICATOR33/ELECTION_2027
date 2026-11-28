@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=139">
+<link rel="stylesheet" href="css/app.css?v=143">
 </head>
 <body>
 <main>
@@ -81,12 +81,16 @@
       <p id="weekly-target" class="fine"></p>
       <p id="weekly-gain" hidden></p>
       <form id="weekly-form">
-        <label><span aria-hidden="true">↗</span> Qui monte le plus ?<select name="up" required></select></label>
-        <label><span aria-hidden="true">↘</span> Qui descend le plus ?<select name="down" required></select></label>
-        <button class="big" type="submit" disabled>Glisser dans l’urne</button>
+        <label><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Qui monte le plus ?<select name="up" required></select></label>
+        <label><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Qui descend le plus ?<select name="down" required></select></label>
+        <button class="big" type="submit" disabled>Valider</button>
       </form>
       <p id="weekly-close" class="fine"></p>
       <p id="weekly-status" class="fine" role="status"></p>
+      <aside id="weekly-in-flight" aria-labelledby="weekly-in-flight-title" hidden>
+        <h4 id="weekly-in-flight-title">Ton prono en cours</h4>
+        <div id="weekly-in-flight-picks"></div>
+      </aside>
       <details><summary>Comment gagner des points ?</summary><p>Choisis deux candidats différents parmi les dix proposés : qui montera le plus et qui descendra le plus. Tu peux modifier ton prono jusqu’au dimanche à 23 h 59. On compare les moyennes PrésiTracker figées le dimanche soir à celles du vendredi suivant à 20 h. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a></details>
     <section class="home-tasks">
       <h2>Pronos de campagne</h2>
@@ -611,7 +615,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=141"></script>
+<script type="module" src="js/app.js?v=143"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>
