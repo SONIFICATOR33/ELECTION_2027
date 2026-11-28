@@ -2,6 +2,61 @@
   "maj": "2026-11-24",
   "note": "Biographies, statuts datés et crédits des portraits. Les données de sondage figurent dans js/data.js.",
   "candidats": {
+    "branco": {
+      "maj": "2026-11-28",
+      "naissance": "1989-08-26",
+      "statut": "Candidature annoncée le 19 décembre 2025, soutenue par Les Ruches.",
+      "aujourdhui": "Avocat et écrivain ; candidat déclaré à la présidentielle de 2027.",
+      "parcours": [
+        [
+          "2025",
+          "Annonce de sa candidature à la présidentielle de 2027",
+          "candidature"
+        ],
+        [
+          "2017",
+          "Prestation de serment au barreau de Paris",
+          "carrière"
+        ],
+        [
+          "2015",
+          "Chercheur en droit international à l’Institut Max Planck du Luxembourg",
+          "carrière"
+        ],
+        [
+          "2013–2014",
+          "Chercheur invité à la Yale Law School",
+          "carrière"
+        ]
+      ],
+      "formation": "Doctorat en droit, École normale supérieure (2014)",
+      "metier": "Avocat et écrivain",
+      "pres": [],
+      "sources": [
+        [
+          "Les Ruches · candidature et parcours",
+          "https://ruches.org/juan-branco"
+        ],
+        [
+          "Bibliothèque nationale de France · notice biographique",
+          "https://catalogue.bnf.fr/ark:/12148/cb16517435h"
+        ]
+      ],
+      "portrait": {
+        "fichier": "branco.webp",
+        "auteur": "Yale University",
+        "licence": "Domaine public",
+        "licenceUrl": "https://commons.wikimedia.org/wiki/File:Juan_Branco_portrait.png#Licensing",
+        "source": "https://commons.wikimedia.org/wiki/File:Juan_Branco_portrait.png",
+        "titre": "Juan Branco portrait.png"
+      },
+      "programme": {
+        "url": "https://ruches.org/le-projet",
+        "label": "Programme",
+        "detail": "La Voie · programme de campagne",
+        "checkedAt": "2026-11-28"
+      }
+    },
     "arthaud": {
       "f": true,
       "naissance": "1970-02-23",
