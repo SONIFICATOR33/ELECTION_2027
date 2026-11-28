@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icons/drapeau-180.png">
 <link rel="icon" href="icons/drapeau-192.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=121">
+<link rel="stylesheet" href="css/app.css?v=122">
 </head>
 <body>
 <main>
@@ -65,28 +65,37 @@
         <div><small>Présidentielle 2027</small><h1 id="welcome-title">Bienvenue</h1></div>
         <a class="home-profile" href="#profil" data-go="profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="40" height="40"><span><b>Mon profil</b><small>Ma photo ›</small></span></a>
       </div>
-      <div class="campaign-count"><strong id="home-countdown"></strong><span id="home-round"></span></div>
-      <ol id="home-milestones" aria-label="Dates du jeu"></ol>
+      <div class="home-totals">
+        <div><strong id="home-countdown"></strong><span id="home-round"></span></div>
+        <div><strong data-player-points>…</strong><span>Mes points de pronos</span></div>
+      </div>
     </header>
-    <aside class="home-invitation" id="home-invitation" aria-label="Gouves à découvrir">
-      <p id="home-vote-status" role="status">Chargement des gouves…</p>
-      <small id="home-vote-help" hidden>Ouvre un gouve, puis donne-lui de 0 à 3 pouces.</small>
-      <button class="game-action" id="home-vote" type="button" aria-haspopup="dialog" disabled>Découvrir un gouve →</button>
-    </aside>
-    <div class="home-games">
-      <article class="home-game home-pronos">
-        <h2>Mes pronos</h2>
-        <dl class="game-tally"><dt>Points de pronos</dt><dd class="game-score" data-player-points>…</dd></dl>
-        <small id="home-stage-count"></small>
-        <div id="home-deadline"></div>
-      </article>
-      <article class="home-game home-gouve">
-        <h2>Mon gouve</h2>
-        <dl class="game-tally"><dt>Pouces reçus</dt><dd class="game-score" data-player-thumbs>…</dd></dl>
-        <small id="home-team-count"></small><small id="home-gouve-rank" hidden></small>
-        <a class="game-action" href="#team" data-go="team">Mon gouve <span aria-hidden="true">→</span></a>
-      </article>
-    </div>
+    <article class="card weekly-card">
+      <h2>Mon prono de la semaine</h2>
+      <p id="weekly-gain" hidden></p>
+      <form id="weekly-form">
+        <label><span aria-hidden="true">↗</span> Qui monte le plus ?<select name="up" required></select></label>
+        <label><span aria-hidden="true">↘</span> Qui descend le plus ?<select name="down" required></select></label>
+        <button class="big" type="submit" disabled>Enregistrer mon prono</button>
+      </form>
+      <p id="weekly-status" class="fine" role="status"></p>
+      <p id="weekly-date" class="fine"></p>
+      <details><summary>Comment gagner des points ?</summary><p>Choisis deux candidats différents du top 10. Vendredi à 9 h, tes choix sont verrouillés pour la semaine suivante. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a></details>
+    </article>
+    <article class="card dashboard-card home-tasks">
+      <h2>Mes pronos à faire</h2>
+      <div class="page-links" id="home-tasks"></div>
+    </article>
+    <article class="home-game home-gouve">
+      <div class="game-heading"><h2>Mon gouve</h2><strong data-player-thumbs title="Pouces reçus">…</strong></div>
+      <p><small id="home-team-count"></small> <small id="home-gouve-rank" hidden></small></p>
+      <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve →</a>
+      <div class="home-discovery" id="home-invitation">
+        <button id="home-vote" type="button" aria-haspopup="dialog" disabled>Découvrir un gouve →</button>
+        <p id="home-vote-status" class="fine" role="status"></p>
+        <small id="home-vote-help" hidden>Ouvre un gouve, puis donne-lui de 0 à 3 pouces.</small>
+      </div>
+    </article>
     <article class="card dashboard-card">
       <h2>Le top 5 des sondages</h2>
       <div id="home-poll-data">
@@ -116,6 +125,7 @@
     </article>
     <details class="card dashboard-card home-dates">
       <summary>Calendrier des pronos</summary>
+      <ol id="home-milestones" aria-label="Dates du jeu"></ol>
       <ol class="home-timeline" id="home-timeline"></ol>
       <p class="fine" id="home-journey-end" hidden>Tu es à jour. Tu peux modifier tes pronos tant qu’ils sont ouverts.</p>
     </details>
@@ -578,7 +588,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=120"></script>
+<script type="module" src="js/app.js?v=122"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>

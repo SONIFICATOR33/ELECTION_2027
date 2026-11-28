@@ -1,8 +1,9 @@
+import { weeklyTotal } from './weekly.js';
 import { portraitSource } from './player-portrait.js?v=112';
 import { showTeamComments } from './team-comments.js?v=56';
 import { monthlyPhotos } from './history.js';
 import { by, RESULTS, U1, U2 } from './data.js?v=50';
-import { classement, current } from './scoring.js';
+import { classement, current } from './scoring.js?v=122';
 import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js?v=109';
 import { normalizeTeam, hasTeam, sameTeam, completeTeam, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js?v=114';
 import { teamVoteScores } from './team-votes.js?v=109';
@@ -21,7 +22,7 @@ const thumbIcon = '<svg class="score-thumb" viewBox="0 0 24 24" aria-hidden="tru
 const alphabetical = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr') || a.pid.localeCompare(b.pid);
 const politicalColors = ['#8B142D', '#A1394E', '#A15665', '#726A71', '#486996', '#29517E', '#173968'];
 
-export function playersView(root, { getStore, getParticipation, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
+export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getParticipation, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
   const find = selector => root.querySelector(selector);
   const tabs = [...root.querySelectorAll('[role="tab"]')];
   let tab, panel;
@@ -347,7 +348,7 @@ export function playersView(root, { getStore, getParticipation, getOwnPortrait, 
     frame = requestAnimationFrame(() => {
       if (!active) return;
       if (display) {
-        rows = classement(display.players, display.pronos, RESULTS, U1, U2);
+        rows = classement(display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
         scores = teamVoteScores(display.teams, votes, getStore().me().pid);
       }
       renderVoteInvitation();
@@ -620,5 +621,5 @@ export function playersView(root, { getStore, getParticipation, getOwnPortrait, 
     if (button) showPlayer(button);
   });
 
-  return { resume, pause, updatePortrait };
+  return { resume, pause, updatePortrait, refresh };
 }
