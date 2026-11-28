@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icons/drapeau-180.png">
 <link rel="icon" href="icons/drapeau-192.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=129">
+<link rel="stylesheet" href="css/app.css?v=130">
 </head>
 <body>
 <main>
@@ -67,15 +67,15 @@
         <div><h1 id="welcome-title">Bienvenue</h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
       </div>
       <dl class="cover-scores" aria-label="Mes scores">
-        <div><dt>Points de pronos</dt><dd data-player-points>…</dd></div>
-        <div><dt>Pouces reçus</dt><dd data-player-thumbs>…</dd></div>
+        <div><dt>Points de pronos</dt><dd data-player-points><span class="score-number">…</span> <span class="score-unit">pts</span></dd></div>
+        <div><dt>Pouces reçus</dt><dd data-player-thumbs><span class="score-number">…</span> <span class="score-unit">👍</span></dd></div>
       </dl>
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
       <ol id="home-milestones" aria-label="Dates du jeu"></ol>
     </header>
     <article id="pronos-accueil" class="home-panel weekly-card" aria-labelledby="home-pronos-title">
       <p class="home-kicker">Points</p>
-      <div class="game-heading"><h2 id="home-pronos-title">Mes pronos</h2><strong data-player-points>…</strong></div>
+      <div class="game-heading"><h2 id="home-pronos-title">Mes pronos</h2><strong data-player-points><span class="score-number">…</span> <span class="score-unit">pts</span></strong></div>
       <div class="score-links"><small id="weekly-date"></small><a href="#classement" data-go="classement#tab-pronos">Classement ›</a></div>
       <h3 id="weekly-title">Mon prono de la semaine</h3>
       <p id="weekly-gain" hidden></p>
@@ -125,7 +125,7 @@
     </article>
     <article id="gouve-accueil" class="home-panel home-game home-gouve" aria-labelledby="gouve-title">
       <p class="home-kicker">Pouces</p>
-      <div class="game-heading"><h2 id="gouve-title">Mon gouve</h2><strong data-player-thumbs title="Pouces reçus">…</strong></div>
+      <div class="game-heading"><h2 id="gouve-title">Mon gouve</h2><strong data-player-thumbs title="Pouces reçus"><span class="score-number">…</span> <span class="score-unit">👍</span></strong></div>
       <div class="score-links"><span><span id="home-gouve-rank" hidden></span><span id="home-team-count"></span></span><a href="#classement" data-go="classement#tab-gouves">Classement ›</a></div>
       <h3 class="thumbs-heading">Les 5 premiers en 👍</h3>
       <ol class="thumbs-leaders" data-home-gouve-leaders aria-label="Les cinq premiers en pouces reçus"></ol>
@@ -595,7 +595,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=129"></script>
+<script type="module" src="js/app.js?v=130"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>

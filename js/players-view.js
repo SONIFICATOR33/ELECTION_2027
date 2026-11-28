@@ -138,10 +138,10 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     const pid = getStore().me()?.pid;
     const own = rows.find(row => row.pid === pid);
     for (const score of document.querySelectorAll('[data-player-points]')) {
-      score.textContent = display ? fmt(own?.total || 0) + ' pts' : '—';
+      score.querySelector('.score-number').textContent = display ? fmt(own?.total || 0) : '…';
     }
     for (const score of document.querySelectorAll('[data-player-thumbs]')) {
-      score.textContent = votesReady ? fmt(scores[pid]?.points || 0) + ' 👍' : '—';
+      score.querySelector('.score-number').textContent = votesReady ? fmt(scores[pid]?.points || 0) : '…';
     }
     const topPoints = display ? rows.filter(row => row.total > 0).map(row => ({ ...row, value: row.total })) : [];
     const topVotes = votesReady ? rows.map(row => ({ ...row, value: scores[row.pid]?.points || 0 }))
