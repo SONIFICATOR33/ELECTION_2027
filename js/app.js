@@ -1,4 +1,5 @@
 import { weeklyFriday, weeklyIndex, weeklyAward } from './weekly.js';
+import { castingNews } from './casting-news.js?v=137';
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=136';
@@ -930,6 +931,7 @@ const account = accountView({
     renderAll();
     go('accueil', { replace: true });
     syncExistingTeam();
+    news.show(ME.pid);
   },
   onLogout() {
     ME = null;
@@ -940,6 +942,8 @@ const account = accountView({
     go('acces', { replace: true });
   }
 });
+
+const news = castingNews($('#casting-news'), { onExplore: () => go('team') });
 
 function renderAll() {
   renderSession(); renderSnd();
@@ -966,6 +970,7 @@ function renderAll() {
     renderAll();
     go('accueil', { replace: true });
     syncExistingTeam();
+    news.show(ME.pid);
   } else {
     account.ready();
     go('acces', { replace: true });

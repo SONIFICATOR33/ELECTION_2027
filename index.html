@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/apple-touch-icon-france-180-v2.png">
 <link rel="icon" sizes="192x192" type="image/png" href="icons/france-192-v2.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=131">
+<link rel="stylesheet" href="css/app.css?v=137">
 </head>
 <body>
 <main>
@@ -550,6 +550,27 @@
     <div class="fbody" id="fBody"></div>
   </div>
 </div>
+<dialog id="casting-news" data-edition="2026-11-28" aria-labelledby="casting-news-title" aria-describedby="casting-news-intro">
+  <form method="dialog" class="dialog-toolbar">
+    <button class="dialog-close" aria-label="Fermer l’annonce"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </form>
+  <p class="casting-news-kicker">Du nouveau · 28 novembre</p>
+  <h2 id="casting-news-title">Le casting s’agrandit</h2>
+  <p id="casting-news-intro">26 nouveaux noms pour composer ton gouve.</p>
+  <h3>Les derniers arrivés</h3>
+  <ul class="casting-news-names" aria-label="Les six derniers ajouts">
+    <li>Branco</li><li>Rousseau</li><li>Nuñez</li><li>Hidalgo</li><li>Castets</li><li>Gay</li>
+  </ul>
+  <details>
+    <summary>Les 20 autres ajouts récents</summary>
+    <p>Aghion, Aliot, Bachelot, Bellamy, Bern, Binet, Copé, Duflo, Dupond-Moretti, Fesneau, Larcher, Leclerc, Léon, Maréchal, Mariani, de Montchalin, Taubira, Vallaud-Belkacem, Véran et de Villiers.</p>
+  </details>
+  <p class="casting-news-pronos">Branco rejoint aussi tes pronos de campagne.</p>
+  <form method="dialog" class="casting-news-actions">
+    <button class="big" value="team">Ouvrir mon gouve</button>
+    <button class="ghost" value="dismiss" autofocus>C’est noté</button>
+  </form>
+</dialog>
 <dialog id="portrait-dialog" aria-labelledby="portrait-title">
   <form method="dialog" class="dialog-toolbar">
     <button class="dialog-close" aria-label="Fermer le choix du portrait" autofocus>×</button>
@@ -592,7 +613,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=136"></script>
+<script type="module" src="js/app.js?v=137"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>
