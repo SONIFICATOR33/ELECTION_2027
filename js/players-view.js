@@ -104,10 +104,10 @@ export function playersView(root, { getStore, getParticipation, getOwnPortrait, 
     find('#players-vote-status').textContent = !ready
       ? voteError || (!display && !retry.hidden ? 'Gouvernements indisponibles.' : 'Chargement des votes…')
       : total ? (total === 1 ? 'gouve complet noté' : 'gouves complets notés') : 'Aucun gouve complet à noter pour le moment.';
-    homeVote.textContent = failed ? 'Réessayer' : 'Découvrir un gouve';
+    homeVote.textContent = failed ? 'Réessayer' : 'Découvrir un autre gouve';
     homeVoteStatus.textContent = failed ? voteError || 'Gouvernements indisponibles pour le moment.'
       : !ready ? 'Chargement des gouvernements…'
-      : available ? '' : 'Tu as voté pour tous les gouvernements disponibles. Reviens découvrir les prochains !';
+      : available ? '' : total ? 'Tu as noté tous les gouves.' : 'Aucun gouve complet à découvrir.';
     homeVoteStatus.hidden = !homeVoteStatus.textContent;
   }
 
@@ -136,10 +136,6 @@ export function playersView(root, { getStore, getParticipation, getOwnPortrait, 
     const own = rows.find(row => row.pid === pid);
     document.querySelector('[data-player-points]').textContent = display ? fmt(own?.total || 0) + ' pts' : '—';
     document.querySelector('[data-player-thumbs]').textContent = votesReady ? fmt(scores[pid]?.points || 0) + ' 👍' : '—';
-    const scoreStatus = document.querySelector('[data-player-score-status]');
-    scoreStatus.textContent = !display ? status.textContent || 'Chargement des scores…'
-      : !votesReady ? voteError || 'Chargement des pouces…' : '';
-    scoreStatus.hidden = !scoreStatus.textContent;
     const topPoints = display ? rows.filter(row => row.total > 0).map(row => ({ ...row, value: row.total })) : [];
     const topVotes = votesReady ? rows.map(row => ({ ...row, value: scores[row.pid]?.points || 0 }))
       .filter(row => row.value > 0).sort((a, b) => b.value - a.value || alphabetical(a, b)) : [];
