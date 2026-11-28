@@ -133,7 +133,7 @@ function renderPollsOverview() {
       ${av(candidate, 28)}<span class="home-candidate">${esc(candidate.n)}</span><span class="poll-meter" aria-hidden="true"><i style="width:${value / Math.max(1, ...D.POD.map(p => p[1])) * 100}%;background:${candidate.col}"></i></span><strong>${fmt(value)} %</strong>
     </button>`;
   }).join('');
-  $('#podDate').textContent = 'Dernier sondage présenté · ' + dateFr(D.LAST_POLL_DATE, longDate);
+  $('#podDate').textContent = 'Dernier sondage : ' + dateFr(D.LAST_POLL_DATE, longDate);
   $('#podSrc').textContent = `${D.POLL_DATE} · Moyenne au ${dateFr(D.PODIUM_DATE, longDate)} · Ex æquo selon les valeurs arrondies affichées`;
   $('#movesDate').dateTime = D.PODIUM_DATE.toISOString().slice(0, 10);
   $('#movesDate').textContent = 'MàJ le ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -169,7 +169,7 @@ function renderWeekly() {
   $('#weekly-gain').textContent = results === null ? '' : 'Dernière manche · +' + results + (results > 1 ? ' points' : ' point');
   $('#weekly-date').textContent = state.nextResultAt === null ? '' : state.waiting
     ? 'Résultats du ' + weeklyDateLabel(state.nextResultAt) + ' en cours de publication.'
-    : '(Prochains résultats le ' + weeklyDateLabel(state.nextResultAt) + ' à 20 h)';
+    : 'Prochains résultats le ' + weeklyDateLabel(state.nextResultAt) + ' à 20 h';
   $('#weekly-in-flight').hidden = !state.inFlight.length;
   $('#weekly-in-flight-title').textContent = state.inFlight.length > 1 ? 'Tes pronos en cours' : 'Ton prono en cours';
   $('#weekly-in-flight-picks').innerHTML = state.inFlight.map(previous => {
@@ -243,8 +243,8 @@ function renderHomeCalendar() {
   const remainingDays = daysTo(round);
   $('#home-countdown').textContent = remainingDays > 0 ? 'J−' + remainingDays : remainingDays === 0 ? 'Jour J' : 'Scrutin terminé';
   $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName;
-  const milestones = [[D.LOCK1, 'Prono de janvier'], [D.LOCK2, D.LOCK2_PROVISOIRE ? '500 parrainages (prov.)' : '500 parrainages'], [round, roundName]];
-  $('#home-milestones').innerHTML = milestones.map(([date, label]) => `<li><b>${dateFr(date, { day: 'numeric', month: 'short' })}</b>${label}</li>`).join('');
+  const milestones = [[D.LOCK1, 'Prono de janvier'], [D.LOCK2, '500 parrainages', D.LOCK2_PROVISOIRE], [round, roundName]];
+  $('#home-milestones').innerHTML = milestones.map(([date, label, approx]) => `<li><b${approx ? ' title="Date provisoire"' : ''}>${approx ? '≈ ' : ''}${dateFr(date, { day: 'numeric', month: 'short' })}</b>${label}</li>`).join('');
   requestAnimationFrame(() => guilloche($('#home-engraving'), { cx:.92, cy:.3, alpha:.28, scale:1.35 }));
   $('#home-team-count').textContent = teamCount() + '/' + TEAM_ROLE_COUNT + ' postes';
   const stageLink = stage => `<a class="stage-status-link" data-complete="${stage.complete}" href="#paris" data-go="paris#${stage.anchor}">Étape ${stage.number} · ${stage.complete ? 'Validée' : isOpen(stage.key) ? 'À valider' : 'Non jouée'} →</a>`;
