@@ -862,7 +862,9 @@ h1,h2 { font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
 .home-games { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .home-games .home-game { display:flex; flex-direction:column; padding:14px; }
 .home-games h2 { color:var(--accent); }
-.home-games .game-score { font-size:var(--text-title); }
+.game-tally { margin:8px 0 12px; padding:8px 0; border-block:1px solid color-mix(in srgb,var(--accent) 30%,transparent); }
+.game-tally dt { color:var(--mut); font-size:var(--text-body); }
+.game-tally dd { margin:2px 0 0; color:var(--accent); font-size:clamp(24px,6vw,30px); line-height:1.2; font-weight:750; font-variant-numeric:tabular-nums; }
 .home-games small { display:block; color:var(--mut); }
 .home-games .game-action { font-size:var(--text-body); justify-content:space-between; padding:8px; gap:4px; width:100%; }
 .home-games .prono-action { display:grid; gap:0; }
