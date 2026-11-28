@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icons/drapeau-180.png">
 <link rel="icon" href="icons/drapeau-192.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=130">
+<link rel="stylesheet" href="css/app.css?v=131">
 </head>
 <body>
 <main>
@@ -280,10 +280,8 @@
       <button class="tog" data-sb="3" aria-controls="sb3"></button>
       <div class="sbody" id="sb3">
         <h3>Mon top 5 · 1er tour</h3>
-        <ol id="selected-top" class="selected-top"></ol>
-        <p class="pick-instruction">Choisis 5 candidats et indique leur score. Touche un candidat sélectionné pour le retirer.</p>
-        <div class="pick" id="pick"></div>
-        <div class="total" id="total"></div>
+        <p class="pick-instruction">Classe tes cinq candidats. Les deux premiers passent en finale.</p>
+        <div class="top-order" id="pick"></div>
         <h3 id="finale-title">Ma finale · 2e tour</h3>
         <div id="duel"></div>
         <p class="warn" id="coh" hidden></p>
@@ -377,8 +375,8 @@
             <summary aria-label="Comprendre le podium des joueurs"><span aria-hidden="true">i</span></summary>
             <div class="leaders-bubble">
               <p>Les trois candidats en tête des pronostics du premier tour. Chaque joueur compte une fois, avec son dernier top 5 enregistré.</p>
-              <p>Les pourcentages sont la moyenne des scores saisis. Un candidat absent d’un top 5 compte pour 0 dans cette moyenne. Les scores ne sont pas ramenés à 100 %.</p>
-              <p>À égalité, les candidats ont le même rang et sont affichés par ordre alphabétique. Ce sont les pronostics du jeu, pas un sondage.</p>
+              <p>Le podium combine les places choisies par les joueurs. Une première place vaut 5, une deuxième 4, puis 3, 2 et 1. Un candidat absent du top 5 vaut 0.</p>
+              <p>À égalité, les candidats ont le même rang et sont affichés par ordre alphabétique. Ce podium reflète les pronostics du jeu.</p>
               <p>Chaque lundi, une photo reprend les pronostics à la fin de la semaine précédente. Un prono inchangé continue de compter. Les modifications suivantes ne changent pas les anciennes photos.</p>
             </div>
           </details>
@@ -505,7 +503,6 @@
           <ul class="pts">
             <li><b>1 à 5</b><span><b>« Qui sera toujours là en janvier ? » et « 500 signatures »</b> : par candidat bien jugé. 1 point si tout le monde avait bon, jusqu'à 5 si presque tout le monde s'est trompé. Pour les 500 signatures : +3 si tu as le nombre exact de candidats, +1 à un près.</span></li>
             <li><b>+3</b><span>par candidat au bon rang de ton top 5, +1 s'il est dans le top 5 mais mal classé</span></li>
-            <li><b>+2</b><span>par score du 1er tour à 1 point près</span></li>
             <li><b>+5</b><span>par finaliste trouvé</span></li>
             <li><b>10 à 30</b><span>pour le bon président : 10 si tout le monde l'avait choisi, jusqu'à 30 si tu étais presque seul. +3 si son score au 2nd tour est à 2 points près.</span></li>
           </ul>
@@ -595,7 +592,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=130"></script>
+<script type="module" src="js/app.js?v=131"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>

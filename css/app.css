@@ -978,3 +978,10 @@ body:has(#v-accueil.on) { background:#000; }
 #v-accueil [data-player-points],#v-accueil [data-player-thumbs] { display:inline-flex; align-items:baseline; flex:none; gap:5px; max-width:100%; }
 #v-accueil .score-number { display:inline-block; font-family:Arial,Helvetica,sans-serif; font-weight:700; font-variant-numeric:lining-nums tabular-nums; line-height:1.25; color:inherit; }
 #v-accueil .score-unit { display:inline-block; font:600 16px/1.25 var(--sans); color:inherit; }
+
+.top-order { display:grid; gap:12px; margin:16px 0 24px; }
+.top-position { display:grid; grid-template-columns:38px minmax(0,1fr); gap:10px; align-items:center; font-weight:650; }
+.top-position > span { color:var(--orC); text-align:center; }
+.top-position select { width:100%; min-height:52px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
+.top-position select:focus-visible { outline:2px solid var(--or); outline-offset:3px; }
+#community-podium .home-poll-row { grid-template-columns:18px 32px minmax(0,1fr); }
