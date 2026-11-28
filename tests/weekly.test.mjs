@@ -97,3 +97,30 @@ test('server rules use the same weekly index and final cutoff as the client', ()
     assert.equal(ms>=Number(first)&&ms<Number(last),weeklyCanPick(serverWeek,ms));
   }
 });
+
+test('Tuesday recap keeps the frozen Sunday pick separate from the editable new pick', () => {
+  const rounds={0:round(),1:{candidates:snapshot().candidates}};
+  const nextPick={up:'b',down:'d'};
+  assert.deepEqual(weeklyProgress(rounds,{0:picks},weeklyDeadline(0)-1).inFlight,[]);
+  const state=weeklyProgress(rounds,{0:picks,1:nextPick},time('2026-12-01T12:00:00+01:00'));
+  assert.deepEqual(state.inFlight,[{
+    week:0,picks,deadline:weeklyDeadline(0),resultAt:weeklyResultAt(0),waiting:false
+  }]);
+  assert.equal(state.week,1);
+  assert.equal(state.resultAt,weeklyResultAt(1));
+  assert.deepEqual(weeklyProgress(rounds,{1:nextPick},time('2026-12-01T12:00:00+01:00')).inFlight,[]);
+});
+
+test('frozen recap waits for publication and clears for both zero and positive points', () => {
+  const rounds={0:round()};
+  delete rounds[0].closing;
+  const played={0:picks};
+  let state=weeklyProgress(rounds,played,weeklyResultAt(0));
+  assert.equal(state.inFlight.length,1);assert(state.inFlight[0].waiting);
+  rounds[0].closing=snapshot();
+  state=weeklyProgress(rounds,played,weeklyResultAt(0));
+  assert.deepEqual(state.inFlight,[]);assert.equal(state.latest.points,0);
+  rounds[0]=round();
+  assert.deepEqual(weeklyProgress(rounds,played,weeklyResultAt(0)).inFlight,[]);
+  assert.deepEqual(weeklyProgress({}, {},weeklyResultAt(0)).inFlight,[]);
+});
