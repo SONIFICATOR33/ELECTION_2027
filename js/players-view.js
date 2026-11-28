@@ -150,9 +150,11 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
       const tied = topVotes.filter(row => row.value === ownThumbs).length > 1;
       ownRank.textContent = (rank === 1 ? '1er' : rank + 'e') + (tied ? ' ex æquo' : '') + ' des gouves';
     }
-    leaders.innerHTML = leaderRows('Gouves', topVotes, votesReady, '👍')
-      + (topPoints.length || !display ? leaderRows('Pronos', topPoints, Boolean(display), 'pts')
-        : '<div><dt>Pronos</dt><dd class="leader-name">Dès les premiers points</dd></div>');
+    document.querySelector('[data-home-gouve-leaders]').innerHTML = topVotes.length
+      ? leaderRows('Top 3', topVotes, true, '👍')
+      : '<div><dt>Top 3</dt><dd class="leader-name">' + (votesReady && display ? 'Dès le premier pouce' : voteError ? 'Indisponible' : 'Chargement…') + '</dd></div>';
+    leaders.innerHTML = topPoints.length || !display ? leaderRows('Pronos', topPoints, Boolean(display), 'pts')
+        : '<div><dt>Pronos</dt><dd class="leader-name">Dès les premiers points</dd></div>';
     const leaderStatus = document.querySelector('[data-leaders-status]');
     leaderStatus.textContent = !display ? status.textContent || 'Chargement…'
       : !votesReady ? voteError || 'Chargement des votes…' : '';

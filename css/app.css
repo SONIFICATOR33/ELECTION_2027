@@ -884,10 +884,11 @@ h1,h2 { font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
 .profile-lunch { margin:16px 0; }
 .profile-lunch select { width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--card); }
 
-.home-totals { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-.home-totals > div { display:flex; flex-direction:column; gap:4px; padding:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
-.home-totals > div:last-child { border-color:var(--or); color:var(--orC); }
-.home-totals strong { font-size:clamp(24px,7vw,36px); line-height:1.1; font-variant-numeric:tabular-nums; }
+.home-score-line { --accent:var(--orC); border-top:1px solid var(--line); padding-top:12px; margin-top:6px; }
+.home-score-line h2 { margin:0; }
+.home-gouve .leaders { margin:6px 0 12px; }
+.home-gouve .leader-score, .home-gouve #home-gouve-rank { color:var(--accent); }
+.home-gouve #home-gouve-rank { text-align:right; margin:4px 0; }
 .weekly-card { border:1px solid var(--or); background:linear-gradient(145deg,color-mix(in srgb,var(--or) 10%,var(--card)),var(--card)); }
 .weekly-card h2 { color:var(--orC); }
 #weekly-form:not([hidden]) { display:grid; gap:10px; margin:12px 0; }
