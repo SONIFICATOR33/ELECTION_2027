@@ -1,3 +1,5 @@
+import { C } from './data.js?v=109';
+
 export function accountView({ getStore, onJoin, onLogout, getParticipation, notify }) {
   const $ = selector => document.querySelector(selector);
   const accessForm = $('#access-form');
@@ -20,6 +22,24 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
   const pinOutput = $('#profile-pin');
   const showPin = $('#show-pin');
   let mode = '', sessionPin = '', profileRequest = 0, listRequest = 0;
+
+  const lunch = $('#profile-lunch');
+  const lunchStatus = $('#profile-lunch-status');
+  for (const candidate of [...C].sort((a, b) => a.n.localeCompare(b.n, 'fr'))) {
+    lunch.add(new Option(candidate.p + ' ' + candidate.n, candidate.id));
+  }
+  const lunchKey = pid => 'pdm-lunch:' + pid;
+  lunch.addEventListener('change', () => {
+    const pid = getStore().me()?.pid;
+    if (!pid) return;
+    try {
+      if (lunch.value) localStorage.setItem(lunchKey(pid), lunch.value);
+      else localStorage.removeItem(lunchKey(pid));
+      lunchStatus.textContent = lunch.value ? 'Choix enregistré sur cet appareil.' : 'Préférence retirée.';
+    } catch {
+      lunchStatus.textContent = 'Impossible d’enregistrer ce choix sur cet appareil.';
+    }
+  });
 
   function setAccess(action, focus = true) {
     mode = action;
@@ -185,6 +205,10 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
   async function openProfile(player, isVince) {
     const request = ++profileRequest;
     $('#profile-pseudo').textContent = player.pseudo;
+    lunch.value = '';
+    try { lunch.value = localStorage.getItem(lunchKey(player.pid)) || ''; } catch {}
+    if (lunch.selectedIndex < 0) lunch.selectedIndex = 0;
+    lunchStatus.textContent = 'Choix facultatif, conservé sur cet appareil.';
     showPin.hidden = !sessionPin;
     vinceNames.hidden = !isVince;
     const countRow = $('#profile-player-count-row');
