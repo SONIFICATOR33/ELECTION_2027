@@ -85,14 +85,15 @@ export const RETIRES = [
 /* ---------- Personnalités pour Matignon et les ministères (menus déroulants) ----------
    Liste « réaliste » : candidats sérieux et personnalités gouvernementales, par famille. */
 export const PEOPLE_GROUPS = [
-  ['Gauche', ['Jean-Luc Mélenchon', 'Fabien Roussel', 'Marine Tondelier', 'François Hollande', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Alain Bauer', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
+  ['Gauche', ['Jean-Luc Mélenchon', 'Fabien Roussel', 'Fabien Gay', 'Marine Tondelier', 'François Hollande', 'Lucie Castets', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Alain Bauer', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
   ['Centre gauche · Place publique', ['Raphaël Glucksmann']],
-  ['Centre', ['Thierry Breton', 'Gabriel Attal', 'Édouard Philippe', 'Jean-Louis Borloo', 'Jean Lassalle', 'François Bayrou', 'Dominique de Villepin', 'Gérald Darmanin', 'Élisabeth Borne', 'Bruno Le Maire', 'Sébastien Lecornu', 'Yaël Braun-Pivet', 'Jean-Noël Barrot', 'Christophe Béchu', 'Christelle Morançais', 'Jean Castex', 'Édouard Geffray', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin']],
+  ['Centre', ['Thierry Breton', 'Gabriel Attal', 'Édouard Philippe', 'Jean-Louis Borloo', 'Jean Lassalle', 'François Bayrou', 'Dominique de Villepin', 'Gérald Darmanin', 'Élisabeth Borne', 'Bruno Le Maire', 'Sébastien Lecornu', 'Yaël Braun-Pivet', 'Jean-Noël Barrot', 'Christophe Béchu', 'Christelle Morançais', 'Jean Castex', 'Édouard Geffray', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Éric Dupond-Moretti']],
+  ['Centre droit', ['Roselyne Bachelot']],
   ['Droite', ['Christine Lagarde', 'Bruno Retailleau', 'David Lisnard', 'Xavier Bertrand', 'Laurent Wauquiez', 'Valérie Pécresse', 'Michel Barnier', 'Rachida Dati', 'François Baroin', 'Annie Genevard', 'Othman Nasrou', 'Philippe Juvin', 'Michèle Tabarot', 'Patrick Hetzel', 'Robert Ménard', 'Gérard Larcher', 'François-Xavier Bellamy', 'Jean-François Copé']],
   ['RN, UDR et Reconquête', ['Marine Le Pen', 'Jordan Bardella', 'Sébastien Chenu', 'Éric Ciotti', 'Éric Zemmour', 'Sarah Knafo', 'Jean-Philippe Tanguy', 'Laure Lavalette', 'Edwige Diaz', 'Thomas Ménagé', 'Marion Maréchal', 'Thierry Mariani', 'Louis Aliot']],
   ['Candidatures hors axe', ['Teddy Riner', 'Natacha Polony']],
   ['Société civile · Économistes', ['Gabriel Zucman', 'Thomas Piketty', 'Nicolas Bouzou', 'Jean-Marc Daniel', 'Philippe Aghion', 'Esther Duflo']],
-  ['Société civile · Autres personnalités', ['Pierre de Villiers', 'Éric Dupond-Moretti', 'Michel-Édouard Leclerc', 'Roselyne Bachelot', 'Stéphane Bern']],
+  ['Société civile · Autres personnalités', ['Pierre de Villiers', 'Michel-Édouard Leclerc', 'Stéphane Bern']],
   ['Syndicalisme', ['Laurent Berger', 'Sophie Binet', 'Marylise Léon']]
 ];
 export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture', 'Culture'];
