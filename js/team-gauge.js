@@ -1,4 +1,4 @@
-import { PEOPLE_GROUPS, POSTES } from './data.js?v=125';
+import { PEOPLE_GROUPS, POSTES } from './data.js?v=132';
 
 const bands = [
   ['Extrême gauche', '#EF7272'], ['Gauche', '#FFAD83'], ['Centre gauche', '#F4BF91'],
@@ -12,7 +12,7 @@ const nameKey = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 
 // Les rubriques du menu servent à la sélection. La rubrique « Centre »
 // rassemble plusieurs sensibilités, précisées ici pour la jauge du jeu.
-const families = new Map([['Gauche', -2], ['Centre gauche · Place publique', -1], ['Droite', 2], ['RN, UDR et Reconquête', 3]]);
+const families = new Map([['Gauche', -2], ['Centre gauche · Place publique', -1], ['Centre droit', 1], ['Droite', 2], ['RN, UDR et Reconquête', 3]]);
 const positions = new Map();
 for (const [family, names] of PEOPLE_GROUPS) {
   if (families.has(family)) {
@@ -23,7 +23,7 @@ const profiles = [
   [-3, ['Nathalie Arthaud']],
   [-2, ['Delphine Batho', 'Gabriel Zucman', 'Thomas Piketty']],
   [-1, ['Élisabeth Borne']],
-  [0, ['Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Thierry Breton', 'Jean Lassalle', 'François Bayrou', 'Gabriel Attal', 'Jean-Noël Barrot', 'Yaël Braun-Pivet', 'Olivier Becht']],
+  [0, ['Éric Dupond-Moretti', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Thierry Breton', 'Jean Lassalle', 'François Bayrou', 'Gabriel Attal', 'Jean-Noël Barrot', 'Yaël Braun-Pivet', 'Olivier Becht']],
   // Horizons : https://horizonsleparti.fr/organisation/
   [1, ['Édouard Philippe', 'Christophe Béchu', 'Christelle Morançais', 'Jean-Louis Borloo', 'Dominique de Villepin']],
   [2, ['Gérald Darmanin', 'Bruno Le Maire', 'Sébastien Lecornu', 'Jean Castex', 'Nicolas Dupont-Aignan', 'Nicolas Bouzou', 'Jean-Marc Daniel']],
