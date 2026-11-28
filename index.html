@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icons/election-180.png">
 <link rel="icon" href="icons/election-192.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=117">
+<link rel="stylesheet" href="css/app.css?v=118">
 </head>
 <body>
 <main>
@@ -59,23 +59,42 @@
 
 <section class="view" id="v-accueil" aria-labelledby="welcome-title">
   <div class="wrap stack">
-    <header class="home-hello">
-      <h1 id="welcome-title">Bienvenue</h1>
-      <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="48" height="48"></a>
-    </header>
-    <article class="home-game home-pronos">
-      <div class="game-heading"><h2>Mes pronos</h2><strong data-player-points title="Points de pronos">…</strong></div>
-      <p>Qui sera élu président ?</p>
-      <div id="home-deadline"></div>
-    </article>
-    <article class="home-game home-gouve">
-      <div class="game-heading"><h2>Mon gouve</h2><strong data-player-thumbs title="Pouces reçus">…</strong></div>
-      <p>Compose ton gouvernement idéal.</p>
-      <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve <span aria-hidden="true">→</span></a>
-      <div class="home-discovery">
-        <button id="home-vote" type="button" aria-haspopup="dialog" disabled>Découvrir un autre gouve</button>
-        <p class="fine" id="home-vote-status" role="status">Chargement des gouves…</p>
+    <header class="campaign-hero">
+      <canvas id="home-engraving" aria-hidden="true"></canvas>
+      <div class="home-hello">
+        <div><small>Présidentielle 2027</small><h1 id="welcome-title">Bienvenue</h1></div>
+        <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="48" height="48"></a>
       </div>
+      <div class="campaign-count"><strong id="home-countdown"></strong><span id="home-round"></span></div>
+      <ol id="home-milestones" aria-label="Dates du jeu"></ol>
+    </header>
+    <aside class="home-invitation" id="home-invitation" aria-label="Gouves à découvrir">
+      <p id="home-vote-status" role="status">Chargement des gouves…</p>
+      <small id="home-vote-help" hidden>Ouvre un gouve, puis donne-lui de 0 à 3 pouces.</small>
+      <button class="game-action" id="home-vote" type="button" aria-haspopup="dialog" disabled>Découvrir un gouve →</button>
+    </aside>
+    <div class="home-games">
+      <article class="home-game home-pronos">
+        <h2>Mes pronos</h2><p>Qui sera élu ?</p>
+        <strong class="game-score" data-player-points title="Points de pronos">…</strong>
+        <small id="home-stage-count"></small>
+        <div id="home-deadline"></div>
+      </article>
+      <article class="home-game home-gouve">
+        <h2>Mon gouve</h2><p>Ton casting idéal.</p>
+        <strong class="game-score" data-player-thumbs title="Pouces reçus">…</strong>
+        <small id="home-team-count"></small><small id="home-gouve-rank" hidden></small>
+        <a class="game-action" href="#team" data-go="team">Mon gouve <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+    <article class="card dashboard-card">
+      <h2>Le top 5 des sondages</h2>
+      <div id="home-poll-data">
+        <p class="poll-date" id="home-poll-date"></p>
+        <div class="home-podium" id="home-podium"></div>
+      </div>
+      <p class="fine" id="home-blackout" hidden></p>
+      <div class="page-links"><a href="#sondages" data-go="sondages">Voir les sondages</a></div>
     </article>
     <article class="card dashboard-card">
       <div class="leaders-heading">
@@ -94,16 +113,6 @@
         <div><dt>Gouves</dt><dd class="leader-name">—</dd><dd class="leader-score">—</dd></div>
       </dl>
       <div class="page-links"><a href="#classement" data-go="classement">Voir tous les joueurs</a></div>
-    </article>
-    <article class="card dashboard-card">
-      <h2>Les infos de la campagne</h2>
-      <div id="home-poll-data">
-        <h3>Le top 5 des sondages</h3>
-        <p class="poll-date" id="home-poll-date"></p>
-        <div class="home-podium" id="home-podium"></div>
-      </div>
-      <p class="fine" id="home-blackout" hidden></p>
-      <div class="page-links"><a href="#sondages" data-go="sondages">Voir les sondages</a></div>
     </article>
     <details class="card dashboard-card home-dates">
       <summary>Calendrier des pronos</summary>
@@ -560,7 +569,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=117"></script>
+<script type="module" src="js/app.js?v=118"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>

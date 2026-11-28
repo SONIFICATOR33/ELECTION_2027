@@ -104,10 +104,12 @@ export function playersView(root, { getStore, getParticipation, getOwnPortrait, 
     find('#players-vote-status').textContent = !ready
       ? voteError || (!display && !retry.hidden ? 'Gouvernements indisponibles.' : 'Chargement des votes…')
       : total ? (total === 1 ? 'gouve complet noté' : 'gouves complets notés') : 'Aucun gouve complet à noter pour le moment.';
-    homeVote.textContent = failed ? 'Réessayer' : 'Découvrir un autre gouve';
+    document.querySelector('#home-invitation').hidden = ready && !available && !failed;
+    document.querySelector('#home-vote-help').hidden = !available || failed;
+    homeVote.textContent = failed ? 'Réessayer' : 'Découvrir un gouve →';
     homeVoteStatus.textContent = failed ? voteError || 'Gouvernements indisponibles pour le moment.'
       : !ready ? 'Chargement des gouvernements…'
-      : available ? '' : total ? 'Tu as noté tous les gouves.' : 'Aucun gouve complet à découvrir.';
+      : available ? (remaining === 1 ? '1 gouve attend ta note' : remaining + ' gouves attendent ta note') : total ? 'Tu as noté tous les gouves.' : 'Aucun gouve complet à découvrir.';
     homeVoteStatus.hidden = !homeVoteStatus.textContent;
   }
 
@@ -139,8 +141,17 @@ export function playersView(root, { getStore, getParticipation, getOwnPortrait, 
     const topPoints = display ? rows.filter(row => row.total > 0).map(row => ({ ...row, value: row.total })) : [];
     const topVotes = votesReady ? rows.map(row => ({ ...row, value: scores[row.pid]?.points || 0 }))
       .filter(row => row.value > 0).sort((a, b) => b.value - a.value || alphabetical(a, b)) : [];
-    leaders.innerHTML = leaderRows('Pronos', topPoints, Boolean(display), 'pts')
-      + leaderRows('Gouves', topVotes, votesReady, '👍');
+    const ownThumbs = scores[pid]?.points || 0;
+    const ownRank = document.querySelector('#home-gouve-rank');
+    ownRank.hidden = !votesReady || !display || !ownThumbs;
+    if (!ownRank.hidden) {
+      const rank = 1 + topVotes.filter(row => row.value > ownThumbs).length;
+      const tied = topVotes.filter(row => row.value === ownThumbs).length > 1;
+      ownRank.textContent = (rank === 1 ? '1er' : rank + 'e') + (tied ? ' ex æquo' : '') + ' des gouves';
+    }
+    leaders.innerHTML = leaderRows('Gouves', topVotes, votesReady, '👍')
+      + (topPoints.length || !display ? leaderRows('Pronos', topPoints, Boolean(display), 'pts')
+        : '<div><dt>Pronos</dt><dd class="leader-name">Dès les premiers points</dd></div>');
     const leaderStatus = document.querySelector('[data-leaders-status]');
     leaderStatus.textContent = !display ? status.textContent || 'Chargement…'
       : !votesReady ? voteError || 'Chargement des votes…' : '';
