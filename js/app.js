@@ -173,7 +173,7 @@ function renderWeekly() {
     for (const side of ['up', 'down']) {
       const select = weeklyForm.elements[side];
       select.replaceChildren(new Option('Choisir un candidat', ''));
-      if (available) for (const c of round.candidates.slice(0, 10)) select.add(new Option(c.name + ' · ' + c.value.toLocaleString('fr-FR') + ' %', c.id));
+      if (available) for (const c of round.candidates.slice(0, 10)) select.add(new Option(c.name, c.id));
       select.value = picks[week]?.[side] || '';
     }
     $('#weekly-status').textContent = ended ? 'Les manches hebdomadaires sont closes.' : !round ? 'Publication du relevé en cours…' : picks[week] ? 'Prono enregistré.' : '';
