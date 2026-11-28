@@ -3,6 +3,34 @@
 Jeu de pronostics sans argent sur la présidentielle 2027.
 [Ouvrir le jeu](https://sonificator33.github.io/ELECTION_2027/)
 
+## Le prono de la semaine
+
+Choisir deux candidats différents parmi les dix proposés : celui qui montera le
+plus et celui qui descendra le plus. Les choix restent modifiables jusqu’au
+**dimanche à 23 h 59, heure de Paris**. La référence PrésiTracker est figée le
+dimanche soir ; les évolutions sont comparées au relevé du **vendredi suivant à
+20 h**. Une bonne réponse vaut 2 points, les deux valent 5 points ; les ex æquo
+comptent. Les points s’ajoutent automatiquement aux points de pronos.
+
+La première manche conserve les choix déjà enregistrés sous la clé `0` : clôture
+le 29 novembre 2026, résultats le 4 décembre. Une nouvelle manche commence chaque
+lundi, pour le vendredi suivant sa clôture du dimanche. L’accueil distingue la
+date visée par le prono en cours des prochains résultats d’un prono déjà joué.
+Dernière clôture : 11 avril 2027 ; derniers résultats : 16 avril.
+
+`scripts/weekly-poll.py` archive deux relevés par manche dans
+`data/weekly-polls.json` : `opening` le dimanche à 23 h 59, `closing` le vendredi à
+20 h. Le premier relevé prépare aussi la liste de la manche suivante. La liste
+des dix candidats reste fixe pour chaque manche, même si leur classement change.
+Les relevés existants ne sont jamais écrasés ; chaque relevé garde sa source,
+son horaire prévu et son horaire réel de collecte. Une référence incomplète ou
+collectée avec plus d’une heure de retard nécessite une archive vérifiable :
+on ne la remplace pas par les chiffres du jour. Sans les deux relevés, les points
+restent en attente. La page vérifie leur publication toutes les minutes lorsqu’elle
+est visible. Publier aussi `firestore.rules` pour appliquer le verrouillage du
+dimanche côté serveur. Vérifications : `node --test tests/*.test.mjs` et
+`python -m unittest discover -s tests -p 'test_weekly_poll.py'`.
+
 ## Jouer entre amis
 
 Inscris-toi avec un pseudo et un code à quatre chiffres. Choisis **Se reconnecter**

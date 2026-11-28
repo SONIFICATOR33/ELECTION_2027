@@ -1,4 +1,5 @@
 import { validPortrait } from './player-portrait.js?v=112';
+import { weeklyCanPick, validWeeklyPick } from './weekly.js?v=141';
 /* =====================================================================
    STOCKAGE — même interface en mode essai (localStorage) et en mode partagé (Firebase)
    ===================================================================== */
@@ -97,6 +98,7 @@ class LocalStore {
   }
   async saveWeekly(week, picks) {
     if (!this.me() || this.fallback) throw new Error('Reconnecte-toi pour jouer.');
+    if (!weeklyCanPick(week) || !validWeeklyPick(picks)) throw new Error('Ce prono est clos ou invalide.');
     const player = this.db.pronos[this.me().pid] ||= {};
     (player.weekly ||= {})[week] = picks;
     this.write();
@@ -241,6 +243,7 @@ class FirebaseStore {
   }
   async saveWeekly(week, picks) {
     if (!this._me) throw new Error('Reconnecte-toi pour jouer.');
+    if (!weeklyCanPick(week) || !validWeeklyPick(picks)) throw new Error('Ce prono est clos ou invalide.');
     const { F } = this;
     await F.updateDoc(F.doc(this.db, 'pronos', this._me.pid), {
       ['weekly.' + week]: picks, updatedAt: F.serverTimestamp()
