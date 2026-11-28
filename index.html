@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icons/drapeau-180.png">
 <link rel="icon" href="icons/drapeau-192.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=122">
+<link rel="stylesheet" href="css/app.css?v=123">
 </head>
 <body>
 <main>
@@ -65,10 +65,7 @@
         <div><small>Présidentielle 2027</small><h1 id="welcome-title">Bienvenue</h1></div>
         <a class="home-profile" href="#profil" data-go="profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="40" height="40"><span><b>Mon profil</b><small>Ma photo ›</small></span></a>
       </div>
-      <div class="home-totals">
-        <div><strong id="home-countdown"></strong><span id="home-round"></span></div>
-        <div><strong data-player-points>…</strong><span>Mes points de pronos</span></div>
-      </div>
+      <div class="campaign-count"><strong id="home-countdown"></strong><span id="home-round"></span></div>
     </header>
     <article class="card weekly-card">
       <h2>Mon prono de la semaine</h2>
@@ -85,10 +82,13 @@
     <article class="card dashboard-card home-tasks">
       <h2>Mes pronos à faire</h2>
       <div class="page-links" id="home-tasks"></div>
+      <div class="game-heading home-score-line"><h2>Mes points de pronos</h2><strong data-player-points>…</strong></div>
     </article>
     <article class="home-game home-gouve">
       <div class="game-heading"><h2>Mon gouve</h2><strong data-player-thumbs title="Pouces reçus">…</strong></div>
-      <p><small id="home-team-count"></small> <small id="home-gouve-rank" hidden></small></p>
+      <p id="home-gouve-rank" class="fine" hidden></p>
+      <dl class="leaders" data-home-gouve-leaders aria-label="Classement des pouces reçus"></dl>
+      <p class="fine" id="home-team-count"></p>
       <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve →</a>
       <div class="home-discovery" id="home-invitation">
         <button id="home-vote" type="button" aria-haspopup="dialog" disabled>Découvrir un gouve →</button>
@@ -107,19 +107,18 @@
     </article>
     <article class="card dashboard-card">
       <div class="leaders-heading">
-        <h2>Classements</h2>
+        <h2>Classement des pronos</h2>
         <details class="leaders-info">
           <summary aria-label="Comprendre les classements"><span aria-hidden="true">i</span></summary>
           <div class="leaders-bubble">
-            <p>Les trois premiers joueurs : le plus de points aux pronos et le plus de 👍 reçus pour un gouvernement.</p>
-            <p>Les premiers noms apparaissent dès qu’un point ou un pouce est gagné. À égalité, les pseudos sont affichés par ordre alphabétique.</p>
+            <p>Les trois joueurs qui ont marqué le plus de points aux pronos.</p>
+            <p>Les premiers noms apparaissent dès qu’un point est gagné. À égalité, les pseudos sont affichés par ordre alphabétique.</p>
             <p data-leaders-status hidden></p>
           </div>
         </details>
       </div>
       <dl class="leaders" data-home-leaders aria-label="Trois premiers joueurs">
         <div><dt>Pronos</dt><dd class="leader-name">—</dd><dd class="leader-score">—</dd></div>
-        <div><dt>Gouves</dt><dd class="leader-name">—</dd><dd class="leader-score">—</dd></div>
       </dl>
       <div class="page-links"><a href="#classement" data-go="classement">Voir tous les joueurs</a></div>
     </article>
@@ -588,7 +587,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=122"></script>
+<script type="module" src="js/app.js?v=123"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>
