@@ -8,7 +8,7 @@ Photo [Gabriel Attal in 2026 (2).jpg](https://commons.wikimedia.org/wiki/File:Ga
 
 ## Dans la course
 
-- **Statut** : Candidature annoncée le 22 mai 2026
+- **Statut** : Candidature annoncée le 22 mai 2026. Il confirme à Verdun le 28 novembre 2026 qu’il maintient sa candidature.
 - **Présidentielles passées** : aucune
 
 ## Aujourd’hui
@@ -32,5 +32,6 @@ Secrétaire général de Renaissance et président du groupe à l’Assemblée, 
 - [Wikipédia](https://fr.wikipedia.org/wiki/Gabriel_Attal)
 - [LCP, 23 nov. 2026](https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932)
 - [Assemblée nationale, notices et portraits](https://www2.assemblee-nationale.fr/static/tribun/trombinoscope/trombinoscope_groupe.pdf)
+- [La Dépêche du Midi, 28 nov. 2026](https://www.ladepeche.fr/2026/11/28/direct-presidentielle-2027-segolene-royal-nexclut-pas-un-ralliement-de-son-mouvement-a-jean-luc-melenchon-13674480.php)
 
-*À jour le 24 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 28 novembre 2026. Le repère sondages suit `js/data.js`.*
