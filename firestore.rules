@@ -20,7 +20,7 @@ service cloud.firestore {
       return string(local.year()) + '-' + (local.month() < 10 ? '0' : '') + string(local.month());
     }
     function candidates() {
-      return ['arthaud', 'melenchon', 'roussel', 'tondelier', 'batho', 'glucksmann',
+      return ['arthaud', 'melenchon', 'branco', 'roussel', 'tondelier', 'batho', 'glucksmann',
         'hollande', 'bouamrane', 'cazeneuve', 'attal', 'becht', 'philippe', 'bertrand',
         'riner', 'villepin', 'retailleau', 'lisnard', 'nda', 'asselineau', 'philippot',
         'lepen', 'zemmour', 'lassalle', 'polony'];

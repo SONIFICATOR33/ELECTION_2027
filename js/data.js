@@ -45,6 +45,7 @@ export const BLACKOUT = [[paris(2027, 4, 17), paris(2027, 4, 18, 20)], [paris(20
 export const C = [
   { id: 'arthaud', p: 'Nathalie', n: 'Arthaud', party: 'Lutte ouvrière', col: '#8E1B1B', main: 1, poll: 1 },
   { id: 'melenchon', p: 'Jean-Luc', n: 'Mélenchon', party: 'La France insoumise', col: 'var(--c-jlm)', main: 1, poll: 17.8 },
+  { id: 'branco', p: 'Juan', n: 'Branco', party: 'Les Ruches', col: '#AC4545', note: 'Déclaré le 19 décembre 2025' },
   { id: 'roussel', p: 'Fabien', n: 'Roussel', party: 'PCF', col: '#B0101C', main: 1, poll: 1 },
   { id: 'tondelier', p: 'Marine', n: 'Tondelier', party: 'Les Écologistes', col: '#2E9E4F', main: 1, poll: 2.5, note: 'Vote du parti du 10 au 13 déc.' },
   { id: 'batho', p: 'Delphine', n: 'Batho', party: 'Génération écologie', col: '#5E9A2E' },
@@ -73,7 +74,8 @@ export const by = Object.fromEntries(C.map(c => [c.id, c]));
 /* Candidats sur lesquels on parie dans les étapes 1 et 2.
    À FIGER à la clôture de chaque étape : un candidat ajouté ensuite ne compte pas. */
 export const U1 = ['arthaud', 'melenchon', 'roussel', 'tondelier', 'batho', 'glucksmann', 'hollande', 'bouamrane', 'cazeneuve', 'attal', 'becht', 'philippe', 'bertrand', 'riner', 'villepin', 'retailleau', 'lisnard', 'nda', 'asselineau', 'philippot', 'lepen', 'zemmour', 'lassalle', 'polony'];
-export const U2 = U1;
+// Juan Branco rejoint les pronos de campagne ; l'ancien prono de janvier reste inchangé.
+export const U2 = [...U1, 'branco'];
 
 /* Retirés depuis le début du jeu (affichés barrés dans « Qui sera là ? ») */
 // Retrait annoncé par François Ruffin le 21 novembre, communiqué relayé par LCP.
@@ -85,7 +87,7 @@ export const RETIRES = [
 /* ---------- Personnalités pour Matignon et les ministères (menus déroulants) ----------
    Liste « réaliste » : candidats sérieux et personnalités gouvernementales, par famille. */
 export const PEOPLE_GROUPS = [
-  ['Gauche', ['Jean-Luc Mélenchon', 'Fabien Roussel', 'Fabien Gay', 'Marine Tondelier', 'Sandrine Rousseau', 'François Hollande', 'Anne Hidalgo', 'Lucie Castets', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Alain Bauer', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
+  ['Gauche', ['Jean-Luc Mélenchon', 'Juan Branco', 'Fabien Roussel', 'Fabien Gay', 'Marine Tondelier', 'Sandrine Rousseau', 'François Hollande', 'Anne Hidalgo', 'Lucie Castets', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Alain Bauer', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
   ['Centre gauche · Place publique', ['Raphaël Glucksmann']],
   ['Centre', ['Thierry Breton', 'Gabriel Attal', 'Édouard Philippe', 'Jean-Louis Borloo', 'Jean Lassalle', 'François Bayrou', 'Dominique de Villepin', 'Gérald Darmanin', 'Élisabeth Borne', 'Bruno Le Maire', 'Sébastien Lecornu', 'Yaël Braun-Pivet', 'Jean-Noël Barrot', 'Christophe Béchu', 'Christelle Morançais', 'Jean Castex', 'Édouard Geffray', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Éric Dupond-Moretti', 'Laurent Nuñez']],
   ['Centre droit', ['Roselyne Bachelot']],
