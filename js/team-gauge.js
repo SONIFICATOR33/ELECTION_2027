@@ -14,9 +14,13 @@ const nameKey = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 // rassemble plusieurs sensibilités, précisées ici pour la jauge du jeu.
 const families = new Map([['Gauche', -2], ['Centre gauche · Place publique', -1], ['Centre droit', 1], ['Droite', 2], ['RN, UDR et Reconquête', 3]]);
 const positions = new Map();
+const profileNames = new Map();
 for (const [family, names] of PEOPLE_GROUPS) {
   if (families.has(family)) {
-    for (const name of names) positions.set(nameKey(name), families.get(family));
+    for (const name of names) {
+      positions.set(nameKey(name), families.get(family));
+      profileNames.set(nameKey(name), name);
+    }
   }
 }
 const profiles = [
@@ -30,7 +34,17 @@ const profiles = [
   [3, ['Florian Philippot']]
 ];
 for (const [value, names] of profiles) {
-  for (const name of names) positions.set(nameKey(name), value);
+  for (const name of names) {
+    positions.set(nameKey(name), value);
+    profileNames.set(nameKey(name), name);
+  }
+}
+
+// Le même repère pour la jauge et les synthèses collectives du jeu.
+export function politicalProfile(name) {
+  if (typeof name !== 'string') return null;
+  const key = nameKey(name);
+  return positions.has(key) ? { key, name:profileNames.get(key), position:positions.get(key) } : null;
 }
 
 export function teamPosition(team) {

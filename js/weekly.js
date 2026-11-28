@@ -54,6 +54,10 @@ export function weeklyProgress(rounds, picks = {}, now = Date.now()) {
     deadline: weeklyDeadline(week), resultAt: weeklyResultAt(week),
     nextResultAt: next === null ? null : weeklyResultAt(next),
     waiting: next !== null && weeklyResultAt(next) <= now,
+    inFlight: pending.filter(w => now >= weeklyDeadline(w)).map(w => ({
+      week:w, picks:picks[w], deadline:weeklyDeadline(w), resultAt:weeklyResultAt(w),
+      waiting:now >= weeklyResultAt(w)
+    })),
     latest: completed.at(-1) || null
   };
 }

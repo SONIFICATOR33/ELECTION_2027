@@ -7,7 +7,8 @@ import { classement, current, orderedTop } from './scoring.js?v=131';
 import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js?v=125';
 import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js?v=125';
 import { teamVoteScores } from './team-votes.js?v=125';
-import { teamPosition } from './team-gauge.js?v=136';
+import { teamPosition } from './team-gauge.js?v=144';
+import { collectiveGovernments } from './collective-governments.js?v=144';
 import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js?v=125';
 import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js?v=131';
 import { portraitThumb } from './fiches.js?v=136';
@@ -37,6 +38,21 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
   const forecastPeriod = document.querySelector('#community-period');
   forecastPeriod.addEventListener('change', renderCommunityForecast);
   const dialog = document.querySelector('#player-dialog');
+  const collectiveDialog = document.querySelector('#collective-dialog');
+  const collectiveButtons = [...document.querySelectorAll('[data-collective]')];
+  let collectiveSide = 'left', collectiveOpener;
+  for (const button of collectiveButtons) button.onclick = () => {
+    if (!display || button.disabled) return;
+    collectiveSide = button.dataset.collective;
+    collectiveOpener = button;
+    renderCollective();
+    collectiveDialog.showModal();
+    collectiveDialog.scrollTop = 0;
+  };
+  collectiveDialog.addEventListener('close', () => {
+    collectiveOpener?.focus({ preventScroll:true });
+    collectiveOpener = null;
+  });
   const heading = document.querySelector('#player-title');
   const nextVote = document.querySelector('#player-next-vote');
   nextVote.onclick = () => nextGovernment();
@@ -217,6 +233,26 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     details.replaceChildren();
   }
 
+  function renderCollective() {
+    for (const button of collectiveButtons) button.disabled = !display;
+    if (!display) {
+      collectiveDialog.querySelector('#collective-roles').replaceChildren();
+      collectiveDialog.querySelector('#collective-source').textContent = status.textContent || 'Chargement des gouves…';
+      return;
+    }
+    const collective = collectiveGovernments(display.teams);
+    const side = collectiveSide === 'left' ? 'gauche' : 'droite';
+    collectiveDialog.querySelector('#collective-title').textContent = `Gouve ${side} des joueurs`;
+    collectiveDialog.querySelector('#collective-source').textContent = collective.participants
+      ? `À partir de ${collective.participants} gouve${collective.participants > 1 ? 's' : ''} enregistré${collective.participants > 1 ? 's' : ''}.`
+      : 'Les choix apparaîtront dès les premiers gouves enregistrés.';
+    collectiveDialog.querySelector('#collective-roles').innerHTML = collective[collectiveSide].map(({ label, winners }) =>
+      `<div><dt>${escape(label)}</dt><dd>${winners.length ? winners.map(winner =>
+        `<div class="collective-person"><strong>${escape(winner.name)}</strong><small>Choisi par ${winner.count} joueur${winner.count > 1 ? 's' : ''}${winners.length > 1 ? ' · ex æquo' : ''}</small></div>`
+      ).join('') : '<span class="fine">Aucun choix de ' + side + ' à ce poste.</span>'}</dd></div>`
+    ).join('');
+  }
+
   function focusPlayerAction(button) {
     if (!button?.dataset.player) return;
     const { player, detail } = button.dataset;
@@ -243,6 +279,8 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     cancelAnimationFrame(frame);
     frame = null;
     if (dialog.open) dialog.close();
+    if (collectiveDialog.open) collectiveDialog.close();
+    for (const button of collectiveButtons) button.disabled = true;
     clearDialog();
   }
 
@@ -364,6 +402,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
       renderVoteInvitation();
       renderLeaders();
       renderCommunityForecast();
+      renderCollective();
       if (visible) renderPlayers();
       refreshVotePanel();
     });

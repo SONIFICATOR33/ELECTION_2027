@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=140">
+<link rel="stylesheet" href="css/app.css?v=145">
 </head>
 <body>
 <main>
@@ -81,12 +81,16 @@
       <p id="weekly-target" class="fine"></p>
       <p id="weekly-gain" hidden></p>
       <form id="weekly-form">
-        <label><span aria-hidden="true">↗</span> Qui monte le plus ?<select name="up" required></select></label>
-        <label><span aria-hidden="true">↘</span> Qui descend le plus ?<select name="down" required></select></label>
-        <button class="big" type="submit" disabled>Glisser dans l’urne</button>
+        <label><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Qui monte le plus ?<select name="up" required></select></label>
+        <label><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Qui descend le plus ?<select name="down" required></select></label>
+        <button class="big" type="submit" disabled>Valider</button>
       </form>
       <p id="weekly-close" class="fine"></p>
       <p id="weekly-status" class="fine" role="status"></p>
+      <aside id="weekly-in-flight" aria-labelledby="weekly-in-flight-title" hidden>
+        <h4 id="weekly-in-flight-title">Ton prono en cours</h4>
+        <div id="weekly-in-flight-picks"></div>
+      </aside>
       <details><summary>Comment gagner des points ?</summary><p>Choisis deux candidats différents parmi les dix proposés : qui montera le plus et qui descendra le plus. Tu peux modifier ton prono jusqu’au dimanche à 23 h 59. On compare les moyennes PrésiTracker figées le dimanche soir à celles du vendredi suivant à 20 h. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a></details>
     <section class="home-tasks">
       <h2>Pronos de campagne</h2>
@@ -136,6 +140,10 @@
         <small id="home-vote-help" hidden>Ouvre un gouve, puis donne-lui de 0 à 3 pouces.</small>
       </div>
       <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve</a>
+      <div class="collective-links" role="group" aria-label="Gouves des joueurs">
+        <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small></button>
+        <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small></button>
+      </div>
     </article>
   </div>
 </section>
@@ -476,6 +484,10 @@
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
         </div>
         <div class="ranking-results" hidden>
+          <div class="collective-links" role="group" aria-label="Gouves des joueurs">
+            <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small></button>
+            <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small></button>
+          </div>
           <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Reçus</span><span>Mon vote</span></div>
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
@@ -551,6 +563,19 @@
     <div class="fbody" id="fBody"></div>
   </div>
 </div>
+<dialog id="collective-dialog" aria-labelledby="collective-title" aria-describedby="collective-source">
+  <form method="dialog" class="dialog-toolbar">
+    <button class="dialog-close" aria-label="Fermer le gouve collectif" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </form>
+  <h2 id="collective-title">Gouve des joueurs</h2>
+  <p id="collective-source" class="fine"></p>
+  <details class="collective-method"><summary>Comment est-il composé ?</summary>
+    <p>À chaque poste, la personnalité de ce côté la plus choisie dans les gouves enregistrés. Chaque joueur compte une fois par poste, même si son gouve est incomplet. Les pouces reçus ne changent pas le résultat.</p>
+    <p>Les repères politiques sont ceux de la jauge du jeu, du centre gauche à l’extrême gauche et du centre droit à l’extrême droite. Les profils au centre ou non classés restent à part.</p>
+    <p>Les ex æquo sont affichés ensemble. Chaque poste est calculé séparément : un même nom peut arriver en tête plusieurs fois.</p>
+  </details>
+  <dl id="collective-roles"></dl>
+</dialog>
 <dialog id="casting-news" data-edition="2026-11-28-culture" aria-labelledby="casting-news-title" aria-describedby="casting-news-intro">
   <form method="dialog" class="dialog-toolbar">
     <button class="dialog-close" aria-label="Fermer l’annonce" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -611,7 +636,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=142"></script>
+<script type="module" src="js/app.js?v=145"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>

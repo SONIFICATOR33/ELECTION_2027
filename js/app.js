@@ -1,9 +1,9 @@
-import { weeklyIndex, weeklyProgress } from './weekly.js?v=141';
+import { weeklyIndex, weeklyProgress } from './weekly.js?v=143';
 import { castingNews } from './casting-news.js?v=138';
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
-import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=136';
-import { playersView } from './players-view.js?v=141';
+import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=144';
+import { playersView } from './players-view.js?v=144';
 import { accountView } from './account-view.js?v=119';
 import { portraitView } from './portrait-view.js?v=116';
 import { GROUP_ADMIN } from './groups.js?v=125';
@@ -170,6 +170,18 @@ function renderWeekly() {
   $('#weekly-date').textContent = state.nextResultAt === null ? '' : state.waiting
     ? 'Résultats du ' + weeklyDateLabel(state.nextResultAt) + ' en cours de publication.'
     : 'Prochains résultats le ' + weeklyDateLabel(state.nextResultAt) + ' à 20 h';
+  $('#weekly-in-flight').hidden = !state.inFlight.length;
+  $('#weekly-in-flight-title').textContent = state.inFlight.length > 1 ? 'Tes pronos en cours' : 'Ton prono en cours';
+  $('#weekly-in-flight-picks').innerHTML = state.inFlight.map(previous => {
+    const name = side => esc(weeklyRounds[previous.week]?.candidates?.find(c => c.id === previous.picks[side])?.name || 'Candidat indisponible');
+    const result = previous.waiting
+      ? 'Résultats du ' + weeklyDateLabel(previous.resultAt) + ' en cours de publication.'
+      : 'Résultats le ' + weeklyDateLabel(previous.resultAt) + ' à 20 h';
+    return `<div class="weekly-frozen"><p class="fine">Figé le ${weeklyDateLabel(previous.deadline - 60000)}</p>
+      <dl><div><dt><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Hausse</dt><dd>${name('up')}</dd></div>
+      <div><dt><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Baisse</dt><dd>${name('down')}</dd></div></dl>
+      <p class="fine">${result}</p></div>`;
+  }).join('');
   const key = ME?.pid + ':' + week + ':' + Boolean(available);
   if (key !== weeklyKey) {
     weeklyKey = key;
