@@ -85,7 +85,7 @@ export const RETIRES = [
 /* ---------- Personnalités pour Matignon et les ministères (menus déroulants) ----------
    Liste « réaliste » : candidats sérieux et personnalités gouvernementales, par famille. */
 export const PEOPLE_GROUPS = [
-  ['Gauche', ['Jean-Luc Mélenchon', 'Fabien Roussel', 'Fabien Gay', 'Marine Tondelier', 'François Hollande', 'Lucie Castets', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Alain Bauer', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
+  ['Gauche', ['Jean-Luc Mélenchon', 'Fabien Roussel', 'Fabien Gay', 'Marine Tondelier', 'François Hollande', 'Anne Hidalgo', 'Lucie Castets', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Alain Bauer', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
   ['Centre gauche · Place publique', ['Raphaël Glucksmann']],
   ['Centre', ['Thierry Breton', 'Gabriel Attal', 'Édouard Philippe', 'Jean-Louis Borloo', 'Jean Lassalle', 'François Bayrou', 'Dominique de Villepin', 'Gérald Darmanin', 'Élisabeth Borne', 'Bruno Le Maire', 'Sébastien Lecornu', 'Yaël Braun-Pivet', 'Jean-Noël Barrot', 'Christophe Béchu', 'Christelle Morançais', 'Jean Castex', 'Édouard Geffray', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Éric Dupond-Moretti']],
   ['Centre droit', ['Roselyne Bachelot']],
