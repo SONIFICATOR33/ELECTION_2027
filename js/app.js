@@ -1,7 +1,7 @@
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=102';
-import { playersView } from './players-view.js?v=117';
+import { playersView } from './players-view.js?v=118';
 import { accountView } from './account-view.js?v=112';
 import { portraitView } from './portrait-view.js?v=116';
 import { GROUP_ADMIN } from './groups.js?v=109';
@@ -121,11 +121,11 @@ function renderPollsOverview() {
   }
   if (blocked) return;
   const longDate = { day: 'numeric', month: 'long', year: 'numeric' };
-  $('#home-poll-date').textContent = 'Mis à jour le ' + dateFr(D.PODIUM_DATE, longDate);
-  $('#home-podium').innerHTML = D.POD.slice(0, 5).map(([id, value], i) => {
+  $('#home-poll-date').textContent = D.POLL_DATE + ' · ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
+  $('#home-podium').innerHTML = D.POD.slice(0, 5).map(([id, value]) => {
     const candidate = by[id], name = candidate.p + ' ' + candidate.n;
     return `<button type="button" class="home-poll-row" data-fiche="${id}" aria-label="${esc(name)}, ${fmt(value)} %, ouvrir la fiche">
-      <span class="home-rank">${displayedRanks(D.POD.map(p => p[1]))[i].rank}${displayedRanks(D.POD.map(p => p[1]))[i].tied ? ' ex æquo' : ''}</span>${av(candidate, 32)}<span class="home-candidate">${esc(name)}</span><strong>${fmt(value)} %</strong>
+      ${av(candidate, 28)}<span class="home-candidate">${esc(candidate.n)}</span><span class="poll-meter" aria-hidden="true"><i style="width:${value / Math.max(1, ...D.POD.map(p => p[1])) * 100}%;background:${candidate.col}"></i></span><strong>${fmt(value)} %</strong>
     </button>`;
   }).join('');
   $('#podDate').textContent = 'Dernier sondage présenté · ' + dateFr(D.LAST_POLL_DATE, longDate);
@@ -150,13 +150,24 @@ function renderPollsOverview() {
 function renderHomeCalendar() {
   const { stages, current, next } = homeCalendar(now(), { l1: done('l1'), l2: done('l2'), gp: done('gp') });
   const shortDate = date => dateFr(date, { day: '2-digit', month: '2-digit' });
+  const round = daysTo(D.TOUR1) >= 0 ? D.TOUR1 : D.TOUR2;
+  const roundName = round === D.TOUR1 ? '1er tour' : '2d tour';
+  const remainingDays = daysTo(round);
+  $('#home-countdown').textContent = remainingDays > 0 ? 'J−' + remainingDays : remainingDays === 0 ? 'Jour J' : 'Scrutin terminé';
+  $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName + ' · ' + dateFr(round, { day: 'numeric', month: 'long' });
+  const milestones = [[D.LOCK1, 'Étape 1'], [D.LOCK2, D.LOCK2_PROVISOIRE ? 'Étape 2 (prov.)' : 'Étape 2'], [round, roundName]];
+  $('#home-milestones').innerHTML = milestones.map(([date, label]) => `<li><b>${dateFr(date, { day: 'numeric', month: 'short' })}</b>${label}</li>`).join('');
+  requestAnimationFrame(() => guilloche($('#home-engraving'), { cx: .95, cy: .33, alpha: .18 }));
+  const completed = stages.filter(stage => stage.complete).length;
+  $('#home-stage-count').textContent = completed + '/3 ' + (completed > 1 ? 'étapes validées' : 'étape validée');
+  $('#home-team-count').textContent = teamCount() + '/' + TEAM_ROLE_COUNT + ' postes';
   const stageLink = stage => `<a class="stage-status-link" data-complete="${stage.complete}" href="#paris" data-go="paris#${stage.anchor}">Étape ${stage.number} · ${stage.complete ? 'Validée' : isOpen(stage.key) ? 'À valider' : 'Non jouée'} →</a>`;
   const banner = $('#home-deadline');
   const target = next ? 'paris#' + stages[next.stage - 1].anchor : 'paris';
-  const action = next ? 'Jouer l’étape ' + next.stage : 'Voir mes pronos';
+  const action = next ? 'Étape ' + next.stage : 'Voir mes pronos';
   const status = next ? 'Avant le ' + shortDate(next.date) + (next.provisional ? ' (provisoire)' : '')
     : stages.every(stage => stage.complete) ? 'À jour' : 'Pronos clos';
-  banner.innerHTML = `<div class="prono-action"><a class="game-action" href="#paris" data-go="${target}">${action} <span aria-hidden="true">→</span></a><span>${status}</span></div>`;
+  banner.innerHTML = `<div class="prono-action"><small>${status}</small><a class="game-action" href="#paris" data-go="${target}">${action} <span aria-hidden="true">→</span></a></div>`;
   $('#home-timeline').innerHTML = stages.map(stage => `<li${stage.number === current ? ' aria-current="step"' : ''}>
     <span class="timeline-dot" aria-hidden="true">${stage.number}</span>
     <div>${stage.number === current ? '<strong class="timeline-here">Vous êtes ici</strong>' : ''}
