@@ -161,7 +161,7 @@ function renderWeekly() {
   const results = weeklyAward(weeklyRounds, week - 2, picks[week - 2]);
   $('#weekly-gain').hidden = results === null;
   $('#weekly-gain').textContent = results === null ? '' : 'Dernière manche · +' + results + (results > 1 ? ' points' : ' point');
-  $('#weekly-date').textContent = ended ? '' : 'Prochains résultats le ' + fridayLabel(picks[week - 1] ? week + 1 : week + 2) + ' à 9 h.';
+  $('#weekly-date').textContent = (ended && !picks[week - 1]) ? '' : '(Prochains points le ' + fridayLabel(picks[week - 1] ? week + 1 : week + 2) + ' à 9 h)';
   const key = ME?.pid + ':' + week + ':' + Boolean(available);
   if (key !== weeklyKey) {
     weeklyKey = key;
@@ -225,7 +225,6 @@ function renderHomeCalendar() {
   $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName + ' · ' + dateFr(round, { day: 'numeric', month: 'long' });
   const milestones = [[D.LOCK1, 'Prono de janvier'], [D.LOCK2, D.LOCK2_PROVISOIRE ? 'Étape 2 (prov.)' : 'Étape 2'], [round, roundName]];
   $('#home-milestones').innerHTML = milestones.map(([date, label]) => `<li><b>${dateFr(date, { day: 'numeric', month: 'short' })}</b>${label}</li>`).join('');
-  requestAnimationFrame(() => guilloche($('#home-engraving'), { cx: .95, cy: .33, alpha: .18 }));
   $('#home-team-count').textContent = teamCount() + '/' + TEAM_ROLE_COUNT + ' postes';
   const stageLink = stage => `<a class="stage-status-link" data-complete="${stage.complete}" href="#paris" data-go="paris#${stage.anchor}">Étape ${stage.number} · ${stage.complete ? 'Validée' : isOpen(stage.key) ? 'À valider' : 'Non jouée'} →</a>`;
   const tasks = [['l2', 'Qui aura les 500 parrainages ?', 'st2'], ['gp', 'Qui passe le 1er tour ?', 'st3'], ['gp', 'Qui sera président ?', 'finale-title']];
