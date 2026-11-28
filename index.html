@@ -338,7 +338,7 @@
     <article class="card">
       <h2>Le joker</h2>
       <p class="help">Invente un ministère et nomme quelqu'un, politique ou pas.</p>
-      <div class="jk"><input type="text" id="t-jl" placeholder="Ministère de…" autocomplete="off" maxlength="60"><div id="t-jn"></div></div>
+      <div class="jk"><input type="text" id="t-jl" list="joker-postes" placeholder="Ministère de…" autocomplete="off" maxlength="60"><datalist id="joker-postes"><option value="Culture"></option></datalist><div id="t-jn"></div></div>
     </article>
     <p class="help" id="pubHelp"></p>
     <button class="big" id="teamShare" disabled>Partager mon gouve</button>
@@ -587,7 +587,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=123"></script>
+<script type="module" src="js/app.js?v=124"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>
