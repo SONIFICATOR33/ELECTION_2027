@@ -929,3 +929,44 @@ body:has(#v-accueil.on) { background:#000; }
 .home-fold > summary { cursor:pointer; padding:10px 0; color:var(--ink); }
 #home-milestones li { border:0; }
 #home-milestones li::before { content:none; }
+
+/* Accueil Élysée */
+@font-face { font-family:"Bodoni Moda"; src:url(../fonts/bodoni-latin.woff2) format("woff2"); font-weight:400 900; font-display:swap; }
+#v-accueil { --display:"Bodoni Moda",Georgia,serif; --gold:#c6a15b; --mint:#43c49a; }
+#v-accueil .wrap { max-width:680px; gap:22px; }
+.home-cover { padding:8px 6px 12px; }
+.home-kicker { margin:0 0 12px; font-size:12px; font-weight:750; letter-spacing:.15em; text-transform:uppercase; color:var(--accent,var(--gold)); }
+.cover-player { display:flex; align-items:center; gap:18px; }
+.cover-player img { width:clamp(96px,28vw,134px); height:auto; aspect-ratio:1; display:block; object-fit:cover; border:2px solid var(--gold); outline:1px solid #725d36; outline-offset:4px; border-radius:50%; }
+.cover-player > a { flex:none; margin:4px; }
+.cover-player h1 { margin:0 0 8px; overflow-wrap:anywhere; font:700 clamp(30px,8vw,44px)/1.12 var(--display); color:#f1e5cd; }
+.profile-pill { display:inline-flex; align-items:center; min-height:44px; padding:4px 14px; border:1px solid var(--gold); border-radius:24px; color:#e7d4ac; text-decoration:none; font-weight:650; }
+.cover-count { display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; margin:18px 0 12px; }
+.cover-count strong { font:700 clamp(46px,13vw,80px)/1.12 var(--display); color:#f1e5cd; }
+.home-cover #home-milestones { gap:8px; }
+.home-cover #home-milestones::before { content:""; grid-column:1/-1; width:52px; height:3px; background:linear-gradient(to right,#355aa0 33%,#eee 33% 66%,#c84053 66%); }
+.home-cover #home-milestones li { font-size:14px; }
+#v-accueil .home-panel { --accent:var(--gold); border:1px solid var(--accent); border-radius:20px; padding:clamp(14px,4vw,24px); background:#090909; }
+#v-accueil .home-gouve { --accent:var(--mint); }
+#v-accueil .game-heading h2,#v-accueil #gouve-title,#v-accueil .game-heading strong { font:700 clamp(29px,7vw,42px)/1.15 var(--display); color:#f1e5cd; }
+#v-accueil .home-gouve .game-heading :is(h2,strong) { color:#d8f0e6; }
+.score-links { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px 8px; color:var(--mut); font-size:14px; }
+.score-links a { margin-left:auto; padding:9px 0; color:var(--accent); font-weight:700; text-decoration:none; }
+#home-gouve-rank:not([hidden])::after { content:" · "; }
+#v-accueil #weekly-title,#v-accueil .home-tasks h2 { border-top:1px solid #39352d; padding-top:17px; margin:12px 0; font:700 clamp(22px,5vw,29px)/1.2 var(--display); color:#f1e5cd; }
+#weekly-form select { background:#15130f; border-color:#564b37; border-radius:12px; min-height:52px; }
+#weekly-form .big,#v-accueil #home-vote { background:var(--accent); border:0; border-radius:12px; width:100%; min-height:50px; color:#15120c; font-weight:750; }
+#weekly-form .big:disabled { opacity:.65; }
+#weekly-close { text-align:center; }
+#home-tasks a { border-bottom:1px solid #302e29; }
+#home-tasks small { border:1px solid #8b764a; border-radius:20px; padding:2px 9px; color:#dfc997; font-size:13px; }
+#v-accueil .home-gouve .game-action { justify-content:center; width:100%; margin-top:10px; }
+.thumbs-heading { margin:12px 0 6px; font-size:16px; }
+.thumbs-leaders { margin:0; padding:0; list-style:none; }
+.thumbs-leaders li { display:grid; grid-template-columns:2.2em 32px minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 0; border-top:1px solid #27332e; }
+.thumbs-leaders .fine { display:block; }
+.thumbs-leaders b { overflow-wrap:anywhere; }
+.thumbs-rank,.thumbs-leaders strong { color:#a3e2c9; }
+#v-accueil .home-discovery { border:0; }
+.cover-count strong { font-family:Georgia,serif; font-variant-numeric:lining-nums; }
+.score-links #weekly-date { flex:1 1 165px; font-size:13px; }
