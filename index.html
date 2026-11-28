@@ -237,24 +237,6 @@
       <button class="ghost" id="prono-recap">Voir mon récap</button>
     </article>
 
-    <article class="card stage" id="st1">
-      <div class="shead"><span class="tag">Étape 1</span><span class="dl" id="dl1"></span></div>
-      <h2>Qui sera toujours là en janvier ?</h2>
-      <p class="ssum" id="sum1"></p>
-      <button class="tog" data-sb="1" aria-controls="sb1"></button>
-      <div class="sbody" id="sb1">
-      <p class="fine">L’échauffement : quels candidats seront encore déclarés au 31 décembre ?</p>
-      <p class="pick-instruction">Touche tes candidats. <strong>Vert = oui · Gris = non</strong></p>
-      <p class="retires" id="retires"></p>
-      <div class="count"><span><b id="n1">0</b> candidats retenus</span><button class="linkbtn" id="pre1">Partir des déclarés actuels</button></div>
-      <div class="tiles" id="tiles1"></div>
-      <details class="prono-rules"><summary>Règles de cette étape</summary>
-        <p class="fine">Référence : Toute l’Europe au 31 décembre. Une candidature à une primaire ne compte pas.</p>
-      </details>
-      <button class="big" id="save1">Enregistrer mon prono</button>
-      </div>
-    </article>
-
     <article class="card stage" id="st2">
       <div class="shead"><span class="tag">Étape 2</span><span class="dl" id="dl2"></span></div>
       <h2>Qui aura les 500 signatures ?</h2>
@@ -262,7 +244,7 @@
       <button class="tog" data-sb="2" aria-controls="sb2"></button>
       <div class="sbody" id="sb2">
       <p class="help">Touche les candidats qui auront leurs 500 signatures.</p>
-      <div class="count"><span><b id="n2">0</b> candidats auront leurs signatures</span><button class="linkbtn" id="pre2">Reprendre mon étape 1</button></div>
+      <div class="count"><span><b id="n2">0</b> candidats auront leurs signatures</span><button class="linkbtn" id="pre2">Reprendre mon prono de janvier</button></div>
       <div class="tiles" id="tiles2"></div>
       <details class="prono-rules"><summary>Règles et calendrier</summary>
       <p class="fine">Fait foi : la liste officielle du Conseil constitutionnel, au plus tard le 26 mars. Un candidat qui a ses signatures mais se retire compte comme absent.</p>
@@ -295,6 +277,28 @@
         <button class="big" id="saveGP">Enregistrer mon prono</button>
       </div>
     </article>
+    <details class="card home-dates" id="january-archive">
+      <summary id="january-summary">Prono de janvier</summary>
+      <p class="fine" id="january-result"></p>
+    <article class="stage" id="st1">
+      <div class="shead"><span class="tag">Prono de janvier</span><span class="dl" id="dl1"></span></div>
+      <h2>Qui sera toujours là en janvier ?</h2>
+      <p class="ssum" id="sum1"></p>
+      <button class="tog" data-sb="1" aria-controls="sb1"></button>
+      <div class="sbody" id="sb1">
+      <p class="fine">L’échauffement : quels candidats seront encore déclarés au 31 décembre ?</p>
+      <p class="pick-instruction">Touche tes candidats. <strong>Vert = oui · Gris = non</strong></p>
+      <p class="retires" id="retires"></p>
+      <div class="count"><span><b id="n1">0</b> candidats retenus</span><button class="linkbtn" id="pre1">Partir des déclarés actuels</button></div>
+      <div class="tiles" id="tiles1"></div>
+      <details class="prono-rules"><summary>Règles de cette étape</summary>
+        <p class="fine">Référence : Toute l’Europe au 31 décembre. Une candidature à une primaire ne compte pas.</p>
+      </details>
+      <button class="big" id="save1">Enregistrer mon prono</button>
+      </div>
+    </article>
+
+    </details>
   </div>
 </section>
 
@@ -574,7 +578,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=119"></script>
+<script type="module" src="js/app.js?v=120"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>

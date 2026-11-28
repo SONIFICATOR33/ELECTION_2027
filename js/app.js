@@ -148,24 +148,27 @@ function renderPollsOverview() {
 
 /* ===================== MES PARIS ===================== */
 function renderHomeCalendar() {
-  const { stages, current, next } = homeCalendar(now(), { l1: done('l1'), l2: done('l2'), gp: done('gp') });
+  const { stages: allStages } = homeCalendar(now(), { l1: done('l1'), l2: done('l2'), gp: done('gp') });
+  const stages = allStages.filter(stage => stage.key !== 'l1');
+  const next = stages.find(stage => !stage.complete && isOpen(stage.key));
+  const current = next?.number;
   const shortDate = date => dateFr(date, { day: '2-digit', month: '2-digit' });
   const round = daysTo(D.TOUR1) >= 0 ? D.TOUR1 : D.TOUR2;
   const roundName = round === D.TOUR1 ? '1er tour' : '2d tour';
   const remainingDays = daysTo(round);
   $('#home-countdown').textContent = remainingDays > 0 ? 'J−' + remainingDays : remainingDays === 0 ? 'Jour J' : 'Scrutin terminé';
   $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName + ' · ' + dateFr(round, { day: 'numeric', month: 'long' });
-  const milestones = [[D.LOCK1, 'Étape 1'], [D.LOCK2, D.LOCK2_PROVISOIRE ? 'Étape 2 (prov.)' : 'Étape 2'], [round, roundName]];
+  const milestones = [[D.LOCK1, 'Prono de janvier'], [D.LOCK2, D.LOCK2_PROVISOIRE ? 'Étape 2 (prov.)' : 'Étape 2'], [round, roundName]];
   $('#home-milestones').innerHTML = milestones.map(([date, label]) => `<li><b>${dateFr(date, { day: 'numeric', month: 'short' })}</b>${label}</li>`).join('');
   requestAnimationFrame(() => guilloche($('#home-engraving'), { cx: .95, cy: .33, alpha: .18 }));
   const completed = stages.filter(stage => stage.complete).length;
-  $('#home-stage-count').textContent = completed + '/3 ' + (completed > 1 ? 'étapes validées' : 'étape validée');
+  $('#home-stage-count').textContent = completed + '/2 ' + (completed > 1 ? 'étapes validées' : 'étape validée');
   $('#home-team-count').textContent = teamCount() + '/' + TEAM_ROLE_COUNT + ' postes';
   const stageLink = stage => `<a class="stage-status-link" data-complete="${stage.complete}" href="#paris" data-go="paris#${stage.anchor}">Étape ${stage.number} · ${stage.complete ? 'Validée' : isOpen(stage.key) ? 'À valider' : 'Non jouée'} →</a>`;
   const banner = $('#home-deadline');
-  const target = next ? 'paris#' + stages[next.stage - 1].anchor : 'paris';
-  const action = next ? 'Étape ' + next.stage : 'Voir mes pronos';
-  const status = next ? 'Avant le ' + shortDate(next.date) + (next.provisional ? ' (provisoire)' : '')
+  const target = next ? 'paris#' + next.anchor : 'paris';
+  const action = next ? (next.key === 'l2' ? 'Les 500' : 'Les deux tours') : 'Voir mes pronos';
+  const status = next ? 'Avant le ' + shortDate(next.lock) + (next.provisional ? ' (provisoire)' : '')
     : stages.every(stage => stage.complete) ? 'À jour' : 'Pronos clos';
   banner.innerHTML = `<div class="prono-action"><small>${status}</small><a class="game-action" href="#paris" data-go="${target}">${action} <span aria-hidden="true">→</span></a></div>`;
   $('#home-timeline').innerHTML = stages.map(stage => `<li${stage.number === current ? ' aria-current="step"' : ''}>
@@ -180,7 +183,13 @@ function renderHomeCalendar() {
 }
 
 function renderParisSummary() {
-  const rows = [['l1', 'Qui sera toujours là en janvier ?', 'st1'], ['l2', 'Qui aura les 500 signatures ?', 'st2'], ['gp', 'La présidentielle · Top 5 et finale', 'st3']];
+  const played = done('l1');
+  $('#january-archive').hidden = !played && !isOpen('l1');
+  $('#january-summary').textContent = played ? 'Mes pronos joués · Prono de janvier'
+    : 'Prono de janvier · ouvert jusqu’au 11 décembre';
+  $('#january-result').textContent = (isOpen('l1') && played ? 'Modifiable jusqu’au 11 décembre. ' : '')
+    + (D.RESULTS.etape1 ? 'Résultat publié · points comptés au classement.' : 'Résultat en janvier, sur les candidatures au 31 décembre.');
+  const rows = [['l2', 'Qui aura les 500 signatures ?', 'st2'], ['gp', 'La présidentielle · Top 5 et finale', 'st3']];
   $('#parisSummary').innerHTML = rows.map(([k, t, a], i) => {
     const ok = done(k);
     return `<div class="ms${ok ? ' done' : ''}${k === 'l1' && !ok && isOpen(k) ? ' needs-prono' : ''}"><i>${ok ? OKSVG.replace('12', '16').replace('12', '16') : i + 1}</i><span>${t}<small>${ok ? 'Fait' : isOpen(k) ? 'À faire' : 'Non joué'}</small></span><a href="#paris" data-go="paris#${a}">${isOpen(k) ? (ok ? 'Modifier' : 'Jouer') : 'Voir'}</a></div>`;
@@ -208,7 +217,7 @@ function renderStage(key) {
   $('#n' + n).textContent = draft[key].length;
   const b = $('#save' + n); b.hidden = !open;
   b.textContent = done(key) ? (dirty[key] ? 'Enregistrer mes changements' : 'Prono enregistré') : 'Enregistrer mon prono';
-  $('#pre' + n).hidden = !open;
+  $('#pre' + n).hidden = !open || (key === 'l2' && !draft.l1.length);
 }
 function renderStages() {
   $('#retires').innerHTML = D.RETIRES.length ? 'Déjà retirés : ' + D.RETIRES.map(r => `<s>${esc(r.nom)}</s> (${esc(r.quand)})`).join(', ') : '';
@@ -238,7 +247,7 @@ $('#pre2').onclick = () => { if (!draft.l1.length) { toast('Fais d’abord ton �
 /* ---- Repli des étapes ---- */
 const SB = { 1: false, 2: false, 3: false }, SBK = { 1: 'l1', 2: 'l2', 3: 'gp' };
 function initSB() {
-  const first = [1, 2, 3].find(i => isOpen(SBK[i]) && !done(SBK[i]));
+  const first = [2, 3].find(i => isOpen(SBK[i]) && !done(SBK[i]));
   [1, 2, 3].forEach(i => SB[i] = i === (first || 3));
 }
 function renderSB() {
@@ -816,6 +825,7 @@ document.addEventListener('click', event => {
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
   if (anchor && /^st[123]$/.test(anchor)) {
+    if (anchor === 'st1') $('#january-archive').open = true;
     SB[+anchor[2]] = true;
     renderSB();
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }));
