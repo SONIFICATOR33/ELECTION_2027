@@ -1,4 +1,4 @@
-import { weeklyTotal } from './weekly.js';
+import { weeklyTotal } from './weekly.js?v=141';
 import { portraitSource } from './player-portrait.js?v=112';
 import { showTeamComments } from './team-comments.js?v=56';
 import { monthlyPhotos } from './history.js';

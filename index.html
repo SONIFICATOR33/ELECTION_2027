@@ -78,6 +78,7 @@
       <div class="game-heading"><h2 id="home-pronos-title">Mes pronos</h2><strong data-player-points><span class="score-number">…</span> <span class="score-unit">pts</span></strong></div>
       <div class="score-links"><small id="weekly-date"></small><a href="#classement" data-go="classement#tab-pronos">Classement ›</a></div>
       <h3 id="weekly-title">Mon prono de la semaine</h3>
+      <p id="weekly-target" class="fine"></p>
       <p id="weekly-gain" hidden></p>
       <form id="weekly-form">
         <label><span aria-hidden="true">↗</span> Qui monte le plus ?<select name="up" required></select></label>
@@ -86,7 +87,7 @@
       </form>
       <p id="weekly-close" class="fine"></p>
       <p id="weekly-status" class="fine" role="status"></p>
-      <details><summary>Comment gagner des points ?</summary><p>Choisis deux candidats différents du top 10. Vendredi à 9 h, tes choix sont verrouillés pour la semaine suivante. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a></details>
+      <details><summary>Comment gagner des points ?</summary><p>Choisis deux candidats différents parmi les dix proposés : qui montera le plus et qui descendra le plus. Tu peux modifier ton prono jusqu’au dimanche à 23 h 59. On compare les moyennes PrésiTracker figées le dimanche soir à celles du vendredi suivant à 20 h. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a></details>
     <section class="home-tasks">
       <h2>Pronos de campagne</h2>
       <div class="page-links" id="home-tasks"></div>
@@ -610,7 +611,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=139"></script>
+<script type="module" src="js/app.js?v=141"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>
