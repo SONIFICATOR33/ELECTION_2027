@@ -167,9 +167,10 @@ function renderWeekly() {
   const results = state.latest?.points ?? null;
   $('#weekly-gain').hidden = results === null;
   $('#weekly-gain').textContent = results === null ? '' : 'Dernière manche · +' + results + (results > 1 ? ' points' : ' point');
-  $('#weekly-date').textContent = state.nextResultAt === null ? '' : state.waiting
+  /* La date des prochains résultats figure déjà sous « Mon prono de la semaine ». */
+  $('#weekly-date').textContent = state.nextResultAt !== null && state.waiting
     ? 'Résultats du ' + weeklyDateLabel(state.nextResultAt) + ' en cours de publication.'
-    : 'Prochains résultats le ' + weeklyDateLabel(state.nextResultAt) + ' à 20 h';
+    : '';
   $('#weekly-in-flight').hidden = !state.inFlight.length;
   $('#weekly-in-flight-title').textContent = state.inFlight.length > 1 ? 'Tes pronos en cours' : 'Ton prono en cours';
   $('#weekly-in-flight-picks').innerHTML = state.inFlight.map(previous => {

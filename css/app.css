@@ -1039,3 +1039,10 @@ body:has(#v-accueil.on) { background:#000; }
 
 /* Échelle compacte : les champs restent à 16 px, sinon l'iPhone zoome au toucher. */
 input, select, textarea { font-size: var(--fs-input) !important; }
+
+/* Boutons d'action : une seule forme, compacte et centrée, sur toutes les pages. */
+.big, .ghost:not(.candidate-actions .ghost), #v-accueil #home-vote, #v-accueil .home-gouve .game-action {
+  display: flex; align-items: center; justify-content: center;
+  width: fit-content; max-width: 100%; min-width: 112px; min-height: 44px; margin-inline: auto;
+  padding: 8px 22px; border-radius: 10px;
+}
