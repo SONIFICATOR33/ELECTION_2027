@@ -1,7 +1,7 @@
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=102';
-import { playersView } from './players-view.js?v=115';
+import { playersView } from './players-view.js?v=117';
 import { accountView } from './account-view.js?v=112';
 import { portraitView } from './portrait-view.js?v=116';
 import { GROUP_ADMIN } from './groups.js?v=109';
@@ -152,8 +152,11 @@ function renderHomeCalendar() {
   const shortDate = date => dateFr(date, { day: '2-digit', month: '2-digit' });
   const stageLink = stage => `<a class="stage-status-link" data-complete="${stage.complete}" href="#paris" data-go="paris#${stage.anchor}">Étape ${stage.number} · ${stage.complete ? 'Validée' : isOpen(stage.key) ? 'À valider' : 'Non jouée'} →</a>`;
   const banner = $('#home-deadline');
-  banner.hidden = false;
-  banner.innerHTML = next ? `<div><strong>À toi de jouer · Étape ${next.stage}</strong><span>${esc(next.label)} · À enregistrer avant le ${shortDate(next.date)}${next.provisional ? ' · date provisoire' : ''}</span></div>${stageLink(stages[next.stage - 1])}` : `<strong>${stages.every(s => s.complete) ? 'Tes pronos sont à jour' : 'Aucun prono ouvert à compléter'}</strong><a href="#paris" data-go="paris">Voir mes pronos →</a>`;
+  const target = next ? 'paris#' + stages[next.stage - 1].anchor : 'paris';
+  const action = next ? 'Jouer l’étape ' + next.stage : 'Voir mes pronos';
+  const status = next ? 'Avant le ' + shortDate(next.date) + (next.provisional ? ' (provisoire)' : '')
+    : stages.every(stage => stage.complete) ? 'À jour' : 'Pronos clos';
+  banner.innerHTML = `<div class="prono-action"><a class="game-action" href="#paris" data-go="${target}">${action} <span aria-hidden="true">→</span></a><span>${status}</span></div>`;
   $('#home-timeline').innerHTML = stages.map(stage => `<li${stage.number === current ? ' aria-current="step"' : ''}>
     <span class="timeline-dot" aria-hidden="true">${stage.number}</span>
     <div>${stage.number === current ? '<strong class="timeline-here">Vous êtes ici</strong>' : ''}
