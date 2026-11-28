@@ -597,7 +597,7 @@
     },
     "attal": {
       "naissance": "1989-03-16",
-      "statut": "Candidature annoncée le 22 mai 2026",
+      "statut": "Candidature annoncée le 22 mai 2026. Il confirme à Verdun le 28 novembre 2026 qu’il maintient sa candidature.",
       "aujourdhui": "Secrétaire général de Renaissance et président du groupe à l’Assemblée, depuis 2024",
       "parcours": [
         [
@@ -636,6 +636,10 @@
         [
           "Assemblée nationale, notices et portraits",
           "https://www2.assemblee-nationale.fr/static/tribun/trombinoscope/trombinoscope_groupe.pdf"
+        ],
+        [
+          "La Dépêche du Midi, 28 nov. 2026",
+          "https://www.ladepeche.fr/2026/11/28/direct-presidentielle-2027-segolene-royal-nexclut-pas-un-ralliement-de-son-mouvement-a-jean-luc-melenchon-13674480.php"
         ]
       ],
       "portrait": {
@@ -651,7 +655,8 @@
         "label": "Propositions",
         "detail": "Premières mesures de campagne",
         "checkedAt": "2026-11-25"
-      }
+      },
+      "maj": "2026-11-28"
     },
     "becht": {
       "naissance": "1976-04-28",
