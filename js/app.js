@@ -2,7 +2,7 @@ import { weeklyFriday, weeklyIndex, weeklyAward } from './weekly.js';
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=125';
-import { playersView } from './players-view.js?v=130';
+import { playersView } from './players-view.js?v=131';
 import { accountView } from './account-view.js?v=119';
 import { portraitView } from './portrait-view.js?v=116';
 import { GROUP_ADMIN } from './groups.js?v=125';
@@ -11,7 +11,7 @@ import { normalizeTeam, hasTeam, countTeamRoles, TEAM_ROLE_COUNT, MIN_VOTING_ROL
    LES PRONOS DES MEMBRÉS — interface
    ===================================================================== */
 import * as D from './data.js?v=125';
-import * as S from './scoring.js';
+import * as S from './scoring.js?v=131';
 import { openStore } from './store.js?v=125';
 import { snd } from './sound.js';
 import { guilloche } from './guilloche.js';
@@ -66,10 +66,13 @@ function loadDraft() {
   try {
     const saved = JSON.parse(localStorage.getItem('pdm-gp-draft-' + ME?.pid));
     if (ME && isOpen('gp') && saved?.base === JSON.stringify(cur) && Array.isArray(saved.value?.top)
-      && saved.value.top.length <= 5 && saved.value.top.every(t => by[t.id] && Number.isFinite(t.pct))) {
+      && saved.value.top.length <= 5 && saved.value.top.every(t => t && (t.id === '' || by[t.id]) && Number.isFinite(t.pct))) {
       draft.gp = saved.value; dirty.gp = true;
     }
   } catch {}
+  const ordered = S.orderedTop(draft.gp.top);
+  // Zero keeps the existing Firestore format while array order carries the prediction.
+  draft.gp.top = Array.from({ length: 5 }, (_, index) => ({ id: ordered[index]?.id || '', pct: 0 }));
 }
 
 async function refresh(force) {
@@ -332,10 +335,6 @@ $$('.tog').forEach(b => b.onclick = () => { const i = +b.dataset.sb; SB[i] = !SB
 
 /* ---- Grand Prono ---- */
 const gp = () => draft.gp;
-$('#selected-top').onclick = event => {
-  const button = event.target.closest('[data-remove-top]');
-  if (button && isOpen('gp')) $('#pick .chip[data-id="' + button.dataset.removeTop + '"]')?.click();
-};
 function photoExplanation() {
   return 'Ton prono présidentiel est photographié chaque lundi : plus tôt = plus de points. Il te reste ' + potentialRemaining(mine(), now()) + ' % du potentiel maximal, photos déjà prises comprises.';
 }
@@ -347,59 +346,38 @@ function renderPhoto() {
   if (!isOpen('gp')) { el.innerHTML = '<p class="okbar">Pronostic clos.</p>'; return; }
   el.textContent = '';
 }
-const rankedTop = () => [...gp().top].sort((a, b) => b.pct - a.pct);
-const finalists = () => rankedTop().filter(t => t.pct > 0).slice(0, 2);
+const finalists = () => gp().top.slice(0, 2).filter(choice => choice.id);
 function renderPick() {
   const locked = !isOpen('gp');
-  $('#pick').innerHTML = C.map(c => {
-    const selected = gp().top.find(t => t.id === c.id);
-    const fullName = esc(c.p + ' ' + c.n);
-    return `<div class="candidate-choice"><button class="chip${selected ? ' on' : ''}" data-id="${c.id}" aria-pressed="${!!selected}" ${locked ? 'disabled' : ''}>${av(c, 32)}${fullName}</button>
-      <button class="ghost candidate-help" data-fiche="${c.id}" aria-label="Fiche de ${fullName}">?</button>
-      ${selected ? `<label class="prono-pct"><input type="number" min="0" max="60" step="any" inputmode="decimal" data-score="${c.id}" value="${selected.pct === 0 ? '' : selected.pct}" aria-label="Pourcentage de ${fullName}" ${locked ? 'disabled' : ''}> %</label>` : ''}</div>`;
+  $('#pick').innerHTML = gp().top.map((choice, index) => {
+    const rank = index === 0 ? '1er' : (index + 1) + 'e';
+    const options = C.map(candidate => {
+      const fullName = esc(candidate.p + ' ' + candidate.n);
+      return `<option value="${candidate.id}" ${choice.id === candidate.id ? 'selected' : ''}>${fullName}</option>`;
+    }).join('');
+    return `<label class="top-position"><span>${rank}</span><select data-rank="${index}" aria-label="${rank} au premier tour" ${locked ? 'disabled' : ''}><option value="">Choisir un candidat</option>${options}</select></label>`;
   }).join('');
 }
-$('#pick').addEventListener('click', e => {
-  const button = e.target.closest('.chip');
-  if (!button || !isOpen('gp')) return;
-  const id = button.dataset.id, i = gp().top.findIndex(t => t.id === id);
-  if (i >= 0) {
-    gp().top.splice(i, 1);
-    snd.unpick(AXIS(id));
-  } else if (gp().top.length < 5) {
-    gp().top.push({ id, pct: 0 });
-    snd.rank(gp().top.length - 1, AXIS(id));
-  } else {
-    snd.error();
-    $('#gp-draft-status').textContent = 'Top 5 complet : touche le candidat à retirer pour changer ton choix.';
-    return;
-  }
+$('#pick').addEventListener('change', event => {
+  const select = event.target.closest('select[data-rank]');
+  if (!select || !isOpen('gp')) return;
+  const index = Number(select.dataset.rank), id = select.value;
+  const duplicate = id ? gp().top.findIndex(choice => choice.id === id) : -1;
+  if (duplicate >= 0 && duplicate !== index) gp().top[duplicate].id = gp().top[index].id;
+  gp().top[index].id = id;
+  if (!finalists().some(choice => choice.id === gp().pres)) gp().pres = null;
   dirty.gp = true;
-  renderPick(); renderTotal(); renderDuel(); renderGPBtn();
-  $(i < 0 ? `[data-score="${id}"]` : `#pick .chip[data-id="${id}"]`)?.focus({ preventScroll: true });
+  renderPick(); renderDuel(); renderGPBtn();
+  $('#pick select[data-rank="' + index + '"]').focus({ preventScroll: true });
 });
-$('#pick').addEventListener('input', e => {
-  const id = e.target.dataset.score;
-  if (!id || !isOpen('gp')) return;
-  gp().top.find(t => t.id === id).pct = e.target.valueAsNumber || 0;
-  dirty.gp = true;
-  renderTotal(); renderDuel(); renderGPBtn();
-});
-function renderTotal() {
-  $('#selected-top').innerHTML = rankedTop().map(t => `<li><button type="button" class="linkbtn" data-remove-top="${t.id}" ${isOpen('gp') ? '' : 'disabled'}>${esc(by[t.id].p + ' ' + by[t.id].n)} · ${fmt(t.pct)} % <span aria-hidden="true">×</span></button></li>`).join('');
-  $('#total').hidden = !gp().top.length;
-  const s = gp().top.reduce((a, t) => a + t.pct, 0), over = s > 100;
-  $('#total').className = 'total' + (over ? ' over' : '');
-  $('#total').innerHTML = `<p>${over ? `Ton top 5 fait ${fmt(s)} %, ça dépasse 100 %` : `Top 5 : ${fmt(s)} %, il reste ${fmt(100 - s)} % pour les autres`}</p><div class="tr"><i style="width:${Math.min(100, s)}%;--c:${over ? 'var(--rouge)' : 'var(--bleuT)'}"></i></div>`;
-}
 function renderDuel() {
   const el = $('#duel'), g = gp();
   const pair = finalists();
-  if (pair.length < 2) { el.innerHTML = '<p class="help">Saisis deux scores au premier tour pour voir ta finale.</p>'; renderCoh(); return; }
+  if (pair.length < 2) { el.innerHTML = '<p class="help">Choisis tes deux premiers candidats pour voir ta finale.</p>'; renderCoh(); return; }
   const [a, b] = pair.map(t => t.id), inF = g.pres === a || g.pres === b;
-  const fin = t => `<button class="fin${g.pres === t.id ? ' win' : ''}" data-id="${t.id}" aria-pressed="${g.pres === t.id}" ${isOpen('gp') ? '' : 'disabled'}>${av(by[t.id], 56)}<b>${esc(by[t.id].p + ' ' + by[t.id].n)}</b><span>${fmt(t.pct)} % au 1er tour</span></button>`;
+  const fin = (t, rank) => `<button class="fin${g.pres === t.id ? ' win' : ''}" data-id="${t.id}" aria-pressed="${g.pres === t.id}" ${isOpen('gp') ? '' : 'disabled'}>${av(by[t.id], 56)}<b>${esc(by[t.id].p + ' ' + by[t.id].n)}</b><span>${rank} de ton classement</span></button>`;
   const w = inF ? g.pres : null, l = w === a ? b : a;
-  el.innerHTML = `<div class="duel">${fin(pair[0])}<span class="vs">contre</span>${fin(pair[1])}</div>` +
+  el.innerHTML = `<div class="duel">${fin(pair[0], '1er')}<span class="vs">contre</span>${fin(pair[1], '2e')}</div>` +
     (w ? `<div class="final-scores"><label class="prono-pct">${esc(by[w].n)} <input type="number" id="win" min="50" max="80" step="any" inputmode="decimal" value="${g.win}" ${isOpen('gp') ? '' : 'disabled'}> %</label>
       <span>${esc(by[l].n)} <output id="losing-score">${fmt(100 - g.win)}</output> %</span></div>`
       : '<p class="help">Touche ton vainqueur pour saisir son score.</p>');
@@ -443,18 +421,17 @@ function renderGPBtn() {
   b.textContent = done('gp') ? (dirty.gp ? 'Enregistrer mon prono' : 'Prono enregistré') : 'Enregistrer mon prono';
 }
 $('#saveGP').onclick = () => withMe(async () => {
-  const g = gp(), er = [], s = g.top.reduce((a, t) => a + t.pct, 0);
+  const g = gp(), er = [];
   if (!g.pres) er.push('Choisis qui va gagner.');
-  if (g.top.length < 5) er.push('Complète ton top 5 du 1er tour.');
-  if (s === 0 || g.top.some(t => t.pct < 0 || t.pct > 60)) er.push('Renseigne les scores du top 5, entre 0 et 60 %.');
-  if (s > 100) er.push('Ton top 5 dépasse 100 %.');
-  if (g.pres && !finalists().some(t => t.id === g.pres)) er.push('Choisis le vainqueur parmi les deux meilleurs scores.');
+  if (g.top.length !== 5 || g.top.some(choice => !by[choice.id])) er.push('Choisis un candidat pour chacune des cinq places.');
+  if (new Set(g.top.map(choice => choice.id)).size !== 5) er.push('Choisis cinq candidats différents.');
+  if (g.pres && !finalists().some(choice => choice.id === g.pres)) er.push('Choisis le vainqueur parmi les deux premiers de ton classement.');
   if (!Number.isFinite(g.win) || g.win < 50 || g.win > 80) er.push('Saisis un score de finale entre 50 et 80 %.');
   const E = $('#errs');
   if (er.length) { SB[3] = true; renderSB(); snd.error(); E.innerHTML = er.map(esc).join('<br>'); E.classList.add('on'); E.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   E.classList.remove('on');
   const savedDraft = JSON.stringify(g);
-  await store.save({}, { pres: g.pres, top: rankedTop().map(t => ({ id: t.id, pct: t.pct })), win: g.win });
+  await store.save({}, { pres: g.pres, top: g.top.map(t => ({ id: t.id, pct: 0 })), win: g.win });
   snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft; await refresh(true); renderAll(); toast('Prono enregistré');
 });
 const recapDialog = $('#recap-dialog');
@@ -492,7 +469,7 @@ async function drawPronoRecap() {
   const sections = [
     ['Encore candidats le 31 décembre', (saved.l1 || []).map(candidate)],
     ['500 signatures', (saved.l2 || []).map(candidate)],
-    ['Premier tour · Mon top 5', (g?.top || []).map((t, i) => `${i + 1}. ${candidate(t.id)} · ${fmt(t.pct)} %`)],
+    ['Premier tour · Mon top 5', S.orderedTop(g?.top).map((t, i) => `${i + 1}. ${candidate(t.id)}`)],
     ['Second tour · Mon vainqueur', g?.pres ? [`${candidate(g.pres)} · ${fmt(g.win)} %`] : []]
   ];
   const canvas = document.createElement('canvas');
@@ -966,7 +943,7 @@ const account = accountView({
 
 function renderAll() {
   renderSession(); renderSnd();
-  renderHomeCalendar(); renderParisSummary(); renderStages(); renderSB(); renderPhoto(); renderPick(); renderTotal(); renderDuel(); renderGPBtn();
+  renderHomeCalendar(); renderParisSummary(); renderStages(); renderSB(); renderPhoto(); renderPick(); renderDuel(); renderGPBtn();
   renderTeam();
   if (currentView === 'profil') account.renderParticipation();
 }

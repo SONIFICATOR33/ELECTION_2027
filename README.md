@@ -22,7 +22,8 @@ Pour les pronos antérieurs à cette version, seul l’historique conservé peut
 être affiché.
 
 Le **Podium des joueurs**, dans **Sondages** sous **Ça bouge**, affiche les trois candidats en tête de
-la moyenne des top 5 enregistrés. Le sélecteur permet de consulter **Aujourd’hui**
+la combinaison des top 5 enregistrés. Chaque place contribue de 5 points pour le premier
+à 1 point pour le cinquième. Le sélecteur permet de consulter **Aujourd’hui**
 ou une **photo hebdomadaire** : chaque lundi à minuit, heure de Paris, la semaine
 précédente est clôturée. Première photo : **30 novembre 2026** ; dernière photo :
 19 avril 2027. Chaque joueur compte une fois, avec son dernier prono connu à cette
@@ -49,8 +50,8 @@ dans Mon profil ou le menu du navigateur.
 2. **Qui aura les 500 signatures ?** Fait foi la liste officielle du Conseil
    constitutionnel, attendue au plus tard le 26 mars. Clôture provisoire le
    5 février 2027 à 23 h 59.
-3. **La présidentielle.** Classe les cinq premiers du premier tour, puis choisis le
-   vainqueur de ta finale. Un prono enregistré continue de compter après le
+3. **La présidentielle.** Classe les cinq premiers du premier tour avec cinq menus
+   déroulants, puis choisis le vainqueur de ta finale et son pourcentage au second tour. Un prono enregistré continue de compter après le
    lundi suivant. Les semaines avant ton premier prono valent zéro et le
    coefficient descend de ×2 à ×1.
 4. **Mon gouvernement.** Compose ton équipe et vote de 0 à 3 👍 pour les autres gouvernements. Le classement additionne tous les pouces reçus, séparément des points de pronostics.
@@ -146,6 +147,9 @@ puis « La présidentielle » (top 5 et finale dans un seul prono). Le bouton En
 reste visible dans la troisième étape. Un brouillon local par compte conserve la saisie
 incomplète sur cet appareil ; il ne compte pas dans les photos du lundi tant que le prono
 complet n’est pas enregistré. Un brouillon dont la base serveur a changé est ignoré.
+Le premier tour utilise uniquement les rangs, y compris pour les anciens pronos.
+Le champ technique `pct` reste à zéro dans les nouveaux enregistrements pour respecter
+le format Firestore existant. Il ne contribue plus aux points du premier tour.
 
 L’accueil propose la première étape ouverte non jouée. Dans les règles (« Calcul des points de pronos »), le potentiel affiché correspond
 aux poids des photos déjà enregistrées et encore possibles, rapportés au maximum du jeu ;

@@ -12,16 +12,16 @@ const saved = value => ({ weeks: { 0: value } });
 test('one latest recorded top 5 per player, equal weight, no weekly accumulation', () => {
   const result = firstRoundForecast({ one: { weeks: { 0: second, 2: first } }, two: saved(second), empty: {} }, candidates);
   assert.equal(result.participants, 2);
-  const scores = Object.fromEntries(result.rows.map(row => [row.id, row.pct]));
-  assert.deepEqual(scores, { a: 25, b: 25, c: 12.5, d: 12.5, f: 5, e: 2.5 });
-  assert.equal(result.rows.reduce((sum, row) => sum + row.pct, 0), 82.5);
+  const scores = Object.fromEntries(result.rows.map(row => [row.id, row.total]));
+  assert.deepEqual(scores, { a: 9, b: 9, c: 5, d: 5, e: 1, f: 1 });
+  assert.equal(result.rows.reduce((sum, row) => sum + row.total, 0), 30);
   assert.deepEqual(result.rows.slice(0, 3).map(row => [row.id, row.rank]), [['a', 1], ['b', 1], ['c', 3]]);
 });
 
 test('candidate absent from a top 5 contributes zero, not an inflated conditional mean', () => {
   const result = firstRoundForecast({ one: saved(first), two: saved(second) }, candidates);
-  assert.equal(result.rows.find(row => row.id === 'e').pct, 2.5);
-  assert.equal(result.rows.find(row => row.id === 'f').pct, 5);
+  assert.equal(result.rows.find(row => row.id === 'e').total, 1);
+  assert.equal(result.rows.find(row => row.id === 'f').total, 1);
 });
 
 test('malformed, partial, unknown, duplicate and impossible predictions do not count', () => {
@@ -29,7 +29,6 @@ test('malformed, partial, unknown, duplicate and impossible predictions do not c
     { pres: 'a' }, { pres: 'a', top: first.top.slice(0, 4) },
     ballot({ a: 61, b: 10, c: 5, d: 5, e: 5 }),
     ballot({ a: 50, b: 30, c: 20, d: 10, e: 5 }),
-    ballot({ a: 0, b: 0, c: 0, d: 0, e: 0 }),
     ballot({ a: -1, b: 20, c: 15, d: 10, e: 5 }),
     ballot({ a: 30, b: 20, c: 15, d: 10, unknown: 5 }),
     { ...first, top: [first.top[0], ...first.top.slice(0, 4)] },
@@ -43,7 +42,7 @@ test('malformed, partial, unknown, duplicate and impossible predictions do not c
 test('initially empty state and updates use only actual saved values', () => {
   assert.deepEqual(firstRoundForecast({}, candidates), { participants: 0, rows: [] });
   const pronos = { one: saved(first) };
-  assert.equal(firstRoundForecast(pronos, candidates).rows[0].pct, 30);
+  assert.equal(firstRoundForecast(pronos, candidates).rows[0].total, 5);
   pronos.one.weeks[1] = second;
   assert.equal(firstRoundForecast(pronos, candidates).rows[0].id, 'b');
   assert.equal(firstRoundForecast(pronos, candidates).participants, 1);
@@ -66,7 +65,7 @@ test('new edits and new players do not alter the previous week, unchanged pronos
   const next = firstRoundForecast(pronos, candidates, 1);
   assert.equal(next.participants, 3);
   assert.equal(next.rows[0].id, 'b');
-  assert.equal(next.rows[0].pct, 30);
+  assert.equal(next.rows[0].total, 15);
   assert.deepEqual(firstRoundForecast(pronos, candidates, 2), next);
   assert.deepEqual(firstRoundForecast({ late: pronos.late }, candidates, 0), { participants: 0, rows: [] });
 });
@@ -79,4 +78,13 @@ test('weekly photos respect the spring clock change and stop at the last game we
   const finished = closedForecastWeeks(paris(2028, 1, 1));
   assert.equal(finished.length, NWEEKS);
   assert.equal(finished[0].date.toISOString(), '2027-04-18T22:00:00.000Z');
+});
+
+test('rank-only predictions and older percentages contribute the same ordered ballot', () => {
+  const ranked = { ...first, top: first.top.map(({ id }) => ({ id, pct: 0 })) };
+  const before = firstRoundForecast({ one: saved(first) }, candidates);
+  assert.deepEqual(firstRoundForecast({ one: saved(ranked) }, candidates), before);
+  const mixed = firstRoundForecast({ one: saved(ranked), two: saved(second) }, candidates);
+  assert.equal(mixed.participants, 2);
+  assert.equal(mixed.rows[0].total, 9);
 });

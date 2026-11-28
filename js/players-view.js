@@ -3,13 +3,13 @@ import { portraitSource } from './player-portrait.js?v=112';
 import { showTeamComments } from './team-comments.js?v=56';
 import { monthlyPhotos } from './history.js';
 import { by, RESULTS, U1, U2 } from './data.js?v=50';
-import { classement, current } from './scoring.js?v=122';
+import { classement, current, orderedTop } from './scoring.js?v=131';
 import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js?v=125';
 import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js?v=125';
 import { teamVoteScores } from './team-votes.js?v=125';
 import { teamPosition } from './team-gauge.js?v=125';
 import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js?v=125';
-import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js?v=92';
+import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js?v=131';
 import { portraitThumb } from './fiches.js?v=51';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -197,12 +197,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
       : 'Première photo le ' + dateLabel(forecastPhotoDate(0)) + '.';
     const { participants, rows: forecast } = firstRoundForecast(display.pronos, by, archived?.week);
     summary.textContent = participants
-      ? `${archived ? 'Photo hebdo' : '1er tour'} · Moyenne de ${participants} prono${participants > 1 ? 's' : ''}`
+      ? `${archived ? 'Photo hebdo' : '1er tour'} · ${participants} prono${participants > 1 ? 's' : ''}`
       : archived ? 'Aucun top 5 enregistré à cette date.' : 'Le podium apparaîtra dès le premier top 5 enregistré.';
-    podium.innerHTML = forecast.slice(0, 3).map(({ id, pct, rank }) => {
+    podium.innerHTML = forecast.slice(0, 3).map(({ id, rank }) => {
       const candidate = by[id], label = candidate.p + ' ' + candidate.n;
-      return `<button type="button" class="home-poll-row" data-fiche="${escape(id)}" aria-label="${escape(label)}, ${fmt(pct)} %, ouvrir la fiche">
-        <span class="home-rank">${rank}</span><span class="av" style="--s:32px;--c:${candidate.col}" aria-hidden="true">${portraitThumb(candidate)}</span><span class="home-candidate">${escape(label)}</span><strong>${fmt(pct)} %</strong>
+      return `<button type="button" class="home-poll-row" data-fiche="${escape(id)}" aria-label="${escape(label)}, rang ${rank}, ouvrir la fiche">
+        <span class="home-rank">${rank}</span><span class="av" style="--s:32px;--c:${candidate.col}" aria-hidden="true">${portraitThumb(candidate)}</span><span class="home-candidate">${escape(label)}</span>
       </button>`;
     }).join('');
   }
@@ -442,7 +442,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
       const value = pronos[id]?.[key];
       const g = key === 'weeks' && value ? current({ weeks: value }) : null;
       let text = 'Aucun prono enregistré pour cette étape.';
-      if (g) text = g.top.map(t => escape(name(t.id)) + ' ' + fmt(t.pct) + ' %').join(' · ') +
+      if (g) text = orderedTop(g.top).map((t, index) => (index + 1) + '. ' + escape(name(t.id))).join(' · ') +
         '<br>Finale : ' + escape(name(g.pres)) + ' gagne avec ' + fmt(g.win) + ' %.';
       else if (Array.isArray(value) && value.length) text = value.map(candidate => escape(name(candidate))).join(', ');
       else if (players[id]?.submitted?.includes(key) || display.unavailable?.includes(key)) {
@@ -456,7 +456,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     const history = photos.map(photo => `<details class="group-stage"><summary>${escape(photo.label)}</summary><ul>
       ${photo.l1 ? `<li>Encore candidats le 31 décembre : ${names(photo.l1)}</li>` : ''}
       ${photo.l2 ? `<li>500 signatures : ${names(photo.l2)}</li>` : ''}
-      ${photo.weeks ? `<li>Top 5 : ${photo.weeks.top.map(t => escape(name(t.id)) + ' ' + fmt(t.pct) + ' %').join(' · ')}</li>
+      ${photo.weeks ? `<li>Top 5 : ${orderedTop(photo.weeks.top).map((t, index) => (index + 1) + '. ' + escape(name(t.id))).join(' · ')}</li>
       <li>Vainqueur : ${escape(name(photo.weeks.pres))} · ${fmt(photo.weeks.win)} %</li>` : ''}
       </ul></details>`).join('');
     return live + '<h3>Photos mensuelles</h3>' + (history || '<p>La première photo s’affichera après la fin du mois.</p>');

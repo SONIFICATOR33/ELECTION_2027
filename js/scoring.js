@@ -17,6 +17,9 @@ export function photo(pr, w) {
 /* État courant du Grand Prono (dernière photo) */
 export const current = pr => photo(pr, 999);
 
+// Saved predictions before the ordered selectors include vote percentages.
+export const orderedTop = top => [...(Array.isArray(top) ? top : [])].sort((a, b) => (b.pct || 0) - (a.pct || 0));
+
 const r1 = x => Math.round(x * 10) / 10;
 
 /* ---- Étapes 1 et 2 : « qui sera là » / « 500 signatures » ----
@@ -46,18 +49,16 @@ export function scoreListe(pronos, key, univers, truth, bonusNombre) {
 }
 
 /* ---- Grand Prono, une photo ----
-   1er tour : +3 bon rang, +1 dans le top 5 mais mal classé ; +2 par % à 1 point près ; +5 par finaliste.
+   1er tour : +3 bon rang, +1 dans le top 5 mais mal classé ; +5 par finaliste.
    Finale : président 10 × (1 + 2 × part des joueurs qui ne l'avaient pas) => 10 à 30 ; +3 si score à 2 points près. */
 export function scoreTour1(ph, tour1) {
   if (!ph || !tour1) return 0;
   const top5 = tour1.slice(0, 5).map(x => x.id), fin = tour1.slice(0, 2).map(x => x.id);
-  const pct = Object.fromEntries(tour1.map(x => [x.id, x.pct]));
   let s = 0;
-  (ph.top || []).slice(0, 5).forEach((t, i) => {
+  orderedTop(ph.top).slice(0, 5).forEach((t, i) => {
     if (top5[i] === t.id) s += 3; else if (top5.includes(t.id)) s += 1;
-    if (pct[t.id] != null && Math.abs(pct[t.id] - t.pct) <= 1) s += 2;
   });
-  (ph.top || []).slice(0, 2).forEach(t => { if (fin.includes(t.id)) s += 5; });
+  orderedTop(ph.top).slice(0, 2).forEach(t => { if (fin.includes(t.id)) s += 5; });
   return s;
 }
 export function scoreFinale(ph, tour2, wrongShare) {
