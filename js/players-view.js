@@ -107,11 +107,11 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
       : total ? (total === 1 ? 'gouve noté' : 'gouves notés') : 'Aucun gouve à noter pour le moment.';
     document.querySelector('#home-invitation').hidden = ready && !available && !failed;
     document.querySelector('#home-vote-help').hidden = !available || failed;
-    homeVote.textContent = failed ? 'Réessayer' : 'Découvrir un gouve →';
+    homeVote.textContent = failed ? 'Réessayer' : available ? 'Noter les gouves (' + remaining + ')' : 'Noter les gouves';
     homeVoteStatus.textContent = failed ? voteError || 'Gouvernements indisponibles pour le moment.'
       : !ready ? 'Chargement des gouvernements…'
       : available ? (remaining === 1 ? '1 gouve attend ta note' : remaining + ' gouves attendent ta note') : total ? 'Tu as noté tous les gouves.' : 'Aucun gouve à découvrir.';
-    homeVoteStatus.hidden = !homeVoteStatus.textContent;
+    homeVoteStatus.hidden = available && !failed || !homeVoteStatus.textContent;
   }
 
   function nextGovernment() {
@@ -141,7 +141,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     document.querySelector('[data-player-thumbs]').textContent = votesReady ? fmt(scores[pid]?.points || 0) + ' 👍' : '—';
     const topPoints = display ? rows.filter(row => row.total > 0).map(row => ({ ...row, value: row.total })) : [];
     const topVotes = votesReady ? rows.map(row => ({ ...row, value: scores[row.pid]?.points || 0 }))
-      .filter(row => row.value > 0).sort((a, b) => b.value - a.value || alphabetical(a, b)) : [];
+      .sort((a, b) => b.value - a.value || alphabetical(a, b)) : [];
     const ownThumbs = scores[pid]?.points || 0;
     const ownRank = document.querySelector('#home-gouve-rank');
     ownRank.hidden = !votesReady || !display || !ownThumbs;
@@ -150,9 +150,13 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
       const tied = topVotes.filter(row => row.value === ownThumbs).length > 1;
       ownRank.textContent = (rank === 1 ? '1er' : rank + 'e') + (tied ? ' ex æquo' : '') + ' des gouves';
     }
-    document.querySelector('[data-home-gouve-leaders]').innerHTML = topVotes.length
-      ? leaderRows('Top 3', topVotes, true, '👍')
-      : '<div><dt>Top 3</dt><dd class="leader-name">' + (votesReady && display ? 'Dès le premier pouce' : voteError ? 'Indisponible' : 'Chargement…') + '</dd></div>';
+    const topFive = topVotes[0]?.value > 0 ? topVotes.slice(0, 5) : [];
+    document.querySelector('[data-home-gouve-leaders]').innerHTML = topFive.length
+      ? topFive.map(row => {
+          const rank = topFive.findIndex(other => other.value === row.value) + 1;
+          return `<li><span class="thumbs-rank">${rank === 1 ? '1er' : rank + 'e'}</span>${avatar(row.pid)}<b>${escape(row.pseudo)}</b><strong>${fmt(row.value)} 👍</strong></li>`;
+        }).join('')
+      : '<li class="fine">' + (voteError ? 'Classement indisponible' : votesReady && display ? 'Le classement s’ouvre au premier pouce reçu.' : 'Chargement…') + '</li>';
     leaders.innerHTML = topPoints.length || !display ? leaderRows('Pronos', topPoints, Boolean(display), 'pts')
         : '<div><dt>Pronos</dt><dd class="leader-name">Dès les premiers points</dd></div>';
     const leaderStatus = document.querySelector('[data-leaders-status]');

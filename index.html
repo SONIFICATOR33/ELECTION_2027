@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="icons/drapeau-180.png">
 <link rel="icon" href="icons/drapeau-192.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=127">
+<link rel="stylesheet" href="css/app.css?v=128">
 </head>
 <body>
 <main>
@@ -59,30 +59,33 @@
 
 <section class="view" id="v-accueil" aria-labelledby="welcome-title">
   <div class="wrap stack">
-    <header class="home-hello">
-      <div><div class="elysee-signature"><i aria-hidden="true"></i>Élysée</div><h1 id="welcome-title">Bienvenue</h1></div>
-      <a class="home-profile" href="#profil" data-go="profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="104" height="104"><b>Mon profil</b></a>
+    <header class="campaign-hero home-cover">
+      <canvas id="home-engraving" aria-hidden="true"></canvas>
+      <p class="home-kicker">Présidentielle 2027</p>
+      <div class="cover-player">
+        <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="116" height="116"></a>
+        <div><h1 id="welcome-title">Bienvenue</h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
+      </div>
+      <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
+      <ol id="home-milestones" aria-label="Dates du jeu"></ol>
     </header>
-    <nav class="home-shortcuts" aria-label="Les deux jeux">
-      <a href="#pronos-accueil">Mes pronos <small>Points</small></a>
-      <a href="#gouve-accueil">Mon gouve <small>👍 reçus</small></a>
-    </nav>
-    <article id="pronos-accueil" class="home-panel weekly-card" aria-labelledby="weekly-title">
-      <h2 id="weekly-title">Mon prono de la semaine</h2>
-      <p class="fine">Choisis deux candidats parmi les dix premiers des sondages.</p>
+    <article id="pronos-accueil" class="home-panel weekly-card" aria-labelledby="home-pronos-title">
+      <p class="home-kicker">Points</p>
+      <div class="game-heading"><h2 id="home-pronos-title">Mes pronos</h2><strong data-player-points>…</strong></div>
+      <div class="score-links"><small id="weekly-date"></small><a href="#classement" data-go="classement#tab-pronos">Classement ›</a></div>
+      <h3 id="weekly-title">Mon prono de la semaine</h3>
       <p id="weekly-gain" hidden></p>
       <form id="weekly-form">
-        <label><span aria-hidden="true">↗</span> La plus forte hausse<select name="up" required></select></label>
-        <label><span aria-hidden="true">↘</span> La plus forte baisse<select name="down" required></select></label>
-        <button class="big" type="submit" disabled>Enregistrer mon prono</button>
+        <label><span aria-hidden="true">↗</span> Qui monte le plus ?<select name="up" required></select></label>
+        <label><span aria-hidden="true">↘</span> Qui descend le plus ?<select name="down" required></select></label>
+        <button class="big" type="submit" disabled>Glisser dans l’urne</button>
       </form>
+      <p id="weekly-close" class="fine"></p>
       <p id="weekly-status" class="fine" role="status"></p>
       <details><summary>Comment gagner des points ?</summary><p>Choisis deux candidats différents du top 10. Vendredi à 9 h, tes choix sont verrouillés pour la semaine suivante. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a></details>
     <section class="home-tasks">
-      <h2>Mes pronos de la campagne</h2>
+      <h2>Pronos de campagne</h2>
       <div class="page-links" id="home-tasks"></div>
-      <div class="game-heading home-score-line"><h2>Mes points de pronos</h2><strong data-player-points>…</strong></div>
-      <p id="weekly-date" class="fine"></p>
     </section>
     <details class="home-fold">
       <summary>Le top 5 des sondages</summary>
@@ -112,23 +115,22 @@
     </details>
     <details class="home-fold home-dates">
       <summary>Calendrier des pronos</summary>
-      <p><strong id="home-countdown"></strong> <span id="home-round"></span></p>
-      <ol id="home-milestones" aria-label="Dates du jeu"></ol>
       <ol class="home-timeline" id="home-timeline"></ol>
       <p class="fine" id="home-journey-end" hidden>Tu es à jour. Tu peux modifier tes pronos tant qu’ils sont ouverts.</p>
     </details>
     </article>
     <article id="gouve-accueil" class="home-panel home-game home-gouve" aria-labelledby="gouve-title">
+      <p class="home-kicker">Pouces</p>
       <div class="game-heading"><h2 id="gouve-title">Mon gouve</h2><strong data-player-thumbs title="Pouces reçus">…</strong></div>
-      <p id="home-gouve-rank" class="fine" hidden></p>
-      <dl class="leaders" data-home-gouve-leaders aria-label="Classement des pouces reçus"></dl>
-      <p class="fine" id="home-team-count"></p>
-      <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve →</a>
+      <div class="score-links"><span><span id="home-gouve-rank" hidden></span><span id="home-team-count"></span></span><a href="#classement" data-go="classement#tab-gouves">Classement ›</a></div>
+      <h3 class="thumbs-heading">Les 5 premiers en 👍</h3>
+      <ol class="thumbs-leaders" data-home-gouve-leaders aria-label="Les cinq premiers en pouces reçus"></ol>
       <div class="home-discovery" id="home-invitation">
         <button id="home-vote" type="button" aria-haspopup="dialog" disabled>Découvrir un gouve →</button>
         <p id="home-vote-status" class="fine" role="status"></p>
         <small id="home-vote-help" hidden>Ouvre un gouve, puis donne-lui de 0 à 3 pouces.</small>
       </div>
+      <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve</a>
     </article>
   </div>
 </section>
@@ -589,7 +591,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=126"></script>
+<script type="module" src="js/app.js?v=128"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>

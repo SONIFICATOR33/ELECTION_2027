@@ -2,7 +2,7 @@ import { weeklyFriday, weeklyIndex, weeklyAward } from './weekly.js';
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=125';
-import { playersView } from './players-view.js?v=125';
+import { playersView } from './players-view.js?v=128';
 import { accountView } from './account-view.js?v=119';
 import { portraitView } from './portrait-view.js?v=116';
 import { GROUP_ADMIN } from './groups.js?v=125';
@@ -77,7 +77,7 @@ async function refresh(force) {
 }
 
 function renderSession() {
-  $('#welcome-title').textContent = ME ? 'Bienvenue ' + ME.pseudo : 'Bienvenue';
+  $('#welcome-title').textContent = ME?.pseudo || 'Bienvenue';
   $('#space-pseudo').textContent = ME?.pseudo || '';
   const b = $('#banner');
   b.hidden = store.mode !== 'local';
@@ -158,6 +158,7 @@ function renderWeekly() {
   const ended = weeklyFriday(week) >= Date.parse('2027-04-09T09:00:00+02:00');
   const available = round && !ended;
   weeklyForm.hidden = !available;
+  $('#weekly-close').textContent = available ? 'Clôture ' + fridayLabel(week + 1) + ' à 9 h · 2 pts, 5 le doublé' : '';
   const results = weeklyAward(weeklyRounds, week - 2, picks[week - 2]);
   $('#weekly-gain').hidden = results === null;
   $('#weekly-gain').textContent = results === null ? '' : 'Dernière manche · +' + results + (results > 1 ? ' points' : ' point');
@@ -168,7 +169,7 @@ function renderWeekly() {
     for (const side of ['up', 'down']) {
       const select = weeklyForm.elements[side];
       select.replaceChildren(new Option('Choisir un candidat', ''));
-      if (available) for (const c of round.candidates.slice(0, 10)) select.add(new Option(c.name, c.id));
+      if (available) for (const c of round.candidates.slice(0, 10)) select.add(new Option(c.name + ' · ' + c.value.toLocaleString('fr-FR') + ' %', c.id));
       select.value = picks[week]?.[side] || '';
     }
     $('#weekly-status').textContent = ended ? 'Les manches hebdomadaires sont closes.' : !round ? 'Publication du relevé en cours…' : picks[week] ? 'Prono enregistré.' : '';
@@ -222,9 +223,10 @@ function renderHomeCalendar() {
   const roundName = round === D.TOUR1 ? '1er tour' : '2d tour';
   const remainingDays = daysTo(round);
   $('#home-countdown').textContent = remainingDays > 0 ? 'J−' + remainingDays : remainingDays === 0 ? 'Jour J' : 'Scrutin terminé';
-  $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName + ' · ' + dateFr(round, { day: 'numeric', month: 'long' });
-  const milestones = [[D.LOCK1, 'Prono de janvier'], [D.LOCK2, D.LOCK2_PROVISOIRE ? 'Étape 2 (prov.)' : 'Étape 2'], [round, roundName]];
+  $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName;
+  const milestones = [[D.LOCK1, 'Prono de janvier'], [D.LOCK2, D.LOCK2_PROVISOIRE ? '500 parrainages (prov.)' : '500 parrainages'], [round, roundName]];
   $('#home-milestones').innerHTML = milestones.map(([date, label]) => `<li><b>${dateFr(date, { day: 'numeric', month: 'short' })}</b>${label}</li>`).join('');
+  requestAnimationFrame(() => guilloche($('#home-engraving'), { cx:.92, cy:.3, alpha:.28, scale:1.35 }));
   $('#home-team-count').textContent = teamCount() + '/' + TEAM_ROLE_COUNT + ' postes';
   const stageLink = stage => `<a class="stage-status-link" data-complete="${stage.complete}" href="#paris" data-go="paris#${stage.anchor}">Étape ${stage.number} · ${stage.complete ? 'Validée' : isOpen(stage.key) ? 'À valider' : 'Non jouée'} →</a>`;
   const tasks = [['l2', 'Qui aura les 500 parrainages ?', 'st2'], ['gp', 'Qui passe le 1er tour ?', 'st3'], ['gp', 'Qui sera président ?', 'finale-title']];
@@ -884,6 +886,7 @@ document.addEventListener('click', event => {
   const [view, anchor] = link.dataset.go.split('#');
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
+  if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
   if (anchor && (/^st[123]$/.test(anchor) || anchor === 'finale-title')) {
     if (anchor === 'st1') $('#january-archive').open = true;
     SB[anchor === 'finale-title' ? 3 : +anchor[2]] = true;
