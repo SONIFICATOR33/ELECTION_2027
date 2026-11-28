@@ -1,8 +1,8 @@
 import { weeklyFriday, weeklyIndex, weeklyAward } from './weekly.js';
 import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
 import { homeCalendar } from './home-calendar.js?v=109';
-import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=134';
-import { playersView } from './players-view.js?v=134';
+import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=135';
+import { playersView } from './players-view.js?v=135';
 import { accountView } from './account-view.js?v=119';
 import { portraitView } from './portrait-view.js?v=116';
 import { GROUP_ADMIN } from './groups.js?v=125';
@@ -10,7 +10,7 @@ import { normalizeTeam, hasTeam, countTeamRoles, TEAM_ROLE_COUNT, MIN_VOTING_ROL
 /* =====================================================================
    LES PRONOS DES MEMBRÉS — interface
    ===================================================================== */
-import * as D from './data.js?v=134';
+import * as D from './data.js?v=135';
 import * as S from './scoring.js?v=131';
 import { openStore } from './store.js?v=125';
 import { snd } from './sound.js';
