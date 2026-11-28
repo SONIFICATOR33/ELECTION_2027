@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=143">
+<link rel="stylesheet" href="css/app.css?v=144">
 </head>
 <body>
 <main>
@@ -140,6 +140,10 @@
         <small id="home-vote-help" hidden>Ouvre un gouve, puis donne-lui de 0 à 3 pouces.</small>
       </div>
       <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve</a>
+      <div class="collective-links" role="group" aria-label="Gouves des joueurs">
+        <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small></button>
+        <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small></button>
+      </div>
     </article>
   </div>
 </section>
@@ -480,6 +484,10 @@
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
         </div>
         <div class="ranking-results" hidden>
+          <div class="collective-links" role="group" aria-label="Gouves des joueurs">
+            <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small></button>
+            <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small></button>
+          </div>
           <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Reçus</span><span>Mon vote</span></div>
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
@@ -555,6 +563,19 @@
     <div class="fbody" id="fBody"></div>
   </div>
 </div>
+<dialog id="collective-dialog" aria-labelledby="collective-title" aria-describedby="collective-source">
+  <form method="dialog" class="dialog-toolbar">
+    <button class="dialog-close" aria-label="Fermer le gouve collectif" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </form>
+  <h2 id="collective-title">Gouve des joueurs</h2>
+  <p id="collective-source" class="fine"></p>
+  <details class="collective-method"><summary>Comment est-il composé ?</summary>
+    <p>À chaque poste, la personnalité de ce côté la plus choisie dans les gouves enregistrés. Chaque joueur compte une fois par poste, même si son gouve est incomplet. Les pouces reçus ne changent pas le résultat.</p>
+    <p>Les repères politiques sont ceux de la jauge du jeu, du centre gauche à l’extrême gauche et du centre droit à l’extrême droite. Les profils au centre ou non classés restent à part.</p>
+    <p>Les ex æquo sont affichés ensemble. Chaque poste est calculé séparément : un même nom peut arriver en tête plusieurs fois.</p>
+  </details>
+  <dl id="collective-roles"></dl>
+</dialog>
 <dialog id="casting-news" data-edition="2026-11-28-culture" aria-labelledby="casting-news-title" aria-describedby="casting-news-intro">
   <form method="dialog" class="dialog-toolbar">
     <button class="dialog-close" aria-label="Fermer l’annonce" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -615,7 +636,7 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=143"></script>
+<script type="module" src="js/app.js?v=144"></script>
 <script type="module" src="js/install.js?v=106"></script>
 <script type="module" src="js/bottom-nav.js?v=86"></script>
 </body>
