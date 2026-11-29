@@ -12,6 +12,7 @@ import { collectiveGovernments } from './collective-governments.js';
 import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js';
 import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js';
 import { portraitThumb } from './fiches.js';
+import { candidatePodium } from './candidate-podium.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -193,15 +194,24 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   function renderCommunityForecast() {
     const podium = document.querySelector('#community-podium');
     const summary = document.querySelector('#community-podium-status');
+    const homePodium = document.querySelector('#home-community-podium');
+    const homeSummary = document.querySelector('#home-community-status');
     const note = document.querySelector('#community-history-note');
     if (!display) {
       podium.replaceChildren();
+      homePodium.replaceChildren();
       forecastPeriod.disabled = true;
       forecastPeriod.value = 'live';
       note.textContent = '';
       summary.textContent = status.textContent || 'Chargement des pronostics…';
+      homeSummary.textContent = getStore().readOnly ? 'Connexion nécessaire pour le podium des joueurs.' : summary.textContent;
       return;
     }
+    const live = firstRoundForecast(display.pronos, by);
+    homePodium.innerHTML = candidatePodium(live.rows.map(({ id, total }) => ({ id, value: total })));
+    homeSummary.textContent = live.participants
+      ? `1er tour · ${live.participants} prono${live.participants > 1 ? 's' : ''}`
+      : 'Le podium apparaîtra dès le premier top 5 enregistré.';
     const photos = closedForecastWeeks();
     const dateLabel = date => date.toLocaleDateString('fr-FR', {
       timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric'
@@ -215,7 +225,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     forecastPeriod.disabled = false;
     note.textContent = photos.length ? 'Une photo chaque lundi.'
       : 'Première photo le ' + dateLabel(forecastPhotoDate(0)) + '.';
-    const { participants, rows: forecast } = firstRoundForecast(display.pronos, by, archived?.week);
+    const { participants, rows: forecast } = archived ? firstRoundForecast(display.pronos, by, archived.week) : live;
     summary.textContent = participants
       ? `${archived ? 'Photo hebdo' : '1er tour'} · ${participants} prono${participants > 1 ? 's' : ''}`
       : archived ? 'Aucun top 5 enregistré à cette date.' : 'Le podium apparaîtra dès le premier top 5 enregistré.';

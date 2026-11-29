@@ -552,6 +552,20 @@ h2{font-weight:600;letter-spacing:-.2px}
 .profile-actions button { flex: 1 1 auto; width: auto; min-height: 44px; padding-inline: 10px; font-size: var(--text-body); }
 #vince-names-list { padding-left: 22px; overflow-wrap: anywhere; }
 .home-podium { display: grid; margin: 4px 0; }
+.home-podium-section { margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
+.home-podium-section > h3 { margin:0 0 6px; color:var(--ink); font-size:var(--fs-l); }
+.step-podium { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; gap:5px; margin:16px 0 8px; }
+.step-podium:empty { display:none; }
+.podium-step { display:flex; flex-direction:column; align-items:center; gap:5px; padding:0; border:0; background:none; color:var(--ink); text-align:center; border-radius:6px; }
+.step-name { display:grid; align-items:center; width:100%; min-height:2.5em; font-size:var(--fs-s); line-height:1.25; overflow-wrap:anywhere; }
+.step-value { font-size:var(--fs-s); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.step-bar { display:block; width:100%; height:var(--step-height); background:color-mix(in srgb,var(--step-color) 30%,var(--bg)); box-shadow:inset 0 3px var(--step-color); border-radius:5px 5px 0 0; }
+.step-rank { display:block; height:36px; color:var(--orC); font-size:var(--fs-s); font-weight:600; line-height:18px; }
+.step-rank small { display:block; font-size:var(--fs-xs); font-weight:400; line-height:16px; }
+.podium-step:hover .step-name { text-decoration:underline; }
+.podium-method { color:var(--mut); font-size:var(--fs-s); }
+.podium-method summary { cursor:pointer; }
+.podium-method p { margin:8px 0 0; }
 #community-period { width: 100%; min-height: 44px; color: var(--orC); font-size: var(--text-body); }
 #community-history-note { margin-bottom: 0; }
 .home-poll-row { display: grid; grid-template-columns: 18px 32px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 5px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; font-size: var(--text-body); }
@@ -895,9 +909,6 @@ h1,h2 { font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 .home-games .home-gouve > .game-action { margin-top:auto; }
 .home-games .home-gouve > small { margin-bottom:5px; }
 .home-games [hidden] { display:none; }
-#home-podium .home-poll-row { grid-template-columns:28px minmax(0,1.2fr) minmax(25px,.8fr) auto; }
-.poll-meter { display:block; height:6px; border-radius:4px; overflow:hidden; background:var(--line); }
-.poll-meter i { display:block; height:100%; }
 @media(max-width:350px){.home-games .home-game{padding:10px}.home-games{gap:6px}}
 
 .home-profile { display:inline-flex; flex-direction:column; align-items:center; flex-shrink:0; gap:4px; color:var(--ink); text-decoration:none; }

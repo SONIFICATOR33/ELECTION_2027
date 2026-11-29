@@ -2,6 +2,7 @@ import { weeklyIndex, weeklyProgress } from './weekly.js';
 import { castingNews } from './casting-news.js';
 import { potentialRemaining, displayedRanks } from './prono-progress.js';
 import { homeCalendar } from './home-calendar.js';
+import { candidatePodium } from './candidate-podium.js';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js';
 import { playersView } from './players-view.js';
 import { accountView } from './account-view.js';
@@ -142,12 +143,7 @@ function renderPollsOverview() {
   if (blocked) return;
   const longDate = { day: 'numeric', month: 'long', year: 'numeric' };
   $('#home-poll-date').textContent = D.POLL_DATE + ' · ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
-  $('#home-podium').innerHTML = D.POD.slice(0, 5).map(([id, value]) => {
-    const candidate = by[id], name = candidate.p + ' ' + candidate.n;
-    return `<button type="button" class="home-poll-row" data-fiche="${id}" aria-label="${esc(name)}, ${fmt(value)} %, ouvrir la fiche">
-      ${av(candidate, 28)}<span class="home-candidate">${esc(candidate.n)}</span><span class="poll-meter" aria-hidden="true"><i style="width:${value / Math.max(1, ...D.POD.map(p => p[1])) * 100}%;background:${candidate.col}"></i></span><strong>${fmt(value)} %</strong>
-    </button>`;
-  }).join('');
+  $('#home-podium').innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent: true });
   $('#podDate').textContent = 'Dernier sondage : ' + dateFr(D.LAST_POLL_DATE, longDate);
   $('#podSrc').textContent = `${D.POLL_DATE} · Moyenne au ${dateFr(D.PODIUM_DATE, longDate)} · Ex æquo selon les valeurs arrondies affichées`;
   $('#movesDate').dateTime = D.PODIUM_DATE.toISOString().slice(0, 10);

@@ -22,15 +22,16 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=147">
+<link rel="stylesheet" href="css/app.css?v=148">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/account-view.js": "./js/account-view.js?v=147",
-    "./js/app.js": "./js/app.js?v=147",
+    "./js/app.js": "./js/app.js?v=148",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
+    "./js/candidate-podium.js": "./js/candidate-podium.js?v=148",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
     "./js/community-forecast.js": "./js/community-forecast.js?v=147",
     "./js/config.js": "./js/config.js?v=147",
@@ -42,7 +43,7 @@
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=147",
     "./js/player-portrait.js": "./js/player-portrait.js?v=147",
-    "./js/players-view.js": "./js/players-view.js?v=147",
+    "./js/players-view.js": "./js/players-view.js?v=148",
     "./js/portrait-view.js": "./js/portrait-view.js?v=147",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/scoring.js": "./js/scoring.js?v=147",
@@ -155,15 +156,21 @@
       <h2>Pronos de campagne</h2>
       <div class="page-links" id="home-tasks"></div>
     </section>
-    <details class="home-fold">
-      <summary>Le top 5 des sondages</summary>
+    <section class="home-podium-section" aria-labelledby="home-poll-title">
+      <h3 id="home-poll-title">Podium des sondages</h3>
       <div id="home-poll-data">
         <p class="poll-date" id="home-poll-date"></p>
-        <div class="home-podium" id="home-podium"></div>
+        <div class="step-podium" id="home-podium" aria-label="Les cinq candidats en tête des sondages"></div>
       </div>
       <p class="fine" id="home-blackout" hidden></p>
       <div class="page-links"><a href="#sondages" data-go="sondages">Voir les sondages</a></div>
-    </details>
+    </section>
+    <section class="home-podium-section" aria-labelledby="home-community-title">
+      <h3 id="home-community-title">Podium des joueurs</h3>
+      <p class="fine" id="home-community-status" role="status">Chargement des pronostics…</p>
+      <div class="step-podium" id="home-community-podium" aria-label="Les cinq candidats en tête des pronostics des joueurs"></div>
+      <details class="podium-method"><summary>Selon vos top 5 du 1er tour</summary><p>Chaque prono compte une fois : 5 points pour le premier candidat, puis 4, 3, 2 et 1. La hauteur des marches suit ces totaux. Ce ne sont pas les points gagnés par les joueurs.</p></details>
+    </section>
     <details class="home-fold">
       <summary>Classement des pronos</summary>
       <div class="leaders-heading">
