@@ -32,8 +32,8 @@ test('les cinq anciens profils société civile restent sélectionnables, avec l
   for (const [name, menu, band] of [
     ['Christine Lagarde', 'Droite', 'Droite'], ['Thierry Breton', 'Centre', 'Centre'],
     ['Laurent Berger', 'Syndicalisme', 'Sans repère'], ['Teddy Riner', 'Candidatures hors axe', 'Sans repère'],
-    ['Natacha Polony', 'Candidatures hors axe', 'Sans repère'],
-    ['Raphaël Glucksmann', 'Centre gauche · Place publique', 'Centre gauche']
+    ['Natacha Polony', 'Centre gauche', 'Centre gauche'],
+    ['Raphaël Glucksmann', 'Centre gauche', 'Centre gauche']
   ]) {
     assert.deepEqual(PEOPLE_GROUPS.filter(([, names]) => names.includes(name)).map(([group]) => group), [menu]);
     assert.equal(teamPosition(cabinet(name)).people[0].label, band);

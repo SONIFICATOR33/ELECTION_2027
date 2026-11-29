@@ -51,6 +51,7 @@ export const C = [
   { id: 'bouamrane', p: 'Karim', n: 'Bouamrane', party: 'PS, hors primaire', col: '#C7608F' },
   { id: 'cazeneuve', p: 'Bernard', n: 'Cazeneuve', party: 'La Convention', col: '#A85C80' },
   { id: 'glucksmann', p: 'Raphaël', n: 'Glucksmann', party: 'Place publique', col: 'var(--c-rg)', main: 1, poll: 9.8 },
+  { id: 'polony', p: 'Natacha', n: 'Polony', party: 'Nous sommes la France', col: 'var(--c-rg)' },
   { id: 'attal', p: 'Gabriel', n: 'Attal', party: 'Renaissance', col: '#C99700', main: 1, poll: 5 },
   { id: 'becht', p: 'Olivier', n: 'Becht', party: 'Apparenté Ensemble pour la République', col: '#B8932A' },
   { id: 'philippe', p: 'Édouard', n: 'Philippe', party: 'Horizons', col: 'var(--c-ep)', main: 1, poll: 9 },
@@ -65,7 +66,6 @@ export const C = [
   { id: 'zemmour', p: 'Éric', n: 'Zemmour', party: 'Reconquête', col: '#AB7455', main: 1, poll: 3.5 },
   { id: 'lassalle', p: 'Jean', n: 'Lassalle', party: 'Résistons !', col: '#7A6A3A', off: 1, und: 1, note: 'Attendu' },
   { id: 'riner', p: 'Teddy', n: 'Riner', party: 'Sans étiquette', col: '#64748B', off: 1, main: 1, poll: 3.5 },
-  { id: 'polony', p: 'Natacha', n: 'Polony', party: 'Nous sommes la France', col: '#7A7A85', off: 1 }
 ];
 export const by = Object.fromEntries(C.map(c => [c.id, c]));
 
@@ -86,12 +86,12 @@ export const RETIRES = [
    Liste « réaliste » : candidats sérieux et personnalités gouvernementales, par famille. */
 export const PEOPLE_GROUPS = [
   ['Gauche', ['Jean-Luc Mélenchon', 'Juan Branco', 'Fabien Roussel', 'Fabien Gay', 'Marine Tondelier', 'Sandrine Rousseau', 'François Hollande', 'Anne Hidalgo', 'Lucie Castets', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Alain Bauer', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
-  ['Centre gauche · Place publique', ['Raphaël Glucksmann']],
+  ['Centre gauche', ['Raphaël Glucksmann', 'Natacha Polony']],
   ['Centre', ['Thierry Breton', 'Gabriel Attal', 'Édouard Philippe', 'Jean-Louis Borloo', 'Jean Lassalle', 'François Bayrou', 'Dominique de Villepin', 'Gérald Darmanin', 'Élisabeth Borne', 'Bruno Le Maire', 'Sébastien Lecornu', 'Yaël Braun-Pivet', 'Jean-Noël Barrot', 'Christophe Béchu', 'Christelle Morançais', 'Jean Castex', 'Édouard Geffray', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Éric Dupond-Moretti', 'Laurent Nuñez']],
   ['Centre droit', ['Roselyne Bachelot']],
   ['Droite', ['Christine Lagarde', 'Bruno Retailleau', 'David Lisnard', 'Xavier Bertrand', 'Laurent Wauquiez', 'Valérie Pécresse', 'Michel Barnier', 'Rachida Dati', 'François Baroin', 'Annie Genevard', 'Othman Nasrou', 'Philippe Juvin', 'Michèle Tabarot', 'Patrick Hetzel', 'Robert Ménard', 'Gérard Larcher', 'François-Xavier Bellamy', 'Jean-François Copé']],
   ['RN, UDR et Reconquête', ['Marine Le Pen', 'Jordan Bardella', 'Sébastien Chenu', 'Éric Ciotti', 'Éric Zemmour', 'Sarah Knafo', 'Jean-Philippe Tanguy', 'Laure Lavalette', 'Edwige Diaz', 'Thomas Ménagé', 'Marion Maréchal', 'Thierry Mariani', 'Louis Aliot']],
-  ['Candidatures hors axe', ['Teddy Riner', 'Natacha Polony']],
+  ['Candidatures hors axe', ['Teddy Riner']],
   ['Société civile · Économistes', ['Gabriel Zucman', 'Thomas Piketty', 'Nicolas Bouzou', 'Jean-Marc Daniel', 'Philippe Aghion', 'Esther Duflo']],
   ['Société civile · Autres personnalités', ['Pierre de Villiers', 'Michel-Édouard Leclerc', 'Stéphane Bern']],
   ['Syndicalisme', ['Laurent Berger', 'Sophie Binet', 'Marylise Léon']]
