@@ -1,0 +1,199 @@
+{
+  "week": "0",
+  "phase": "opening",
+  "scheduledAt": "2026-11-29T23:59:00+01:00",
+  "startedAt": "2026-11-29T23:59:27.345615+01:00",
+  "status": "validated",
+  "pages": [
+    {
+      "url": "https://presitracker.fr/",
+      "requestedAt": "2026-11-29T23:59:27.345882+01:00",
+      "capturedAt": "2026-11-29T23:59:28.316694+01:00",
+      "status": 200,
+      "sha256": "96fbba9ef63d6e5d5c1cdecb64ce133b38d26f54e4d07a3b9e4dd1fd7a156965",
+      "bytes": 55435,
+      "file": "index.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/edouard-philippe.html",
+      "requestedAt": "2026-11-29T23:59:28.324452+01:00",
+      "capturedAt": "2026-11-29T23:59:29.344779+01:00",
+      "status": 200,
+      "sha256": "9650fe59cbf772b0b9b2592ae62850be623fc13a4c18bf92da8150c100a6fac3",
+      "bytes": 187935,
+      "file": "candidats_edouard-philippe.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/raphael-glucksmann.html",
+      "requestedAt": "2026-11-29T23:59:28.324239+01:00",
+      "capturedAt": "2026-11-29T23:59:29.360807+01:00",
+      "status": 200,
+      "sha256": "f36a828ca53e4402fb01a8791442f8db82bcea2371d5c5e2a1e7f080a197f324",
+      "bytes": 186461,
+      "file": "candidats_raphael-glucksmann.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/david-lisnard.html",
+      "requestedAt": "2026-11-29T23:59:28.323975+01:00",
+      "capturedAt": "2026-11-29T23:59:29.366674+01:00",
+      "status": 200,
+      "sha256": "bbb8f7ceafe3b0c03f072cc86e903b11b764d67f9821cd091464256070bb0d2a",
+      "bytes": 156940,
+      "file": "candidats_david-lisnard.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/marine-le-pen.html",
+      "requestedAt": "2026-11-29T23:59:28.323431+01:00",
+      "capturedAt": "2026-11-29T23:59:29.501497+01:00",
+      "status": 200,
+      "sha256": "75cc2b9609a8800e123a56bc2c6c26fb089f25bc014836274969357fd4910fc8",
+      "bytes": 187385,
+      "file": "candidats_marine-le-pen.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/jean-luc-melenchon.html",
+      "requestedAt": "2026-11-29T23:59:28.323752+01:00",
+      "capturedAt": "2026-11-29T23:59:29.515995+01:00",
+      "status": 200,
+      "sha256": "22cd793a6583986da25937213a0a9e9c35a2ed1821ef0bec130b1083468aad86",
+      "bytes": 188425,
+      "file": "candidats_jean-luc-melenchon.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/francois-hollande.html",
+      "requestedAt": "2026-11-29T23:59:29.356127+01:00",
+      "capturedAt": "2026-11-29T23:59:30.586422+01:00",
+      "status": 200,
+      "sha256": "653d9d010342ba2e2b56c517a1f786ca644c41e6eadc0f04a8670ac2a70eff26",
+      "bytes": 149249,
+      "file": "candidats_francois-hollande.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/bruno-retailleau.html",
+      "requestedAt": "2026-11-29T23:59:29.377058+01:00",
+      "capturedAt": "2026-11-29T23:59:30.597205+01:00",
+      "status": 200,
+      "sha256": "85dbd0138d8777e5c3ae960b0069af7f732acaea0c1aa19becdde86e0ec14e08",
+      "bytes": 185922,
+      "file": "candidats_bruno-retailleau.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/eric-zemmour.html",
+      "requestedAt": "2026-11-29T23:59:29.512436+01:00",
+      "capturedAt": "2026-11-29T23:59:30.597918+01:00",
+      "status": 200,
+      "sha256": "34d7f9ca505c191cff33ec2b6073920401719bcadb0239e353ed4ade5c6dbf9f",
+      "bytes": 182479,
+      "file": "candidats_eric-zemmour.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/teddy-riner.html",
+      "requestedAt": "2026-11-29T23:59:29.526964+01:00",
+      "capturedAt": "2026-11-29T23:59:30.609788+01:00",
+      "status": 200,
+      "sha256": "3b545e7be1dc31cc26845c5ddf35e8d2d172ba9be60aeb0f8a3df7408d96c8db",
+      "bytes": 134314,
+      "file": "candidats_teddy-riner.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/gabriel-attal.html",
+      "requestedAt": "2026-11-29T23:59:29.372177+01:00",
+      "capturedAt": "2026-11-29T23:59:30.618412+01:00",
+      "status": 200,
+      "sha256": "94ed8120f5edec695f6cb3fdc0d65d9ca637f678dde4d9d8c6cec00382c61a50",
+      "bytes": 184327,
+      "file": "candidats_gabriel-attal.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/nicolas-dupont-aignan.html",
+      "requestedAt": "2026-11-29T23:59:30.608813+01:00",
+      "capturedAt": "2026-11-29T23:59:31.628656+01:00",
+      "status": 200,
+      "sha256": "fe051651373a110af669d2760ca736baa8331d3545146971b3f4044f8d83a6e5",
+      "bytes": 180350,
+      "file": "candidats_nicolas-dupont-aignan.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/dominique-de-villepin.html",
+      "requestedAt": "2026-11-29T23:59:30.629236+01:00",
+      "capturedAt": "2026-11-29T23:59:31.644707+01:00",
+      "status": 200,
+      "sha256": "969959958a7c583a3fc30f2804812f155995a76b5338c841e2f31d783aff4615",
+      "bytes": 150244,
+      "file": "candidats_dominique-de-villepin.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/fabien-roussel.html",
+      "requestedAt": "2026-11-29T23:59:30.619684+01:00",
+      "capturedAt": "2026-11-29T23:59:31.645623+01:00",
+      "status": 200,
+      "sha256": "cb4dc15dcf5b938988b938335924c633a4449ce0e6683978a56d46a9bee379f8",
+      "bytes": 182951,
+      "file": "candidats_fabien-roussel.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/marine-tondelier.html",
+      "requestedAt": "2026-11-29T23:59:30.608092+01:00",
+      "capturedAt": "2026-11-29T23:59:31.645701+01:00",
+      "status": 200,
+      "sha256": "9688a8e4f3d7687e00e5d92070072c20b80dc759c1238a57bff1ef58b6808c94",
+      "bytes": 182190,
+      "file": "candidats_marine-tondelier.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/francois-ruffin.html",
+      "requestedAt": "2026-11-29T23:59:30.596488+01:00",
+      "capturedAt": "2026-11-29T23:59:31.648821+01:00",
+      "status": 200,
+      "sha256": "f567d1328f234ebd51170d91c3f1bb2a739027d43416ded223d4106bccb6c228",
+      "bytes": 141951,
+      "file": "candidats_francois-ruffin.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/nathalie-arthaud.html",
+      "requestedAt": "2026-11-29T23:59:31.655950+01:00",
+      "capturedAt": "2026-11-29T23:59:32.788199+01:00",
+      "status": 200,
+      "sha256": "6b4a723ef0c3b2aa18fe6139dcd5ae6c050125af75925149ddd5d05b8c4e6a0a",
+      "bytes": 182323,
+      "file": "candidats_nathalie-arthaud.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/karim-bouamrane.html",
+      "requestedAt": "2026-11-29T23:59:31.657176+01:00",
+      "capturedAt": "2026-11-29T23:59:32.811742+01:00",
+      "status": 200,
+      "sha256": "127edb4b2e9f483ed1a51b897616c81ab32ce6fff7db61a1cb9f81a6dfc645de",
+      "bytes": 138051,
+      "file": "candidats_karim-bouamrane.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/jordan-bardella.html",
+      "requestedAt": "2026-11-29T23:59:31.657757+01:00",
+      "capturedAt": "2026-11-29T23:59:32.826996+01:00",
+      "status": 200,
+      "sha256": "fe1faec38cd659243baa6ad717c4284da797310ce91a52d67cdc27090ebf35ef",
+      "bytes": 139119,
+      "file": "candidats_jordan-bardella.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/natacha-polony.html",
+      "requestedAt": "2026-11-29T23:59:31.639436+01:00",
+      "capturedAt": "2026-11-29T23:59:32.828491+01:00",
+      "status": 200,
+      "sha256": "15cc05f9b511144b0ce72c0b4687363394b52e6b47c25fa0d866fa8495172456",
+      "bytes": 134231,
+      "file": "candidats_natacha-polony.html.gz"
+    },
+    {
+      "url": "https://presitracker.fr/candidats/olivier-faure.html",
+      "requestedAt": "2026-11-29T23:59:31.659850+01:00",
+      "capturedAt": "2026-11-29T23:59:32.832093+01:00",
+      "status": 200,
+      "sha256": "62c51d31d2fadee3cdb4ad5005b12f92b1213cbe062c6aa66364b8aead98af05",
+      "bytes": 131412,
+      "file": "candidats_olivier-faure.html.gz"
+    }
+  ],
+  "finishedAt": "2026-11-29T23:59:32.843013+01:00"
+}
