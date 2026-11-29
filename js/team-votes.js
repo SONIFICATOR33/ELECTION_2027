@@ -1,4 +1,4 @@
-import { canReceiveVotes, hasTeam, normalizeTeam, sameTeam } from './team-state.js?v=125';
+import { canReceiveVotes, hasTeam, normalizeTeam, sameTeam } from './team-state.js';
 
 // Un bulletin par couple gouvernement / votant, commun à tous les groupes.
 export function teamVotesStore({ F, db, me }) {

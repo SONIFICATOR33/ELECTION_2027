@@ -156,10 +156,38 @@ disponibles pour les sauvegardes antérieures.
 - `js/scoring.js` calcule les points, les classements et les titres.
 - `js/store.js` et `js/groups.js` gèrent le stockage et la synchronisation.
 - `manifest.webmanifest` et `icons/` définissent l’installation mobile.
+
 - `fiches/fiches.json` contient les biographies, sources et crédits photo. Voir
   [les fiches](fiches/README.md).
 - Le visuel d’accueil `img/habit.jpg` est une image générée pour le jeu. La police
   [Manrope](https://github.com/googlefonts/manrope) est hébergée dans le dépôt sous licence SIL OFL 1.1.
+
+### Ouverture et versions des fichiers
+
+Un joueur déjà connecté retrouve d’abord son dernier état confirmé dans
+`pdm-session-v1` : pseudo, pronos personnels, références hebdomadaires et scores.
+Le PIN, les noms privés et les pronos des autres joueurs ne sont pas conservés
+dans ce cache. Firebase vérifie ensuite la session et actualise les données.
+Pendant cette vérification, le jeu reste consultable mais les saisies ne sont
+pas validables. Une panne ne bascule jamais un compte partagé en mode essai.
+La déconnexion efface ce cache ; une réponse tardive ne peut pas rouvrir le compte.
+
+Les versions des modules locaux se règlent uniquement dans l’`importmap` de
+`index.html`. Pour modifier un module, incrémenter sa valeur `?v=` dans cette
+table ; conserver les imports JavaScript relatifs **sans numéro de version**.
+Les trois points d’entrée passent eux aussi par cette table. CSS, thème et
+manifest gardent leur référence unique dans le même fichier HTML.
+
+Les connexions Google sont préparées depuis le `<head>`. L’illustration
+d’inscription n’est préchargée qu’en l’absence d’un joueur mémorisé. Les avatars
+par défaut affichés sont les versions WebP (16,4 et 12,5 ko).
+
+Contrôles : `node --test tests/*.test.mjs`. Les tests du démarrage couvrent le
+cache absent/corrompu/indisponible, les scores à zéro, la panne réseau, le délai
+maximum, la reconnexion, la déconnexion et la résolution unique des modules.
+Le cache de données ne remplace pas un service worker : une première ouverture
+complètement hors connexion ne peut pas télécharger l’application. La mise en
+cache complète des fichiers et sa stratégie de mise à jour restent à prévoir.
 
 Le thème sombre utilise un fond `#0a0a0a`, un texte principal blanc à 87 %,
 et Manrope variable en graisse 400, interligne 1,55 et espacement nul.

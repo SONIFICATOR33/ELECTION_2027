@@ -75,3 +75,16 @@ test('an explicitly pending portrait retries once on reopening and stays availab
   assert.equal(stopped, true);
   assert.equal(profile.value(), '');
 });
+
+test('same player reconnecting from a cached store starts the real portrait watcher', t => {
+ const elements=new Map();const previous={document:globalThis.document,localStorage:globalThis.localStorage};
+ globalThis.document={querySelector(selector){if(!elements.has(selector))elements.set(selector,{addEventListener(){},querySelectorAll:()=>[]});return elements.get(selector);},querySelectorAll:()=>[]};
+ globalThis.localStorage={getItem:()=>null,setItem(){},removeItem(){}};
+ t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}});
+ let stopped=0,started=0,receive;
+ let store={watchPortrait(){return ()=>{stopped++;};}};
+ const view=portraitView({getPlayer:()=>({pid:'alice'}),getStore:()=>store,onUpdate(){}});
+ view.render();
+ store={watchPortrait(pid,update){started++;receive=update;return ()=>{};}};
+ view.render();receive('chatte');assert.equal(stopped,1);assert.equal(started,1);assert.equal(view.value(),'chatte');
+});

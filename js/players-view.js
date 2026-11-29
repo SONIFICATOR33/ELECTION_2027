@@ -1,17 +1,17 @@
-import { weeklyTotal } from './weekly.js?v=141';
-import { portraitSource } from './player-portrait.js?v=112';
-import { showTeamComments } from './team-comments.js?v=56';
+import { weeklyTotal } from './weekly.js';
+import { portraitSource } from './player-portrait.js';
+import { showTeamComments } from './team-comments.js';
 import { monthlyPhotos } from './history.js';
-import { by, RESULTS, U1, U2 } from './data.js?v=50';
-import { classement, current, orderedTop } from './scoring.js?v=131';
-import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js?v=125';
-import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js?v=125';
-import { teamVoteScores } from './team-votes.js?v=125';
-import { teamPosition } from './team-gauge.js?v=144';
-import { collectiveGovernments } from './collective-governments.js?v=144';
-import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js?v=125';
-import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js?v=131';
-import { portraitThumb } from './fiches.js?v=136';
+import { by, RESULTS, U1, U2 } from './data.js';
+import { classement, current, orderedTop } from './scoring.js';
+import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js';
+import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js';
+import { teamVoteScores } from './team-votes.js';
+import { teamPosition } from './team-gauge.js';
+import { collectiveGovernments } from './collective-governments.js';
+import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js';
+import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js';
+import { portraitThumb } from './fiches.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -23,7 +23,7 @@ const thumbIcon = '<svg class="score-thumb" viewBox="0 0 24 24" aria-hidden="tru
 const alphabetical = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr') || a.pid.localeCompare(b.pid);
 const politicalColors = ['#8B142D', '#A1394E', '#A15665', '#726A71', '#486996', '#29517E', '#173968'];
 
-export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getParticipation, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
+export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores = () => ({}), onScores = () => {}, getStore, getParticipation, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
   const find = selector => root.querySelector(selector);
   const tabs = [...root.querySelectorAll('[role="tab"]')];
   let tab, panel;
@@ -125,7 +125,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     document.querySelector('#home-vote-help').hidden = !available || failed;
     homeVote.textContent = failed ? 'Réessayer' : available ? 'Noter les gouves (' + remaining + ')' : 'Noter les gouves';
     homeVoteStatus.textContent = failed ? voteError || 'Gouvernements indisponibles pour le moment.'
-      : !ready ? 'Chargement des gouvernements…'
+      : !ready ? (getStore().readOnly ? 'Connexion nécessaire pour noter les gouves.' : 'Chargement des gouvernements…')
       : available ? (remaining === 1 ? '1 gouve attend ta note' : remaining + ' gouves attendent ta note') : total ? 'Tu as noté tous les gouves.' : 'Aucun gouve à découvrir.';
     homeVoteStatus.hidden = available && !failed || !homeVoteStatus.textContent;
   }
@@ -153,12 +153,16 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
   function renderLeaders() {
     const pid = getStore().me()?.pid;
     const own = rows.find(row => row.pid === pid);
+    const saved = getSavedScores();
+    const points = display ? own?.total || 0 : saved.points;
+    const thumbs = votesReady ? scores[pid]?.points || 0 : saved.thumbs;
     for (const score of document.querySelectorAll('[data-player-points]')) {
-      score.querySelector('.score-number').textContent = display ? fmt(own?.total || 0) : '…';
+      score.querySelector('.score-number').textContent = points == null ? '…' : fmt(points);
     }
     for (const score of document.querySelectorAll('[data-player-thumbs]')) {
-      score.querySelector('.score-number').textContent = votesReady ? fmt(scores[pid]?.points || 0) : '…';
+      score.querySelector('.score-number').textContent = thumbs == null ? '…' : fmt(thumbs);
     }
+    if (display || votesReady) onScores({ ...(display ? { points } : {}), ...(votesReady ? { thumbs } : {}) });
     const topPoints = display ? rows.filter(row => row.total > 0).map(row => ({ ...row, value: row.total })) : [];
     const topVotes = votesReady ? rows.map(row => ({ ...row, value: scores[row.pid]?.points || 0 }))
       .sort((a, b) => b.value - a.value || alphabetical(a, b)) : [];
@@ -176,7 +180,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
           const rank = topFive.findIndex(other => other.value === row.value) + 1;
           return `<li><span class="thumbs-rank">${rank === 1 ? '1er' : rank + 'e'}</span>${avatar(row.pid)}<b>${escape(row.pseudo)}</b><strong>${fmt(row.value)} 👍</strong></li>`;
         }).join('')
-      : '<li class="fine">' + (voteError ? 'Classement indisponible' : votesReady && display ? 'Le classement s’ouvre au premier pouce reçu.' : 'Chargement…') + '</li>';
+      : '<li class="fine">' + (voteError ? 'Classement indisponible' : getStore().readOnly ? 'Connexion nécessaire pour le classement.' : votesReady && display ? 'Le classement s’ouvre au premier pouce reçu.' : 'Chargement…') + '</li>';
     leaders.innerHTML = topPoints.length || !display ? leaderRows('Pronos', topPoints, Boolean(display), 'pts')
         : '<div><dt>Pronos</dt><dd class="leader-name">Dès les premiers points</dd></div>';
     const leaderStatus = document.querySelector('[data-leaders-status]');
@@ -529,6 +533,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getStore, getP
     status.textContent = 'Chargement des joueurs…';
     refresh();
 
+    if (store.readOnly) {
+      status.textContent = 'Connexion nécessaire pour actualiser les classements.';
+      homeVote.disabled = true;
+      renderLeaders();
+      return;
+    }
     if (!store.groups) {
       const data = await store.loadAll();
       if (request !== generation) return;
