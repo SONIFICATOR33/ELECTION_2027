@@ -125,7 +125,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       ? voteError || (!display && !retry.hidden ? 'Gouvernements indisponibles.' : 'Chargement des votes…')
       : total ? (total === 1 ? 'gouve noté' : 'gouves notés') : 'Aucun gouve à noter pour le moment.';
     document.querySelector('#home-invitation').hidden = ready && !available && !failed;
-    document.querySelector('#home-vote-help').hidden = !available || failed;
     homeVote.textContent = failed ? 'Réessayer' : available ? 'Noter les gouves (' + remaining + ')' : 'Noter les gouves';
     homeVoteStatus.textContent = failed ? voteError || 'Gouvernements indisponibles pour le moment.'
       : !ready ? (getStore().readOnly ? 'Connexion nécessaire pour noter les gouves.' : 'Chargement des gouvernements…')
