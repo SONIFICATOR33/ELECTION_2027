@@ -22,13 +22,13 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=149">
+<link rel="stylesheet" href="css/app.css?v=150">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/account-view.js": "./js/account-view.js?v=147",
-    "./js/app.js": "./js/app.js?v=148",
+    "./js/app.js": "./js/app.js?v=150",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=148",
@@ -43,7 +43,8 @@
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=147",
     "./js/player-portrait.js": "./js/player-portrait.js?v=147",
-    "./js/players-view.js": "./js/players-view.js?v=149",
+    "./js/players-view.js": "./js/players-view.js?v=150",
+    "./js/people-portraits.js": "./js/people-portraits.js?v=150",
     "./js/portrait-view.js": "./js/portrait-view.js?v=147",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/scoring.js": "./js/scoring.js?v=147",
@@ -416,6 +417,7 @@
     </article>
     <p class="help" id="pubHelp"></p>
     <button class="big" id="teamShare" disabled>Partager mon gouve</button>
+    <details class="portrait-credits" hidden><summary>Crédits des photos</summary><p>Portraits redimensionnés et, si nécessaire, recadrés en vignettes WebP. Chaque image conserve la licence indiquée.</p><ul></ul></details>
   </div>
 </section>
 
@@ -636,6 +638,7 @@
     <p>Les repères politiques sont ceux de la jauge du jeu, du centre gauche à l’extrême gauche et du centre droit à l’extrême droite. Les profils au centre ou non classés restent à part.</p>
     <p>Les ex æquo sont affichés ensemble. Chaque poste est calculé séparément : un même nom peut arriver en tête plusieurs fois.</p>
   </details>
+  <details class="portrait-credits" hidden><summary>Crédits des photos</summary><p>Portraits redimensionnés et, si nécessaire, recadrés en vignettes WebP. Chaque image conserve la licence indiquée.</p><ul></ul></details>
 </dialog>
 <dialog id="casting-news" data-edition="2026-11-28-culture" aria-labelledby="casting-news-title" aria-describedby="casting-news-intro">
   <form method="dialog" class="dialog-toolbar">
