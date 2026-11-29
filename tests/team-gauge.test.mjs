@@ -8,7 +8,7 @@ function cabinet(coeur, pm, ...ministers) {
 }
 
 const right = ['Bruno Retailleau', 'Rachida Dati', 'Xavier Bertrand', 'Valérie Pécresse', 'Michel Barnier', 'Laurent Wauquiez', 'David Lisnard'];
-const left = ['Marine Tondelier', 'François Hollande', 'Olivier Faure', 'Fabien Roussel', 'Boris Vallaud', 'Carole Delga', 'Mathilde Panot'];
+const left = ['Marine Tondelier', 'François Hollande', 'Olivier Faure', 'Fabien Roussel', 'Boris Vallaud', 'Carole Delga', 'Benoît Hamon'];
 
 test('deux chefs à droite, six ministres à gauche et quatre à droite font six voix partout', () => {
   const result = teamPosition(cabinet(right[0], right[1], ...left.slice(0, 6), ...right.slice(2, 6)));
@@ -43,7 +43,7 @@ test('les cinq anciens profils société civile restent sélectionnables, avec l
 test('distingue toutes les sensibilités, indépendamment du menu', () => {
   const names = ['Nathalie Arthaud', left[0], 'Élisabeth Borne', 'François Bayrou', 'Édouard Philippe', 'Gérald Darmanin', 'Marine Le Pen'];
   const result = teamPosition(cabinet(...names));
-  assert.deepEqual(result.segments.map(s => s.label), ['Extrême gauche', 'Gauche', 'Centre gauche', 'Centre', 'Centre droit', 'Droite', 'Extrême droite']);
+  assert.deepEqual(result.segments.map(s => s.label), ['Gauche gauche', 'Gauche', 'Centre gauche', 'Centre', 'Centre droit', 'Droite', 'Droite droite']);
   assert.equal(result.label, 'Aucune majorité absolue');
   assert.equal(result.mixed, true);
   assert.equal(teamPosition(cabinet('François Bayrou', 'Jean-Noël Barrot', right[0])).label, 'Majorité au centre');
@@ -86,4 +86,14 @@ test('le cadran reflète les écarts et écarte les personnes sans repère', () 
   assert.equal(teamPosition(cabinet(right[0])).balance, 1);
   assert.equal(teamPosition(cabinet('Teddy Riner')).balance, null);
   assert.equal(teamPosition(cabinet(left[0], 'Teddy Riner', 'Nom libre')).balance, null);
+});
+
+test('les repères du jeu séparent Gauche gauche de Gauche', () => {
+  for (const name of ['Jean-Luc Mélenchon', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Nathalie Arthaud', 'Philippe Poutou', 'Olivier Besancenot']) {
+    assert.equal(PEOPLE_GROUPS.filter(([, people]) => people.includes(name)).length, 1);
+    assert.equal(teamPosition(cabinet(name)).people[0].label, 'Gauche gauche');
+  }
+  for (const name of ['François Hollande', 'Marine Tondelier', 'Fabien Roussel', 'Clémentine Autain', 'François Ruffin']) {
+    assert.equal(teamPosition(cabinet(name)).people[0].label, 'Gauche');
+  }
 });

@@ -28,14 +28,14 @@
 {
   "imports": {
     "./js/account-view.js": "./js/account-view.js?v=157",
-    "./js/app.js": "./js/app.js?v=161",
+    "./js/app.js": "./js/app.js?v=164",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
     "./js/community-forecast.js": "./js/community-forecast.js?v=147",
     "./js/config.js": "./js/config.js?v=147",
-    "./js/data.js": "./js/data.js?v=162",
+    "./js/data.js": "./js/data.js?v=164",
     "./js/fiches.js": "./js/fiches.js?v=147",
     "./js/groups.js": "./js/groups.js?v=151",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
@@ -44,7 +44,7 @@
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
     "./js/players-view.js": "./js/players-view.js?v=163",
-    "./js/people-portraits.js": "./js/people-portraits.js?v=150",
+    "./js/people-portraits.js": "./js/people-portraits.js?v=164",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/scoring.js": "./js/scoring.js?v=151",
@@ -52,7 +52,7 @@
     "./js/startup-session.js": "./js/startup-session.js?v=147",
     "./js/store.js": "./js/store.js?v=157",
     "./js/team-comments.js": "./js/team-comments.js?v=157",
-    "./js/team-gauge.js": "./js/team-gauge.js?v=162",
+    "./js/team-gauge.js": "./js/team-gauge.js?v=164",
     "./js/team-state.js": "./js/team-state.js?v=151",
     "./js/team-votes.js": "./js/team-votes.js?v=151",
     "./js/voting-order.js": "./js/voting-order.js?v=147",
@@ -546,7 +546,7 @@
   <dl id="collective-roles"></dl>
   <details class="collective-method"><summary>Comment est-il composé ?</summary>
     <p>À chaque poste, la personnalité de ce côté la plus choisie dans les gouves enregistrés. Chaque joueur compte une fois par poste, même si son gouve est incomplet. Les pouces reçus ne changent pas le résultat.</p>
-    <p>Les repères politiques sont ceux de la jauge du jeu, du centre gauche à l’extrême gauche et du centre droit à l’extrême droite. Les profils au centre ou non classés restent à part.</p>
+    <p>Les repères politiques sont ceux de la jauge du jeu, de « Centre gauche » à « Gauche gauche » et de « Centre droit » à « Droite droite ». Les profils au centre ou non classés restent à part.</p>
     <p>Les ex æquo sont affichés ensemble. Chaque poste est calculé séparément : un même nom peut arriver en tête plusieurs fois.</p>
   </details>
   <details class="portrait-credits" hidden><summary>Crédits des photos</summary><p>Portraits redimensionnés et, si nécessaire, recadrés en vignettes WebP. Chaque image conserve la licence indiquée.</p><ul></ul></details>
@@ -556,7 +556,7 @@
   <form method="dialog">
     <div class="dialog-toolbar"><button class="dialog-close" aria-label="Fermer">×</button></div>
     <h2 id="picker-title" tabindex="-1"></h2>
-    <label>Rechercher un nom ou un parti<input type="search" id="person-search" autocomplete="off"></label>
+    <label>Rechercher un nom<input type="search" id="person-search" autocomplete="off"></label>
     <label>Famille politique<select id="person-family"><option value="">Toutes les familles</option></select></label>
     <p class="fine picker-reference">Repères politiques de la jauge du jeu</p>
     <div id="person-options"></div>

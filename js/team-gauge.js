@@ -1,9 +1,9 @@
 import { PEOPLE_GROUPS, POSTES } from './data.js';
 
 export const politicalBands = [
-  ['Extrême gauche', '#EF7272'], ['Gauche', '#FFAD83'], ['Centre gauche', '#F4BF91'],
+  ['Gauche gauche', '#EF7272'], ['Gauche', '#FFAD83'], ['Centre gauche', '#F4BF91'],
   ['Centre', '#F8D475'],
-  ['Centre droit', '#A6DCCB'], ['Droite', '#73C9DF'], ['Extrême droite', '#BD8761'],
+  ['Centre droit', '#A6DCCB'], ['Droite', '#73C9DF'], ['Droite droite', '#BD8761'],
   ['Sans repère', '#909090']
 ];
 const unknownBand = politicalBands.length - 1;
@@ -12,7 +12,7 @@ const nameKey = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 
 // Les rubriques du menu servent à la sélection. La rubrique « Centre »
 // rassemble plusieurs sensibilités, précisées ici pour la jauge du jeu.
-const families = new Map([['Gauche', -2], ['Centre gauche', -1], ['Centre droit', 1], ['Droite', 2], ['RN, UDR et Reconquête', 3]]);
+const families = new Map([['Gauche gauche', -3], ['Gauche', -2], ['Centre gauche', -1], ['Centre droit', 1], ['Droite', 2], ['Droite droite', 3]]);
 const positions = new Map();
 const profileNames = new Map();
 for (const [family, names] of PEOPLE_GROUPS) {
@@ -24,7 +24,6 @@ for (const [family, names] of PEOPLE_GROUPS) {
   }
 }
 const profiles = [
-  [-3, ['Nathalie Arthaud']],
   [-2, ['Delphine Batho', 'Gabriel Zucman', 'Thomas Piketty']],
   [-1, ['Élisabeth Borne']],
   [0, ['Laurent Nuñez', 'Éric Dupond-Moretti', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Thierry Breton', 'Jean Lassalle', 'François Bayrou', 'Gabriel Attal', 'Jean-Noël Barrot', 'Yaël Braun-Pivet', 'Olivier Becht']],

@@ -981,6 +981,22 @@
       "title": "Photo Marylise Leon.jpg",
       "article": "https://fr.wikipedia.org/wiki/Marylise_L%C3%A9on",
       "wikidata": "Q55258276"
+    },
+    "Philippe Poutou": {
+      "src": "img/people/philippe-poutou.webp",
+      "author": "Siren-Com",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Philippe_Poutou_12_janvier_(cropped).jpg",
+      "title": "Philippe Poutou 12 janvier (cropped).jpg"
+    },
+    "Olivier Besancenot": {
+      "src": "img/people/olivier-besancenot.webp",
+      "author": "Xavier Malafosse (Simio)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Olivier_Besancenot.jpg",
+      "title": "Olivier Besancenot.jpg"
     }
   }
 }

@@ -1,6 +1,6 @@
 # Portraits des ministrables
 
-78 vignettes WebP de 240 × 240 px, préparées le 29 novembre 2026 à partir de
+80 vignettes WebP de 240 × 240 px, préparées le 29 novembre 2026 à partir de
 photographies de Wikimedia Commons. Les 25 portraits déjà présents dans
 `fiches/img/` sont réutilisés, sans copie supplémentaire.
 
