@@ -201,7 +201,7 @@ export class FirebaseStore {
   }
   async join(pseudo, pin, action) {
     const { F } = this, pid = normPid(pseudo);
-    if (pid === GROUP_ADMIN) throw new StoreError('admin', 'Vince : utilise le bouton « Vince · connexion Google ».');
+    if (pid === GROUP_ADMIN) throw new StoreError('admin', 'Vince : utilise le bouton « Admin » pour la connexion Google.');
     if (pid.length < 2) throw new StoreError('pseudo', 'Pseudo trop court (2 caractères minimum).');
     if (!/^\d{4}$/.test(pin)) throw new StoreError('pin', 'Le code doit faire 4 chiffres.');
     if (!this.auth.currentUser?.isAnonymous) {
