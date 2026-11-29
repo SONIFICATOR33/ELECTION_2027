@@ -60,7 +60,7 @@ let draft = { l1: [], l2: [], gp: { pres: null, top: [], win: 52 }, team: blankT
 const dirty = { l1: false, l2: false, gp: false, team: false };
 
 const mine = () => ME ? (ALL.pronos[ME.pid] || {}) : {};
-const isOpen = k => now() < { l1: +D.LOCK1, l2: +D.LOCK2, gp: +D.LOCKGP }[k];
+const isOpen = k => k !== 'l1' && now() < { l1: +D.LOCK1, l2: +D.LOCK2, gp: +D.LOCKGP }[k];
 const inBlackout = () => D.BLACKOUT.some(([a, b]) => now() >= +a && now() < +b);
 
 function loadDraft() {

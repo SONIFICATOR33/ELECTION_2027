@@ -149,8 +149,8 @@ test('les anciens pronos privés sont lisibles sans retour de leur auteur', asyn
 test('un ancien réglage fermé n’empêche plus la publication du prochain prono', async () => {
   const { groups, data } = setup();
   data.get('players/antoine/settings/groups').groups[PRIVATE] = false;
-  await groups.writeProno(own, { l1: ['lepen'] }, null, null, '2026-11');
-  assert.deepEqual(data.get('groups/' + PRIVATE + '/l1/antoine').value, ['lepen']);
+  await groups.writeProno(own, { l2: ['lepen'] }, null, null, '2026-11');
+  assert.deepEqual(data.get('groups/' + PRIVATE + '/l2/antoine').value, ['lepen']);
   assert.equal(data.get('groups/' + PRIVATE + '/members/antoine').shared, true);
   assert.equal(Object.hasOwn(data.get(own), 'team'), false);
 });
@@ -162,13 +162,14 @@ test('le classement d’un groupe utilise uniquement les pronos de ses membres',
   assert.deepEqual(Object.keys(visible.pronos).sort(), ['antoine', 'vince']);
 });
 
-test('la connexion republie toutes les étapes et leurs photos mensuelles', async () => {
+test('la connexion republie les étapes actives sans écrire dans les archives janvier', async () => {
   const saved = { l1: ['lepen'], l2: ['glucksmann'], history: { l1: { '2026-10': ['lepen'] } } };
   const { groups, data } = setup(saved);
   data.get('players/antoine/settings/groups').groups[PRIVATE] = false;
   await groups.ensureCommonGroup();
   for (const code of [PRIVATE, COMMON_GROUP]) {
-    assert.deepEqual(data.get('groups/' + code + '/l1/antoine').history, saved.history.l1);
+    assert.equal(data.has('groups/' + code + '/l1/antoine'), false);
+    assert.deepEqual(data.get(own).history.l1, saved.history.l1);
     assert.deepEqual(data.get('groups/' + code + '/l2/antoine').value, saved.l2);
   }
 });
@@ -194,11 +195,11 @@ test('les lecteurs voient les mises à jour sans pouvoir modifier le compte d’
   const { groups, client, data } = setup({}, true);
   const seen = [];
   const stop = client('vince').watchPronos(pronos => seen.push(pronos));
-  await groups.writeProno(own, { l1: ['lepen'] }, null, null, '2026-11');
+  await groups.writeProno(own, { l2: ['lepen'] }, null, null, '2026-11');
   await new Promise(resolve => queueMicrotask(resolve));
-  assert.deepEqual(seen.at(-1).antoine.l1, ['lepen']);
-  await assert.rejects(client('vince').writeProno(own, { l1: ['glucksmann'] }, null, null, '2026-11'), /permission-denied/);
-  assert.deepEqual(data.get(own).l1, ['lepen']);
+  assert.deepEqual(seen.at(-1).antoine.l2, ['lepen']);
+  await assert.rejects(client('vince').writeProno(own, { l2: ['glucksmann'] }, null, null, '2026-11'), /permission-denied/);
+  assert.deepEqual(data.get(own).l2, ['lepen']);
   stop();
 });
 

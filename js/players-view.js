@@ -507,7 +507,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const photos = monthlyPhotos(pronos[id] || {});
     const names = ids => ids.map(x => escape(name(x))).join(', ');
     const history = photos.map(photo => `<details class="group-stage"><summary>${escape(photo.label)}</summary><ul>
-      ${photo.l1 ? `<li>Encore candidats le 31 décembre : ${names(photo.l1)}</li>` : ''}
+      ${photo.l1 ? `<li>Ancienne étape janvier (archive sans points) : ${names(photo.l1)}</li>` : ''}
       ${photo.l2 ? `<li>500 parrainages : ${names(photo.l2)}</li>` : ''}
       ${photo.weeks ? `<li>Top 5 : ${orderedTop(photo.weeks.top).map((t, index) => (index + 1) + '. ' + escape(name(t.id))).join(' · ')}</li>
       <li>Vainqueur : ${escape(name(photo.weeks.pres))} · ${fmt(photo.weeks.win)} %</li>` : ''}

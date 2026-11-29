@@ -89,17 +89,17 @@ export function scoreGrandProno(pronos, R) {
 
 /* ---- Classement complet ---- */
 export function classement(players, pronos, R, U1, U2, weeklyPoints = () => 0) {
-  const e1 = R.etape1 ? scoreListe(pronos, 'l1', U1, R.etape1, false) : {};
+  // January is an archive only, including when an old result file contains etape1.
   const e2 = R.etape2 ? scoreListe(pronos, 'l2', U2, R.etape2, true) : {};
   const gp = (R.tour1 || R.tour2) ? scoreGrandProno(pronos, R) : {};
   const rows = Object.keys(players).map(pid => {
-    const a = e1[pid] ? e1[pid].pts : 0, b = e2[pid] ? e2[pid].pts : 0, c = gp[pid] ? gp[pid].t1 : 0, d = gp[pid] ? gp[pid].fin : 0;
-    return { pid, pseudo: players[pid].pseudo, e1: a, e2: b, t1: c, fin: d, total: r1(a + b + c + d + weeklyPoints(pid)) };
+    const b = e2[pid] ? e2[pid].pts : 0, c = gp[pid] ? gp[pid].t1 : 0, d = gp[pid] ? gp[pid].fin : 0;
+    return { pid, pseudo: players[pid].pseudo, e1: 0, e2: b, t1: c, fin: d, total: r1(b + c + d + weeklyPoints(pid)) };
   }).sort((x, y) => y.total - x.total || x.pseudo.localeCompare(y.pseudo, 'fr'));
   rows.forEach((r, i) => r.rank = i && r.total === rows[i - 1].total ? rows[i - 1].rank : i + 1);
   return rows;
 }
-export const hasResults = R => !!(R.etape1 || R.etape2 || R.tour1 || R.tour2);
+export const hasResults = R => !!(R.etape2 || R.tour1 || R.tour2);
 
 /* ---- Titres ---- */
 export const TITRES = ['Militant', 'Attaché parlementaire', 'Conseiller de l’ombre', 'Sondeur', 'Analyste politique', 'Oracle de l’Élysée'];

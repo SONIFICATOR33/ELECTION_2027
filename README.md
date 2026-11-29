@@ -241,7 +241,7 @@ avec sa licence dans `fonts/OFL-Manrope.txt`.
 
 ## Parcours et sauvegarde
 
-Les pronos de campagne sont « 500 parrainages », « Top 5 du 1er tour » et « Président ». Le top 5 et la finale sont validés ensemble. Un brouillon local par joueur conserve les choix de parrainages et le prono présidentiel en cours. Seul le prono présidentiel enregistré entre dans la photo du lundi. Le jeu conserve les anciens pronos de janvier pour le calcul des scores et les archives. Un brouillon dont la base serveur a changé est ignoré.
+Les pronos de campagne sont « 500 parrainages », « Top 5 du 1er tour » et « Président ». Le top 5 et la finale sont validés ensemble. Un brouillon local par joueur conserve les choix de parrainages et le prono présidentiel en cours. Seul le prono présidentiel enregistré entre dans la photo du lundi. L’ancienne étape janvier (`l1`) est définitivement hors classement, même si `RESULTS.etape1` est renseigné par erreur. Ses pronos et photos mensuelles restent consultables en archive, sans points ; les règles refusent leur création, modification et suppression. Un brouillon dont la base serveur a changé est ignoré.
 Le premier tour utilise uniquement les rangs, y compris pour les anciens pronos.
 Le champ technique `pct` reste à zéro dans les nouveaux enregistrements pour respecter
 le format Firestore existant. Il ne contribue plus aux points du premier tour.
