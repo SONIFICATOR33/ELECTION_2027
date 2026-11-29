@@ -484,14 +484,14 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       ? '<ol class="player-top-five">' + top.map((pick, index) =>
         `<li><span class="player-pick-rank">${index + 1}</span><span>${escape(name(pick.id))}</span>${pick.pct > 0 ? '<span class="player-pick-percent">' + fmt(pick.pct) + ' %</span>' : ''}</li>`
       ).join('') + '</ol>'
-      : '<p class="fine">Top 5 à compléter.</p>';
+      : '<p class="fine">Pronostic du premier tour à compléter.</p>';
     const president = prediction?.pres
       ? '<div class="player-president-pick">' + personPortrait(name(prediction.pres), 'player-president-avatar') +
         '<div><strong>' + escape(name(prediction.pres)) + '</strong>' +
         (prediction.win ? '<small>' + fmt(prediction.win) + ' % au second tour</small>' : '') + '</div></div>'
-      : '<p class="fine">Président à choisir.</p>';
-    return '<section class="player-forecast"><h3>Son top 5</h3>' + ranking +
-      '<div class="player-president"><h3>Son président</h3>' + president + '</div></section>';
+      : '<p class="fine">Pronostic du second tour à compléter.</p>';
+    return '<section class="player-forecast"><h3>Son pronostic du premier tour</h3>' + ranking +
+      '<div class="player-president"><h3>Son pronostic du second tour</h3>' + president + '</div></section>';
   }
 
   function playerPronos(id, { players, pronos }) {
