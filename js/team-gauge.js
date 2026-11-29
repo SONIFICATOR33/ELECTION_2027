@@ -1,12 +1,12 @@
 import { PEOPLE_GROUPS, POSTES } from './data.js';
 
-const bands = [
+export const politicalBands = [
   ['Extrême gauche', '#EF7272'], ['Gauche', '#FFAD83'], ['Centre gauche', '#F4BF91'],
   ['Centre', '#F8D475'],
   ['Centre droit', '#A6DCCB'], ['Droite', '#73C9DF'], ['Extrême droite', '#BD8761'],
   ['Sans repère', '#909090']
 ];
-const unknownBand = bands.length - 1;
+const unknownBand = politicalBands.length - 1;
 const nameKey = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '')
   .toLocaleLowerCase('fr').replace(/[-‐‑–’']/g, ' ').trim().replace(/\s+/g, ' ');
 
@@ -51,7 +51,7 @@ export function teamPosition(team) {
   const roles = [['Président', team.coeur], ['Premier ministre', team.pm],
     ...POSTES.map(post => [post, team.min?.[post]])];
   const people = new Map();
-  const counts = Array(bands.length).fill(0);
+  const counts = Array(politicalBands.length).fill(0);
   for (const [role, name] of roles) {
     if (typeof name !== 'string' || !name.trim()) continue;
     const key = nameKey(name);
@@ -61,7 +61,7 @@ export function teamPosition(team) {
     }
     const band = positions.has(key) ? positions.get(key) + 3 : unknownBand;
     counts[band]++;
-    people.set(key, { name: name.trim(), roles: [role], label: bands[band][0] });
+    people.set(key, { name: name.trim(), roles: [role], label: politicalBands[band][0] });
   }
 
   const left = counts[0] + counts[1] + counts[2];
@@ -80,7 +80,7 @@ export function teamPosition(team) {
   return {
     balance: classified && classified >= half ? (right - left) / classified : null,
     label, filled: people.size, people: [...people.values()],
-    segments: bands.map(([label, color], index) => ({ label, color, count: counts[index] }))
+    segments: politicalBands.map(([label, color], index) => ({ label, color, count: counts[index] }))
       .filter(segment => segment.count > 0),
     counts: left + ' à gauche · ' + center + ' au centre · ' + right + ' à droite',
     coverage: classified + '/' + people.size + ' profils classés · hors joker',
@@ -108,9 +108,9 @@ export function drawTeamGauge(ctx, left, top, width, position) {
   ctx.fillStyle = dial;
   ctx.fill();
   const rim = ctx.createLinearGradient(cx - radius, 0, cx + radius, 0);
-  rim.addColorStop(0, bands[1][1]);
+  rim.addColorStop(0, politicalBands[1][1]);
   rim.addColorStop(0.5, '#E9E1D4');
-  rim.addColorStop(1, bands[5][1]);
+  rim.addColorStop(1, politicalBands[5][1]);
   ctx.beginPath();
   ctx.arc(cx, cy, radius, -Math.PI, 0);
   ctx.lineWidth = 8;

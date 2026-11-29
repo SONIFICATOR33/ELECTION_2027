@@ -659,7 +659,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       ? '<div data-team-image>Chargement de l’image…</div>' + (own ? '<p data-own-thumbs></p>' : '<section class="team-vote-panel" data-team-vote></section>')
       : '<p class="fine">Aucun Gouve enregistré.</p>';
     const comments = hasGouve && store.groups ? '<section class="group-stage" data-team-comments></section>' : '';
-    const more = '<details class="player-more"><summary><span class="player-more-open">Voir le reste</span><span class="player-more-close">Réduire</span></summary>' +
+    const more = '<details class="player-more"><summary><span class="player-more-open">Voir les autres prones</span><span class="player-more-close">Réduire</span></summary>' +
       '<div class="player-more-content"><section class="group-stage"><h3>Déjeuner avec</h3><p data-lunch>Chargement…</p></section>' +
       playerPronos(id, display) + comments + '</div></details>';
     details.innerHTML = discovery ? profile + government + comments
@@ -716,15 +716,5 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     if (button) showPlayer(button);
   });
 
-  return { resume, pause, updatePortrait, refresh,
-    popularNames(role) {
-      const counts = new Map();
-      for (const [pid, team] of Object.entries(display?.teams || {})) {
-        if (pid === getStore().me()?.pid) continue;
-        const name = role.startsWith('min:') ? team.min?.[role.slice(4)] : team[role];
-        if (name) counts.set(name, (counts.get(name) || 0) + 1);
-      }
-      return counts;
-    }
-  };
+  return { resume, pause, updatePortrait, refresh };
 }
