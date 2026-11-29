@@ -22,13 +22,13 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=152">
+<link rel="stylesheet" href="css/app.css?v=153">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/account-view.js": "./js/account-view.js?v=151",
-    "./js/app.js": "./js/app.js?v=152",
+    "./js/app.js": "./js/app.js?v=153",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -270,11 +270,6 @@
   <div class="wrap stack">
     <h1 class="page-title">Mes pronos</h1>
     <div class="card" id="weekly-pronos"></div>
-    <article class="card">
-      <div class="mini-steps" id="parisSummary"></div>
-      <button class="ghost" id="prono-recap">Voir mon récap</button>
-    </article>
-
     <article class="card stage" id="st2">
       <div class="shead"><span class="dl" id="dl2"></span></div>
       <h2>500 parrainages</h2>
@@ -618,12 +613,6 @@
     <button class="ghost" id="team-image-share" hidden>Partager l’image</button>
     <a class="ghost" id="team-image-download" download="mon-gouvernement.png">Télécharger l’image</a>
   </div>
-</dialog>
-<dialog id="recap-dialog" aria-labelledby="recap-title">
-  <form method="dialog"><button class="ghost">Fermer</button></form>
-  <h2 id="recap-title">Mes pronos</h2>
-  <img id="recap-image" alt="Récapitulatif de mes pronostics">
-  <button class="big" id="recap-share">Partager l’image</button>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
