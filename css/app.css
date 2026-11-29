@@ -637,6 +637,7 @@ h2{font-weight:600;letter-spacing:-.2px}
 :is(a,button).ranking-row:hover { background: rgb(128 128 128 / .12); }
 .ranking-row:focus-visible { z-index: 1; outline-offset: -3px; }
 .player-caption strong, .player-caption > small { display: block; overflow-wrap: anywhere; }
+.ranking-row[data-player] .player-caption > strong { color: var(--orC); }
 .player-caption small { font-size: var(--fs-s); color: var(--mut); font-weight: 400; }
 .player-caption > small { margin-top: 2px; }
 .player-score { display: flex; align-items: center; justify-content: center; gap: 3px; font-variant-numeric: tabular-nums; font-weight: 700; }
@@ -1027,7 +1028,7 @@ body:has(#v-accueil.on) { background:#000; }
 .thumbs-leaders { margin:0; padding:0; list-style:none; }
 .thumbs-leaders li { display:grid; grid-template-columns:2.2em 32px minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 0; border-top:1px solid #27332e; }
 .thumbs-leaders .fine { display:block; }
-.player-name-link { padding:4px 0; border:0; background:transparent; color:inherit; font:inherit; font-weight:600; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
+.player-name-link { padding:4px 0; border:0; background:transparent; color:var(--orC); font:inherit; font-weight:600; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
 .player-name-link:hover { text-decoration:underline; }
 #player-detail [data-lunch] { margin:2px 0; }
 #player-dialog .player-owner .player-avatar { width:64px; height:64px; flex-basis:64px; }
