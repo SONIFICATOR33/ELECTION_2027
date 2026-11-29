@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=161">
+<link rel="stylesheet" href="css/app.css?v=162">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -43,10 +43,11 @@
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=163",
+    "./js/players-view.js": "./js/players-view.js?v=164",
     "./js/people-portraits.js": "./js/people-portraits.js?v=164",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
+    "./js/ranking-order.js": "./js/ranking-order.js?v=1",
     "./js/scoring.js": "./js/scoring.js?v=151",
     "./js/sound.js": "./js/sound.js?v=147",
     "./js/startup-session.js": "./js/startup-session.js?v=147",
@@ -434,6 +435,10 @@
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
         </div>
         <div class="ranking-results" hidden>
+          <div class="ranking-sort">
+            <label>Trier les gouves par<select><option value="updated">Dernier modifié</option><option value="thumbs">Nombre de 👍</option><option value="politics">Couleur politique · de gauche à droite</option></select></label>
+            <div class="politics-legend" hidden><span>Gauche</span><i aria-hidden="true"></i><span>Droite</span></div>
+          </div>
           <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Reçus</span><span>Mon vote</span></div>
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
@@ -441,11 +446,8 @@
             <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
             <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
           </div>
-          <details class="ranking-sort"><summary>Tri et règles</summary>
+          <details class="ranking-rules"><summary>Règles des votes</summary>
           <p>Chaque joueur peut donner de 0 à 3 pouces à un gouve avec au moins 10 postes pourvus sur 13. Les pouces restent acquis quand les ministres ou le joker changent. Valider un autre président ou Premier ministre remet le total à zéro. « 0 · Non » compte comme un vote. Rouvre la fiche pour modifier ou annuler ta note.</p>
-
-            <label>Trier les gouves par<select><option value="thumbs">Pouces reçus</option><option value="name">Ordre alphabétique</option><option value="politics">De gauche à droite</option></select></label>
-            <div class="politics-legend" hidden><span>Gauche</span><i aria-hidden="true"></i><span>Droite</span></div>
           </details>
         </div>
 
@@ -474,12 +476,12 @@
       </article>
         <p class="ranking-help">Touche un pseudo pour ouvrir la fiche du joueur.</p>
         <div class="ranking-results" hidden>
+          <div class="ranking-sort">
+            <label>Trier les pronos par<select><option value="updated">Dernier modifié</option><option value="points">Points de pronos</option><option value="name">Ordre alphabétique</option></select></label>
+          </div>
           <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Points</span></div>
           <ul class="players-list" aria-label="Classement des pronos"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
-          <details class="ranking-sort"><summary>Options de tri</summary>
-            <label>Trier les pronos par<select><option value="points">Points de pronos</option><option value="name">Ordre alphabétique</option></select></label>
-          </details>
         </div>
         <details class="card rules campaign-fold">
           <summary>Calcul des points de pronos</summary>
