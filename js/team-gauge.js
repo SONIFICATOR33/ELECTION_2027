@@ -12,7 +12,7 @@ const nameKey = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 
 // Les rubriques du menu servent à la sélection. La rubrique « Centre »
 // rassemble plusieurs sensibilités, précisées ici pour la jauge du jeu.
-const families = new Map([['Gauche', -2], ['Centre gauche · Place publique', -1], ['Centre droit', 1], ['Droite', 2], ['RN, UDR et Reconquête', 3]]);
+const families = new Map([['Gauche', -2], ['Centre gauche', -1], ['Centre droit', 1], ['Droite', 2], ['RN, UDR et Reconquête', 3]]);
 const positions = new Map();
 const profileNames = new Map();
 for (const [family, names] of PEOPLE_GROUPS) {
