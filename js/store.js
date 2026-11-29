@@ -49,7 +49,7 @@ class LocalStore {
   }
   write() { try { localStorage.setItem(this.K, JSON.stringify(this.db)); } catch (e) { } }
   async init() { return this.me(); }
-  me() { const pid = this.db.me; return pid && this.db.players[pid] ? { pid, pseudo: this.db.players[pid].pseudo } : null; }
+  me() { const pid = this.db.me; return pid && this.db.players[pid] ? { pid, pseudo: this.db.players[pid].pseudo, createdAt: this.db.players[pid].createdAt } : null; }
   async join(pseudo, pin, action) {
     const pid = normPid(pseudo);
     if (pid.length < 2) throw new StoreError('pseudo', 'Pseudo trop court (2 caractères minimum).');
@@ -104,6 +104,13 @@ class LocalStore {
     (player.weekly ||= {})[week] = picks;
     this.write();
   }
+  async saveTeam(value) {
+    const pid = this.me()?.pid;
+    if (!pid) throw new Error('Reconnecte-toi.');
+    this.db = this.read();
+    this.db.pronos[pid].team = value;
+    this.write();
+  }
   async save(patch, gp) {
     const pid = this.db.me; if (!pid) throw new StoreError('auth', 'Choisis d’abord ton pseudo.');
     const p = this.db.pronos[pid] || (this.db.pronos[pid] = { weeks: {} });
@@ -132,7 +139,7 @@ class FirebaseStore {
     const dev = await fs.getDocFromServer(fs.doc(this.db, 'devices', this.user.uid));
     if (dev.exists()) {
       const pid = dev.data().pid, pl = await fs.getDocFromServer(fs.doc(this.db, 'players', pid));
-      if (pl.exists()) this._me = { pid, pseudo: pl.data().pseudo };
+      if (pl.exists()) this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
     }
     return this._me;
   }
@@ -147,7 +154,7 @@ class FirebaseStore {
     try {
       if (pl.exists()) {
         await F.setDoc(F.doc(this.db, 'devices', uid), { pid, pin: h });
-        this._me = { pid, pseudo: pl.data().pseudo };
+        this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
       } else {
         const b = F.writeBatch(this.db), ps = pseudo.trim().slice(0, 24);
         b.set(F.doc(this.db, 'players', pid), { pseudo: ps, createdAt: F.serverTimestamp() });
@@ -155,7 +162,7 @@ class FirebaseStore {
         b.set(F.doc(this.db, 'devices', uid), { pid, pin: h });
         b.set(F.doc(this.db, 'pronos', pid), { weeks: {}, updatedAt: F.serverTimestamp() });
         await b.commit();
-        this._me = { pid, pseudo: ps };
+        this._me = { pid, pseudo: ps, createdAt: Date.now() };
       }
     } catch (e) {
       if (pl.exists() && e.code === 'permission-denied') throw new StoreError('badpin', 'Ce code ne correspond pas à ce pseudo.');

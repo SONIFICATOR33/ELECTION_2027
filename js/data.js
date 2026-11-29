@@ -26,10 +26,8 @@ export const NWEEKS = 21;                          // semaines 0 à 20 (23 nov. 
 export const mult = w => Math.round((2 - w / (NWEEKS - 1)) * 100) / 100;
 
 export const MILESTONES = [
-  { at: LOCK1, short: '11 déc.', label: 'Clôture du prono « Qui sera toujours là en janvier ? »', kind: 'lock' },
-  { at: RES1, short: '31 déc.', label: 'Résultat : qui est encore là', kind: 'res' },
-  { at: LOCK2, short: '5 févr.', label: 'Clôture du prono « 500 signatures »' + (LOCK2_PROVISOIRE ? ' (date provisoire)' : ''), kind: 'lock' },
-  { at: DEPOT500, short: '12 mars', label: 'Dépôt des 500 signatures, 18 h', kind: 'off' },
+  { at: LOCK2, short: '5 févr.', label: 'Clôture du prono « 500 parrainages »' + (LOCK2_PROVISOIRE ? ' (date provisoire)' : ''), kind: 'lock' },
+  { at: DEPOT500, short: '12 mars', label: 'Dépôt des 500 parrainages, 18 h', kind: 'off' },
   { at: RES2, short: '26 mars', label: 'Liste officielle attendue au plus tard', kind: 'res' },
   { at: TOUR1, short: '18 avril', label: '1er tour', kind: 'tour' },
   { at: TOUR2, short: '2 mai', label: '2nd tour', kind: 'tour' }
@@ -106,10 +104,26 @@ export const LAST_POLL_DATE = new Date('2026-11-26T12:00:00Z'); // date de publi
 export const PODIUM_DATE = new Date('2026-11-26T12:00:00Z');
 export const POLL_DATE = 'Moyenne Sondax · 11 sondages';
 export const POD = [['lepen', 32.1], ['melenchon', 17.3], ['lisnard', 9.9], ['glucksmann', 9.9], ['philippe', 9.4]]; // https://sondax.fr/data/derived/series-t1.json, agrégation du 26/11/2026 ; ordre des valeurs non arrondies
-export const MOVES = [
-  ['Ils montent', [['lisnard', 1, '3e de la moyenne Sondax du 26 nov. (9,9 %) et 12 % chez OpinionWay le même jour'], ['riner', 1, 'Candidat depuis le 9 nov., déjà jusqu’à 4,5 % chez Elabe']]],
-  ['Ils descendent', [['lepen', 0, '−1,8 point en trois mois dans la moyenne Sondax du 26 nov.'], ['philippe', 0, '−3,6 pts sur 120 jours selon France-Vote']]]
-];
+// Moyennes dans la configuration de référence, à 28 jours exactement.
+export const FOUR_WEEK_TREND = {
+  "start": "2026-10-29",
+  "end": "2026-11-26",
+  "series": {
+    "lepen": [34.16, 32.10],
+    "melenchon": [
+      17.06,
+      17.26
+    ],
+    "glucksmann": [
+      11.65,
+      9.93
+    ],
+    "philippe": [
+      12.15,
+      9.45
+    ]
+  }
+}; // https://sondax.fr/data/derived/series-t1.json
 const HARRIS_23 = 'https://www.commission-des-sondages.fr/notices/files/notices/2026/novembre/10393-pres-iv-vague-10-toluna-harris-interactive-23-novembre.pdf';
 const IFOP_20 = 'https://www.commission-des-sondages.fr/notices/files/notices/2026/novembre/10392-pres-iv-ifop-sud-radio-20-novembre.pdf';
 const YOUGOV_19 = 'https://www.commission-des-sondages.fr/notices/files/notices/2026/novembre/10382-pres-iv-yougov-le-huffpost-19-novembre.pdf';

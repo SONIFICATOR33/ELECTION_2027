@@ -35,3 +35,7 @@ export function canReceiveVotes(value) {
 export function completeTeam(value) {
   return countTeamRoles(value) === TEAM_ROLE_COUNT;
 }
+
+export function sameLeaders(a, b) {
+  return (a?.coeur || '') === (b?.coeur || '') && (a?.pm || '') === (b?.pm || '');
+}

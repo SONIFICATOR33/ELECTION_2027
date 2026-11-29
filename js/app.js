@@ -1,15 +1,14 @@
 import { weeklyIndex, weeklyProgress } from './weekly.js';
 import { castingNews } from './casting-news.js';
-import { potentialRemaining, displayedRanks } from './prono-progress.js';
-import { homeCalendar } from './home-calendar.js';
+import { potentialRemaining } from './prono-progress.js';
 import { candidatePodium } from './candidate-podium.js';
-import { personPortrait, hydratePersonPortraits } from './people-portraits.js';
+import { personKey, personPortrait, hydratePersonPortraits } from './people-portraits.js';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js';
 import { playersView } from './players-view.js';
 import { accountView } from './account-view.js';
 import { portraitView } from './portrait-view.js';
 import { GROUP_ADMIN } from './groups.js';
-import { normalizeTeam, hasTeam, countTeamRoles, TEAM_ROLE_COUNT, MIN_VOTING_ROLES } from './team-state.js';
+import { normalizeTeam, hasTeam, sameTeam, sameLeaders, countTeamRoles, TEAM_ROLE_COUNT, MIN_VOTING_ROLES } from './team-state.js';
 /* =====================================================================
    LES PRONOS DES MEMBRÉS — interface
    ===================================================================== */
@@ -52,9 +51,8 @@ function saveStartup() {
 const blankTeam = () => ({ coeur: '', pm: '', min: {}, jl: '', jn: '' });
 const teamKey = () => 'pdm-team-' + (ME ? ME.pid : 'anon');
 const readTeam = () => { try { return JSON.parse(localStorage.getItem(teamKey())) || {}; } catch (e) { return {}; } };
-const pendingTeamSync = new Set();
+let publishedTeam = blankTeam(), teamBusy = false;
 const teamNeedsSync = () => {
-  if (pendingTeamSync.has(teamKey())) return true;
   try { return localStorage.getItem(teamKey() + '-pending') === '1'; } catch { return false; }
 };
 let teamRevision = 0;
@@ -70,6 +68,11 @@ function loadDraft() {
   draft.l1 = (p.l1 || []).slice(); draft.l2 = (p.l2 || []).slice();
   const cur = S.current(p); draft.gp = cur ? clone(cur) : { pres: null, top: [], win: 52 };
   draft.team = normalizeTeam(!teamNeedsSync() && Object.hasOwn(p, 'team') ? p.team : readTeam());
+  publishedTeam = normalizeTeam(Object.hasOwn(p, 'team') ? p.team : readTeam());
+  try {
+    const saved = JSON.parse(localStorage.getItem(teamKey() + '-draft'));
+    if (saved) draft.team = normalizeTeam(saved);
+  } catch {}
   teamRevision++;
   for (const k in dirty) dirty[k] = false;
   try {
@@ -77,6 +80,13 @@ function loadDraft() {
     if (ME && isOpen('gp') && saved?.base === JSON.stringify(cur) && Array.isArray(saved.value?.top)
       && saved.value.top.length <= 5 && saved.value.top.every(t => t && (t.id === '' || by[t.id]) && Number.isFinite(t.pct))) {
       draft.gp = saved.value; dirty.gp = true;
+    }
+  } catch {}
+  try {
+    const saved = JSON.parse(localStorage.getItem('pdm-l2-draft-' + ME?.pid));
+    if (ME && isOpen('l2') && saved?.base === JSON.stringify(p.l2 || []) && Array.isArray(saved.value)
+        && saved.value.every(id => D.U2.includes(id))) {
+      draft.l2 = [...new Set(saved.value)]; dirty.l2 = true;
     }
   } catch {}
   const ordered = S.orderedTop(draft.gp.top);
@@ -95,7 +105,6 @@ async function refresh(force) {
 
 function renderSession() {
   $('#welcome-title').textContent = ME?.pseudo || 'Bienvenue';
-  $('#space-pseudo').textContent = ME?.pseudo || '';
   const b = $('#banner');
   b.hidden = store.mode !== 'local';
   if (store.mode === 'local') b.textContent = store.fallback
@@ -126,7 +135,7 @@ function renderHero() {
 
 function deadline(k) {
   const t = { l1: D.LOCK1, l2: D.LOCK2, gp: D.LOCKGP }[k], d = daysTo(t);
-  if (!isOpen(k)) return { txt: 'Pari clos', hot: false };
+  if (!isOpen(k)) return { txt: 'Prono clos', hot: false };
   if (d <= 0) return { txt: 'Clôture ce soir', hot: true };
   return { txt: `Clôture le ${dateFr(t, { day: 'numeric', month: 'short' })}`, hot: d <= 3 };
 }
@@ -142,20 +151,20 @@ function renderPollsOverview() {
     element.textContent = blocked ? message : '';
   }
   if (blocked) return;
-  const longDate = { day: 'numeric', month: 'long', year: 'numeric' };
   $('#home-poll-date').textContent = D.POLL_DATE + ' · ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
   $('#home-podium').innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent: true });
-  $('#podDate').textContent = 'Dernier sondage : ' + dateFr(D.LAST_POLL_DATE, longDate);
-  $('#podSrc').textContent = `${D.POLL_DATE} · Moyenne au ${dateFr(D.PODIUM_DATE, longDate)} · Ex æquo selon les valeurs arrondies affichées`;
-  $('#movesDate').dateTime = D.PODIUM_DATE.toISOString().slice(0, 10);
-  $('#movesDate').textContent = 'MàJ le ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long', year: 'numeric' });
-  const pollRanks = displayedRanks(D.POD.map(p => p[1]));
-  $('#podium').innerHTML = D.POD.map(([id, v], i) => ({ id, v, ...pollRanks[i] })).filter(p => p.rank <= 3).map(({id, v, rank, tied}) => {
-    const c = by[id]; return `<div class="pcol p${Math.min(rank,3)}" data-fiche="${id}" role="button" tabindex="0" aria-label="Fiche de ${esc(c.p + ' ' + c.n)}">${av(c, rank === 1 ? 62 : 50)}<b>${esc(c.p + ' ' + c.n)}</b><div class="blk"><span class="rk">${rank}${tied ? ' ex æquo' : ''}</span><span class="pv">${fmt(v)} %</span></div></div>`;
+  $('#podDate').textContent = $('#home-poll-date').textContent;
+  $('#podium').innerHTML = $('#home-podium').innerHTML;
+  const trend = D.FOUR_WEEK_TREND;
+  $('#movesDate').textContent = 'Sondax · ' + dateFr(trend.start, {day:'numeric', month:'short'}) + ' au ' + dateFr(trend.end, {day:'numeric',month:'short'});
+  $('#movesDate').dateTime = trend.end;
+  $('#moves').innerHTML = D.POD.map(([id]) => {
+    const range = trend.series[id];
+    const valid = trend.end === D.PODIUM_DATE.toISOString().slice(0, 10) && range?.every(Number.isFinite);
+    const delta = valid ? Math.round((range[1] - range[0]) * 10) / 10 : null;
+    const label = valid ? (delta > 0 ? '+' : '') + fmt(delta) + ' pt' + (Math.abs(delta) > 1 ? 's' : '') : 'Comparaison indisponible';
+    return '<div class="mv">' + av(by[id], 32) + '<b>' + esc(by[id].n) + '</b><span>' + label + '</span></div>';
   }).join('');
-  const UP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
-  const DN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
-  $('#moves').innerHTML = D.MOVES.map(([h, l]) => `<div><h3>${h}</h3>${l.map(([id, u, t]) => `<div class="mv" data-fiche="${id}" role="button" tabindex="0"><span class="ar ${u ? 'up' : 'dn'}">${u ? UP : DN}</span>${av(by[id], 40)}<div><b>${by[id].p} ${by[id].n}</b><span>${t}</span></div></div>`).join('')}</div>`).join('');
   $('#lastSrc').textContent = D.LAST_SRC;
   $('#lastLink').href = D.LAST_LINK;
   $('#lastQuestion').textContent = D.LAST_QUESTION;
@@ -174,8 +183,10 @@ function renderWeekly() {
   const state = weeklyProgress(weeklyRounds, picks);
   const { week, ended, available } = state, round = weeklyRounds[week];
   weeklyForm.hidden = !available;
-  $('#weekly-target').textContent = available ? 'Pour le ' + weeklyDateLabel(state.resultAt) + ' à 20 h' : '';
-  $('#weekly-close').textContent = available ? 'Pronos jusqu’au ' + weeklyDateLabel(state.deadline - 60000) + ' à 23 h 59' : '';
+  const parisDay = value => new Date(value || 0).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+  const days = Math.round((Date.parse(parisDay(state.deadline - 60000)) - Date.parse(parisDay(Date.now()))) / 86400000);
+  const when = days === 0 ? 'ce soir' : days === 1 ? 'demain' : 'dans ' + days + ' jours';
+  $('#weekly-target').textContent = available ? 'Clôture ' + when + ' à 23 h 59 · Résultat ' + weeklyDateLabel(state.resultAt) + ' à 20 h' : '';
   const results = state.latest?.points ?? null;
   $('#weekly-gain').hidden = results === null;
   $('#weekly-gain').textContent = results === null ? '' : 'Dernière manche · +' + results + (results > 1 ? ' points' : ' point');
@@ -210,7 +221,9 @@ function renderWeekly() {
   for (const option of down.options) option.disabled = !!option.value && option.value === up.value;
   for (const option of up.options) option.disabled = !!option.value && option.value === down.value;
   for (const select of weeklyForm.querySelectorAll('select')) select.disabled = Boolean(store?.readOnly) || weeklyBusy;
-  weeklyButton.disabled = Boolean(store?.readOnly) || !available || weeklyBusy || !up.value || !down.value || up.value === down.value;
+  const saved = picks[week], matches = saved && saved.up === up.value && saved.down === down.value;
+  weeklyButton.textContent = weeklyBusy ? 'Enregistrement…' : matches ? 'Enregistré ✓' : saved ? 'Modifier' : 'Valider';
+  weeklyButton.disabled = matches || Boolean(store?.readOnly) || !available || weeklyBusy || !up.value || !down.value || up.value === down.value;
 }
 weeklyForm.onchange = () => { $('#weekly-status').textContent = ''; renderWeekly(); };
 weeklyForm.onsubmit = async event => {
@@ -226,7 +239,7 @@ weeklyForm.onsubmit = async event => {
     if (ME?.pid !== player) return;
     const own = ALL.pronos[player] ||= {};
     (own.weekly ||= {})[week] = picks;
-    saveStartup();
+    saveStartup(); suggestShortcut();
     $('#weekly-status').textContent = store.mode === 'local' ? 'Prono enregistré en mode essai.' : 'Prono enregistré.';
   } catch { $('#weekly-status').textContent = 'Enregistrement impossible. Réessaie avant dimanche à 23 h 59.'; }
   finally {
@@ -249,46 +262,25 @@ async function loadWeekly() {
   finally { loadingWeekly = false; renderWeekly(); }
 }
 function renderHomeCalendar() {
-  const { stages: allStages } = homeCalendar(now(), { l1: done('l1'), l2: done('l2'), gp: done('gp') });
-  const stages = allStages.filter(stage => stage.key !== 'l1');
-  const next = stages.find(stage => !stage.complete && isOpen(stage.key));
-  const current = next?.number;
-  const shortDate = date => dateFr(date, { day: '2-digit', month: '2-digit' });
   const round = daysTo(D.TOUR1) >= 0 ? D.TOUR1 : D.TOUR2;
   const roundName = round === D.TOUR1 ? '1er tour' : '2d tour';
   const remainingDays = daysTo(round);
   $('#home-countdown').textContent = remainingDays > 0 ? 'J−' + remainingDays : remainingDays === 0 ? 'Jour J' : 'Scrutin terminé';
   $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName;
-  const milestones = [[D.LOCK1, 'Prono de janvier'], [D.LOCK2, '500 parrainages', D.LOCK2_PROVISOIRE], [round, roundName]];
+  const milestones = [[D.LOCK2, '500 parrainages', D.LOCK2_PROVISOIRE], [round, roundName]];
   $('#home-milestones').innerHTML = milestones.map(([date, label, approx]) => `<li><b${approx ? ' title="Date provisoire"' : ''}>${approx ? '≈ ' : ''}${dateFr(date, { day: 'numeric', month: 'short' })}</b>${label}</li>`).join('');
   requestAnimationFrame(() => guilloche($('#home-engraving'), { cx:.92, cy:.3, alpha:.28, scale:1.35 }));
   $('#home-team-count').textContent = teamCount() + '/' + TEAM_ROLE_COUNT + ' postes';
-  const stageLink = stage => `<a class="stage-status-link" data-complete="${stage.complete}" href="#paris" data-go="paris#${stage.anchor}">Étape ${stage.number} · ${stage.complete ? 'Validée' : isOpen(stage.key) ? 'À valider' : 'Non jouée'} →</a>`;
-  const tasks = [['l2', 'Qui aura les 500 parrainages ?', 'st2'], ['gp', 'Qui passe le 1er tour ?', 'st3'], ['gp', 'Qui sera président ?', 'finale-title']];
+  const tasks = campaignTasks;
   $('#home-tasks').innerHTML = tasks.map(([key, title, anchor]) => `<a href="#paris" data-go="paris#${anchor}"><span>${title}</span><small>${done(key) ? '✓ Joué' : isOpen(key) ? 'À faire' : 'Clos'}</small></a>`).join('');
   renderWeekly();
-  $('#home-timeline').innerHTML = stages.map(stage => `<li${stage.number === current ? ' aria-current="step"' : ''}>
-    <span class="timeline-dot" aria-hidden="true">${stage.number}</span>
-    <div>${stage.number === current ? '<strong class="timeline-here">Vous êtes ici</strong>' : ''}
-      <h3>${stage.title}</h3>
-      <p>À enregistrer avant le ${shortDate(stage.lock)}${stage.provisional ? ' (provisoire)' : ''} · ${stage.number < 3 ? 'Résultat le ' + shortDate(stage.end) : 'Tours les ' + shortDate(D.TOUR1) + ' et ' + shortDate(D.TOUR2)}</p>
-      ${stageLink(stage)}
-    </div></li>`).join('');
-  $('#home-journey-end').hidden = Boolean(current);
-  $('#home-journey-end').textContent = stages.every(s => s.complete) ? 'Tu es à jour. Tu peux modifier tes pronos tant qu’ils sont ouverts.' : 'Les pronos restants sont clos.';
 }
 
+const campaignTasks = [['l2', '500 parrainages', 'st2'], ['gp', 'Top 5 du 1er tour', 'st3'], ['gp', 'Président', 'finale-title']];
 function renderParisSummary() {
-  const played = done('l1');
-  $('#january-archive').hidden = !played && !isOpen('l1');
-  $('#january-summary').textContent = played ? 'Mes pronos joués · Prono de janvier'
-    : 'Prono de janvier · ouvert jusqu’au 11 décembre';
-  $('#january-result').textContent = (isOpen('l1') && played ? 'Modifiable jusqu’au 11 décembre. ' : '')
-    + (D.RESULTS.etape1 ? 'Résultat publié · points comptés au classement.' : 'Résultat en janvier, sur les candidatures au 31 décembre.');
-  const rows = [['l2', 'Qui aura les 500 signatures ?', 'st2'], ['gp', 'La présidentielle · Top 5 et finale', 'st3']];
-  $('#parisSummary').innerHTML = rows.map(([k, t, a], i) => {
+  $('#parisSummary').innerHTML = campaignTasks.map(([k, title, anchor]) => {
     const ok = done(k);
-    return `<div class="ms${ok ? ' done' : ''}${k === 'l1' && !ok && isOpen(k) ? ' needs-prono' : ''}"><i>${ok ? OKSVG.replace('12', '16').replace('12', '16') : i + 1}</i><span>${t}<small>${ok ? 'Fait' : isOpen(k) ? 'À faire' : 'Non joué'}</small></span><a href="#paris" data-go="paris#${a}">${isOpen(k) ? (ok ? 'Modifier' : 'Jouer') : 'Voir'}</a></div>`;
+    return `<div class="ms"><span>${title}<small>${ok ? 'Joué' : isOpen(k) ? 'À faire' : 'Clos'}</small></span><a href="#paris" data-go="paris#${anchor}">${ok ? 'Voir' : 'Jouer'}</a></div>`;
   }).join('');
 }
 
@@ -300,7 +292,7 @@ function tilesHTML(key) {
     if (!(key === 'l1' ? D.U1 : D.U2).includes(c.id)) continue;
     if (c.off && !off) { h += '<span class="grp">Hors axe gauche-droite</span>'; off = true; }
     const on = sel.has(c.id);
-    h += `<div class="tile-wrap"><button class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-pressed="${on}"${open ? '' : ' disabled'}>${av(c, 44)}<b><span class="pn">${esc(c.p)}</span>${esc(c.n)}</b><small>${esc(c.note || c.party || '')}</small><span class="ok">${OKSVG}</span></button><button type="button" class="tile-fiche" data-fiche="${c.id}" aria-label="Voir la fiche de ${esc(c.p + ' ' + c.n)}">?</button></div>`;
+    h += `<div class="tile-wrap"><button class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-pressed="${on}"${open ? '' : ' disabled'}>${av(c, 44)}<b><span class="pn">${esc(c.p)}</span>${esc(c.n)}</b><small>${esc(c.party || '')}</small><small class="candidate-status">${esc(c.note || (c.und ? 'En réflexion' : 'Déclaré'))}</small><span class="ok">${OKSVG}</span></button><button type="button" class="tile-fiche" data-fiche="${c.id}" aria-label="Voir la fiche de ${esc(c.p + ' ' + c.n)}">i</button></div>`;
   }
   return h;
 }
@@ -313,41 +305,54 @@ function renderStage(key) {
   $('#n' + n).textContent = draft[key].length;
   const b = $('#save' + n); b.hidden = !open;
   b.textContent = done(key) ? (dirty[key] ? 'Enregistrer mes changements' : 'Prono enregistré') : 'Enregistrer mon prono';
-  $('#pre' + n).hidden = !open || (key === 'l2' && !draft.l1.length);
+  l2Status();
+}
+function l2Status(storageFailed = false) {
+  $('#l2-draft-status').textContent = storageFailed ? 'Stockage local indisponible. Enregistre avant de quitter.' :
+    draft.l2.length + ' choisi' + (draft.l2.length > 1 ? 's' : '') + (dirty.l2 ? ' · Brouillon sur cet appareil' : '');
 }
 function renderStages() {
-  $('#retires').innerHTML = D.RETIRES.length ? 'Déjà retirés : ' + D.RETIRES.map(r => `<s>${esc(r.nom)}</s> (${esc(r.quand)})`).join(', ') : '';
   $('#lock2note').textContent = D.LOCK2_PROVISOIRE ? 'Date provisoire, à confirmer avant les premiers parrainages.' : '';
-  renderStage('l1'); renderStage('l2');
+  renderStage('l2');
 }
-['1', '2'].forEach(n => {
-  const key = 'l' + n;
-  $('#tiles' + n).addEventListener('click', e => {
-    const b = e.target.closest('.tile'); if (!b || !isOpen(key)) return;
-    const id = b.dataset.id, i = draft[key].indexOf(id);
-    if (i >= 0) draft[key].splice(i, 1); else draft[key].push(id);
-    dirty[key] = true; b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
-    if (i < 0) snd.pick(AXIS(id)); else snd.unpick(AXIS(id));
-    $('#n' + n).textContent = draft[key].length;
-    $('#save' + n).textContent = done(key) ? 'Enregistrer mes changements' : 'Enregistrer mon prono';
-  });
-  $('#save' + n).addEventListener('click', () => withMe(async () => {
-    if (!draft[key].length) { snd.error(); toast('Touche au moins un candidat'); return; }
-    await store.save({ [key]: draft[key].slice(), [key + 'at']: now() });
-    snd.vote(); dirty[key] = false; await refresh(true); initSB(); renderAll(); $('#v-paris').scrollIntoView(); toast(n === '1' ? 'Pari « Qui sera toujours là en janvier ? » enregistré' : 'Pari « 500 signatures » enregistré');
-  }));
+$('#tiles2').addEventListener('click', e => {
+  const b = e.target.closest('.tile');
+  if (!b || !isOpen('l2') || !ME || store.readOnly) return;
+  const id = b.dataset.id, i = draft.l2.indexOf(id);
+  if (i >= 0) draft.l2.splice(i, 1); else draft.l2.push(id);
+  dirty.l2 = true;
+  b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
+  $('#n2').textContent = draft.l2.length;
+  $('#save2').textContent = 'Enregistrer';
+  if (i < 0) snd.pick(AXIS(id)); else snd.unpick(AXIS(id));
+  try {
+    localStorage.setItem('pdm-l2-draft-' + ME.pid, JSON.stringify({base:JSON.stringify(mine().l2 || []), value:draft.l2}));
+    l2Status();
+  } catch { l2Status(true); }
 });
-$('#pre1').onclick = () => { draft.l1 = D.U1.filter(id => !by[id].und); dirty.l1 = true; renderStage('l1'); snd.sweep(draft.l1.map(AXIS)); toast('Les déclarés actuels sont cochés : décoche ceux qui vont renoncer'); };
-$('#pre2').onclick = () => { if (!draft.l1.length) { toast('Fais d’abord ton étape 1'); return; } draft.l2 = draft.l1.slice(); dirty.l2 = true; renderStage('l2'); snd.sweep(draft.l2.map(AXIS)); toast('Repris de ton étape 1 : décoche ceux qui n’auront pas leurs signatures'); };
+$('#save2').onclick = () => withMe(async () => {
+  if (!isOpen('l2') || !draft.l2.length) { toast('Choisis au moins un candidat avant la clôture.'); return; }
+  const player = ME.pid, picks = draft.l2.slice();
+  const body = $('#sb2');
+  body.inert = true;
+  try {
+    await store.save({ l2:picks, l2at:now() });
+    if (ME?.pid !== player) return;
+    (ALL.pronos[player] ||= {}).l2 = picks;
+    dirty.l2 = false;
+    try { localStorage.removeItem('pdm-l2-draft-' + player); } catch {}
+    await refresh(true); initSB(); renderAll(); suggestShortcut(); snd.vote(); toast('500 parrainages · Prono enregistré');
+  } finally { body.inert = false; }
+});
 
 /* ---- Repli des étapes ---- */
 const SB = { 1: false, 2: false, 3: false }, SBK = { 1: 'l1', 2: 'l2', 3: 'gp' };
 function initSB() {
   const first = [2, 3].find(i => isOpen(SBK[i]) && !done(SBK[i]));
-  [1, 2, 3].forEach(i => SB[i] = i === (first || 3));
+  [2, 3].forEach(i => SB[i] = i === (first || 3));
 }
 function renderSB() {
-  [1, 2, 3].forEach(i => {
+  [2, 3].forEach(i => {
     const b = $(`.tog[data-sb="${i}"]`), body = $('#sb' + i), k = SBK[i];
     body.hidden = !SB[i]; b.setAttribute('aria-expanded', SB[i]);
     b.textContent = SB[i] ? 'Replier' : isOpen(k) ? (done(k) ? 'Modifier mon prono' : 'Faire ce prono') : 'Voir mon prono';
@@ -359,7 +364,7 @@ function renderSB() {
         : `Ton gagnant : ${by[c.pres].p} ${by[c.pres].n} · ${fmt(c.win)} %`)
         : (isOpen(k) ? 'Pas encore joué.' : 'Non joué.');
     }
-    else t = p[k] && p[k].length ? `Ton prono : ${p[k].length} candidats ${k === 'l1' ? 'encore là le 31 décembre' : 'auront leurs 500 signatures'}.` : (isOpen(k) ? 'Pas encore joué.' : 'Non joué.');
+    else t = p[k] && p[k].length ? `Ton prono : ${p[k].length} candidats ${k === 'l1' ? 'encore là le 31 décembre' : 'auront leurs 500 parrainages'}.` : (isOpen(k) ? 'Pas encore joué.' : 'Non joué.');
     $('#sum' + i).textContent = t;
   });
 }
@@ -416,7 +421,7 @@ function renderDuel() {
   renderCoh();
 }
 function renderCoh() {
-  const g = gp(), el = $('#coh'), ref = draft.l2.length ? draft.l2 : draft.l1, lab = draft.l2.length ? 'ton pari des 500 signatures' : 'ton pari « Qui sera toujours là en janvier ? »';
+  const g = gp(), el = $('#coh'), ref = draft.l2, lab = 'ton prono des 500 parrainages';
   const out = ref.length ? [g.pres, ...g.top.map(t => t.id)].filter((id, i, a) => id && a.indexOf(id) === i && !ref.includes(id)) : [];
   el.hidden = !out.length;
   if (out.length) el.textContent = `Attention : ${out.map(id => by[id].n).join(', ')} ${out.length > 1 ? 'ne sont pas' : 'n’est pas'} dans ${lab}. C’est permis, mais pas très cohérent.`;
@@ -464,7 +469,7 @@ $('#saveGP').onclick = () => withMe(async () => {
   E.classList.remove('on');
   const savedDraft = JSON.stringify(g);
   await store.save({}, { pres: g.pres, top: g.top.map(t => ({ id: t.id, pct: 0 })), win: g.win });
-  snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft; await refresh(true); renderAll(); toast('Prono enregistré');
+  snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft; await refresh(true); renderAll(); suggestShortcut(); toast('Prono enregistré');
 });
 const recapDialog = $('#recap-dialog');
 let recapUrl, recapFile;
@@ -499,8 +504,8 @@ async function drawPronoRecap() {
   const saved = mine(), g = S.current(saved);
   const candidate = id => by[id] ? by[id].p + ' ' + by[id].n : id;
   const sections = [
-    ['Encore candidats le 31 décembre', (saved.l1 || []).map(candidate)],
-    ['500 signatures', (saved.l2 || []).map(candidate)],
+
+    ['500 parrainages', (saved.l2 || []).map(candidate)],
     ['Premier tour · Mon top 5', S.orderedTop(g?.top).map((t, i) => `${i + 1}. ${candidate(t.id)}`)],
     ['Second tour · Mon vainqueur', g?.pres ? [`${candidate(g.pres)} · ${fmt(g.win)} %`] : []]
   ];
@@ -542,16 +547,52 @@ const OPTS = '<option value="">Choisir…</option>' + GROUPS_HTML + '<option val
 const OPTS_PM = '<option value="">Choisir…</option>' + GROUPS_HTML;
 const OPTS_COEUR = '<option value="">Choisir…</option>' + [['De gauche à droite', teamCandidates.filter(c => !c.off)], ['Hors axe gauche-droite', teamCandidates.filter(c => c.off)]]
   .map(([g, l]) => `<optgroup label="${g}">${l.map(c => `<option>${esc(c.p + ' ' + c.n)}</option>`).join('')}</optgroup>`).join('');
-const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><span class="team-selection-portrait">${personPortrait('', 'team-avatar')}</span><div class="team-selection-fields"><select aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div></div>`;
+const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><span class="team-selection-portrait">${personPortrait('', 'team-avatar')}</span><div class="team-selection-fields"><button class="pick-person" type="button" aria-haspopup="dialog" aria-label="${esc(label)}">Choisir…</button><select hidden aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div></div>`;
 $('#t-pm').innerHTML = selHTML('pm', 'Premier ministre', OPTS_PM);
 $('#t-coeur').innerHTML = selHTML('coeur', 'Président', OPTS_COEUR);
 $('#mins').innerHTML = D.POSTES.map(p => `<div class="minrow"><span>${esc(p)}</span>${selHTML('min:' + p, p)}</div>`).join('');
 $('#t-jn').innerHTML = selHTML('jn', 'Nommé au ministère joker');
+const picker = $('#person-picker'), search = $('#person-search'), optionsList = $('#person-options');
+let pickerField;
+function renderNames() {
+  const select = pickerField.querySelector('select');
+  const term = personKey(search.value);
+  const names = [...select.options].filter(option => option.value && option.value !== '__autre');
+  const popular = players.popularNames(pickerField.dataset.k);
+  const matches = names.filter(option => personKey(option.text).includes(term))
+    .sort((a, b) => (popular.get(b.value) || 0) - (popular.get(a.value) || 0) || a.text.localeCompare(b.text, 'fr'));
+  const rows = matches.map(option => `<button type="button" data-choice="${esc(option.value)}">${esc(option.text)}</button>`);
+  if (select.querySelector('option[value="__autre"]')) rows.push('<button type="button" data-choice="__autre">Saisir un autre nom…</button>');
+  if (!term) rows.push('<button type="button" data-choice="">Libérer le poste</button>');
+  optionsList.innerHTML = rows.join('') || '<p>Aucun nom trouvé.</p>';
+}
+$('#v-team').addEventListener('click', event => {
+  const button = event.target.closest('.pick-person');
+  if (!button) return;
+  pickerField = button.closest('.sel');
+  $('#picker-title').textContent = pickerField.querySelector('select').getAttribute('aria-label');
+  search.value = ''; renderNames(); picker.showModal(); search.focus();
+});
+search.oninput = renderNames;
+optionsList.onclick = event => {
+  const option = event.target.closest('[data-choice]');
+  if (!option) return;
+  const select = pickerField.querySelector('select');
+  select.value = option.dataset.choice;
+  picker.close();
+  select.dispatchEvent(new Event('change', { bubbles:true }));
+  const button = pickerField.querySelector('.pick-person');
+  button.textContent = getT(pickerField.dataset.k) || (select.value === '__autre' ? 'Autre nom' : 'Choisir…');
+  button.setAttribute('aria-label', select.getAttribute('aria-label') + ' · ' + button.textContent);
+};
 function getT(k) { return ['pm', 'jn', 'coeur'].includes(k) ? draft.team[k] || '' : (draft.team.min || {})[k.slice(4)] || ''; }
 function setT(k, v) { if (['pm', 'jn', 'coeur'].includes(k)) draft.team[k] = v; else { draft.team.min = draft.team.min || {}; draft.team.min[k.slice(4)] = v; } dirty.team = true; }
 function renderTeam() {
   $$('#v-team .sel').forEach(d => {
     const v = getT(d.dataset.k), s = d.querySelector('select'), i = d.querySelector('input');
+    const button = d.querySelector('.pick-person');
+    button.textContent = v || 'Choisir…';
+    button.setAttribute('aria-label', s.getAttribute('aria-label') + ' · ' + button.textContent);
     if (!v) { s.value = ''; i.value = ''; d.classList.remove('other'); }
     else if ([...s.options].some(o => o.value === v)) { s.value = v; i.value = ''; d.classList.remove('other'); }
     else if ([...s.options].some(o => o.value === '__autre')) { s.value = '__autre'; i.value = v; d.classList.add('other'); }
@@ -562,32 +603,26 @@ function renderTeam() {
 }
 let teamSync = Promise.resolve();
 
-function queueTeamSync(onlyMissing) {
-  if (!ME || !store?.groups) return Promise.resolve();
-  const player = ME.pid, revision = teamRevision, key = teamKey();
-  const team = hasTeam(draft.team) ? clone(draft.team) : null;
-  teamSync = teamSync.catch(() => {}).then(async () => {
-    if (ME?.pid !== player || revision !== teamRevision) return;
-    const value = await store.groups.syncSharedTeam(team, onlyMissing && !teamNeedsSync());
-    // Une sauvegarde terminée ne doit pas effacer une modification plus récente.
-    if (ME?.pid === player && revision === teamRevision) {
-      draft.team = normalizeTeam(value);
-      (ALL.pronos[player] ||= {}).team = value;
-      try {
-        localStorage.setItem(key, JSON.stringify(draft.team));
-        localStorage.removeItem(key + '-pending');
-      } catch {}
-      pendingTeamSync.delete(key);
-      saveStartup();
-      renderTeam();
-      if (currentView === 'profil' || currentView === 'espace') account.renderParticipation();
-    }
-  });
-  return teamSync;
-}
-
+// Legacy pending data was already submitted by the previous interface. The
+// editable draft has its own key and never participates in background writes.
 function syncExistingTeam() {
-  return queueTeamSync(true).then(() => true).catch(error => { console.warn(error); return false; });
+  if (!ME || !store?.groups) return Promise.resolve(true);
+  const pid = ME.pid, key = teamKey(), source = store;
+  teamSync = teamSync.catch(() => {}).then(async () => {
+    if (ME?.pid !== pid || store !== source) return;
+    const value = await source.groups.syncSharedTeam(readTeam(), !teamNeedsSync());
+    if (ME?.pid !== pid || store !== source) return;
+    const edited = !sameTeam(draft.team, publishedTeam);
+    publishedTeam = normalizeTeam(value);
+    (ALL.pronos[pid] ||= {}).team = value;
+    if (!edited) draft.team = normalizeTeam(value);
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.removeItem(key + '-pending');
+    } catch {}
+    saveStartup(); renderTeam();
+  });
+  return teamSync.then(() => true, () => false);
 }
 
 const teamCount = () => countTeamRoles(draft.team);
@@ -606,14 +641,24 @@ function renderPublish() {
   renderTeamPortraits();
   const n = teamCount(), ok = n === TEAM_ROLE_COUNT, b = $('#teamShare');
   b.disabled = !ok; b.classList.toggle('off', !ok);
-  b.textContent = 'Partager mon gouve';
-  $('#pubHelp').textContent = `${n}/${TEAM_ROLE_COUNT} postes pourvus · ${n >= MIN_VOTING_ROLES ? 'Votes ouverts' : 'Votes dès ' + MIN_VOTING_ROLES + ' postes'}`;
+  for (const field of $$('#v-team .sel, #t-jl')) field.inert = teamBusy || Boolean(store?.readOnly);
+  const edited = !sameTeam(draft.team, publishedTeam);
+  b.disabled = !ok || edited || teamBusy;
+  b.textContent = 'Créer l’image de mon gouve · ' + n + '/' + TEAM_ROLE_COUNT;
+  const validate = $('#team-validate');
+  validate.disabled = teamBusy || store?.readOnly || (!edited && !hasTeam(draft.team));
+  validate.textContent = teamBusy ? 'Validation…' : edited || !hasTeam(publishedTeam) ? 'Valider mon gouve' : 'Gouve validé ✓';
+  $('#team-state').textContent = (edited || !hasTeam(publishedTeam) ? 'Brouillon' : 'Gouve validé') + ' · ' + n + '/' + TEAM_ROLE_COUNT + ' postes';
+  $('#pubHelp').textContent = `${n}/${TEAM_ROLE_COUNT} postes pourvus · ${n >= MIN_VOTING_ROLES && !edited ? 'Votes ouverts' : 'Votes dès 10 postes validés'}`;
 }
 function renderTeamPortraits() {
   for (const field of $$('#v-team .sel')) {
     const name = getT(field.dataset.k);
     const preview = field.querySelector('.team-selection-portrait');
     if (preview.dataset.name !== name) {
+      const button = field.querySelector('.pick-person');
+      button.textContent = name || (field.classList.contains('other') ? 'Autre nom' : 'Choisir…');
+      button.setAttribute('aria-label', field.querySelector('select').getAttribute('aria-label') + ' · ' + button.textContent);
       preview.dataset.name = name;
       preview.innerHTML = personPortrait(name, 'team-avatar');
     }
@@ -625,31 +670,81 @@ $('#v-team').addEventListener('change', e => {
   const v = e.target.value;
   if (v === '__autre') { d.classList.add('other'); const i = d.querySelector('input'); setT(d.dataset.k, i.value.trim()); i.focus(); }
   else { d.classList.remove('other'); setT(d.dataset.k, v); if (v) snd.pick(v in byName ? AXIS(byName[v]) : null); }
-  const was = !$('#teamShare').disabled; saveTeam(); syncEditedTeam(); renderPublish(); if (!was && !$('#teamShare').disabled) { snd.logo(); toast('Gouvernement complet : tu peux faire une image.'); }
+  saveTeam(); renderPublish();
 });
 $('#v-team').addEventListener('input', e => {
-  if (e.target.id === 't-jl') { draft.team.jl = e.target.value; dirty.team = true; saveTeam(); syncEditedTeam(); return; }
-  const d = e.target.closest('.sel'); if (d && e.target.tagName === 'INPUT') { setT(d.dataset.k, e.target.value.trim()); saveTeam(); syncEditedTeam(); renderPublish(); }
-});
-$('#v-team').addEventListener('change', e => {
-  if (e.target.matches('#t-jl, .sel input')) syncEditedTeam();
+  if (e.target.id === 't-jl') { draft.team.jl = e.target.value; dirty.team = true; saveTeam(); renderPublish(); return; }
+  const d = e.target.closest('.sel'); if (d && e.target.tagName === 'INPUT') { setT(d.dataset.k, e.target.value.trim()); saveTeam(); renderPublish(); }
 });
 window.addEventListener('online', syncExistingTeam);
-function syncEditedTeam() {
-  $('#team-save-status').textContent = 'Enregistrement…';
-  queueTeamSync(false).then(() => {
-    $('#team-save-status').textContent = store.groups ? 'Gouve enregistré automatiquement.' : 'Gouve conservé sur cet appareil (mode essai).';
-  }).catch(() => { $('#team-save-status').textContent = 'Gouve conservé sur cet appareil. Connexion nécessaire pour le partager.'; });
-}
 function saveTeam() {
   teamRevision++;
-  pendingTeamSync.add(teamKey());
   try {
-    localStorage.setItem(teamKey(), JSON.stringify(draft.team));
-    localStorage.setItem(teamKey() + '-pending', '1');
+    localStorage.setItem(teamKey() + '-draft', JSON.stringify(draft.team));
     dirty.team = false;
-  } catch {}
+    $('#team-save-status').textContent = 'Brouillon gardé sur cet appareil. Valide pour publier tes changements.';
+  } catch {
+    dirty.team = true;
+    $('#team-save-status').textContent = 'Stockage local indisponible. Valide avant de quitter.';
+  }
 }
+const validationMessage = 'Gouve validé ✓ Tu peux encore changer tes ministres et ton joker en gardant tes pouces. Changer de président ou de Premier ministre remettra tes pouces à zéro.';
+const confirmTeam = $('#team-confirm');
+let pendingConfirmation;
+function confirmReset(points) {
+  $('#team-warning').textContent = 'Changer de président ou de Premier ministre remettra ' +
+    (points == null ? 'tes pouces' : 'tes ' + points + ' 👍') + ' à zéro. Les joueurs pourront voter à nouveau.';
+  confirmTeam.returnValue = '';
+  confirmTeam.showModal();
+  return new Promise(resolve => { pendingConfirmation = resolve; });
+}
+confirmTeam.addEventListener('close', () => {
+  pendingConfirmation?.(confirmTeam.returnValue === 'publish');
+  pendingConfirmation = null;
+});
+$('#team-validate').onclick = () => withMe(async () => {
+  if (teamBusy) return;
+  teamBusy = true;
+  const pid = ME.pid, key = teamKey(), revision = teamRevision;
+  const value = normalizeTeam(draft.team), base = normalizeTeam(publishedTeam), source = store;
+  renderPublish();
+  try {
+    await teamSync.catch(() => {});
+    if (ME?.pid !== pid || store !== source || revision !== teamRevision) return;
+    if (hasTeam(base) && !sameLeaders(base, value)) {
+      const points = source.mode === 'local' ? 0 : await source.groups.receivedThumbs(pid, base);
+      if (!await confirmReset(points)) {
+        if (ME?.pid === pid && revision === teamRevision) {
+          draft.team = normalizeTeam(base);
+          try { localStorage.removeItem(key + '-draft'); } catch {}
+          $('#team-save-status').textContent = 'Ton gouve actuel est conservé.';
+          renderTeam();
+        }
+        return;
+      }
+    }
+    if (ME?.pid !== pid || store !== source || revision !== teamRevision) return;
+    const saved = hasTeam(value) ? value : null;
+    if (source.groups) await source.groups.syncSharedTeam(saved, false, base);
+    else await source.saveTeam(saved);
+    if (ME?.pid !== pid || store !== source) return;
+    publishedTeam = normalizeTeam(saved);
+    (ALL.pronos[pid] ||= {}).team = saved;
+    try {
+      localStorage.setItem(key, JSON.stringify(saved));
+      localStorage.removeItem(key + '-pending');
+      if (revision === teamRevision) localStorage.removeItem(key + '-draft');
+    } catch {}
+    saveStartup(); players.refresh();
+    $('#team-save-status').textContent = revision === teamRevision ? (saved ? validationMessage : 'Gouve retiré. Tu peux composer un nouveau gouvernement.') : 'Composition publiée. Tes nouveaux changements sont en brouillon.';
+    $('#pubHelp').focus({ preventScroll: true }); toast('Gouve validé ✓');
+  } catch (error) {
+    $('#team-save-status').textContent = error.code === 'permission-denied' && !sameLeaders(base, value)
+      ? 'Le changement de président ou de Premier ministre attend l’activation de la règle de vote. Ton gouve publié et ton brouillon sont conservés.'
+      : 'Publication impossible. Ton brouillon reste sur cet appareil.';
+    throw error;
+  } finally { teamBusy = false; renderPublish(); }
+});
 
 const teamImageDialog = $('#team-image-dialog');
 const teamImagePreview = $('#team-image-preview');
@@ -685,7 +780,7 @@ $('#teamShare').onclick = async event => {
   const button = event.currentTarget;
   button.disabled = true;
   try {
-    if (dirty.team) saveTeam();
+    if (!sameTeam(draft.team, publishedTeam)) return;
     snd.logo();
     const blob = await drawTeam();
     if (!blob) throw new Error('Image indisponible');
@@ -839,8 +934,8 @@ function draw() {
 }
 
 /* ===================== NAVIGATION ===================== */
-const VIEWS = ['acces', 'accueil', 'espace', 'profil', 'paris', 'team', 'classement', 'sondages'];
-const TAB = { profil: 'accueil', espace: 'accueil' };
+const VIEWS = ['acces', 'accueil', 'profil', 'paris', 'team', 'classement', 'sondages'];
+const TAB = { profil: 'accueil' };
 let currentView = 'acces';
 
 function show() {
@@ -850,6 +945,9 @@ function show() {
   if (view === currentView) return;
   if (currentView === 'profil') account.closeProfile();
   currentView = view;
+  if (view === 'accueil' || view === 'paris') {
+    $(view === 'paris' ? '#weekly-pronos' : '#weekly-home').append($('#weekly-game'));
+  }
   VIEWS.forEach(name => $('#v-' + name).classList.toggle('on', name === view));
   $('.tabs').hidden = !ME;
   $$('.tabs a').forEach(tab => {
@@ -870,9 +968,8 @@ function show() {
     requestPollDraw();
   }
   if (view === 'profil') account.openProfile(ME, ME.pid === GROUP_ADMIN);
-  if (view === 'team') renderTeamPortraits();
-  if (view === 'accueil' || view === 'espace' || view === 'profil') portrait.render();
-  if (view === 'espace') account.renderParticipation();
+  if (view === 'team') { renderPublish(); if (sameTeam(draft.team, publishedTeam) && hasTeam(publishedTeam)) $('#team-save-status').textContent = validationMessage; }
+  if (view === 'accueil' || view === 'profil') portrait.render();
   if (ME) players.resume(view === 'classement');
   else players.pause();
 }
@@ -910,8 +1007,8 @@ document.addEventListener('click', event => {
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
   if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
-  if (anchor && (/^st[123]$/.test(anchor) || anchor === 'finale-title')) {
-    if (anchor === 'st1') $('#january-archive').open = true;
+  if (anchor === 'shortcut-help') requestAnimationFrame(() => $('#shortcut-help').scrollIntoView());
+  if (anchor && (/^st[23]$/.test(anchor) || anchor === 'finale-title')) {
     SB[anchor === 'finale-title' ? 3 : +anchor[2]] = true;
     renderSB();
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }));
@@ -920,7 +1017,7 @@ document.addEventListener('click', event => {
 window.addEventListener('popstate', show);
 window.addEventListener('hashchange', show);
 window.addEventListener('beforeunload', event => {
-  if (Object.values(dirty).some(Boolean)) { event.preventDefault(); event.returnValue = ''; }
+  if (dirty.team) { event.preventDefault(); event.returnValue = ''; }
 });
 
 async function withMe(action) {
@@ -942,17 +1039,9 @@ $('#sndBtn').onclick = () => {
 
 function getParticipation() {
   const team = draft.team;
-  const predicted = by[S.current(mine())?.pres];
-  const president = by[byName[team.coeur]];
   return {
-    predictedName: predicted ? predicted.p + ' ' + predicted.n : '',
-    predictedPortrait: av(predicted, 32),
-    presidentName: team.coeur,
-    presidentPortrait: av(president, 32),
-    primeMinister: team.pm,
-    pronos: ['l1', 'l2', 'gp'].filter(done).length,
+    pronos: Number(done('l2')) + 2 * Number(done('gp')),
     totalPronos: 3,
-    startedPronos: [draft.l1, draft.l2, draft.gp.top].some(values => values.length > 0) || Boolean(draft.gp.pres),
     team: countTeamRoles(team),
     startedTeam: hasTeam(team),
     totalTeam: TEAM_ROLE_COUNT
@@ -963,14 +1052,14 @@ const players = playersView($('#players-view'), {
   getSavedScores: () => savedScores,
   onScores: values => { savedScores = { ...savedScores, ...values }; saveStartup(); },
   getWeeklyRounds: () => weeklyRounds,
-  getStore: () => store, getParticipation, getOwnPortrait: () => portrait.value(), drawTeam, syncExistingTeam, notify: toast
+  getStore: () => store, getOwnPortrait: () => portrait.value(), drawTeam, syncExistingTeam, notify: toast
 });
 const portrait = portraitView({ getPlayer: () => ME, getStore: () => store, onUpdate: players.updatePortrait });
 const account = accountView({
   getStore: () => store,
   getParticipation,
   notify: toast,
-  async onJoin(player) {
+  async onJoin(player, registered) {
     playEntrySound();
     players.pause();
     if (ME?.pid !== player.pid) { clearSession(); savedScores = { points: null, thumbs: null }; }
@@ -981,7 +1070,7 @@ const account = accountView({
     renderAll();
     go('accueil', { replace: true });
     syncExistingTeam();
-    news.show(ME.pid);
+    welcomeNews(registered);
   },
   onLogout() {
     connection.cancel();
@@ -989,6 +1078,7 @@ const account = accountView({
     clearSession(undefined, true);
     savedScores = { points: null, thumbs: null };
     ME = null;
+    $('#shortcut-nudge').hidden = $('#new-player-welcome').hidden = true;
     portrait.render();
     ALL = { players: {}, pronos: {} };
     loadDraft();
@@ -999,6 +1089,24 @@ const account = accountView({
   }
 });
 
+function suggestShortcut() {
+  if (!ME || $('#shortcut-help').hidden) return;
+  const key = 'pdm-shortcut-offered:' + ME.pid;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+    const prompt = $('#shortcut-nudge');
+    $('#weekly-game').after(prompt);
+    prompt.hidden = false;
+  } catch {}
+}
+$('#shortcut-nudge button').onclick = () => { $('#shortcut-nudge').hidden = true; };
+function welcomeNews(registered = false) {
+  const created = ME.createdAt || ALL.players[ME.pid]?.createdAt || 0;
+  const newer = registered || created >= Date.parse('2026-11-28T00:00:00+01:00');
+  $('#new-player-welcome').hidden = !registered;
+  if (!newer) news.show(ME.pid);
+}
 const news = castingNews($('#casting-news'));
 
 function renderAll() {
@@ -1041,7 +1149,7 @@ const connection = sessionConnection({
         if (currentView === 'profil') account.openProfile(ME, ME.pid === GROUP_ADMIN);
       }
       syncExistingTeam();
-      news.show(ME.pid);
+      welcomeNews();
     } else {
       account.ready(true);
       go('acces', { replace: true });

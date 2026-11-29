@@ -43,6 +43,7 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
 
   function setAccess(action, focus = true) {
     mode = action;
+    $('#access-intro').hidden = Boolean(mode);
     const registration = mode === 'register';
     accessForm.reset();
     $('#register-avatars').hidden = !registration;
@@ -93,7 +94,7 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
       clearTimeout(slow);
       accessStatus.textContent = 'Accès validé. Chargement de ton espace…';
       accessWait.textContent = 'Tu vas entrer dans le jeu automatiquement.';
-      await onJoin(player);
+      await onJoin(player, mode === 'register');
       if (portraitPending) notify('Ton avatar est affiché ici. Partage-le depuis Mon profil dès que la connexion est disponible.');
       accessForm.reset();
     } catch (error) {
@@ -119,76 +120,13 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
   }
   showPin.onclick = () => setPinVisibility(Boolean(sessionPin) && showPin.getAttribute('aria-pressed') !== 'true');
 
-  function renderSpaceCard(name, value, max, status, count, selection) {
-    const card = $(`[data-space-card="${name}"]`);
-    const progress = card.querySelector('progress');
-    progress.max = max;
-    progress.value = value;
-    card.dataset.complete = String(value === max);
-    card.querySelector('[data-space-status]').textContent = status;
-    if (!count) return;
-    progress.setAttribute('aria-valuetext', count);
-    const counter = card.querySelector('[data-space-count]');
-    const summary = card.querySelector('[data-space-summary]');
-    const chosen = Boolean(selection.president || selection.primeMinister);
-    counter.textContent = count;
-    counter.hidden = chosen;
-    summary.hidden = !chosen;
-
-    const photo = summary.querySelector('[data-space-photo]');
-    photo.hidden = !selection.photo;
-    photo.innerHTML = selection.photo;
-    for (const [key, person] of [['president', selection.president], ['pm', selection.primeMinister]]) {
-      const choice = summary.querySelector(`[data-space-${key}]`);
-      if (!choice) continue;
-      choice.hidden = !person;
-      choice.querySelector('b').textContent = person || '';
-    }
-  }
-
-  let nameState = null;
-
-  function renderProfileCompletion() {
-    const store = getStore();
-    const pid = store.me()?.pid;
-    if (!pid) { nameState = null; return; }
-    if (!nameState || nameState.store !== store || nameState.pid !== pid) {
-      const state = nameState = { store, pid, filled: null };
-      store.getRealName().then(name => {
-        if (nameState !== state || store.me()?.pid !== pid || state.filled !== null) return;
-        state.filled = Boolean(name.trim());
-        renderProfileCompletion();
-      }).catch(() => {
-        if (nameState !== state) return;
-        nameState = null;
-        renderSpaceCard('profil', 0, 1, 'Indisponible');
-      });
-    }
-    const filled = nameState.filled;
-    renderSpaceCard('profil', Number(filled), 1, filled === null ? 'Chargement…' : filled ? 'Complet' : 'Facultatif');
-  }
-
-  function updateProfileCompletion(name) {
-    nameState = { store: getStore(), pid: getStore().me()?.pid, filled: Boolean(name.trim()) };
-    renderProfileCompletion();
-  }
-
   function renderParticipation() {
     const {
-      pronos, totalPronos, team, startedTeam, totalTeam,
-      predictedName, predictedPortrait, presidentName, presidentPortrait, primeMinister
+      pronos, totalPronos, team, startedTeam, totalTeam
     } = getParticipation();
     const label = (filled, total, started = filled > 0) => filled === total ? 'Complet' : started ? 'Incomplet' : 'À remplir';
     $('#profile-pronos').textContent = label(pronos, totalPronos) + ' · ' + pronos + '/' + totalPronos;
     $('#profile-team').textContent = label(team, totalTeam, startedTeam) + ' · ' + team + '/' + totalTeam + ' postes';
-    const percent = (value, max) => Math.round(100 * value / max) + ' %';
-    renderProfileCompletion();
-    renderSpaceCard('pronos', pronos, totalPronos, percent(pronos, totalPronos), `${pronos}/${totalPronos} pronos enregistrés`, {
-      president: predictedName, photo: predictedPortrait
-    });
-    renderSpaceCard('gouvernement', team, totalTeam, percent(team, totalTeam), `${team}/${totalTeam} postes pourvus`, {
-      president: presidentName, photo: presidentPortrait, primeMinister
-    });
   }
 
   function closeProfile() {
@@ -234,7 +172,6 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
     try {
       const name = await getStore().getRealName();
       if (request !== profileRequest) return;
-      updateProfileCompletion(name);
       nameField.value = name;
       nameField.disabled = nameSubmit.disabled = false;
       nameStatus.textContent = '';
@@ -254,7 +191,6 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
       const store = getStore();
       const pid = store.me()?.pid;
       await store.setRealName(value);
-      if (getStore() === store && store.me()?.pid === pid) updateProfileCompletion(value);
       if (request !== profileRequest) return;
       nameField.value = value;
       nameStatus.textContent = value ? 'Nom enregistré.' : 'Nom retiré.';

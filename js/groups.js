@@ -1,6 +1,6 @@
 import { LOCK1, LOCK2, LOCKGP } from './data.js';
 import { monthKey } from './history.js';
-import { normalizeTeam, hasTeam, sameTeam } from './team-state.js';
+import { normalizeTeam, hasTeam, sameTeam, sameLeaders } from './team-state.js';
 import { teamVotesStore } from './team-votes.js';
 
 export const GROUP_CODE = /^[a-f0-9]{32}$/;
@@ -8,8 +8,8 @@ export const GROUP_ADMIN = 'vince';
 export const COMMON_GROUP = 'e1ec7100202700000000000000000001';
 export const STAGES = [
   ['l1', 'Qui sera toujours là en janvier ?', LOCK1],
-  ['l2', 'Qui aura les 500 signatures ?', LOCK2],
-  ['weeks', 'La présidentielle', LOCKGP]
+  ['l2', '500 parrainages', LOCK2],
+  ['weeks', 'Top 5 du 1er tour et Président', LOCKGP]
 ];
 
 export function groupsStore(store) {
@@ -96,7 +96,7 @@ export function groupsStore(store) {
         tx.set(settings(), { groups: { ...list, [code]: true } });
       });
     },
-    async syncSharedTeam(team, onlyMissing) {
+    async syncSharedTeam(team, onlyMissing, expected) {
       const player = pid();
       const prefs = doc('players', player, 'settings', 'groups');
       const canonical = doc('pronos', player);
@@ -108,13 +108,21 @@ export function groupsStore(store) {
         const hasSaved = Object.hasOwn(saved.data() || {}, 'team');
         // Au chargement, le compte fait foi. Les anciennes copies et le brouillon
         // local servent à migrer un compte qui n'a pas encore de sauvegarde.
+        const previous = hasSaved ? saved.data().team : snapshots.find(s => hasTeam(s.data()?.value))?.data()?.value;
+        if (!onlyMissing && expected !== undefined && !sameTeam(previous, expected)) {
+          throw new Error('Ton gouve a changé sur un autre appareil. Rouvre le jeu pour vérifier sa composition.');
+        }
         const source = onlyMissing
           ? hasSaved ? saved.data().team : hasTeam(team) ? team
             : snapshots.find(snapshot => hasTeam(snapshot.data()?.value))?.data()?.value
           : team;
         const value = hasTeam(source) ? normalizeTeam(source) : null;
         if (saved.exists() && ((!hasSaved && value) || (!onlyMissing && (!hasSaved || !sameTeam(saved.data().team, value))))) {
-          tx.update(canonical, { team: value, updatedAt: F.serverTimestamp() });
+          const patch = { team: value, updatedAt: F.serverTimestamp() };
+          if (!onlyMissing && hasTeam(previous) && !sameLeaders(previous, value)) {
+            patch.teamResetAt = F.serverTimestamp();
+          }
+          tx.update(canonical, patch);
         }
         refs.forEach((ref, index) => {
           const snapshot = snapshots[index];

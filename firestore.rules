@@ -145,9 +145,19 @@ service cloud.firestore {
           && (!updated.hasAny(['weeks']) || (nowMs() < LOCKGP()
               && historyStage('weeks', history, previous, request.resource.data.weeks.get(weekNow(), null))));
       }
+      function leader(record, role) {
+        let team = record.get('team', null);
+        return team is map ? team.get(role, '') : '';
+      }
       function changesOk() {
         let ch = request.resource.data.diff(resource.data).affectedKeys();
-        return ch.hasOnly(['l1', 'l1at', 'l2', 'l2at', 'weeks', 'team', 'updatedAt', 'history'])
+        return ch.hasOnly(['l1', 'l1at', 'l2', 'l2at', 'weeks', 'team', 'teamResetAt', 'updatedAt', 'history'])
+          && (!ch.hasAny(['teamResetAt']) || (ch.hasAny(['team']) && request.resource.data.get('teamResetAt', null) == request.time))
+          && (!ch.hasAny(['team']) || !(resource.data.get('team', null) is map)
+              || (leader(resource.data, 'coeur') == leader(request.resource.data, 'coeur')
+                  && leader(resource.data, 'pm') == leader(request.resource.data, 'pm')
+                  ? !ch.hasAny(['teamResetAt'])
+                  : ch.hasAny(['teamResetAt']) && request.resource.data.get('teamResetAt', null) == request.time))
           && (!ch.hasAny(['history']) || historyOk(ch))
           && (!ch.hasAny(['l1', 'l1at']) || nowMs() < LOCK1())
           && (!ch.hasAny(['l2', 'l2at']) || nowMs() < LOCK2())

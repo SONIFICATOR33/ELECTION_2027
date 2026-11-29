@@ -1,7 +1,7 @@
 /* =====================================================================
    MOTEUR DE POINTS — fonctions pures, testables sans navigateur
    ===================================================================== */
-import { T0, WEEK, NWEEKS, mult, LOCK1, LOCK2, LOCKGP } from './data.js';
+import { T0, WEEK, NWEEKS, mult, LOCK2, LOCKGP } from './data.js';
 
 export const weekOf = t => Math.floor((+t - +T0 + (+t >= Date.UTC(2027, 2, 28, 1) ? 3600e3 : 0)) / WEEK);
 export const clampWeek = w => Math.max(0, Math.min(NWEEKS - 1, w));
@@ -114,7 +114,6 @@ export function titre({ rank, n, parisFaits, parisOuverts, results }) {
 /* ---- Paris ouverts à une date donnée ---- */
 export function parisOuverts(now) {
   const o = [];
-  if (now < LOCK1) o.push('l1');
   if (now < LOCK2) o.push('l2');
   if (now < LOCKGP) o.push('gp');
   return o;
