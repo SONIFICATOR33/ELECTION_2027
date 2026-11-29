@@ -435,7 +435,7 @@
     },
     "hollande": {
       "naissance": "1954-08-12",
-      "statut": "Pas déclaré : sa décision, d’abord promise pour décembre, est repoussée à janvier",
+      "statut": "Candidature non déclarée. À Verdun, le 28 novembre 2026, il indique qu’une décision sera prise en janvier ou février 2027.",
       "aujourdhui": "Député de la Corrèze depuis 2024",
       "parcours": [
         [
@@ -476,6 +476,10 @@
         [
           "AFP via La Gazette France, nov. 2026",
           "https://www.lagazettefrance.fr/article/presidentielle-hollande-ne-lache-rien-malgre-la-victoire-de-glucksmann"
+        ],
+        [
+          "La Dépêche du Midi, 28 nov. 2026",
+          "https://www.ladepeche.fr/2026/11/28/presidentielle-2027-raphael-glucksmann-pret-a-soutenir-francois-hollande-si-lex-president-le-devance-dans-les-sondages-un-depute-du-ps-affirme-que-oui-13676118.php"
         ]
       ],
       "portrait": {
@@ -485,7 +489,8 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
         "source": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Hollande_-_Ceremony_of_Honour_for_Jacques_Delors_-_2024.jpg",
         "titre": "François Hollande - Ceremony of Honour for Jacques Delors - 2024.jpg"
-      }
+      },
+      "maj": "2026-11-29"
     },
     "bouamrane": {
       "naissance": "1973-02-21",
@@ -820,7 +825,7 @@
     },
     "riner": {
       "naissance": "1989-04-07",
-      "statut": "Candidature annoncée le 9 novembre 2026",
+      "statut": "Candidature annoncée le 9 novembre 2026. Il réaffirme le 29 novembre au journal de France 2 son intention de poursuivre sa campagne.",
       "aujourdhui": "Judoka, ambassadeur de l’Unicef depuis 2018",
       "parcours": [
         [
@@ -859,6 +864,14 @@
         [
           "RCI, 25 nov. 2026",
           "https://rci.fm/deuxiles/infos/Politique/Au-Congres-des-Maires-Teddy-Riner-en-quete-de-parrainages-ultramarins"
+        ],
+        [
+          "France 2, entretien du 29 nov. 2026 (extrait relayé par Le Figaro)",
+          "https://video.lefigaro.fr/figaro/politique/je-n-ai-jamais-commence-un-combat-pour-ne-pas-le-finir-teddy-riner-entend-maintenir-sa-candidature-a-la-presidentielle-jusqu-au-bout-20261129"
+        ],
+        [
+          "Le Parisien, entretien du 29 nov. 2026",
+          "https://www.leparisien.fr/elections/presidentielle/apparemment-mon-style-ne-plait-pas-a-certains-teddy-riner-une-campagne-contre-vents-et-marees-29-11-2026-GWCY574LSJA7FDEYH7MRQ53UGE.php"
         ]
       ],
       "portrait": {
@@ -870,7 +883,7 @@
         "titre": "Teddy Riner Cannes 2016.jpg"
       },
       "parrainages": "Au Congrès des maires le 25 novembre 2026, Teddy Riner annonce avoir dépassé 100 promesses. Le Conseil constitutionnel validera les parrainages après l’ouverture du recueil officiel.",
-      "maj": "2026-11-26"
+      "maj": "2026-11-29"
     },
     "villepin": {
       "naissance": "1953-11-14",

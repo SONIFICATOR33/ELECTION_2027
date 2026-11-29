@@ -1,6 +1,6 @@
 # Les fiches des candidats
 
-25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 28 novembre 2026.
+25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 29 novembre 2026.
 
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
@@ -10,10 +10,11 @@
 | [Fabien Roussel](roussel.md) | PCF | 58 ans | Désigné par les adhérents du PCF le 6 septembre 2026. Il maintient sa candidature au 25 novembre, malgré le soutien de plusieurs députés communistes à Jean-Luc Mélenchon. |
 | [Marine Tondelier](tondelier.md) | Les Écologistes | 40 ans | Le 18 novembre 2026, Marine Tondelier se dit prête à travailler à une coalition autour de Jean-Luc Mélenchon. Les adhérents des Écologistes voteront sur leur stratégie du 10 au 13 décembre. |
 | [Delphine Batho](batho.md) | Génération écologie | 54 ans | Candidature annoncée le 25 novembre 2025, investie par Génération écologie le 6 juin 2026 |
-| [François Hollande](hollande.md) | PS | 72 ans | Pas déclaré : sa décision, d’abord promise pour décembre, est repoussée à janvier |
+| [François Hollande](hollande.md) | PS | 72 ans | Candidature non déclarée. À Verdun, le 28 novembre 2026, il indique qu’une décision sera prise en janvier ou février 2027. |
 | [Karim Bouamrane](bouamrane.md) | PS, hors primaire | 54 ans | Candidature annoncée le 9 juin 2026, hors primaire du PS |
 | [Bernard Cazeneuve](cazeneuve.md) | La Convention | 63 ans | « Lettre aux Français » le 16 juillet 2026, refuse la primaire du PS |
 | [Raphaël Glucksmann](glucksmann.md) | Place publique | 47 ans | Candidature annoncée le 23 août 2026, vainqueur de la primaire PS-Place publique en octobre. Son équipe vise 2 500 parrainages, selon Le Monde du 27 novembre 2026. |
+| [Natacha Polony](polony.md) | Nous sommes la France | 52 ans | Candidature annoncée le 14 octobre 2026 |
 | [Gabriel Attal](attal.md) | Renaissance | 38 ans | Candidature annoncée le 22 mai 2026. Il confirme à Verdun le 28 novembre 2026 qu’il maintient sa candidature. |
 | [Olivier Becht](becht.md) | Apparenté Ensemble pour la République | 50 ans | Candidature annoncée le 24 septembre 2026 |
 | [Édouard Philippe](philippe.md) | Horizons | 56 ans | Candidature annoncée le 3 septembre 2024 |
@@ -27,8 +28,7 @@
 | [Marine Le Pen](lepen.md) | Rassemblement national | 58 ans | Candidate déclarée le 7 juillet 2026, jour de l’arrêt d’appel qui la laisse éligible ; pourvoi en cassation en attente |
 | [Éric Zemmour](zemmour.md) | Reconquête | 68 ans | Candidature officialisée le 10 novembre 2026 |
 | [Jean Lassalle](lassalle.md) | Résistons ! | 71 ans | Recherche des soutiens pour une troisième candidature. LCP le cite parmi les annonces, sans date de déclaration personnelle précisée. |
-| [Teddy Riner](riner.md) | Sans étiquette | 38 ans | Candidature annoncée le 9 novembre 2026 |
-| [Natacha Polony](polony.md) | Nous sommes la France | 52 ans | Candidature annoncée le 14 octobre 2026 |
+| [Teddy Riner](riner.md) | Sans étiquette | 38 ans | Candidature annoncée le 9 novembre 2026. Il réaffirme le 29 novembre au journal de France 2 son intention de poursuivre sa campagne. |
 
 ## Comment c’est fait
 
