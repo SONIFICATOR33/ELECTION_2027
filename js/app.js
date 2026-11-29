@@ -3,6 +3,7 @@ import { castingNews } from './casting-news.js';
 import { potentialRemaining, displayedRanks } from './prono-progress.js';
 import { homeCalendar } from './home-calendar.js';
 import { candidatePodium } from './candidate-podium.js';
+import { personPortrait, hydratePersonPortraits } from './people-portraits.js';
 import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js';
 import { playersView } from './players-view.js';
 import { accountView } from './account-view.js';
@@ -541,7 +542,7 @@ const OPTS = '<option value="">Choisir…</option>' + GROUPS_HTML + '<option val
 const OPTS_PM = '<option value="">Choisir…</option>' + GROUPS_HTML;
 const OPTS_COEUR = '<option value="">Choisir…</option>' + [['De gauche à droite', teamCandidates.filter(c => !c.off)], ['Hors axe gauche-droite', teamCandidates.filter(c => c.off)]]
   .map(([g, l]) => `<optgroup label="${g}">${l.map(c => `<option>${esc(c.p + ' ' + c.n)}</option>`).join('')}</optgroup>`).join('');
-const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><select aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div>`;
+const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><span class="team-selection-portrait">${personPortrait('', 'team-avatar')}</span><div class="team-selection-fields"><select aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div></div>`;
 $('#t-pm').innerHTML = selHTML('pm', 'Premier ministre', OPTS_PM);
 $('#t-coeur').innerHTML = selHTML('coeur', 'Président', OPTS_COEUR);
 $('#mins').innerHTML = D.POSTES.map(p => `<div class="minrow"><span>${esc(p)}</span>${selHTML('min:' + p, p)}</div>`).join('');
@@ -602,10 +603,22 @@ function renderTeamGauge() {
 }
 function renderPublish() {
   renderTeamGauge();
+  renderTeamPortraits();
   const n = teamCount(), ok = n === TEAM_ROLE_COUNT, b = $('#teamShare');
   b.disabled = !ok; b.classList.toggle('off', !ok);
   b.textContent = 'Partager mon gouve';
   $('#pubHelp').textContent = `${n}/${TEAM_ROLE_COUNT} postes pourvus · ${n >= MIN_VOTING_ROLES ? 'Votes ouverts' : 'Votes dès ' + MIN_VOTING_ROLES + ' postes'}`;
+}
+function renderTeamPortraits() {
+  for (const field of $$('#v-team .sel')) {
+    const name = getT(field.dataset.k);
+    const preview = field.querySelector('.team-selection-portrait');
+    if (preview.dataset.name !== name) {
+      preview.dataset.name = name;
+      preview.innerHTML = personPortrait(name, 'team-avatar');
+    }
+  }
+  if ($('#v-team').classList.contains('on')) hydratePersonPortraits($('#v-team'));
 }
 $('#v-team').addEventListener('change', e => {
   const d = e.target.closest('.sel'); if (!d || e.target.tagName !== 'SELECT') return;
@@ -857,6 +870,7 @@ function show() {
     requestPollDraw();
   }
   if (view === 'profil') account.openProfile(ME, ME.pid === GROUP_ADMIN);
+  if (view === 'team') renderTeamPortraits();
   if (view === 'accueil' || view === 'espace' || view === 'profil') portrait.render();
   if (view === 'espace') account.renderParticipation();
   if (ME) players.resume(view === 'classement');

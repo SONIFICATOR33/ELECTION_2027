@@ -1,0 +1,986 @@
+{
+  "updated": "2026-11-29",
+  "modifications": "Portraits resized and cropped to WebP thumbnails; each image retains its stated source licence.",
+  "people": {
+    "Jean-Luc Mélenchon": {
+      "src": "fiches/img/melenchon.webp",
+      "author": "jlm2017.fr",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_officiel_JLM_20-01-2026.jpg",
+      "title": "Portrait officiel JLM 20-01-2026.jpg"
+    },
+    "Juan Branco": {
+      "src": "fiches/img/branco.webp",
+      "author": "Yale University",
+      "license": "Domaine public",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Juan_Branco_portrait.png#Licensing",
+      "source": "https://commons.wikimedia.org/wiki/File:Juan_Branco_portrait.png",
+      "title": "Juan Branco portrait.png"
+    },
+    "Fabien Roussel": {
+      "src": "fiches/img/roussel.webp",
+      "author": "Zouhair NAKARA",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Roussel_Fabien_1.jpg",
+      "title": "Roussel Fabien 1.jpg"
+    },
+    "Marine Tondelier": {
+      "src": "fiches/img/tondelier.webp",
+      "author": "Selbymay",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huma2023MarineTondelier_(cropped).jpg",
+      "title": "Huma2023MarineTondelier (cropped).jpg"
+    },
+    "François Hollande": {
+      "src": "fiches/img/hollande.webp",
+      "author": "Christophe Licoppe / European Union, 2024 / EC - Audiovisual Service",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Hollande_-_Ceremony_of_Honour_for_Jacques_Delors_-_2024.jpg",
+      "title": "François Hollande - Ceremony of Honour for Jacques Delors - 2024.jpg"
+    },
+    "Bernard Cazeneuve": {
+      "src": "fiches/img/cazeneuve.webp",
+      "author": "Jérémy Barande",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bernard_Cazeneuve,_(42399145362)_(cropped).jpg",
+      "title": "Bernard Cazeneuve, (42399145362) (cropped).jpg"
+    },
+    "Karim Bouamrane": {
+      "src": "fiches/img/bouamrane.webp",
+      "author": "Oumma",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Karim_Bouamrane_en_2026_(cropped).jpg",
+      "title": "Karim Bouamrane en 2026 (cropped).jpg"
+    },
+    "Raphaël Glucksmann": {
+      "src": "fiches/img/glucksmann.webp",
+      "author": "© Union européenne 2024, Parlement européen",
+      "license": "Conditions de réutilisation du Parlement européen",
+      "licenseUrl": "https://www.europarl.europa.eu/legal-notice/true",
+      "source": "https://commons.wikimedia.org/wiki/File:1720448398743_20240708_GLUCKSMANN_Raphael_FR_006.jpg",
+      "title": "Portrait officiel de Raphaël Glucksmann, juillet 2024"
+    },
+    "Gabriel Attal": {
+      "src": "fiches/img/attal.webp",
+      "author": "Stenbocki maja",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Gabriel_Attal_in_2026_(2).jpg",
+      "title": "Gabriel Attal in 2026 (2).jpg"
+    },
+    "Édouard Philippe": {
+      "src": "fiches/img/philippe.webp",
+      "author": "Wasasaq8",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Edouard_Philippe_3x4_crop.jpg",
+      "title": "Edouard Philippe 3x4 crop.jpg"
+    },
+    "Jean Lassalle": {
+      "src": "fiches/img/lassalle.webp",
+      "author": "Antoine Lamielle",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jean_Lassalle.jpg",
+      "title": "Jean Lassalle.jpg"
+    },
+    "Dominique de Villepin": {
+      "src": "fiches/img/villepin.webp",
+      "author": "Georges Seguin (Okki)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Dominique_de_Villepin_20100330_Salon_du_livre_de_Paris_2_cropped.jpg",
+      "title": "Dominique de Villepin 20100330 Salon du livre de Paris 2 cropped.jpg"
+    },
+    "Bruno Retailleau": {
+      "src": "fiches/img/retailleau.webp",
+      "author": "Anthonymontardyfr",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bruno_Retailleau_-_Ministre_de_l%27Int%C3%A9rieur_fran%C3%A7ais_(cropped).jpg",
+      "title": "Bruno Retailleau - Ministre de l'Intérieur français (cropped).jpg"
+    },
+    "David Lisnard": {
+      "src": "fiches/img/lisnard.webp",
+      "author": "Grégor Sauvagère",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:David_Lisnard_en_2026.jpg",
+      "title": "David Lisnard en 2026.jpg"
+    },
+    "Xavier Bertrand": {
+      "src": "fiches/img/bertrand.webp",
+      "author": "Claudio Centonze / European Union, 2025 / EC - Audiovisual Service",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Xavier_Bertrand_-_2025_(cropped).jpg",
+      "title": "Xavier Bertrand - 2025 (cropped).jpg"
+    },
+    "Marine Le Pen": {
+      "src": "fiches/img/lepen.webp",
+      "author": "Vox España",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Marine_Le_Pen_2025_(cropped).jpg",
+      "title": "Marine Le Pen 2025 (cropped).jpg"
+    },
+    "Éric Zemmour": {
+      "src": "fiches/img/zemmour.webp",
+      "author": "Anh De France",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_d%27%C3%89ric_Zemmour,_avril_2022.jpg",
+      "title": "Portrait d'Éric Zemmour, avril 2022.jpg"
+    },
+    "Teddy Riner": {
+      "src": "fiches/img/riner.webp",
+      "author": "Georges Biard",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Teddy_Riner_Cannes_2016.jpg",
+      "title": "Teddy Riner Cannes 2016.jpg"
+    },
+    "Natacha Polony": {
+      "src": "fiches/img/polony.webp",
+      "author": "Georges Biard",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Natacha_Polony_Cannes_2015.jpg",
+      "title": "Natacha Polony Cannes 2015.jpg"
+    },
+    "Nathalie Arthaud": {
+      "src": "fiches/img/arthaud.webp",
+      "author": "Kokluts",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nathalie_Arthaud_(LO)_19-05-2024.jpg",
+      "title": "Nathalie Arthaud (LO) 19-05-2024.jpg"
+    },
+    "Delphine Batho": {
+      "src": "fiches/img/batho.webp",
+      "author": "DeuxSevres79",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Delphine_Batho_(cropped-2).png",
+      "title": "Delphine Batho (cropped-2).png"
+    },
+    "Olivier Becht": {
+      "src": "fiches/img/becht.webp",
+      "author": "Palácio do Planalto from Brasilia, Brasil",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Olivier_Becht_2023_(cropped).jpg",
+      "title": "Olivier Becht 2023 (cropped).jpg"
+    },
+    "Nicolas Dupont-Aignan": {
+      "src": "fiches/img/nda.webp",
+      "author": "Debout la France",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nicolas_Dupont-Aignan,_homme_politique_fran%C3%A7ais.jpg",
+      "title": "Nicolas Dupont-Aignan, homme politique français.jpg"
+    },
+    "François Asselineau": {
+      "src": "fiches/img/asselineau.webp",
+      "author": "Union Populaire Républicaine",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_ASSELINEAU.jpg",
+      "title": "François ASSELINEAU.jpg"
+    },
+    "Florian Philippot": {
+      "src": "fiches/img/philippot.webp",
+      "author": "Thomas Bresson",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2022-04-16_16-49-26_MAM-Paris_02.jpg",
+      "title": "2022-04-16 16-49-26 MAM-Paris 02.jpg"
+    },
+    "Fabien Gay": {
+      "src": "img/people/fabien-gay.webp",
+      "author": "Collab37",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fabien_Gay_s%C3%A9nateur_communiste_(cropped).png",
+      "title": "Fabien Gay sénateur communiste (cropped).png",
+      "article": "https://fr.wikipedia.org/wiki/Fabien_Gay",
+      "wikidata": "Q41099326"
+    },
+    "Sandrine Rousseau": {
+      "src": "img/people/sandrine-rousseau.webp",
+      "author": "Greenbox",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sandrine_Rousseau_20210819_(cropped).jpg",
+      "title": "Sandrine Rousseau 20210819 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Sandrine_Rousseau",
+      "wikidata": "Q21013136"
+    },
+    "Anne Hidalgo": {
+      "src": "img/people/anne-hidalgo.webp",
+      "author": "Jacques Paquier",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Hidalgo2020crop.jpg",
+      "title": "Hidalgo2020crop.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Anne_Hidalgo",
+      "wikidata": "Q2851133"
+    },
+    "Lucie Castets": {
+      "src": "img/people/lucie-castets.webp",
+      "author": "Tomkiou",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Lucie_Castets_31_juillet_2024.jpg",
+      "title": "Lucie Castets 31 juillet 2024.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Lucie_Castets",
+      "wikidata": "Q47259175"
+    },
+    "Olivier Faure": {
+      "src": "img/people/olivier-faure.webp",
+      "author": "Olivier Faure",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_d%27Olivier_Faure_(cropped_3).jpg",
+      "title": "Portrait d'Olivier Faure (cropped 3).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Olivier_Faure",
+      "wikidata": "Q3351018"
+    },
+    "Boris Vallaud": {
+      "src": "img/people/boris-vallaud.webp",
+      "author": "Noé Herraez",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Boris_Vallaud_(cropped).jpg#Licensing",
+      "source": "https://commons.wikimedia.org/wiki/File:Boris_Vallaud_(cropped).jpg",
+      "title": "Boris Vallaud (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Boris_Vallaud",
+      "wikidata": "Q29021094"
+    },
+    "Carole Delga": {
+      "src": "img/people/carole-delga.webp",
+      "author": "Francois Carbonnel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Delga-Toulouse-Occitanie_(cropped).jpg",
+      "title": "Delga-Toulouse-Occitanie (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Carole_Delga",
+      "wikidata": "Q2939880"
+    },
+    "Ségolène Royal": {
+      "src": "img/people/segolene-royal.webp",
+      "author": "Jackolan1",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Royal_Toulouse_2012.JPG",
+      "title": "Royal Toulouse 2012.JPG",
+      "article": "https://fr.wikipedia.org/wiki/S%C3%A9gol%C3%A8ne_Royal",
+      "wikidata": "Q81923"
+    },
+    "Manuel Bompard": {
+      "src": "img/people/manuel-bompard.webp",
+      "author": "SachaLintignat",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Manuel_Bompard_Manifestation_Liban_(cropped).jpg",
+      "title": "Manuel Bompard Manifestation Liban (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Manuel_Bompard",
+      "wikidata": "Q29575749"
+    },
+    "Mathilde Panot": {
+      "src": "img/people/mathilde-panot.webp",
+      "author": "original : Antoine Stouls modification : O.Taris",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mathilde_Panot_2021-3.jpg",
+      "title": "Mathilde Panot 2021-3.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Mathilde_Panot",
+      "wikidata": "Q30343128"
+    },
+    "David Guiraud": {
+      "src": "img/people/david-guiraud.webp",
+      "author": "TrisHR",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:David_Guiraud_cropped_2024.jpg",
+      "title": "David Guiraud cropped 2024.jpg",
+      "article": "https://fr.wikipedia.org/wiki/David_Guiraud_%28homme_politique%29",
+      "wikidata": "Q112651457"
+    },
+    "Manon Aubry": {
+      "src": "img/people/manon-aubry.webp",
+      "author": "European Union 2024 - Source : EP",
+      "license": "European Parliament",
+      "licenseUrl": "https://www.europarl.europa.eu/legal-notice/",
+      "source": "https://commons.wikimedia.org/wiki/File:1720623827463_20190528_AUBRY_Manon_FR_9.jpg",
+      "title": "1720623827463 20190528 AUBRY Manon FR 9.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Manon_Aubry",
+      "wikidata": "Q59601214"
+    },
+    "Clémence Guetté": {
+      "src": "img/people/clemence-guette.webp",
+      "author": "Claire Jacquin",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cl%C3%A9mence_Guett%C3%A9,_vice_pr%C3%A9sidente_de_l%27Assembl%C3%A9e_nationale_(cropped).jpg",
+      "title": "Clémence Guetté, vice présidente de l'Assemblée nationale (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Cl%C3%A9mence_Guett%C3%A9",
+      "wikidata": "Q109969696"
+    },
+    "Clémentine Autain": {
+      "src": "img/people/clementine-autain.webp",
+      "author": "Greenbox",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:20210821_autin.c_6679_(cropped).jpg",
+      "title": "20210821 autin.c 6679 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Cl%C3%A9mentine_Autain",
+      "wikidata": "Q2980738"
+    },
+    "François Ruffin": {
+      "src": "img/people/francois-ruffin.webp",
+      "author": "Thinkerview",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Ruffin_(cropped).jpg",
+      "title": "François Ruffin (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Fran%C3%A7ois_Ruffin",
+      "wikidata": "Q3085763"
+    },
+    "Yannick Jadot": {
+      "src": "img/people/yannick-jadot.webp",
+      "author": "Greenbox",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:20210819_jadot.yannick_5704.jpg",
+      "title": "20210819 jadot.yannick 5704.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Yannick_Jadot",
+      "wikidata": "Q441791"
+    },
+    "Benoît Hamon": {
+      "src": "img/people/benoit-hamon.webp",
+      "author": "Marion Germa",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Beno%C3%AEt_Hamon_place_de_R%C3%A9publique_plan_serr%C3%A9_(cropped).jpg",
+      "title": "Benoît Hamon place de République plan serré (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Beno%C3%AEt_Hamon",
+      "wikidata": "Q818118"
+    },
+    "Arnaud Montebourg": {
+      "src": "img/people/arnaud-montebourg.webp",
+      "author": "Thomas Padilla / European Union, 2023 / EC - Audiovisual Service",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Arnaud_Montebourg_-_2022_(cropped).jpg",
+      "title": "Arnaud Montebourg - 2022 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Arnaud_Montebourg",
+      "wikidata": "Q737311"
+    },
+    "Alain Bauer": {
+      "src": "img/people/alain-bauer.webp",
+      "author": "Thesupermat",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Salon_du_livre_de_Paris_2011_-_Alain_Bauer_-_004.jpg",
+      "title": "Salon du livre de Paris 2011 - Alain Bauer - 004.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Alain_Bauer",
+      "wikidata": "Q2829541"
+    },
+    "Christiane Taubira": {
+      "src": "img/people/christiane-taubira.webp",
+      "author": "EU2016 NL from The Netherlands",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:1601MBeek7569_(24620898645)_(cropped).jpg",
+      "title": "1601MBeek7569 (24620898645) (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Christiane_Taubira",
+      "wikidata": "Q268675"
+    },
+    "Najat Vallaud-Belkacem": {
+      "src": "img/people/najat-vallaud-belkacem.webp",
+      "author": "Jérémy Barande",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Najat_Vallaud-Belkacem_2018_cropped.jpg",
+      "title": "Najat Vallaud-Belkacem 2018 cropped.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Najat_Vallaud-Belkacem",
+      "wikidata": "Q268529"
+    },
+    "Thierry Breton": {
+      "src": "img/people/thierry-breton.webp",
+      "author": "European Parliament from EU",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Hearing_of_Commissioner-designate_Thierry_Breton_(49068069128)_(cropped).jpg",
+      "title": "Hearing of Commissioner-designate Thierry Breton (49068069128) (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Thierry_Breton",
+      "wikidata": "Q2142823"
+    },
+    "Jean-Louis Borloo": {
+      "src": "img/people/jean-louis-borloo.webp",
+      "author": "Energies pour l'Afrique",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jean-Louis_Borloo_HD_(cropped).jpg",
+      "title": "Jean-Louis Borloo HD (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Jean-Louis_Borloo",
+      "wikidata": "Q467781"
+    },
+    "François Bayrou": {
+      "src": "img/people/francois-bayrou.webp",
+      "author": "Service photographique de Matignon",
+      "license": "Licence Ouverte",
+      "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "source": "https://commons.wikimedia.org/wiki/File:Bayrou_Matignon_(cropped).jpg",
+      "title": "Bayrou Matignon (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Fran%C3%A7ois_Bayrou",
+      "wikidata": "Q12963"
+    },
+    "Gérald Darmanin": {
+      "src": "img/people/gerald-darmanin.webp",
+      "author": "UK Home Office",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:French_Justice_Minister_G%C3%A9rald_Darmanin_in_2025_(cropped_2).jpg",
+      "title": "French Justice Minister Gérald Darmanin in 2025 (cropped 2).jpg",
+      "article": "https://fr.wikipedia.org/wiki/G%C3%A9rald_Darmanin",
+      "wikidata": "Q3123610"
+    },
+    "Élisabeth Borne": {
+      "src": "img/people/elisabeth-borne.webp",
+      "author": "Benoît Granier",
+      "license": "Licence Ouverte",
+      "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "source": "https://commons.wikimedia.org/wiki/File:La_Premi%C3%A8re_ministre_fran%C3%A7aise_%C3%89lisabeth_Borne_(cropped).jpg",
+      "title": "La Première ministre française Élisabeth Borne (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/%C3%89lisabeth_Borne",
+      "wikidata": "Q20020731"
+    },
+    "Bruno Le Maire": {
+      "src": "img/people/bruno-le-maire.webp",
+      "author": "Belgian Presidency of the Council of the EU 2024 from Belgium",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:EU2024BE_240223_Informal_meeting_of_economic_and_financial_affairs_ministers_Gent_JNZT_0040_(53545889372).jpg",
+      "title": "EU2024BE 240223 Informal meeting of economic and financial affairs ministers Gent JNZT 0040 (53545889372).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Bruno_Le_Maire",
+      "wikidata": "Q993472"
+    },
+    "Sébastien Lecornu": {
+      "src": "img/people/sebastien-lecornu.webp",
+      "author": "© Patrice Normand/Leextra via opale",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_officiel_de_S%C3%A9bastien_Lecornu_-_Ministre_des_Arm%C3%A9es_(cropped_2).jpg",
+      "title": "Portrait officiel de Sébastien Lecornu - Ministre des Armées (cropped 2).jpg",
+      "article": "https://fr.wikipedia.org/wiki/S%C3%A9bastien_Lecornu",
+      "wikidata": "Q20089181"
+    },
+    "Yaël Braun-Pivet": {
+      "src": "img/people/yael-braun-pivet.webp",
+      "author": "Houses of the Oireachtas from Ireland",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ya%C3%ABl_Braun-Pivet_2023_(cropped).jpg",
+      "title": "Yaël Braun-Pivet 2023 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Ya%C3%ABl_Braun-Pivet",
+      "wikidata": "Q30339422"
+    },
+    "Jean-Noël Barrot": {
+      "src": "img/people/jean-noel-barrot.webp",
+      "author": "Tomohiro Ohsumi / European Union, 2023 / EC - Audiovisual Service",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jean-No%C3%ABl_Barrot_2023_cropped.jpg",
+      "title": "Jean-Noël Barrot 2023 cropped.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Jean-No%C3%ABl_Barrot",
+      "wikidata": "Q30339198"
+    },
+    "Christophe Béchu": {
+      "src": "img/people/christophe-bechu.webp",
+      "author": "AminataDkt",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Christophe_B%C3%89CHU.jpg",
+      "title": "Christophe BÉCHU.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Christophe_B%C3%A9chu",
+      "wikidata": "Q544725"
+    },
+    "Christelle Morançais": {
+      "src": "img/people/christelle-morancais.webp",
+      "author": "Nitriel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Photo_de_CM_(cropped).png",
+      "title": "Photo de CM (cropped).png",
+      "article": "https://fr.wikipedia.org/wiki/Christelle_Moran%C3%A7ais",
+      "wikidata": "Q42072121"
+    },
+    "Jean Castex": {
+      "src": "img/people/jean-castex.webp",
+      "author": "Service photo de Matignon",
+      "license": "Licence Ouverte",
+      "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "source": "https://commons.wikimedia.org/wiki/File:Castex_Matignon.jpg",
+      "title": "Castex Matignon.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Jean_Castex",
+      "wikidata": "Q3171170"
+    },
+    "Édouard Geffray": {
+      "src": "img/people/edouard-geffray.webp",
+      "author": "Ministère de l'Éducation Nationale",
+      "license": "Licence Ouverte",
+      "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_Geffrey_(cropped).jpg",
+      "title": "Portrait Geffrey (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/%C3%89douard_Geffray",
+      "wikidata": "Q33138734"
+    },
+    "Marc Fesneau": {
+      "src": "img/people/marc-fesneau.webp",
+      "author": "European Commission Audiovisual Center",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Marc_Fesneau_2024_(cropped).jpg",
+      "title": "Marc Fesneau 2024 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Marc_Fesneau",
+      "wikidata": "Q6755549"
+    },
+    "Olivier Véran": {
+      "src": "img/people/olivier-veran.webp",
+      "author": "Audran Demierre",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Olivier_V%C3%A9ran_en_2022_lors_d%27un_d%C3%A9placement_en_Is%C3%A8re.png",
+      "title": "Olivier Véran en 2022 lors d'un déplacement en Isère.png",
+      "article": "https://fr.wikipedia.org/wiki/Olivier_V%C3%A9ran",
+      "wikidata": "Q3332699"
+    },
+    "Amélie de Montchalin": {
+      "src": "img/people/amelie-de-montchalin.webp",
+      "author": "Ministère de l'Action et des Comptes publics",
+      "license": "Licence Ouverte",
+      "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "source": "https://commons.wikimedia.org/wiki/File:Montchalin_Portrait_2025_(cropped).jpg",
+      "title": "Montchalin Portrait 2025 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Am%C3%A9lie_de_Montchalin",
+      "wikidata": "Q30379410"
+    },
+    "Éric Dupond-Moretti": {
+      "src": "img/people/eric-dupond-moretti.webp",
+      "author": "Linelola54",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%C3%89ric_Dupond-Moretti_(cropped).jpg",
+      "title": "Éric Dupond-Moretti (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/%C3%89ric_Dupond-Moretti",
+      "wikidata": "Q3591105"
+    },
+    "Laurent Nuñez": {
+      "src": "img/people/laurent-nunez.webp",
+      "author": "Ministère de l'Intérieur",
+      "license": "Licence Ouverte",
+      "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "source": "https://commons.wikimedia.org/wiki/File:Nunez_Beauvau_(cropped).jpg",
+      "title": "Nunez Beauvau (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Laurent_Nu%C3%B1ez",
+      "wikidata": "Q30729111"
+    },
+    "Roselyne Bachelot": {
+      "src": "img/people/roselyne-bachelot.webp",
+      "author": "Remi Jouan",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Roselyne_Bachelot_(1)_(cropped).JPG",
+      "title": "Roselyne Bachelot (1) (cropped).JPG",
+      "article": "https://fr.wikipedia.org/wiki/Roselyne_Bachelot",
+      "wikidata": "Q436173"
+    },
+    "Christine Lagarde": {
+      "src": "img/people/christine-lagarde.webp",
+      "author": "Lemrich / European Central Bank",
+      "license": "Attribution",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Lagarde_ECB_Portrait_2019.jpg#Licensing",
+      "source": "https://commons.wikimedia.org/wiki/File:Lagarde_ECB_Portrait_2019.jpg",
+      "title": "Lagarde ECB Portrait 2019.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Christine_Lagarde",
+      "wikidata": "Q484605"
+    },
+    "Laurent Wauquiez": {
+      "src": "img/people/laurent-wauquiez.webp",
+      "author": "Un Gone",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Laurent_Wauquiez_2021.jpg",
+      "title": "Laurent Wauquiez 2021.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Laurent_Wauquiez",
+      "wikidata": "Q984375"
+    },
+    "Valérie Pécresse": {
+      "src": "img/people/valerie-pecresse.webp",
+      "author": "Gail Leenstra",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Val%C3%A9rie_P%C3%A9cresse_at_a_2024_Paralympic_Games_media_conference_in_2024_3_(cropped).jpg",
+      "title": "Valérie Pécresse at a 2024 Paralympic Games media conference in 2024 3 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Val%C3%A9rie_P%C3%A9cresse",
+      "wikidata": "Q455023"
+    },
+    "Michel Barnier": {
+      "src": "img/people/michel-barnier.webp",
+      "author": "Florian David Pm",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Barnier_Portrait.jpg",
+      "title": "Barnier Portrait.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Michel_Barnier",
+      "wikidata": "Q438465"
+    },
+    "Rachida Dati": {
+      "src": "img/people/rachida-dati.webp",
+      "author": "Laurent Vu",
+      "license": "CC BY-SA 3.0 fr",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Rachida_Dati_portrait.jpg",
+      "title": "Rachida Dati portrait.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Rachida_Dati",
+      "wikidata": "Q27182"
+    },
+    "François Baroin": {
+      "src": "img/people/francois-baroin.webp",
+      "author": "Jacques Paquier",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Baroin_(50277562053)_(cropped).jpg",
+      "title": "François Baroin (50277562053) (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Fran%C3%A7ois_Baroin",
+      "wikidata": "Q736013"
+    },
+    "Annie Genevard": {
+      "src": "img/people/annie-genevard.webp",
+      "author": "Yladda",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Agriculture_and_Fisheries_Council._Bilateral_meeting,_FR-HR._2025-07-14_-_Annie_Genevard_(cropped).jpg",
+      "title": "Agriculture and Fisheries Council. Bilateral meeting, FR-HR. 2025-07-14 - Annie Genevard (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Annie_Genevard",
+      "wikidata": "Q2414678"
+    },
+    "Othman Nasrou": {
+      "src": "img/people/othman-nasrou.webp",
+      "author": "Jeanne Gauthier",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Othman_Nasrou_devant_le_conseil_r%C3%A9gional_Ile_de_France.jpg",
+      "title": "Othman Nasrou devant le conseil régional Ile de France.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Othman_Nasrou",
+      "wikidata": "Q56318183"
+    },
+    "Philippe Juvin": {
+      "src": "img/people/philippe-juvin.webp",
+      "author": "Philippe Juvin",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:PJ_Parlement_Europ%C3%A9en_2019.jpg",
+      "title": "PJ Parlement Européen 2019.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Philippe_Juvin",
+      "wikidata": "Q445705"
+    },
+    "Michèle Tabarot": {
+      "src": "img/people/michele-tabarot.webp",
+      "author": "Lukasz Kobus / European Union, 2018 / EC - Audiovisual Service",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mich%C3%A8le_Tabarot_-_2018_(cropped).jpg",
+      "title": "Michèle Tabarot - 2018 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Mich%C3%A8le_Tabarot",
+      "wikidata": "Q2254052"
+    },
+    "Patrick Hetzel": {
+      "src": "img/people/patrick-hetzel.webp",
+      "author": "Photo Claude TRUONG-NGOC",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Patrick_Hetzel_par_Claude_Truong-Ngoc_septembre_2014.jpg",
+      "title": "Patrick Hetzel par Claude Truong-Ngoc septembre 2014.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Patrick_Hetzel",
+      "wikidata": "Q3369516"
+    },
+    "Robert Ménard": {
+      "src": "img/people/robert-menard.webp",
+      "author": "Pablo029",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Robert_M%C3%A9nard_Meeting_-0664_(cropped).jpg",
+      "title": "Robert Ménard Meeting -0664 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Robert_M%C3%A9nard",
+      "wikidata": "Q2976160"
+    },
+    "Gérard Larcher": {
+      "src": "img/people/gerard-larcher.webp",
+      "author": "Senate",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_G._Larcher_2014_(cropped).jpg",
+      "title": "Portrait G. Larcher 2014 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/G%C3%A9rard_Larcher",
+      "wikidata": "Q784021"
+    },
+    "François-Xavier Bellamy": {
+      "src": "img/people/francois-xavier-bellamy.webp",
+      "author": "European Union 2024 - Source : EP",
+      "license": "European Parliament",
+      "licenseUrl": "https://www.europarl.europa.eu/legal-notice/",
+      "source": "https://commons.wikimedia.org/wiki/File:1718895492232_20240620_BELLAMY_Francois-Xavier_FR_012.jpg",
+      "title": "1718895492232 20240620 BELLAMY Francois-Xavier FR 012.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Fran%C3%A7ois-Xavier_Bellamy",
+      "wikidata": "Q15724624"
+    },
+    "Jean-François Copé": {
+      "src": "img/people/jean-francois-cope.webp",
+      "author": "175Nell",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Photo_JFC.jpg",
+      "title": "Photo JFC.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Jean-Fran%C3%A7ois_Cop%C3%A9",
+      "wikidata": "Q62354"
+    },
+    "Jordan Bardella": {
+      "src": "img/people/jordan-bardella.webp",
+      "author": "European Union",
+      "license": "European Parliament",
+      "licenseUrl": "https://www.europarl.europa.eu/legal-notice/",
+      "source": "https://commons.wikimedia.org/wiki/File:MEP_Jordan_Bardella.jpg",
+      "title": "MEP Jordan Bardella.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Jordan_Bardella",
+      "wikidata": "Q40655898"
+    },
+    "Sébastien Chenu": {
+      "src": "img/people/sebastien-chenu.webp",
+      "author": "Timeolove122",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:S%C3%A9bastien_Chenu_(2).jpg",
+      "title": "Sébastien Chenu (2).jpg",
+      "article": "https://fr.wikipedia.org/wiki/S%C3%A9bastien_Chenu",
+      "wikidata": "Q21294609"
+    },
+    "Éric Ciotti": {
+      "src": "img/people/eric-ciotti.webp",
+      "author": "European People's Party",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%C3%89ric_Ciotti_(cropped).jpg",
+      "title": "Éric Ciotti (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/%C3%89ric_Ciotti",
+      "wikidata": "Q1844180"
+    },
+    "Sarah Knafo": {
+      "src": "img/people/sarah-knafo.webp",
+      "author": "European Union 2024 - Source : EP",
+      "license": "European Parliament",
+      "licenseUrl": "https://www.europarl.europa.eu/legal-notice/",
+      "source": "https://commons.wikimedia.org/wiki/File:1719930258552_20240702_KNAFO_Sarah_FR_021.jpg",
+      "title": "1719930258552 20240702 KNAFO Sarah FR 021.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Sarah_Knafo",
+      "wikidata": "Q82637284"
+    },
+    "Jean-Philippe Tanguy": {
+      "src": "img/people/jean-philippe-tanguy.webp",
+      "author": "Rafaels06",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:JeanPhilippe_Tanguy.jpg",
+      "title": "JeanPhilippe Tanguy.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Jean-Philippe_Tanguy",
+      "wikidata": "Q46138822"
+    },
+    "Laure Lavalette": {
+      "src": "img/people/laure-lavalette.webp",
+      "author": "Alain V",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Laure_Lavalette.jpg",
+      "title": "Laure Lavalette.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Laure_Lavalette",
+      "wikidata": "Q112308110"
+    },
+    "Edwige Diaz": {
+      "src": "img/people/edwige-diaz.webp",
+      "author": "Marsouinduteich",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Edwige_Diaz_au_camp_du_Courneau_(cropped_3).jpg",
+      "title": "Edwige Diaz au camp du Courneau (cropped 3).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Edwige_Diaz",
+      "wikidata": "Q63349008"
+    },
+    "Thomas Ménagé": {
+      "src": "img/people/thomas-menage.webp",
+      "author": "VenteXe",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Thomas.M%C3%A9nag%C3%A9.jpg",
+      "title": "Thomas.Ménagé.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Thomas_M%C3%A9nag%C3%A9",
+      "wikidata": "Q112650795"
+    },
+    "Marion Maréchal": {
+      "src": "img/people/marion-marechal.webp",
+      "author": "European Union 2024 - Source : EP",
+      "license": "European Parliament",
+      "licenseUrl": "https://www.europarl.europa.eu/legal-notice/",
+      "source": "https://commons.wikimedia.org/wiki/File:Marion_Mar%C3%A9chal_MEP_(2024).jpg",
+      "title": "Marion Maréchal MEP (2024).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Marion_Mar%C3%A9chal",
+      "wikidata": "Q292458"
+    },
+    "Thierry Mariani": {
+      "src": "img/people/thierry-mariani.webp",
+      "author": "European Union 2024 - Source : EP",
+      "license": "European Parliament",
+      "licenseUrl": "https://www.europarl.europa.eu/legal-notice/",
+      "source": "https://commons.wikimedia.org/wiki/File:1718282772753_20240611_20240611_MARIANI_Thierry_FR_004.jpg",
+      "title": "1718282772753 20240611 20240611 MARIANI Thierry FR 004.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Thierry_Mariani",
+      "wikidata": "Q63655"
+    },
+    "Louis Aliot": {
+      "src": "img/people/louis-aliot.webp",
+      "author": "Pablo Tupin-Noriega",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Louis_Aliot_2015_02_(cropped)_(cropped).jpg",
+      "title": "Louis Aliot 2015 02 (cropped) (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Louis_Aliot",
+      "wikidata": "Q3261014"
+    },
+    "Gabriel Zucman": {
+      "src": "img/people/gabriel-zucman.webp",
+      "author": "Superpanton",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Gabriel_Zucman.jpg",
+      "title": "Gabriel Zucman.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Gabriel_Zucman",
+      "wikidata": "Q15811211"
+    },
+    "Thomas Piketty": {
+      "src": "img/people/thomas-piketty.webp",
+      "author": "librairie mollat",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Thomas_Piketty2.jpg",
+      "title": "Thomas Piketty2.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Thomas_Piketty",
+      "wikidata": "Q984448"
+    },
+    "Nicolas Bouzou": {
+      "src": "img/people/nicolas-bouzou.webp",
+      "author": "TEDx Paris",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:R%C3%A9volutions_Fran%C3%A7aises_-_Nicolas_Bouzou_(22688987641).jpg",
+      "title": "Révolutions Françaises - Nicolas Bouzou (22688987641).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Nicolas_Bouzou",
+      "wikidata": "Q3340136"
+    },
+    "Jean-Marc Daniel": {
+      "src": "img/people/jean-marc-daniel.webp",
+      "author": "Domenjod",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jean-Marc_Daniel-1_190623.jpg",
+      "title": "Jean-Marc Daniel-1 190623.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Jean-Marc_Daniel",
+      "wikidata": "Q3167356"
+    },
+    "Philippe Aghion": {
+      "src": "img/people/philippe-aghion.webp",
+      "author": "File:Phillipe Aghion - The State of France (cropped).jpg : Center for the Study of Europe Boston University from Boston, USA derivative work: TeKaBe",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Phillipe_Aghion_-_The_State_of_France_(cropped%2Boptimised).jpg",
+      "title": "Phillipe Aghion - The State of France (cropped+optimised).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Philippe_Aghion",
+      "wikidata": "Q376364"
+    },
+    "Esther Duflo": {
+      "src": "img/people/esther-duflo.webp",
+      "author": "M.s.klop",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Esther_Duflo_en_Abhijit_Banerjee_(cropped).jpg",
+      "title": "Esther Duflo en Abhijit Banerjee (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Esther_Duflo",
+      "wikidata": "Q434509"
+    },
+    "Pierre de Villiers": {
+      "src": "img/people/pierre-de-villiers.webp",
+      "author": "Photo Claude TRUONG-NGOC",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pierre_de_Villiers_par_Claude_Truong-Ngoc_septembre_2015.jpg",
+      "title": "Pierre de Villiers par Claude Truong-Ngoc septembre 2015.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Pierre_de_Villiers_%28militaire%29",
+      "wikidata": "Q3387740"
+    },
+    "Michel-Édouard Leclerc": {
+      "src": "img/people/michel-edouard-leclerc.webp",
+      "author": "ActuaLitté",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Michel-Edouard_Leclerc_-_2015_(cropped).jpg",
+      "title": "Michel-Edouard Leclerc - 2015 (cropped).jpg",
+      "article": "https://fr.wikipedia.org/wiki/Michel-%C3%89douard_Leclerc",
+      "wikidata": "Q3308806"
+    },
+    "Stéphane Bern": {
+      "src": "img/people/stephane-bern.webp",
+      "author": "Denis Probst",
+      "license": "CC BY-SA 3.0 lu",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/lu/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:St%C3%A9phane_Bern_Luxembourg_Royal_Wedding_2012.jpg",
+      "title": "Stéphane Bern Luxembourg Royal Wedding 2012.jpg",
+      "article": "https://fr.wikipedia.org/wiki/St%C3%A9phane_Bern",
+      "wikidata": "Q3247864"
+    },
+    "Laurent Berger": {
+      "src": "img/people/laurent-berger.webp",
+      "author": "Georges Boulougouris",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Visit_of_Laurent_Berger,_Secretary_General_of_French_Democratic_Confederation_of_Labour,_to_the_EC_-_2015.jpg",
+      "title": "Visit of Laurent Berger, Secretary General of French Democratic Confederation of Labour, to the EC - 2015.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Laurent_Berger",
+      "wikidata": "Q3219036"
+    },
+    "Sophie Binet": {
+      "src": "img/people/sophie-binet.webp",
+      "author": "Selbymay",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Huma2023SophieBinet_2.jpg",
+      "title": "Huma2023SophieBinet 2.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Sophie_Binet",
+      "wikidata": "Q111529069"
+    },
+    "Marylise Léon": {
+      "src": "img/people/marylise-leon.webp",
+      "author": "Anne Bruel",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Photo_Marylise_Leon.jpg",
+      "title": "Photo Marylise Leon.jpg",
+      "article": "https://fr.wikipedia.org/wiki/Marylise_L%C3%A9on",
+      "wikidata": "Q55258276"
+    }
+  }
+}
