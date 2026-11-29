@@ -22,13 +22,13 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=151">
+<link rel="stylesheet" href="css/app.css?v=152">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/account-view.js": "./js/account-view.js?v=151",
-    "./js/app.js": "./js/app.js?v=151",
+    "./js/app.js": "./js/app.js?v=152",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -41,7 +41,7 @@
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
-    "./js/install.js": "./js/install.js?v=147",
+    "./js/install.js": "./js/install.js?v=152",
     "./js/player-portrait.js": "./js/player-portrait.js?v=147",
     "./js/players-view.js": "./js/players-view.js?v=151",
     "./js/people-portraits.js": "./js/people-portraits.js?v=150",
@@ -120,6 +120,20 @@
 
 <section class="view" id="v-accueil" aria-labelledby="welcome-title">
   <div class="wrap stack">
+    <details class="shortcut-guide" id="shortcut-guide" open>
+      <summary>
+        <img src="img/raccourci-jeu.jpg" width="280" height="327" alt="Icône tricolore du jeu avec l’urne 2027">
+        <span><strong>Le jeu sur ton écran d’accueil</strong>Ajoute un raccourci pour jouer d’un geste.</span>
+      </summary>
+      <div class="shortcut-steps" data-shortcut-platform="ios">
+        <strong>iPhone · Safari</strong>
+        <p>Touche <b>Partager</b> (dans le menu <b>…</b> si besoin), puis <b>Sur l’écran d’accueil</b>. Si l’option apparaît, active <b>Ouvrir comme app web</b>. Termine par <b>Ajouter</b>.</p>
+      </div>
+      <div class="shortcut-steps" data-shortcut-platform="android">
+        <strong>Android · Chrome</strong>
+        <p>Ouvre le menu <b>⋮</b>, puis <b>Installer et créer un raccourci</b> ou <b>Ajouter à l’écran d’accueil</b>. Choisis <b>Installer</b> ou <b>Créer un raccourci</b>, puis confirme.</p>
+      </div>
+    </details>
     <header class="campaign-hero home-cover">
       <canvas id="home-engraving" aria-hidden="true"></canvas>
       <p class="home-kicker">Présidentielle 2027</p>
@@ -132,7 +146,6 @@
       <ol id="home-milestones" aria-label="Dates du jeu"></ol>
     </header>
     <p id="new-player-welcome" class="card" hidden>Bienvenue ! Chaque semaine, pronostique qui monte et qui descend.<br>Joue aussi les trois pronos de campagne.<br>Compose ton gouve pour recevoir des pouces.</p>
-    <div id="shortcut-nudge" class="card" hidden><p>Retrouve le jeu sur ton écran d’accueil.</p><a href="#profil" data-go="profil#shortcut-help">Voir comment faire</a> <button type="button" class="linkbtn">Fermer</button></div>
     <article id="pronos-accueil" class="home-panel weekly-card" aria-labelledby="home-pronos-title">
       <p class="home-kicker">Points</p>
       <div class="game-heading"><h2 id="home-pronos-title">Mes pronos</h2><strong data-player-points><span class="score-number">…</span> <span class="score-unit">pts</span></strong></div>
@@ -243,7 +256,7 @@
     </fieldset>
     <div id="shortcut-help">
       <p><strong>Comment mettre un raccourci</strong></p>
-      <p class="fine" id="shortcut-instruction">Clique sur Partager, puis sur + Sur l’écran d’accueil.</p>
+      <p class="fine" id="shortcut-instruction">Dans le menu de ton navigateur, cherche Ajouter un raccourci ou Installer ce site.</p>
     </div>
     </section>
     <div class="profile-actions">

@@ -239,7 +239,7 @@ weeklyForm.onsubmit = async event => {
     if (ME?.pid !== player) return;
     const own = ALL.pronos[player] ||= {};
     (own.weekly ||= {})[week] = picks;
-    saveStartup(); suggestShortcut();
+    saveStartup();
     $('#weekly-status').textContent = store.mode === 'local' ? 'Prono enregistré en mode essai.' : 'Prono enregistré.';
   } catch { $('#weekly-status').textContent = 'Enregistrement impossible. Réessaie avant dimanche à 23 h 59.'; }
   finally {
@@ -341,7 +341,7 @@ $('#save2').onclick = () => withMe(async () => {
     (ALL.pronos[player] ||= {}).l2 = picks;
     dirty.l2 = false;
     try { localStorage.removeItem('pdm-l2-draft-' + player); } catch {}
-    await refresh(true); initSB(); renderAll(); suggestShortcut(); snd.vote(); toast('500 parrainages · Prono enregistré');
+    await refresh(true); initSB(); renderAll(); snd.vote(); toast('500 parrainages · Prono enregistré');
   } finally { body.inert = false; }
 });
 
@@ -469,7 +469,7 @@ $('#saveGP').onclick = () => withMe(async () => {
   E.classList.remove('on');
   const savedDraft = JSON.stringify(g);
   await store.save({}, { pres: g.pres, top: g.top.map(t => ({ id: t.id, pct: 0 })), win: g.win });
-  snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft; await refresh(true); renderAll(); suggestShortcut(); toast('Prono enregistré');
+  snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft; await refresh(true); renderAll(); toast('Prono enregistré');
 });
 const recapDialog = $('#recap-dialog');
 let recapUrl, recapFile;
@@ -1007,7 +1007,6 @@ document.addEventListener('click', event => {
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
   if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
-  if (anchor === 'shortcut-help') requestAnimationFrame(() => $('#shortcut-help').scrollIntoView());
   if (anchor && (/^st[23]$/.test(anchor) || anchor === 'finale-title')) {
     SB[anchor === 'finale-title' ? 3 : +anchor[2]] = true;
     renderSB();
@@ -1078,7 +1077,7 @@ const account = accountView({
     clearSession(undefined, true);
     savedScores = { points: null, thumbs: null };
     ME = null;
-    $('#shortcut-nudge').hidden = $('#new-player-welcome').hidden = true;
+    $('#new-player-welcome').hidden = true;
     portrait.render();
     ALL = { players: {}, pronos: {} };
     loadDraft();
@@ -1089,18 +1088,6 @@ const account = accountView({
   }
 });
 
-function suggestShortcut() {
-  if (!ME || $('#shortcut-help').hidden) return;
-  const key = 'pdm-shortcut-offered:' + ME.pid;
-  try {
-    if (localStorage.getItem(key)) return;
-    localStorage.setItem(key, '1');
-    const prompt = $('#shortcut-nudge');
-    $('#weekly-game').after(prompt);
-    prompt.hidden = false;
-  } catch {}
-}
-$('#shortcut-nudge button').onclick = () => { $('#shortcut-nudge').hidden = true; };
 function welcomeNews(registered = false) {
   const created = ME.createdAt || ALL.players[ME.pid]?.createdAt || 0;
   const newer = registered || created >= Date.parse('2026-11-28T00:00:00+01:00');
