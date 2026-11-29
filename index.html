@@ -27,8 +27,9 @@
 <script type="importmap">
 {
   "imports": {
-    "./js/account-view.js": "./js/account-view.js?v=157",
-    "./js/app.js": "./js/app.js?v=166",
+    "./js/admin-access.js": "./js/admin-access.js?v=1",
+    "./js/account-view.js": "./js/account-view.js?v=167",
+    "./js/app.js": "./js/app.js?v=167",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -37,7 +38,7 @@
     "./js/config.js": "./js/config.js?v=147",
     "./js/data.js": "./js/data.js?v=166",
     "./js/fiches.js": "./js/fiches.js?v=147",
-    "./js/groups.js": "./js/groups.js?v=166",
+    "./js/groups.js": "./js/groups.js?v=167",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
@@ -50,8 +51,8 @@
     "./js/ranking-order.js": "./js/ranking-order.js?v=1",
     "./js/scoring.js": "./js/scoring.js?v=166",
     "./js/sound.js": "./js/sound.js?v=147",
-    "./js/startup-session.js": "./js/startup-session.js?v=147",
-    "./js/store.js": "./js/store.js?v=166",
+    "./js/startup-session.js": "./js/startup-session.js?v=167",
+    "./js/store.js": "./js/store.js?v=167",
     "./js/team-comments.js": "./js/team-comments.js?v=157",
     "./js/team-gauge.js": "./js/team-gauge.js?v=164",
     "./js/team-state.js": "./js/team-state.js?v=151",
@@ -97,6 +98,8 @@
         <button class="big" data-access="register">S’inscrire</button>
         <button class="ghost" data-access="login">Se reconnecter</button>
       </div>
+      <button class="ghost" id="access-google" type="button" hidden>Vince · connexion Google</button>
+      <p class="err" id="access-google-error" role="alert" hidden></p>
       <form class="form" id="access-form" hidden>
         <button type="button" class="page-back" data-access="">Retour</button>
         <h2 id="access-form-title"></h2>
@@ -213,7 +216,7 @@
       <dl class="profile-facts">
         <div><dt>Pseudo</dt><dd id="profile-pseudo"></dd></div>
         <div id="profile-player-count-row" hidden><dt>Joueurs inscrits</dt><dd id="profile-player-count" aria-live="polite"></dd></div>
-        <div><dt>Code</dt><dd><output id="profile-pin" aria-live="polite">••••</output> <button class="linkbtn" id="show-pin" aria-pressed="false" hidden>Afficher</button></dd></div>
+        <div id="profile-pin-row"><dt>Code</dt><dd><output id="profile-pin" aria-live="polite">••••</output> <button class="linkbtn" id="show-pin" aria-pressed="false" hidden>Afficher</button></dd></div>
       </dl>
       <p class="fine" id="profile-pin-help">Utilise le même code à 4 chiffres sur tes autres appareils.</p>
       <form class="form" id="profile-name-form">

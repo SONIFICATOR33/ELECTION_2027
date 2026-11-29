@@ -44,19 +44,37 @@ service cloud.firestore {
     }
 
     function dev() { return /databases/$(db)/documents/devices/$(request.auth.uid); }
-    function registered() { return request.auth != null && exists(dev()); }
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/admin/access)
+        && request.auth.uid == get(/databases/$(db)/documents/admin/access).data.uid;
+    }
+    function registered() {
+      return isAdmin() || (request.auth != null && exists(dev()) && get(dev()).data.pid != 'vince');
+    }
+    function playerId() { return isAdmin() ? 'vince' : get(dev()).data.pid; }
     function owner(pid) {
-      return request.auth != null && exists(dev()) && get(dev()).data.pid == pid;
+      return pid == 'vince' ? isAdmin()
+        : request.auth != null && exists(dev()) && get(dev()).data.pid == pid;
     }
     function ownerAfter(pid) {
-      return request.auth != null && getAfter(dev()) != null && getAfter(dev()).data.pid == pid;
+      return pid == 'vince' ? isAdmin()
+        : request.auth != null && getAfter(dev()) != null && getAfter(dev()).data.pid == pid;
     }
     function validPid(pid) { return pid.matches('^[a-z0-9_-]{2,20}$'); }
 
+    // UID vérifié et configuré depuis la console uniquement. Aucun auto-enrôlement.
+    match /admin/access {
+      allow get: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+      allow list, write: if false;
+    }
+
     match /players/{pid} {
       allow get: if request.auth != null;
-      allow list: if request.auth != null && exists(dev()) && request.query.limit <= 500;
-      allow create: if request.auth != null && validPid(pid)
+      allow list: if registered() && request.query.limit <= 500;
+      allow create: if request.auth != null && validPid(pid) && pid != 'vince'
         && request.resource.data.keys().hasOnly(['pseudo', 'createdAt'])
         && request.resource.data.pseudo is string
         && request.resource.data.pseudo.size() >= 2 && request.resource.data.pseudo.size() <= 24
@@ -83,8 +101,8 @@ service cloud.firestore {
     }
 
     match /privateProfiles/{pid} {
-      allow get: if owner(pid) || owner('vince');
-      allow list: if owner('vince');
+      allow get: if owner(pid) || isAdmin();
+      allow list: if isAdmin();
       allow create, update: if owner(pid)
         && request.resource.data.keys().hasOnly(['realName'])
         && request.resource.data.realName is string
@@ -95,7 +113,7 @@ service cloud.firestore {
 
     match /secrets/{pid} {
       allow read: if false;
-      allow create: if request.auth != null && validPid(pid)
+      allow create: if request.auth != null && validPid(pid) && pid != 'vince'
         && !exists(/databases/$(db)/documents/players/$(pid))
         && request.resource.data.keys().hasOnly(['pin'])
         && request.resource.data.pin is string && request.resource.data.pin.size() == 64;
@@ -106,6 +124,7 @@ service cloud.firestore {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['pid', 'pin'])
+        && request.resource.data.pid != 'vince'
         && getAfter(/databases/$(db)/documents/secrets/$(request.resource.data.pid)) != null
         && getAfter(/databases/$(db)/documents/secrets/$(request.resource.data.pid)).data.pin == request.resource.data.pin;
     }
@@ -181,8 +200,8 @@ service cloud.firestore {
     function validCode(code) { return code.matches('^[a-f0-9]{32}$'); }
     function commonGroup() { return 'e1ec7100202700000000000000000001'; }
     function inside(code) {
-      return request.auth != null && exists(dev())
-        && exists(/databases/$(db)/documents/groups/$(code)/members/$(get(dev()).data.pid));
+      return registered()
+        && exists(/databases/$(db)/documents/groups/$(code)/members/$(playerId()));
     }
     function canReadGroup(code) {
       return code == commonGroup() ? registered() : inside(code);
@@ -240,7 +259,7 @@ service cloud.firestore {
     match /groups/{code} {
       allow get: if request.auth != null && validCode(code);
       allow create: if validCode(code) && owner(request.resource.data.creator)
-        && (code == commonGroup() || owner('vince'))
+        && (code == commonGroup() || isAdmin())
         && request.resource.data.keys().hasOnly(['name', 'creator'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 48;

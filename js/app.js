@@ -7,7 +7,6 @@ import { drawTeamGauge, gaugeHeight, teamPosition, politicalProfile, politicalBa
 import { playersView } from './players-view.js';
 import { accountView } from './account-view.js';
 import { portraitView } from './portrait-view.js';
-import { GROUP_ADMIN } from './groups.js';
 import { normalizeTeam, hasTeam, sameTeam, sameLeaders, countTeamRoles, TEAM_ROLE_COUNT, MIN_VOTING_ROLES } from './team-state.js';
 /* =====================================================================
    LES PRONOS DES MEMBRÉS — interface
@@ -918,7 +917,7 @@ function show() {
     if ($('#gHero').closest('details').open) renderHero();
     requestPollDraw();
   }
-  if (view === 'profil') account.openProfile(ME, ME.pid === GROUP_ADMIN);
+  if (view === 'profil') account.openProfile(ME, Boolean(store.isAdmin?.()));
   if (view === 'team') { renderPublish(); if (sameTeam(draft.team, publishedTeam) && hasTeam(publishedTeam)) $('#team-save-status').textContent = validationMessage; }
   if (view === 'accueil' || view === 'profil') portrait.render();
   if (ME) players.resume(view === 'classement');
@@ -1084,7 +1083,7 @@ const connection = sessionConnection({
       else {
         portrait.render();
         players.resume(currentView === 'classement');
-        if (currentView === 'profil') account.openProfile(ME, ME.pid === GROUP_ADMIN);
+        if (currentView === 'profil') account.openProfile(ME, Boolean(store.isAdmin?.()));
       }
       syncExistingTeam();
       welcomeNews();

@@ -70,10 +70,11 @@ export function cachedStore(snapshot) {
   return {
     mode: 'firebase', readOnly: true, snapshot,
     me: () => player,
+    isAdmin: () => false,
     async loadAll() { return player ? { players: { [player.pid]: { pseudo: player.pseudo } },
       pronos: { [player.pid]: structuredClone(snapshot.prono) } } : empty(); },
     watchPortrait() { return () => {}; },
-    join: reject, save: reject, saveWeekly: reject, setPortrait: reject,
+    join: reject, loginAdmin: reject, save: reject, saveWeekly: reject, setPortrait: reject,
     getRealName: reject, setRealName: reject, listRealNames: reject, registeredPlayers: reject,
     async logout() { clearSession(undefined, true); player = null; }
   };
