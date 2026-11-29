@@ -23,6 +23,7 @@ const PAGE_SIZE = 50;
 const thumbIcon = '<svg class="score-thumb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 10h4v11H3zM10 10l4-7c2 0 3 1 2 4l-1 3h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2h-8z"/></svg>';
 const alphabetical = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr') || a.pid.localeCompare(b.pid);
 const politicalColors = ['#8B142D', '#A1394E', '#A15665', '#726A71', '#486996', '#29517E', '#173968'];
+const candidatesByName = new Map(Object.values(by).map(candidate => [candidate.p + ' ' + candidate.n, candidate]));
 
 export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores = () => ({}), onScores = () => {}, getStore, getParticipation, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
   const find = selector => root.querySelector(selector);
@@ -249,21 +250,31 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function renderCollective() {
     for (const button of collectiveButtons) button.disabled = !display;
+    const coverage = collectiveDialog.querySelector('#collective-coverage');
     if (!display) {
       collectiveDialog.querySelector('#collective-roles').replaceChildren();
       collectiveDialog.querySelector('#collective-source').textContent = status.textContent || 'Chargement des gouves…';
+      coverage.hidden = true;
       return;
     }
     const collective = collectiveGovernments(display.teams);
     const side = collectiveSide === 'left' ? 'gauche' : 'droite';
-    collectiveDialog.querySelector('#collective-title').textContent = `Gouve ${side} des joueurs`;
+    const roles = collective[collectiveSide];
+    const filled = roles.filter(role => role.winners.length).length;
+    collectiveDialog.querySelector('#collective-title').textContent = `Gouve ${side}`;
     collectiveDialog.querySelector('#collective-source').textContent = collective.participants
       ? `À partir de ${collective.participants} gouve${collective.participants > 1 ? 's' : ''} enregistré${collective.participants > 1 ? 's' : ''}.`
       : 'Les choix apparaîtront dès les premiers gouves enregistrés.';
-    collectiveDialog.querySelector('#collective-roles').innerHTML = collective[collectiveSide].map(({ label, winners }) =>
-      `<div><dt>${escape(label)}</dt><dd>${winners.length ? winners.map(winner =>
-        `<div class="collective-person"><strong>${escape(winner.name)}</strong><small>Choisi par ${winner.count} joueur${winner.count > 1 ? 's' : ''}${winners.length > 1 ? ' · ex æquo' : ''}</small></div>`
-      ).join('') : '<span class="fine">Aucun choix de ' + side + ' à ce poste.</span>'}</dd></div>`
+    coverage.hidden = !collective.participants;
+    coverage.textContent = `${filled}/${roles.length} postes représentés`;
+    collectiveDialog.querySelector('#collective-roles').innerHTML = roles.map(({ key, label, winners }) =>
+      `<div class="collective-role${key === 'coeur' || key === 'pm' ? ' collective-lead' : ''}${winners.length ? '' : ' collective-empty'}"><dt>${escape(label)}</dt><dd>${winners.length ? winners.map(winner => {
+        const candidate = candidatesByName.get(winner.name);
+        const words = winner.name.split(/[\s-]+/);
+        const initials = words[0][0] + (words.length > 1 ? words.at(-1)[0] : '');
+        const portrait = candidate ? portraitThumb(candidate) : `<span>${escape(initials)}</span>`;
+        return `<div class="collective-person"><span class="av collective-avatar" aria-hidden="true">${portrait}</span><div class="collective-identity"><strong>${escape(winner.name)}</strong><small>Choisi par ${winner.count} joueur${winner.count > 1 ? 's' : ''}</small>${winners.length > 1 ? '<span class="collective-tie">Ex æquo</span>' : ''}</div></div>`;
+      }).join('') : '<span class="fine">Pas encore de choix à ' + side + '.</span>'}</dd></div>`
     ).join('');
   }
 
