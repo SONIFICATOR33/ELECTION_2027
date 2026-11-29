@@ -280,7 +280,7 @@ function tilesHTML(key) {
     if (!(key === 'l1' ? D.U1 : D.U2).includes(c.id)) continue;
     if (c.off && !off) { h += '<span class="grp">Hors axe gauche-droite</span>'; off = true; }
     const on = sel.has(c.id);
-    h += `<div class="tile-wrap"><button class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-pressed="${on}"${open ? '' : ' disabled'}>${av(c, 44)}<b><span class="pn">${esc(c.p)}</span>${esc(c.n)}</b><small>${esc(c.party || '')}</small><small class="candidate-status">${esc(c.note || (c.und ? 'En réflexion' : 'Déclaré'))}</small><span class="ok">${OKSVG}</span></button><button type="button" class="tile-fiche" data-fiche="${c.id}" aria-label="Voir la fiche de ${esc(c.p + ' ' + c.n)}">i</button></div>`;
+    h += `<div class="tile-wrap"><button class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-pressed="${on}"${open ? '' : ' disabled'}>${av(c, 44)}<b><span class="pn">${esc(c.p)}</span>${esc(c.n)}</b><small>${esc(politicalBands[politicalBand(c.p + ' ' + c.n)][0])}</small><small class="candidate-status">${esc(c.note || (c.und ? 'En réflexion' : 'Déclaré'))}</small><span class="ok">${OKSVG}</span></button><button type="button" class="tile-fiche" data-fiche="${c.id}" aria-label="Voir la fiche de ${esc(c.p + ' ' + c.n)}">i</button></div>`;
   }
   return h;
 }
@@ -391,7 +391,7 @@ function renderPick() {
     const selected = by[choice.id];
     const band = selected ? politicalBand(selected.p + ' ' + selected.n) : null;
     const color = band == null ? 'var(--line)' : politicalBands[band][1];
-    return `<label class="top-position"><span>${rank}</span><select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked ? 'disabled' : ''}><option value="">Choisir un candidat</option>${options}</select>${selected ? '<small>' + esc(selected.party) + ' · ' + esc(politicalBands[band][0]) + '</small>' : ''}</label>`;
+    return `<label class="top-position"><span>${rank}</span><select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked ? 'disabled' : ''}><option value="">Choisir un candidat</option>${options}</select>${selected ? '<small>' + esc(politicalBands[band][0]) + '</small>' : ''}</label>`;
   }).join('');
 }
 $('#pick').addEventListener('change', event => {
@@ -499,8 +499,7 @@ function renderNames() {
     const rows = matches.filter(option => politicalBand(option.value) === band);
     if (!rows.length) return '';
     return `<section class="person-family" style="--family-color:${color}"><h3>${esc(label)}</h3>` + rows.map(option => {
-      const candidate = by[byName[option.value]];
-      return `<button type="button" data-choice="${esc(option.value)}">${personPortrait(option.value, 'picker-avatar')}<span><strong>${esc(option.text)}</strong>${candidate?.party ? '<small>' + esc(candidate.party) + '</small>' : ''}</span></button>`;
+      return `<button type="button" data-choice="${esc(option.value)}">${personPortrait(option.value, 'picker-avatar')}<span><strong>${esc(option.text)}</strong></span></button>`;
     }).join('') + '</section>';
   }).join('');
   const actions = [];

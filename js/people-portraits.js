@@ -14,7 +14,7 @@ export function personPortrait(name, className = '') {
 let portraits, pending;
 function loadPortraits() {
   if (portraits) return Promise.resolve(portraits);
-  if (!pending) pending = fetch(new URL('../data/people-portraits.json', import.meta.url))
+  if (!pending) pending = fetch(new URL('../data/people-portraits.json?v=164', import.meta.url))
     .then(response => { if (!response.ok) throw new Error('Portraits indisponibles'); return response.json(); })
     .then(data => {
       const entries = Object.entries(data.people || {}).filter(([, value]) =>
