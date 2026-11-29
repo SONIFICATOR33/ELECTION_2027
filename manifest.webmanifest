@@ -9,7 +9,7 @@
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
   "icons": [
-    { "src": "icons/vote-france-192-v4.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/vote-france-512-v4.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "icons/vote-france-192-v5.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/vote-france-512-v5.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
