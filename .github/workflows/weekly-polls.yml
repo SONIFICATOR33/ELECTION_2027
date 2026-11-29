@@ -1,0 +1,111 @@
+name: Relevés hebdomadaires
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/weekly-polls.yml'
+      - 'scripts/*weekly*.py'
+      - 'tests/test_weekly*.py'
+  schedule:
+    - cron: '59 23 * * 0'
+      timezone: Europe/Paris
+    - cron: '2-57/5 0 * * 1'
+      timezone: Europe/Paris
+    - cron: '0,2-57/5 20 * * 5'
+      timezone: Europe/Paris
+    # Checks after the deadline detect missed captures without collecting late data.
+    - cron: '7 1 * * 1'
+      timezone: Europe/Paris
+    - cron: '7 21 * * 5'
+      timezone: Europe/Paris
+
+concurrency:
+  group: weekly-polls
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    outputs:
+      slot: ${{ steps.capture.outputs.slot }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Capture first: tests and publication must not consume the capture window.
+      - name: Collecter et conserver les preuves
+        id: capture
+        continue-on-error: true
+        run: python scripts/weekly-poll.py
+      - name: Sauvegarder les preuves même en cas d’échec
+        if: always() && steps.capture.outputs.evidence != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.capture.outputs.evidence }}
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Vérifier le code
+        run: |
+          node --test tests/*.test.mjs
+          python -m unittest discover -s tests -p 'test_weekly*.py'
+      - name: Publier sans écraser un relevé concurrent
+        if: steps.capture.outputs.active == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python scripts/publish-weekly.py
+      - name: Contrôler si Pages est déjà à jour
+        id: live
+        if: steps.capture.outputs.active == 'true'
+        continue-on-error: true
+        run: python scripts/verify-weekly-publication.py
+      - name: Demander explicitement la publication Pages
+        if: steps.capture.outputs.active == 'true' && steps.live.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/weekly-poll.py --check
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Vérifier le fichier publié et sa preuve
+        if: steps.capture.outputs.active == 'true'
+        run: python scripts/verify-weekly-publication.py --attempts 24
+      - name: Propager un échec de collecte
+        if: always() && steps.capture.outcome == 'failure'
+        run: exit 1
+
+  alert:
+    needs: collect
+    if: always() && needs.collect.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Signaler l’incident dans GitHub
+        uses: actions/github-script@v7
+        env:
+          SLOT: ${{ needs.collect.outputs.slot }}
+        with:
+          script: |
+            const title = `Relevé hebdomadaire à vérifier : ${process.env.SLOT || 'workflow'}`;
+            const body = `Échec de collecte ou de publication. Aucun résultat ne doit être inventé.\n\nVoir les étapes et les preuves du [workflow](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}).`;
+            const issues = await github.paginate(github.rest.issues.listForRepo, {...context.repo, state:'open', creator:'github-actions[bot]'});
+            const existing = issues.find(issue => issue.title === title);
+            if (existing) await github.rest.issues.update({...context.repo, issue_number:existing.number, body});
+            else await github.rest.issues.create({...context.repo, title, body});

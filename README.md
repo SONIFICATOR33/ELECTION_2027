@@ -31,6 +31,55 @@ est visible. Publier aussi `firestore.rules` pour appliquer le verrouillage du
 dimanche côté serveur. Vérifications : `node --test tests/*.test.mjs` et
 `python -m unittest discover -s tests -p 'test_weekly_poll.py'`.
 
+### Collecte automatique et preuves
+
+Le workflow [Relevés hebdomadaires](.github/workflows/weekly-polls.yml) exécute le
+collecteur depuis `main`. Les horaires sont exprimés en `Europe/Paris` : dimanche
+23 h 59, puis lundi de 0 h 02 à 0 h 57 toutes les cinq minutes ; vendredi 20 h,
+puis de 20 h 02 à 20 h 57 toutes les cinq minutes. Deux contrôles supplémentaires,
+lundi 1 h 07 et vendredi 21 h 07, détectent un relevé manqué sans télécharger de
+chiffres tardifs. **Run workflow** dans Actions permet un lancement manuel soumis
+aux mêmes limites. Les tâches ChatGPT contrôlent aussi le dépôt et Pages à 0 h 15
+le lundi et 20 h 15 le vendredi, avec secours dans la fenêtre autorisée.
+
+GitHub peut retarder ou abandonner une tâche planifiée ; les tentatives multiples
+et le contrôle indépendant réduisent ce risque sans garantir une heure exacte.
+La limite d’une heure s’applique à la fin effective du téléchargement, pas seulement
+au lancement. Aucune référence existante n’est remplacée, même si deux collecteurs
+se croisent. Le workflow sérialise ses exécutions ; le script de publication recharge
+`main`, préserve le premier relevé déjà publié et refuse un changement de liste figée.
+Il ne pousse que `data/weekly-polls.json` et les nouvelles preuves, sans forcer la branche.
+
+Chaque tentative de collecte conserve l’accueil et les fiches effectivement lus dans
+`data/weekly-archives/<manche>-<phase>/<tentative>/`. Les fichiers `.html.gz` contiennent
+les octets HTML reçus, sans modification. `manifest.json` consigne l’URL, les heures
+réelles de demande et de collecte, la taille, l’empreinte SHA-256 des octets décompressés,
+et l’échec éventuel. Le champ `evidence` du relevé validé relie sa preuve. Une page
+illisible reste archivée, mais ne produit aucun score. L’heure du téléchargement et
+la date de la moyenne (`asOf`) restent deux informations distinctes. La référence
+reste la moyenne de premier tour des **fiches**, sans mélange avec l’accueil.
+
+Les preuves sont conservées dans Git ; le workflow les dépose aussi en artefact pendant
+90 jours, y compris si les tests ou la publication échouent. Il utilise les permissions
+`contents: write` pour les seules données et `pages: write` pour demander explicitement
+une construction Pages si le fichier public est en retard. Les commits du
+`GITHUB_TOKEN` ne déclenchent pas eux-mêmes cette construction. Le contrôle final compare
+le relevé, les listes et le manifeste publiés à ceux du dépôt. En cas d’échec, une issue
+GitHub dédiée à la manche est ouverte ou actualisée ; sa notification dépend des réglages
+GitHub du compte. Le contrôle ChatGPT signale également les anomalies.
+
+Les tests couvrent les changements d’heure, les tentatives tardives, les preuves après
+une panne ou un changement HTML, la conservation des anciens relevés, les publications
+concurrentes et une version Pages absente ou dépassée :
+`python -m unittest discover -s tests -p 'test_weekly*.py'`.
+
+Cette sécurisation ne change ni le barème, ni les identifiants, ni les listes déjà
+proposées, ni les règles Firestore. Le filtre des candidatures, un éventuel seuil de
+fraîcheur et le traitement d’un demi-pari annulé restent des décisions séparées.
+
+Références techniques : [planification GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule),
+[publication Pages et GITHUB_TOKEN](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#troubleshooting-publishing-from-a-branch).
+
 ## Jouer entre amis
 
 Inscris-toi avec un pseudo et un code à quatre chiffres. Choisis **Se reconnecter**
