@@ -142,19 +142,13 @@ function deadline(k) {
 const done = k => { const p = mine(); return k === 'gp' ? !!S.current(p) : !!(p[k] && p[k].length); };
 
 function renderPollsOverview() {
-  const box = $('#pollsOverview');
   const blocked = inBlackout();
-  const message = 'Sondages masqués la veille et le jour du vote.';
-  box.hidden = $('#pollsBody').hidden = $('#home-poll-data').hidden = blocked;
-  for (const element of [$('#home-blackout'), $('#polls-blackout')]) {
-    element.hidden = !blocked;
-    element.textContent = blocked ? message : '';
-  }
+  $('#polls-leaders').hidden = $('#polls-moves').hidden = $('#pollsBody').hidden = blocked;
+  $('#polls-blackout').hidden = !blocked;
+  $('#polls-blackout').textContent = blocked ? 'Sondages masqués la veille et le jour du vote.' : '';
   if (blocked) return;
-  $('#home-poll-date').textContent = D.POLL_DATE + ' · ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
-  $('#home-podium').innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent: true });
-  $('#podDate').textContent = $('#home-poll-date').textContent;
-  $('#podium').innerHTML = $('#home-podium').innerHTML;
+  $('#podDate').textContent = D.POLL_DATE + ' · ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
+  $('#podium').innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent: true });
   const trend = D.FOUR_WEEK_TREND;
   $('#movesDate').textContent = 'Sondax · ' + dateFr(trend.start, {day:'numeric', month:'short'}) + ' au ' + dateFr(trend.end, {day:'numeric',month:'short'});
   $('#movesDate').dateTime = trend.end;
@@ -888,8 +882,8 @@ function show() {
   heading.focus({ preventScroll: true });
   if (view === 'accueil') renderHomeCalendar();
   if (view === 'classement') renderPhoto();
-  if (view === 'sondages' || view === 'accueil') renderPollsOverview();
   if (view === 'sondages') {
+    renderPollsOverview();
     if ($('#gHero').closest('details').open) renderHero();
     requestPollDraw();
   }

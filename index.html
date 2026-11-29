@@ -28,7 +28,7 @@
 {
   "imports": {
     "./js/account-view.js": "./js/account-view.js?v=151",
-    "./js/app.js": "./js/app.js?v=154",
+    "./js/app.js": "./js/app.js?v=156",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -43,7 +43,7 @@
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-portrait.js": "./js/player-portrait.js?v=147",
-    "./js/players-view.js": "./js/players-view.js?v=155",
+    "./js/players-view.js": "./js/players-view.js?v=156",
     "./js/people-portraits.js": "./js/people-portraits.js?v=150",
     "./js/portrait-view.js": "./js/portrait-view.js?v=147",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -168,21 +168,6 @@
     <section class="home-tasks">
       <h2>Pronos de campagne</h2>
       <div class="page-links" id="home-tasks"></div>
-    </section>
-    <section class="home-podium-section" aria-labelledby="home-poll-title">
-      <h3 id="home-poll-title">Podium des sondages</h3>
-      <div id="home-poll-data">
-        <p class="poll-date" id="home-poll-date"></p>
-        <div class="step-podium" role="group" id="home-podium" aria-label="Les cinq candidats en tête des sondages"></div>
-      </div>
-      <p class="fine" id="home-blackout" hidden></p>
-      <div class="page-links"><a href="#sondages" data-go="sondages">Voir les sondages</a></div>
-    </section>
-    <section class="home-podium-section" aria-labelledby="home-community-title">
-      <h3 id="home-community-title">Podium des joueurs</h3>
-      <p class="fine" id="home-community-status" role="status">Chargement des pronostics…</p>
-      <div class="step-podium" role="group" id="home-community-podium" aria-label="Les cinq candidats en tête des pronostics des joueurs"></div>
-      <p class="fine">Chaque prono compte une fois : 5 points pour le premier candidat, puis 4, 3, 2 et 1. La hauteur des marches suit ces totaux. Ce ne sont pas les points gagnés par les joueurs.</p>
     </section>
     </article>
     <article id="gouve-accueil" class="home-panel home-game home-gouve" aria-labelledby="gouve-title">
@@ -349,13 +334,19 @@
     <h1 class="page-title">Sondages</h1>
     <p class="blackout" id="polls-blackout" hidden></p>
     <div class="stack poll-overview" id="pollsOverview">
-      <article class="card">
+      <article class="card" id="polls-leaders">
         <h2>Le podium des sondages</h2>
         <p class="poll-date" id="podDate"></p>
 
-        <div class="step-podium" id="podium"></div>
+        <div class="step-podium" id="podium" role="group" aria-label="Les cinq candidats en tête des sondages"></div>
       </article>
-      <article class="card">
+      <article class="card" aria-labelledby="polls-community-title">
+        <h2 id="polls-community-title">Podium des joueurs</h2>
+        <p class="fine" id="polls-community-status" role="status">Chargement des pronostics…</p>
+        <div class="step-podium" role="group" id="polls-community-podium" aria-label="Les cinq candidats en tête des pronostics des joueurs"></div>
+        <p class="fine">Chaque prono compte une fois : 5 points pour le premier candidat, puis 4, 3, 2 et 1. La hauteur des marches suit ces totaux. Ce ne sont pas les points gagnés par les joueurs.</p>
+      </article>
+      <article class="card" id="polls-moves">
         <div class="poll-heading"><h2>Ça bouge</h2><time id="movesDate" class="poll-date"></time></div>
         <div class="moves" id="moves"></div>
       </article>
