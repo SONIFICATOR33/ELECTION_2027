@@ -62,7 +62,10 @@ service cloud.firestore {
         && request.resource.data.pseudo.size() >= 2 && request.resource.data.pseudo.size() <= 24
         && request.resource.data.createdAt == request.time
         && getAfter(/databases/$(db)/documents/secrets/$(pid)) != null;
-      allow update, delete: if false;
+      allow update: if owner(pid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lunch'])
+        && (request.resource.data.lunch == '' || request.resource.data.lunch in candidates());
+      allow delete: if false;
     }
 
     // Small public avatars, owner writes only. Fetched per visible player, never en masse.

@@ -29,17 +29,50 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
     lunch.add(new Option(candidate.p + ' ' + candidate.n, candidate.id));
   }
   const lunchKey = pid => 'pdm-lunch:' + pid;
+  const shareLunch = $('#profile-lunch-share');
+  const lunchLabel = () => { shareLunch.textContent = lunch.value ? 'Partager mon choix' : 'Retirer mon choix public'; };
   lunch.addEventListener('change', () => {
-    const pid = getStore().me()?.pid;
-    if (!pid) return;
-    try {
-      if (lunch.value) localStorage.setItem(lunchKey(pid), lunch.value);
-      else localStorage.removeItem(lunchKey(pid));
-      lunchStatus.textContent = lunch.value ? 'Choix enregistré sur cet appareil.' : 'Préférence retirée.';
-    } catch {
-      lunchStatus.textContent = 'Impossible d’enregistrer ce choix sur cet appareil.';
-    }
+    lunchLabel();
+    lunchStatus.textContent = 'Valide pour mettre à jour ta fiche joueur.';
   });
+  shareLunch.onclick = async () => {
+    const store = getStore(), request = profileRequest, pid = store.me()?.pid;
+    if (!pid || store.readOnly) return;
+    const choice = lunch.value;
+    lunch.disabled = shareLunch.disabled = true;
+    try {
+      await store.setLunch(choice);
+      try { localStorage.removeItem(lunchKey(pid)); } catch {}
+      if (request === profileRequest) lunchStatus.textContent = choice ? 'Choix enregistré sur ta fiche joueur.' : 'Choix retiré de ta fiche joueur.';
+    } catch {
+      if (request === profileRequest) lunchStatus.textContent = 'Modification non enregistrée. Réessaie.';
+    } finally {
+      if (request === profileRequest) lunch.disabled = shareLunch.disabled = false;
+    }
+  };
+
+  async function loadLunch(player, request) {
+    const store = getStore();
+    lunch.disabled = shareLunch.disabled = true;
+    lunch.value = '';
+    lunchLabel();
+    if (store.readOnly) { lunchStatus.textContent = 'Connexion nécessaire.'; return; }
+    lunchStatus.textContent = 'Chargement…';
+    try {
+      const saved = await store.getLunch(player.pid);
+      if (request !== profileRequest) return;
+      let previous = '';
+      try { previous = localStorage.getItem(lunchKey(player.pid)) || ''; } catch {}
+      lunch.value = saved || previous;
+      if (lunch.selectedIndex < 0) lunch.selectedIndex = 0;
+      lunchLabel();
+      lunchStatus.textContent = saved ? 'Visible sur ta fiche joueur.' : previous ? 'Ton ancien choix est sur cet appareil. Tu peux le partager avec les joueurs.' : 'Ce choix facultatif sera visible sur ta fiche joueur.';
+    } catch {
+      if (request === profileRequest) lunchStatus.textContent = 'Choix public indisponible.';
+    } finally {
+      if (request === profileRequest) lunch.disabled = shareLunch.disabled = false;
+    }
+  }
 
   function setAccess(action, focus = true) {
     mode = action;
@@ -143,10 +176,7 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
   async function openProfile(player, isVince) {
     const request = ++profileRequest;
     $('#profile-pseudo').textContent = player.pseudo;
-    lunch.value = '';
-    try { lunch.value = localStorage.getItem(lunchKey(player.pid)) || ''; } catch {}
-    if (lunch.selectedIndex < 0) lunch.selectedIndex = 0;
-    lunchStatus.textContent = 'Choix facultatif, conservé sur cet appareil.';
+    loadLunch(player, request);
     showPin.hidden = !sessionPin;
     vinceNames.hidden = !isVince;
     const countRow = $('#profile-player-count-row');

@@ -1,4 +1,4 @@
-import { weeklyTotal } from './weekly.js';
+import { weeklyTotal, validWeeklyPick, weeklyDeadline } from './weekly.js';
 import { portraitSource } from './player-portrait.js';
 import { showTeamComments } from './team-comments.js';
 import { monthlyPhotos } from './history.js';
@@ -65,10 +65,10 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   const portraitCache = new Map();
   function avatar(pid) {
     const value = pid === getStore().me()?.pid ? getOwnPortrait() : portraitCache.get(pid)?.value;
-    return `<img class="player-avatar" data-public-portrait="${escape(pid)}" src="${escape(portraitSource(value))}" alt="" width="32" height="32" loading="lazy">`;
+    return `<img class="player-avatar" data-public-portrait="${escape(pid)}" src="${escape(portraitSource(value, pid))}" alt="" width="32" height="32" loading="lazy">`;
   }
   function updatePortrait(pid, value) {
-    const src = portraitSource(value);
+    const src = portraitSource(value, pid);
     for (const image of document.querySelectorAll('[data-public-portrait]')) {
       if (image.dataset.publicPortrait === pid && image.getAttribute('src') !== src) image.src = src;
     }
@@ -172,7 +172,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     document.querySelector('[data-home-gouve-leaders]').innerHTML = topFive.length
       ? topFive.map(row => {
           const rank = topFive.findIndex(other => other.value === row.value) + 1;
-          return `<li><span class="thumbs-rank">${rank === 1 ? '1er' : rank + 'e'}</span>${avatar(row.pid)}<b>${escape(row.pseudo)}</b><strong>${fmt(row.value)} 👍</strong></li>`;
+          return `<li><span class="thumbs-rank">${rank === 1 ? '1er' : rank + 'e'}</span>${avatar(row.pid)}<button type="button" class="player-name-link" data-player="${escape(row.pid)}" aria-haspopup="dialog">${escape(row.pseudo)}</button><strong>${fmt(row.value)} 👍</strong></li>`;
         }).join('')
       : '<li class="fine">' + (getStore().readOnly || !navigator.onLine || getStore().mode === 'local' ? 'Classement indisponible hors connexion' : voteError ? 'Classement indisponible' : getStore().readOnly ? 'Connexion nécessaire pour le classement.' : votesReady && display ? 'Le classement s’ouvre au premier pouce reçu.' : 'Chargement…') + '</li>';
     loadVisiblePortraits();
@@ -258,8 +258,8 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function focusPlayerAction(button) {
     if (!button?.dataset.player) return;
-    const { player, detail } = button.dataset;
-    const target = panel.querySelector(`[data-player="${CSS.escape(player)}"][data-detail="${detail}"]`);
+    const { player } = button.dataset;
+    const target = panel.querySelector(`[data-player="${CSS.escape(player)}"]`);
     if (target) target.focus({ preventScroll: true });
     else if (!dialog.open) tab.focus({ preventScroll: true });
   }
@@ -319,17 +319,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   }
   selectTab(find('#tab-gouves'));
 
-  function playerRow(row, { own, kind, subtitle, value, scoreLabel, badge = '', available, indicator = '' }) {
+  function playerRow(row, { own, subtitle, value, scoreLabel, badge = '', indicator = '' }) {
     const label = escape(row.pseudo);
     const identity = `<span class="player-identity">${indicator}${avatar(row.pid)}<span class="player-caption"><strong>${label}${own ? '<small> (toi)</small>' : ''}</strong><small>${subtitle}</small></span></span>`;
     const content = identity + `<span class="player-score"><span class="visually-hidden">${scoreLabel} </span>${value}</span>`
-      + badge + (available || own ? '<span class="row-chevron" aria-hidden="true"></span>' : '');
-    if (own) {
-      const target = kind === 'team' ? 'team' : 'paris';
-      return `<li><a class="ranking-row own-player" data-player="${escape(row.pid)}" data-detail="${kind}" href="#${target}" data-go="${target}">${content}</a></li>`;
-    }
-    if (!available) return `<li><div class="ranking-row">${content}</div></li>`;
-    return `<li><button type="button" class="ranking-row" data-player="${escape(row.pid)}" data-detail="${kind}" aria-haspopup="dialog"><span class="visually-hidden">${kind === 'team' ? 'Voir le gouve de' : 'Voir les pronos de'} </span>${content}</button></li>`;
+      + badge + '<span class="row-chevron" aria-hidden="true"></span>';
+    return `<li><button type="button" class="ranking-row${own ? ' own-player' : ''}" data-player="${escape(row.pid)}" aria-haspopup="dialog"><span class="visually-hidden">Fiche de </span>${content}</button></li>`;
   }
 
   function governmentRow(row, own, positions) {
@@ -357,14 +352,14 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       indicator = `<span class="politics-swatch" ${color ? 'style="--position:' + color + '"' : ''} title="${position}" aria-label="${position}"></span>`;
     }
     const value = votesReady ? fmt(score?.points || 0) + ' ' + thumbIcon : '—';
-    return playerRow(row, { own, kind: 'team', subtitle, value, scoreLabel: 'Pouces reçus', badge, available, indicator });
+    return playerRow(row, { own, subtitle, value, scoreLabel: 'Pouces reçus', badge, indicator });
   }
 
   function pronoRow(row, own) {
     const prono = display.pronos[row.pid] || {};
     const stages = Number(Boolean(prono.l2?.length)) + 2 * Number(Boolean(current(prono)));
     const subtitle = stages ? `${stages}/3 pronos de campagne` : 'Aucun prono';
-    return playerRow(row, { own, kind: 'pronos', subtitle, value: fmt(row.total), scoreLabel: 'Points', available: stages > 0 || Boolean(prono.l1?.length) });
+    return playerRow(row, { own, subtitle, value: fmt(row.total), scoreLabel: 'Points' });
   }
 
   function renderPlayers() {
@@ -374,7 +369,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     if (!display) { list.replaceChildren(); return; }
     const pid = getStore().me().pid;
     const isGouve = panel.id === 'ranking-gouves';
-    const order = panel.querySelector('select').value;
+    const order = panel.querySelector('.ranking-sort select').value;
     const positions = order === 'politics' ? new Map(rows.map(row =>
       [row.pid, teamPosition(normalizeTeam(display.teams[row.pid])).balance])) : null;
     const others = rows.filter(row => row.pid !== pid);
@@ -412,6 +407,8 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   }
 
   function refreshVotePanel() {
+    const ownThumbs = details.querySelector('[data-own-thumbs]');
+    if (ownThumbs) ownThumbs.textContent = votesReady ? (scores[getStore().me()?.pid]?.points || 0) + ' 👍' : 'Pouces indisponibles';
     nextVote.hidden = !openTeam;
     nextVote.disabled = Boolean(votePending) || !nextUnvotedGovernment(discoveryQueue(), openTeam?.id);
     const panel = details.querySelector('[data-team-vote]');
@@ -480,7 +477,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function playerPronos(id, { players, pronos }) {
     const row = rows.find(item => item.pid === id);
-    const live = STAGES.filter(([key]) => key !== 'l1').map(([key, label]) => {
+    const live = STAGES.filter(([key]) => key !== 'l1' || pronos[id]?.l1?.length).map(([key, label]) => {
       const value = pronos[id]?.[key];
       const g = key === 'weeks' && value ? current({ weeks: value }) : null;
       let text = 'Prono à jouer.';
@@ -501,7 +498,15 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       ${photo.weeks ? `<li>Top 5 : ${orderedTop(photo.weeks.top).map((t, index) => (index + 1) + '. ' + escape(name(t.id))).join(' · ')}</li>
       <li>Vainqueur : ${escape(name(photo.weeks.pres))} · ${fmt(photo.weeks.win)} %</li>` : ''}
       </ul></details>`).join('');
-    return live + '<h3>Photos mensuelles</h3>' + (history || '<p>La première photo s’affichera après la fin du mois.</p>');
+    const rounds = getWeeklyRounds();
+    const weekly = Object.entries(pronos[id]?.weekly || {}).filter(([, pick]) => validWeeklyPick(pick))
+      .sort(([a], [b]) => Number(b) - Number(a)).map(([week, pick]) => {
+        const roster = rounds[week]?.candidates || [];
+        const label = key => escape(roster.find(c => c.id === pick[key])?.name || name(pick[key]));
+        const date = new Date(weeklyDeadline(Number(week)) - 1).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
+        return `<li>${date} · En hausse : ${label('up')} · En baisse : ${label('down')}</li>`;
+      }).join('');
+    return live + '<h3>Pronos hebdo</h3>' + (weekly ? '<ul>' + weekly + '</ul>' : '<p>Aucun prono hebdo enregistré.</p>') + '<h3>Photos mensuelles</h3>' + (history || '<p>La première photo s’affichera après la fin du mois.</p>');
   }
 
   async function resume(showTable) {
@@ -618,32 +623,40 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   }
 
   async function showPlayer(button, choice) {
-    const { id, kind, discovery = false } = choice || { id: button.dataset.player, kind: button.dataset.detail };
+    const id = choice?.id || button.dataset.player;
+    const discovery = Boolean(choice?.discovery);
     const player = display?.players[id];
-    if (!player || (dialog.open && !discovery)) return;
-    if (kind === 'team' && !hasTeam(display.teams[id])) return;
+    if (!player) return;
+    const team = display.teams[id], hasGouve = hasTeam(team);
+    if (discovery && !hasGouve) return;
+    const originalOpener = dialog.open ? opener : button;
     clearDialog();
-    opener = button;
-    heading.textContent = (kind === 'team' ? 'Gouvernement de ' : 'Pronos de ') + player.pseudo;
-    heading.classList.toggle('visually-hidden', kind === 'team');
-    if (kind === 'pronos') details.innerHTML = playerPronos(id, display);
-    else {
-      openTeam = { id, discovery, composition: structuredClone(display.teams[id]) };
-      details.innerHTML = '<div class="player-owner player-identity">' + avatar(id) + '<strong>' + escape(player.pseudo) + '</strong></div><div data-team-image>Chargement de l’image…</div><section class="team-vote-panel" data-team-vote></section><section class="group-stage" data-team-comments></section>';
-      refreshVotePanel();
-    }
+    opener = originalOpener;
+    const store = getStore(), own = store.me()?.pid === id;
+    heading.textContent = discovery ? 'Gouvernement de ' + player.pseudo : player.pseudo;
+    heading.classList.toggle('visually-hidden', discovery);
+    const profile = discovery
+      ? '<div class="player-owner player-identity">' + avatar(id) + '<button type="button" class="player-name-link" data-player="' + escape(id) + '">' + escape(player.pseudo) + '</button></div>'
+      : '<div class="player-owner player-identity">' + avatar(id) + '<div><strong>Déjeuner avec</strong><p data-lunch>Chargement…</p></div></div><h3>Son Gouve</h3>';
+    details.innerHTML = profile + (hasGouve
+      ? '<div data-team-image>Chargement de l’image…</div>' + (own ? '<p data-own-thumbs></p>' : '<section class="team-vote-panel" data-team-vote></section>') + (store.groups ? '<section class="group-stage" data-team-comments></section>' : '')
+      : '<p>Aucun Gouve enregistré.</p>') + (discovery ? '' : '<h3>Ses pronos</h3>' + playerPronos(id, display));
+    if (hasGouve && !own) openTeam = { id, discovery, composition: structuredClone(team) };
+    refreshVotePanel();
     if (!dialog.open) dialog.showModal();
     else dialog.querySelector('.dialog-close').focus({ preventScroll: true });
     dialog.scrollTop = 0;
     loadVisiblePortraits();
-    if (kind !== 'team') return;
-
     dialogRequest = new AbortController();
     const { signal } = dialogRequest;
-    const store = getStore();
+    const lunch = details.querySelector('[data-lunch]');
+    if (lunch) store.getLunch(id).then(value => {
+      if (!signal.aborted) lunch.textContent = by[value]?.n ? name(value) : 'Aucun choix partagé.';
+    }).catch(() => { if (!signal.aborted) lunch.textContent = 'Choix indisponible.'; });
+    if (!hasGouve) return;
     const image = details.querySelector('[data-team-image]');
-    const composition = openTeam.composition;
-    showTeamComments(details.querySelector('[data-team-comments]'), {
+    const composition = normalizeTeam(team);
+    if (store.groups) showTeamComments(details.querySelector('[data-team-comments]'), {
       groups: store.groups, code: COMMON_GROUP, team: id, player: store.me().pid, signal
     });
     try {
@@ -674,7 +687,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     syncStatus.hidden = await syncExistingTeam();
     if (!syncStatus.hidden) notify('La synchronisation a échoué. Réessaie.');
   };
-  root.addEventListener('click', event => {
+  document.addEventListener('click', event => {
     const button = event.target.closest('button[data-player]');
     if (button) showPlayer(button);
   });
