@@ -22,13 +22,13 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=160">
+<link rel="stylesheet" href="css/app.css?v=161">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/account-view.js": "./js/account-view.js?v=157",
-    "./js/app.js": "./js/app.js?v=157",
+    "./js/app.js": "./js/app.js?v=161",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -43,7 +43,7 @@
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=160",
+    "./js/players-view.js": "./js/players-view.js?v=161",
     "./js/people-portraits.js": "./js/people-portraits.js?v=150",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -52,7 +52,7 @@
     "./js/startup-session.js": "./js/startup-session.js?v=147",
     "./js/store.js": "./js/store.js?v=157",
     "./js/team-comments.js": "./js/team-comments.js?v=157",
-    "./js/team-gauge.js": "./js/team-gauge.js?v=147",
+    "./js/team-gauge.js": "./js/team-gauge.js?v=161",
     "./js/team-state.js": "./js/team-state.js?v=151",
     "./js/team-votes.js": "./js/team-votes.js?v=151",
     "./js/voting-order.js": "./js/voting-order.js?v=147",
@@ -552,7 +552,16 @@
   <details class="portrait-credits" hidden><summary>Crédits des photos</summary><p>Portraits redimensionnés et, si nécessaire, recadrés en vignettes WebP. Chaque image conserve la licence indiquée.</p><ul></ul></details>
 </dialog>
 <dialog id="team-confirm" aria-labelledby="team-warning"><form method="dialog" class="stack"><h2 id="team-warning"></h2><button class="ghost" value="cancel" autofocus>Garder mon gouve actuel</button><button class="big" value="publish">Valider et remettre les pouces à zéro</button></form></dialog>
-<dialog id="person-picker" aria-labelledby="picker-title"><form method="dialog"><div class="dialog-toolbar"><button class="dialog-close" aria-label="Fermer">×</button></div><h2 id="picker-title"></h2><label>Rechercher un nom<input type="search" id="person-search" autocomplete="off"></label><div id="person-options"></div></form></dialog>
+<dialog id="person-picker" aria-labelledby="picker-title">
+  <form method="dialog">
+    <div class="dialog-toolbar"><button class="dialog-close" aria-label="Fermer">×</button></div>
+    <h2 id="picker-title" tabindex="-1"></h2>
+    <label>Rechercher un nom ou un parti<input type="search" id="person-search" autocomplete="off"></label>
+    <label>Famille politique<select id="person-family"><option value="">Toutes les familles</option></select></label>
+    <p class="fine picker-reference">Repères politiques de la jauge du jeu</p>
+    <div id="person-options"></div>
+  </form>
+</dialog>
 <dialog id="casting-news" data-edition="2026-11-28-culture" aria-labelledby="casting-news-title" aria-describedby="casting-news-intro">
   <form method="dialog" class="dialog-toolbar">
     <button class="dialog-close" aria-label="Fermer l’annonce" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>

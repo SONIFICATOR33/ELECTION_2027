@@ -3,7 +3,7 @@ import { castingNews } from './casting-news.js';
 import { potentialRemaining } from './prono-progress.js';
 import { candidatePodium } from './candidate-podium.js';
 import { personKey, personPortrait, hydratePersonPortraits } from './people-portraits.js';
-import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js';
+import { drawTeamGauge, gaugeHeight, teamPosition, politicalProfile, politicalBands } from './team-gauge.js';
 import { playersView } from './players-view.js';
 import { accountView } from './account-view.js';
 import { portraitView } from './portrait-view.js';
@@ -372,15 +372,26 @@ function renderPhoto() {
   el.textContent = '';
 }
 const finalists = () => gp().top.slice(0, 2).filter(choice => choice.id);
+function politicalBand(name) {
+  const profile = politicalProfile(name);
+  return profile ? profile.position + 3 : politicalBands.length - 1;
+}
+
 function renderPick() {
   const locked = !isOpen('gp');
   $('#pick').innerHTML = gp().top.map((choice, index) => {
     const rank = index === 0 ? '1er' : (index + 1) + 'e';
-    const options = C.map(candidate => {
-      const fullName = esc(candidate.p + ' ' + candidate.n);
-      return `<option value="${candidate.id}" ${choice.id === candidate.id ? 'selected' : ''}>${fullName}</option>`;
+    const options = politicalBands.map(([label], band) => {
+      const candidates = C.filter(c => politicalBand(c.p + ' ' + c.n) === band)
+        .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+      return candidates.length ? `<optgroup label="${esc(label)}">` + candidates.map(candidate =>
+        `<option value="${candidate.id}" ${choice.id === candidate.id ? 'selected' : ''}>${esc(candidate.p + ' ' + candidate.n)}</option>`
+      ).join('') + '</optgroup>' : '';
     }).join('');
-    return `<label class="top-position"><span>${rank}</span><select data-rank="${index}" aria-label="${rank} au premier tour" ${locked ? 'disabled' : ''}><option value="">Choisir un candidat</option>${options}</select></label>`;
+    const selected = by[choice.id];
+    const band = selected ? politicalBand(selected.p + ' ' + selected.n) : null;
+    const color = band == null ? 'var(--line)' : politicalBands[band][1];
+    return `<label class="top-position"><span>${rank}</span><select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked ? 'disabled' : ''}><option value="">Choisir un candidat</option>${options}</select>${selected ? '<small>' + esc(selected.party) + ' · ' + esc(politicalBands[band][0]) + '</small>' : ''}</label>`;
   }).join('');
 }
 $('#pick').addEventListener('change', event => {
@@ -473,28 +484,48 @@ $('#t-pm').innerHTML = selHTML('pm', 'Premier ministre', OPTS_PM);
 $('#t-coeur').innerHTML = selHTML('coeur', 'Président', OPTS_COEUR);
 $('#mins').innerHTML = D.POSTES.map(p => `<div class="minrow"><span>${esc(p)}</span>${selHTML('min:' + p, p)}</div>`).join('');
 $('#t-jn').innerHTML = selHTML('jn', 'Nommé au ministère joker');
-const picker = $('#person-picker'), search = $('#person-search'), optionsList = $('#person-options');
+const picker = $('#person-picker'), search = $('#person-search'), optionsList = $('#person-options'), familyFilter = $('#person-family');
 let pickerField;
 function renderNames() {
   const select = pickerField.querySelector('select');
   const term = personKey(search.value);
   const names = [...select.options].filter(option => option.value && option.value !== '__autre');
-  const popular = players.popularNames(pickerField.dataset.k);
-  const matches = names.filter(option => personKey(option.text).includes(term))
-    .sort((a, b) => (popular.get(b.value) || 0) - (popular.get(a.value) || 0) || a.text.localeCompare(b.text, 'fr'));
-  const rows = matches.map(option => `<button type="button" data-choice="${esc(option.value)}">${esc(option.text)}</button>`);
-  if (select.querySelector('option[value="__autre"]')) rows.push('<button type="button" data-choice="__autre">Saisir un autre nom…</button>');
-  if (!term) rows.push('<button type="button" data-choice="">Libérer le poste</button>');
-  optionsList.innerHTML = rows.join('') || '<p>Aucun nom trouvé.</p>';
+  const matches = names.filter(option => {
+    const band = politicalBand(option.value), candidate = by[byName[option.value]];
+    const text = option.text + ' ' + politicalBands[band][0] + ' ' + (option.parentElement.label || '') + ' ' + (candidate?.party || '');
+    return (familyFilter.value === '' || Number(familyFilter.value) === band) && personKey(text).includes(term);
+  }).sort((a, b) => lastName(a.text).localeCompare(lastName(b.text), 'fr') || a.text.localeCompare(b.text, 'fr'));
+  const sections = politicalBands.map(([label, color], band) => {
+    const rows = matches.filter(option => politicalBand(option.value) === band);
+    if (!rows.length) return '';
+    return `<section class="person-family" style="--family-color:${color}"><h3>${esc(label)}</h3>` + rows.map(option => {
+      const candidate = by[byName[option.value]];
+      return `<button type="button" data-choice="${esc(option.value)}">${personPortrait(option.value, 'picker-avatar')}<span><strong>${esc(option.text)}</strong>${candidate?.party ? '<small>' + esc(candidate.party) + '</small>' : ''}</span></button>`;
+    }).join('') + '</section>';
+  }).join('');
+  const actions = [];
+  if (select.querySelector('option[value="__autre"]')) actions.push('<button type="button" data-choice="__autre">Saisir un autre nom…</button>');
+  if (!term) actions.push('<button type="button" data-choice="">Libérer le poste</button>');
+  optionsList.innerHTML = (sections || '<p role="status">Aucun nom trouvé.</p>') +
+    '<div class="picker-actions">' + actions.join('') + '</div>' +
+    '<details class="portrait-credits" hidden><summary>Crédits des photos</summary><ul></ul></details>';
+  optionsList.scrollTop = 0;
+  hydratePersonPortraits(optionsList);
 }
 $('#v-team').addEventListener('click', event => {
   const button = event.target.closest('.pick-person');
   if (!button) return;
   pickerField = button.closest('.sel');
   $('#picker-title').textContent = pickerField.querySelector('select').getAttribute('aria-label');
-  search.value = ''; renderNames(); picker.showModal(); search.focus();
+  const available = new Set([...pickerField.querySelector('select').options]
+    .filter(option => option.value && option.value !== '__autre').map(option => politicalBand(option.value)));
+  familyFilter.innerHTML = '<option value="">Toutes les familles</option>' + politicalBands.map(([label], band) =>
+    available.has(band) ? `<option value="${band}">${esc(label)}</option>` : '').join('');
+  familyFilter.value = '';
+  search.value = ''; renderNames(); picker.showModal(); hydratePersonPortraits(optionsList); $('#picker-title').focus({ preventScroll:true });
 });
 search.oninput = renderNames;
+familyFilter.onchange = renderNames;
 optionsList.onclick = event => {
   const option = event.target.closest('[data-choice]');
   if (!option) return;

@@ -1078,6 +1078,8 @@ body:has(#v-accueil.on) { background:#000; }
 .top-position { display:grid; grid-template-columns:38px minmax(0,1fr); gap:10px; align-items:center; font-weight:600; }
 .top-position > span { color:var(--orC); text-align:center; }
 .top-position select { width:100%; min-height:52px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
+.top-position select { border-inline-start:4px solid var(--choice-color,var(--line)); }
+.top-position > small { grid-column:2; margin-top:-6px; font-size:.875rem; font-weight:400; color:var(--mut); }
 .top-position select:focus-visible { outline:2px solid var(--or); outline-offset:3px; }
 #community-podium .home-poll-row { grid-template-columns:18px 32px minmax(0,1fr); }
 
@@ -1122,6 +1124,16 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #person-search { display:block; width:100%; min-height:44px; margin:4px 0 8px; }
 #person-options { max-height:52dvh; overflow:auto; }
 #person-options button { display:block; width:100%; min-height:44px; padding:8px; text-align:left; border:0; border-bottom:1px solid var(--line); background:transparent; }
+#person-family { display:block; width:100%; min-height:44px; margin:4px 0 6px; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+.picker-reference { margin:6px 0 10px; }
+#person-options .person-family h3 { margin:14px 0 4px; padding:4px 10px; border-left:4px solid var(--family-color); color:var(--ink); font-size:var(--fs-m); font-weight:600; }
+#person-options .person-family button { display:flex; align-items:center; gap:10px; padding:9px 4px; }
+#person-options .person-family button:hover { background:rgb(128 128 128 / .1); }
+#person-options .person-family strong { display:block; font-weight:500; }
+#person-options .person-family small { display:block; color:var(--mut); font-size:.875rem; }
+#person-picker .picker-avatar { --s:40px; flex:0 0 40px; border:2px solid var(--family-color); }
+#person-options .picker-actions { margin-top:12px; border-top:1px solid var(--line); }
+#person-options .picker-actions button { color:var(--orC); }
 #team-state { color:var(--vert); }
 .step-name { display:block; align-content:center; min-height:2.7em; overflow-wrap:normal; hyphens:auto; font-size:clamp(.71rem,2.9vw,.86rem); }
 .tile-fiche { width:44px; height:44px; left:auto; right:0; font-style:italic; }
