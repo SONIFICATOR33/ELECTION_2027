@@ -181,22 +181,22 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   function renderCommunityForecast() {
     const podium = document.querySelector('#community-podium');
     const summary = document.querySelector('#community-podium-status');
-    const homePodium = document.querySelector('#home-community-podium');
-    const homeSummary = document.querySelector('#home-community-status');
+    const pollsPodium = document.querySelector('#polls-community-podium');
+    const pollsSummary = document.querySelector('#polls-community-status');
     const note = document.querySelector('#community-history-note');
     if (!display) {
       podium.replaceChildren();
-      homePodium.replaceChildren();
+      pollsPodium.replaceChildren();
       forecastPeriod.disabled = true;
       forecastPeriod.value = 'live';
       note.textContent = '';
       summary.textContent = status.textContent || 'Chargement des pronostics…';
-      homeSummary.textContent = getStore().readOnly ? 'Connexion nécessaire pour le podium des joueurs.' : summary.textContent;
+      pollsSummary.textContent = getStore().readOnly ? 'Connexion nécessaire pour le podium des joueurs.' : summary.textContent;
       return;
     }
     const live = firstRoundForecast(display.pronos, by);
-    homePodium.innerHTML = candidatePodium(live.rows.map(({ id, total }) => ({ id, value: total })));
-    homeSummary.textContent = live.participants
+    pollsPodium.innerHTML = candidatePodium(live.rows.map(({ id, total }) => ({ id, value: total })));
+    pollsSummary.textContent = live.participants
       ? `1er tour · ${live.participants} prono${live.participants > 1 ? 's' : ''}`
       : 'Le podium apparaîtra dès le premier top 5 enregistré.';
     const photos = closedForecastWeeks();
