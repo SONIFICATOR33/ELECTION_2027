@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=148">
+<link rel="stylesheet" href="css/app.css?v=149">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -43,7 +43,7 @@
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=147",
     "./js/player-portrait.js": "./js/player-portrait.js?v=147",
-    "./js/players-view.js": "./js/players-view.js?v=148",
+    "./js/players-view.js": "./js/players-view.js?v=149",
     "./js/portrait-view.js": "./js/portrait-view.js?v=147",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/scoring.js": "./js/scoring.js?v=147",
@@ -545,8 +545,8 @@
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
           <div class="collective-links" role="group" aria-label="Gouves des joueurs">
-            <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small></button>
-            <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small></button>
+            <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
           </div>
           <details class="ranking-sort"><summary>Options de tri</summary>
             <label>Trier les gouves par<select><option value="thumbs">Pouces reçus</option><option value="name">Ordre alphabétique</option><option value="politics">De gauche à droite</option></select></label>
@@ -624,14 +624,18 @@
   <form method="dialog" class="dialog-toolbar">
     <button class="dialog-close" aria-label="Fermer le gouve collectif" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </form>
-  <h2 id="collective-title">Gouve des joueurs</h2>
-  <p id="collective-source" class="fine"></p>
+  <header class="collective-heading">
+    <p class="collective-kicker">Les choix des joueurs</p>
+    <h2 id="collective-title">Gouve des joueurs</h2>
+    <p id="collective-source" class="fine"></p>
+    <p id="collective-coverage" class="collective-coverage" hidden></p>
+  </header>
+  <dl id="collective-roles"></dl>
   <details class="collective-method"><summary>Comment est-il composé ?</summary>
     <p>À chaque poste, la personnalité de ce côté la plus choisie dans les gouves enregistrés. Chaque joueur compte une fois par poste, même si son gouve est incomplet. Les pouces reçus ne changent pas le résultat.</p>
     <p>Les repères politiques sont ceux de la jauge du jeu, du centre gauche à l’extrême gauche et du centre droit à l’extrême droite. Les profils au centre ou non classés restent à part.</p>
     <p>Les ex æquo sont affichés ensemble. Chaque poste est calculé séparément : un même nom peut arriver en tête plusieurs fois.</p>
   </details>
-  <dl id="collective-roles"></dl>
 </dialog>
 <dialog id="casting-news" data-edition="2026-11-28-culture" aria-labelledby="casting-news-title" aria-describedby="casting-news-intro">
   <form method="dialog" class="dialog-toolbar">
