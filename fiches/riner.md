@@ -8,7 +8,7 @@ Photo [Teddy Riner Cannes 2016.jpg](https://commons.wikimedia.org/wiki/File:Tedd
 
 ## Dans la course
 
-- **Statut** : Candidature annoncée le 9 novembre 2026
+- **Statut** : Candidature annoncée le 9 novembre 2026. Il réaffirme le 29 novembre au journal de France 2 son intention de poursuivre sa campagne.
 - **Présidentielles passées** : aucune
 - **Promesses de parrainage** : Au Congrès des maires le 25 novembre 2026, Teddy Riner annonce avoir dépassé 100 promesses. Le Conseil constitutionnel validera les parrainages après l’ouverture du recueil officiel.
 
@@ -33,5 +33,7 @@ Judoka, ambassadeur de l’Unicef depuis 2018
 - [Wikipédia](https://fr.wikipedia.org/wiki/Teddy_Riner)
 - [LCP, 9 nov. 2026](https://lcp.fr/actualites/le-judoka-teddy-riner-annonce-sa-candidature-a-l-election-presidentielle-de-2027-444920)
 - [RCI, 25 nov. 2026](https://rci.fm/deuxiles/infos/Politique/Au-Congres-des-Maires-Teddy-Riner-en-quete-de-parrainages-ultramarins)
+- [France 2, entretien du 29 nov. 2026 (extrait relayé par Le Figaro)](https://video.lefigaro.fr/figaro/politique/je-n-ai-jamais-commence-un-combat-pour-ne-pas-le-finir-teddy-riner-entend-maintenir-sa-candidature-a-la-presidentielle-jusqu-au-bout-20261129)
+- [Le Parisien, entretien du 29 nov. 2026](https://www.leparisien.fr/elections/presidentielle/apparemment-mon-style-ne-plait-pas-a-certains-teddy-riner-une-campagne-contre-vents-et-marees-29-11-2026-GWCY574LSJA7FDEYH7MRQ53UGE.php)
 
-*À jour le 26 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 29 novembre 2026. Le repère sondages suit `js/data.js`.*
