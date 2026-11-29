@@ -243,7 +243,7 @@ avec sa licence dans `fonts/OFL-Manrope.txt`.
 
 ### Compte Vince (30 novembre 2026)
 
-Vince utilise le bouton « Vince · connexion Google ». Son identifiant de joueur
+Vince utilise le bouton « Admin » pour sa connexion Google. Son identifiant de joueur
 reste `vince` : aucun prono, gouvernement, pouce ou profil n’est migré ou effacé.
 Les autres joueurs gardent leur connexion habituelle.
 
