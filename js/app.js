@@ -1,22 +1,23 @@
-import { weeklyIndex, weeklyProgress } from './weekly.js?v=143';
-import { castingNews } from './casting-news.js?v=138';
-import { potentialRemaining, displayedRanks } from './prono-progress.js?v=109';
-import { homeCalendar } from './home-calendar.js?v=109';
-import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js?v=144';
-import { playersView } from './players-view.js?v=144';
-import { accountView } from './account-view.js?v=119';
-import { portraitView } from './portrait-view.js?v=116';
-import { GROUP_ADMIN } from './groups.js?v=125';
-import { normalizeTeam, hasTeam, countTeamRoles, TEAM_ROLE_COUNT, MIN_VOTING_ROLES } from './team-state.js?v=125';
+import { weeklyIndex, weeklyProgress } from './weekly.js';
+import { castingNews } from './casting-news.js';
+import { potentialRemaining, displayedRanks } from './prono-progress.js';
+import { homeCalendar } from './home-calendar.js';
+import { drawTeamGauge, gaugeHeight, teamPosition } from './team-gauge.js';
+import { playersView } from './players-view.js';
+import { accountView } from './account-view.js';
+import { portraitView } from './portrait-view.js';
+import { GROUP_ADMIN } from './groups.js';
+import { normalizeTeam, hasTeam, countTeamRoles, TEAM_ROLE_COUNT, MIN_VOTING_ROLES } from './team-state.js';
 /* =====================================================================
    LES PRONOS DES MEMBRÉS — interface
    ===================================================================== */
-import * as D from './data.js?v=136';
-import * as S from './scoring.js?v=131';
-import { openStore } from './store.js?v=141';
+import * as D from './data.js';
+import * as S from './scoring.js';
+import { openStore, initialStore } from './store.js';
+import { rememberSession, clearSession, sessionConnection } from './startup-session.js';
 import { snd } from './sound.js';
 import { guilloche } from './guilloche.js';
-import { initFiches, portraitThumb } from './fiches.js?v=136';
+import { initFiches, portraitThumb } from './fiches.js';
 
 const { C, by } = D;
 
@@ -41,6 +42,11 @@ const toast = (m, duration = 2000) => { toastEl.textContent = m; toastEl.classLi
 
 /* ---------- état ---------- */
 let store, ME = null, ALL = { players: {}, pronos: {} };
+let savedScores = { points: null, thumbs: null };
+function saveStartup() {
+  if (!ME || store?.mode !== 'firebase' || store.readOnly || store.me()?.pid !== ME.pid) return;
+  rememberSession({ player: ME, prono: mine(), rounds: weeklyRounds, scores: savedScores });
+}
 const blankTeam = () => ({ coeur: '', pm: '', min: {}, jl: '', jn: '' });
 const teamKey = () => 'pdm-team-' + (ME ? ME.pid : 'anon');
 const readTeam = () => { try { return JSON.parse(localStorage.getItem(teamKey())) || {}; } catch (e) { return {}; } };
@@ -77,7 +83,12 @@ function loadDraft() {
 }
 
 async function refresh(force) {
-  try { ALL = await store.loadAll(force); } catch (e) { console.error(e); toast('Connexion difficile : données peut-être pas à jour'); }
+  const source = store, pid = ME?.pid;
+  try {
+    const data = await source.loadAll(force);
+    if (source !== store || pid !== ME?.pid) return;
+    ALL = data; saveStartup();
+  } catch (e) { console.error(e); toast('Connexion difficile : données peut-être pas à jour'); }
 }
 
 function renderSession() {
@@ -88,6 +99,10 @@ function renderSession() {
   if (store.mode === 'local') b.textContent = store.fallback
     ? 'Connexion au jeu indisponible. Recharge la page pour réessayer.'
     : 'Mode essai · Tes données restent sur cet appareil.';
+  for (const element of $$('#v-paris .card, #v-team .sel, #t-jl, [data-edit-portrait], #portrait-dialog, #profile-name-form, #vince-names')) {
+    element.inert = Boolean(store.readOnly);
+  }
+  $('#access-submit').disabled = Boolean(store.readOnly);
 }
 
 /* ===================== CALENDRIER ===================== */
@@ -197,7 +212,8 @@ function renderWeekly() {
   const { up, down } = weeklyForm.elements;
   for (const option of down.options) option.disabled = !!option.value && option.value === up.value;
   for (const option of up.options) option.disabled = !!option.value && option.value === down.value;
-  weeklyButton.disabled = !available || weeklyBusy || !up.value || !down.value || up.value === down.value;
+  for (const select of weeklyForm.querySelectorAll('select')) select.disabled = Boolean(store?.readOnly) || weeklyBusy;
+  weeklyButton.disabled = Boolean(store?.readOnly) || !available || weeklyBusy || !up.value || !down.value || up.value === down.value;
 }
 weeklyForm.onchange = () => { $('#weekly-status').textContent = ''; renderWeekly(); };
 weeklyForm.onsubmit = async event => {
@@ -213,6 +229,7 @@ weeklyForm.onsubmit = async event => {
     if (ME?.pid !== player) return;
     const own = ALL.pronos[player] ||= {};
     (own.weekly ||= {})[week] = picks;
+    saveStartup();
     $('#weekly-status').textContent = store.mode === 'local' ? 'Prono enregistré en mode essai.' : 'Prono enregistré.';
   } catch { $('#weekly-status').textContent = 'Enregistrement impossible. Réessaie avant dimanche à 23 h 59.'; }
   finally {
@@ -229,6 +246,7 @@ async function loadWeekly() {
     const response = await fetch(new URL('../data/weekly-polls.json', import.meta.url), {cache:'no-cache'});
     if (!response.ok) throw Error();
     weeklyRounds = await response.json();
+    saveStartup();
     players.refresh();
   } catch { /* The next foreground refresh retries the published reference. */ }
   finally { loadingWeekly = false; renderWeekly(); }
@@ -563,6 +581,7 @@ function queueTeamSync(onlyMissing) {
         localStorage.removeItem(key + '-pending');
       } catch {}
       pendingTeamSync.delete(key);
+      saveStartup();
       renderTeam();
       if (currentView === 'profil' || currentView === 'espace') account.renderParticipation();
     }
@@ -896,6 +915,7 @@ window.addEventListener('beforeunload', event => {
 
 async function withMe(action) {
   if (!ME) return;
+  if (store.readOnly) { toast('Connexion nécessaire pour enregistrer.'); return; }
   try { await action(); } catch (error) { snd.error(); toast(error.message || 'Erreur'); }
 }
 
@@ -930,6 +950,8 @@ function getParticipation() {
 }
 
 const players = playersView($('#players-view'), {
+  getSavedScores: () => savedScores,
+  onScores: values => { savedScores = { ...savedScores, ...values }; saveStartup(); },
   getWeeklyRounds: () => weeklyRounds,
   getStore: () => store, getParticipation, getOwnPortrait: () => portrait.value(), drawTeam, syncExistingTeam, notify: toast
 });
@@ -940,6 +962,8 @@ const account = accountView({
   notify: toast,
   async onJoin(player) {
     playEntrySound();
+    players.pause();
+    if (ME?.pid !== player.pid) { clearSession(); savedScores = { points: null, thumbs: null }; }
     ME = player;
     await refresh(true);
     loadDraft();
@@ -950,12 +974,18 @@ const account = accountView({
     news.show(ME.pid);
   },
   onLogout() {
+    connection.cancel();
+    players.pause();
+    clearSession(undefined, true);
+    savedScores = { points: null, thumbs: null };
     ME = null;
     portrait.render();
     ALL = { players: {}, pronos: {} };
     loadDraft();
     initSB();
     go('acces', { replace: true });
+    showAccessPortrait();
+    if (store.readOnly) connect();
   }
 });
 
@@ -969,26 +999,85 @@ function renderAll() {
 }
 
 /* ===================== DÉMARRAGE ===================== */
+function showAccessPortrait() {
+  const image = $('.access-portrait');
+  if (!image.getAttribute('src')) image.src = image.dataset.src;
+}
+function connectionStatus(message, retry = false) {
+  $('#connection-notice').hidden = !message;
+  $('#connection-message').textContent = message;
+  $('#connection-retry').hidden = !retry;
+}
+const connection = sessionConnection({
+  open: openStore,
+  commit(ready, data) {
+    const previous = ME?.pid;
+    players.pause();
+    store = ready;
+    ME = ready.me();
+    if (previous !== ME?.pid) {
+      savedScores = { points: null, thumbs: null };
+      clearSession();
+    }
+    ALL = data;
+    connectionStatus('');
+    renderSession();
+    if (ME) {
+      loadDraft(); initSB(); renderAll(); saveStartup();
+      if (previous !== ME.pid || currentView === 'acces') go('accueil', { replace: true });
+      else {
+        portrait.render();
+        players.resume(currentView === 'classement');
+        if (currentView === 'profil') account.openProfile(ME, ME.pid === GROUP_ADMIN);
+      }
+      syncExistingTeam();
+      news.show(ME.pid);
+    } else {
+      account.ready(true);
+      go('acces', { replace: true });
+      showAccessPortrait();
+    }
+  },
+  failed(error) {
+    console.warn(error);
+    connectionStatus(ME ? (navigator.onLine ? 'Actualisation indisponible · dernier état connu.' : 'Hors connexion · dernier état connu.') : 'Connexion indisponible pour le moment.', true);
+    account.ready(true);
+    renderSession();
+  }
+});
+function connect() {
+  if (!navigator.onLine) {
+    connectionStatus(ME ? 'Hors connexion · dernier état connu.' : 'Connexion nécessaire pour entrer dans le jeu.', true);
+    return Promise.resolve();
+  }
+  connectionStatus(ME ? 'Dernier état connu · actualisation…' : 'Connexion au jeu…');
+  return connection.start();
+}
+$('#connection-retry').onclick = connect;
+window.addEventListener('online', () => { if (store?.readOnly) connect(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && store?.readOnly && navigator.onLine) connect();
+});
 (async function start() {
+  store = initialStore();
+  ME = store.me();
+  if (store.snapshot) {
+    weeklyRounds = store.snapshot.rounds;
+    savedScores = store.snapshot.scores;
+  }
+  if (ME) {
+    ALL = await store.loadAll();
+    loadDraft(); initSB(); renderAll();
+    go('accueil', { replace: true });
+  } else {
+    renderSession(); account.ready(); showAccessPortrait();
+  }
+  // Start Firebase without making the first rendering wait for it.
+  if (store.mode === 'firebase') connect();
   initFiches();
   window.addEventListener('fiche-error', () => toast('Fiches indisponibles pour le moment, réessaie dans un instant'));
   initPolls();
   loadWeekly();
   setInterval(() => { if (!document.hidden) { renderWeekly(); loadWeekly(); } }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loadWeekly(); });
-  store = await openStore();
-  ME = store.me();
-  renderSession();
-  if (ME) {
-    await refresh(true);
-    loadDraft();
-    initSB();
-    renderAll();
-    go('accueil', { replace: true });
-    syncExistingTeam();
-    news.show(ME.pid);
-  } else {
-    account.ready();
-    go('acces', { replace: true });
-  }
 })();

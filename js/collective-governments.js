@@ -1,6 +1,6 @@
-import { POSTES } from './data.js?v=136';
-import { normalizeTeam } from './team-state.js?v=125';
-import { politicalProfile } from './team-gauge.js?v=144';
+import { POSTES } from './data.js';
+import { normalizeTeam } from './team-state.js';
+import { politicalProfile } from './team-gauge.js';
 
 const roles = [
   { key:'coeur', label:'Président', read:team => team.coeur },

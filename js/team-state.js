@@ -1,4 +1,4 @@
-import { POSTES } from './data.js?v=125';
+import { POSTES } from './data.js';
 // Une même forme pour les anciens brouillons et les sauvegardes du compte.
 export function normalizeTeam(value) {
   const t = value && typeof value === 'object' ? value : {};

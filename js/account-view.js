@@ -1,4 +1,4 @@
-import { C } from './data.js?v=109';
+import { C } from './data.js';
 
 export function accountView({ getStore, onJoin, onLogout, getParticipation, notify }) {
   const $ = selector => document.querySelector(selector);
@@ -60,7 +60,7 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
 
   $('#v-acces').addEventListener('click', event => {
     const button = event.target.closest('[data-access]');
-    if (button && !accessSubmit.disabled) setAccess(button.dataset.access);
+    if (button && accessForm.getAttribute('aria-busy') !== 'true') setAccess(button.dataset.access);
   });
 
   accessForm.addEventListener('submit', async event => {
@@ -309,9 +309,9 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
     }
   };
 
-  function ready() {
+  function ready(preserveForm = false) {
     $('#access-loading').hidden = true;
-    setAccess('', false);
+    if (!preserveForm || !mode) setAccess('', false);
   }
 
   return { ready, openProfile, closeProfile, renderParticipation };

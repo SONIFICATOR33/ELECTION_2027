@@ -14,6 +14,8 @@
 --c-lp:#BD8761;--c-jlm:#E8404F;--c-ep:#3398CC;--c-rg:#E35BAD;--c-dl:#D47C0C;--c-br:#1FA391;
 --sans:"Manrope",sans-serif;--cond:var(--sans)}
 *{box-sizing:border-box;min-width:0}
+.connection-notice{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 14px;color:var(--mut);font-size:var(--fs-s);background:var(--bg)}
+.connection-notice button{border:1px solid var(--line);border-radius:8px;background:transparent;min-height:44px;padding:6px 12px;font-size:var(--fs-s)}
 html{scroll-padding-top:16px;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--text-body)/1.5 var(--sans);letter-spacing:0em;font-optical-sizing:auto;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom, 0px))}
 button,input,select,textarea{font:inherit;color:inherit;font-size:var(--fs-m)}

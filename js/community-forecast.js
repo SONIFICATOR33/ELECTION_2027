@@ -1,4 +1,4 @@
-import { photo, orderedTop } from './scoring.js?v=131';
+import { photo, orderedTop } from './scoring.js';
 import { T0, NWEEKS, paris } from './data.js';
 
 // Close each saved week at midnight in Paris, including the March DST change.

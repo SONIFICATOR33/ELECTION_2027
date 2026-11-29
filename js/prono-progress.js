@@ -1,4 +1,4 @@
-import { NWEEKS, mult, LOCKGP } from './data.js?v=109';
+import { NWEEKS, mult, LOCKGP } from './data.js';
 import { weekOf, photo } from './scoring.js';
 // Maximum still attainable: existing past photos + all remaining possible photos.
 export function potentialRemaining(prono, now) {

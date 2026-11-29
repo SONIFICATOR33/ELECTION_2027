@@ -1,12 +1,13 @@
-import { validPortrait } from './player-portrait.js?v=112';
-import { weeklyCanPick, validWeeklyPick } from './weekly.js?v=141';
+import { validPortrait } from './player-portrait.js';
+import { weeklyCanPick, validWeeklyPick } from './weekly.js';
 /* =====================================================================
    STOCKAGE — même interface en mode essai (localStorage) et en mode partagé (Firebase)
    ===================================================================== */
 import { FIREBASE } from './config.js';
-import { COMMON_GROUP, GROUP_ADMIN, groupsStore } from './groups.js?v=125';
+import { COMMON_GROUP, GROUP_ADMIN, groupsStore } from './groups.js';
 import { monthKey } from './history.js';
 import { weekOf, clampWeek } from './scoring.js';
+import { readSession, cachedStore, signedOut, allowSession, clearSession } from './startup-session.js';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
@@ -121,15 +122,16 @@ class FirebaseStore {
   async init() {
     const [app, auth, fs] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
     this.F = fs; this.A = auth;
-    this.app = app.initializeApp(this.cfg);
+    this.app = app.getApps().find(value => value.name === '[DEFAULT]') || app.initializeApp(this.cfg);
     this.auth = auth.getAuth(this.app);
     this.db = fs.getFirestore(this.app);
     const user = await new Promise(res => { const u = auth.onAuthStateChanged(this.auth, x => { u(); res(x); }); });
     this.user = user || (await auth.signInAnonymously(this.auth)).user;
     this.groups = groupsStore(this);
-    const dev = await fs.getDoc(fs.doc(this.db, 'devices', this.user.uid));
+    if (signedOut()) return null;
+    const dev = await fs.getDocFromServer(fs.doc(this.db, 'devices', this.user.uid));
     if (dev.exists()) {
-      const pid = dev.data().pid, pl = await fs.getDoc(fs.doc(this.db, 'players', pid));
+      const pid = dev.data().pid, pl = await fs.getDocFromServer(fs.doc(this.db, 'players', pid));
       if (pl.exists()) this._me = { pid, pseudo: pl.data().pseudo };
     }
     return this._me;
@@ -164,11 +166,13 @@ class FirebaseStore {
       throw new StoreError('net', 'Connexion impossible pour le moment. Réessaie.');
     }
     this.groups.resetEnrollment();
+    allowSession();
     this.cache = null; return this._me;
   }
   async logout() {
     const { F } = this;
     await F.deleteDoc(F.doc(this.db, 'devices', this.user.uid));
+    clearSession(undefined, true);
     this.groups.resetEnrollment();
     this._me = null; this.cache = null;
   }
@@ -228,7 +232,7 @@ class FirebaseStore {
     const players = Object.create(null), pronos = Object.create(null);
     if (this._me) {
       const { pid, pseudo } = this._me;
-      const own = await F.getDoc(F.doc(this.db, 'pronos', pid));
+      const own = await F.getDocFromServer(F.doc(this.db, 'pronos', pid));
       players[pid] = { pseudo };
       if (own.exists()) {
         pronos[pid] = own.data();
@@ -265,8 +269,11 @@ class FirebaseStore {
 
 export async function openStore() {
   if (FIREBASE) {
-    try { const s = new FirebaseStore(FIREBASE); await s.init(); return s; }
-    catch (e) { console.error(e); const s = new LocalStore(); s.fallback = true; await s.init(); return s; }
+    const s = new FirebaseStore(FIREBASE); await s.init(); return s;
   }
   const s = new LocalStore(); await s.init(); return s;
+}
+
+export function initialStore() {
+  return FIREBASE ? cachedStore(readSession()) : new LocalStore();
 }

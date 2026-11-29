@@ -1,6 +1,6 @@
 export const PORTRAITS = {
-  bouc: 'img/portraits/vieux-bouc-echarpe-v2.jpg',
-  chatte: 'img/portraits/chatoune-tricolore.jpg'
+  bouc: 'img/portraits/vieux-bouc-echarpe-v2.webp',
+  chatte: 'img/portraits/chatoune-tricolore.webp'
 };
 export const PHOTO_PREFIX = 'data:image/jpeg;base64,';
 export function validPortrait(value) {

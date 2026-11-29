@@ -1,4 +1,4 @@
-import { canReceiveVotes } from './team-state.js?v=125';
+import { canReceiveVotes } from './team-state.js';
 
 // One independent draw per viewer and page load. Keep every player visible,
 // putting governments still awaiting this viewer's vote first. Preserve random

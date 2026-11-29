@@ -13,20 +13,79 @@
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="preload" href="img/habit.jpg" as="image">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
 <link rel="preload" href="fonts/manrope-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest?v=142">
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=146">
+<link rel="stylesheet" href="css/app.css?v=147">
+<!-- Local module versions live here; imports in JS stay version-free. -->
+<script type="importmap">
+{
+  "imports": {
+    "./js/account-view.js": "./js/account-view.js?v=147",
+    "./js/app.js": "./js/app.js?v=147",
+    "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
+    "./js/casting-news.js": "./js/casting-news.js?v=147",
+    "./js/collective-governments.js": "./js/collective-governments.js?v=147",
+    "./js/community-forecast.js": "./js/community-forecast.js?v=147",
+    "./js/config.js": "./js/config.js?v=147",
+    "./js/data.js": "./js/data.js?v=147",
+    "./js/fiches.js": "./js/fiches.js?v=147",
+    "./js/groups.js": "./js/groups.js?v=147",
+    "./js/guilloche.js": "./js/guilloche.js?v=147",
+    "./js/history.js": "./js/history.js?v=147",
+    "./js/home-calendar.js": "./js/home-calendar.js?v=147",
+    "./js/install.js": "./js/install.js?v=147",
+    "./js/player-portrait.js": "./js/player-portrait.js?v=147",
+    "./js/players-view.js": "./js/players-view.js?v=147",
+    "./js/portrait-view.js": "./js/portrait-view.js?v=147",
+    "./js/prono-progress.js": "./js/prono-progress.js?v=147",
+    "./js/scoring.js": "./js/scoring.js?v=147",
+    "./js/sound.js": "./js/sound.js?v=147",
+    "./js/startup-session.js": "./js/startup-session.js?v=147",
+    "./js/store.js": "./js/store.js?v=147",
+    "./js/team-comments.js": "./js/team-comments.js?v=147",
+    "./js/team-gauge.js": "./js/team-gauge.js?v=147",
+    "./js/team-state.js": "./js/team-state.js?v=147",
+    "./js/team-votes.js": "./js/team-votes.js?v=147",
+    "./js/voting-order.js": "./js/voting-order.js?v=147",
+    "./js/weekly.js": "./js/weekly.js?v=147"
+  }
+}
+</script>
+<script>
+// The registration illustration is useful only without a remembered player.
+(() => {
+  let returning = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem('pdm-session-v1'));
+    returning = saved?.schema === 1 && Boolean(saved.player?.pid) && localStorage.getItem('pdm-signed-out') !== '1';
+    // Preserve the existing local demo mode as well.
+    if (!returning && !saved) returning = Boolean(JSON.parse(localStorage.getItem('pdm-v2'))?.me);
+  } catch {}
+  if (!returning) {
+    const image = document.createElement('link');
+    image.rel = 'preload'; image.as = 'image'; image.href = 'img/habit.jpg';
+    document.head.append(image);
+  }
+})();
+</script>
 </head>
 <body>
 <main>
 <div class="banner" id="banner" hidden></div>
+<div id="connection-notice" class="connection-notice" hidden>
+  <span id="connection-message" role="status"></span>
+  <button id="connection-retry" type="button" hidden>Réessayer</button>
+</div>
 <section class="view on" id="v-acces" aria-labelledby="access-title">
   <div class="wrap access">
-    <img class="access-portrait" src="img/habit.jpg" width="640" height="859" alt="" fetchpriority="high">
+    <img class="access-portrait" data-src="img/habit.jpg" width="640" height="859" alt="" fetchpriority="high">
     <article class="card access-card">
       <h1 id="access-title">Prône ton Président</h1>
       <p>Devine qui va gagner la présidentielle. Propose ton gouvernement idéal et reçois des pouces. Vote pour les gouvernements des autres joueurs.</p>
@@ -63,7 +122,7 @@
       <canvas id="home-engraving" aria-hidden="true"></canvas>
       <p class="home-kicker">Présidentielle 2027</p>
       <div class="cover-player">
-        <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="116" height="116"></a>
+        <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="116" height="116"></a>
         <div><h1 id="welcome-title">Bienvenue</h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
       </div>
       <dl class="cover-scores" aria-label="Mes scores">
@@ -153,7 +212,7 @@
     <a class="page-back" href="#accueil" data-back aria-label="Accueil"><span>Accueil</span></a>
     <div class="space-identity">
       <button type="button" class="space-portrait" id="edit-portrait" data-edit-portrait aria-label="Personnaliser mon portrait" aria-haspopup="dialog">
-        <img id="space-portrait" data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="105" height="105">
+        <img id="space-portrait" data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="105" height="105">
         <span aria-hidden="true">+</span>
       </button>
       <div>
@@ -199,7 +258,7 @@
     <h1 class="page-title" id="profile-title">Mon profil</h1>
     <article class="card dashboard-card">
       <button type="button" class="profile-portrait-edit" data-edit-portrait aria-haspopup="dialog">
-        <img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="70" height="70">
+        <img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="70" height="70">
         <span>Changer ma photo</span>
       </button>
       <p class="fine" id="profile-portrait-status" role="status"></p>
@@ -595,11 +654,11 @@
   <h2 id="portrait-title">Mon portrait</h2>
   <div class="portrait-options" role="group" aria-label="Choisir un avatar">
     <button type="button" data-portrait="bouc" aria-pressed="false">
-      <img src="img/portraits/vieux-bouc-echarpe-v2.jpg" alt="" width="72" height="72" loading="lazy">
+      <img src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="72" height="72" loading="lazy">
       <span>Vieux bouc</span>
     </button>
     <button type="button" data-portrait="chatte" aria-pressed="false">
-      <img src="img/portraits/chatoune-tricolore.jpg" alt="" width="72" height="72" loading="lazy">
+      <img src="img/portraits/chatoune-tricolore.webp" alt="" width="72" height="72" loading="lazy">
       <span>Chatoune</span>
     </button>
   </div>
@@ -630,8 +689,10 @@
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script type="module" src="js/app.js?v=146"></script>
-<script type="module" src="js/install.js?v=106"></script>
-<script type="module" src="js/bottom-nav.js?v=86"></script>
+<script type="module">
+import './js/app.js';
+import './js/install.js';
+import './js/bottom-nav.js';
+</script>
 </body>
 </html>

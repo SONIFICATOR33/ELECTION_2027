@@ -1,4 +1,4 @@
-import { validPortrait, portraitSource } from './player-portrait.js?v=112';
+import { validPortrait, portraitSource } from './player-portrait.js';
 
 async function makePortrait(file) {
   if (file.size > 20 * 1024 * 1024) throw new Error('Choisis une image de moins de 20 Mo.');
@@ -41,12 +41,14 @@ export function portraitView({ getPlayer, getStore, onUpdate }) {
   const options = [...dialog.querySelectorAll('[data-portrait]')];
   let player = null, selected = '', request = 0, saving = false, synced = false, syncError = false;
   let pending = false, retriedPending = false, stopWatching, session = 0;
+  let watchedStore = null;
 
   function storageKey() { return 'pdm-portrait:' + player; }
 
   function load() {
     const pid = getPlayer()?.pid ?? null;
-    if (player === pid) return;
+    if (player === pid && watchedStore === getStore()) return;
+    watchedStore = getStore();
     stopWatching?.();
     stopWatching = null;
     const currentSession = ++session;

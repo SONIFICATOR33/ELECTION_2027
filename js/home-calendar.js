@@ -1,4 +1,4 @@
-import { LOCK1, RES1, LOCK2, LOCK2_PROVISOIRE, RES2, LOCKGP, TOUR2 } from './data.js?v=109';
+import { LOCK1, RES1, LOCK2, LOCK2_PROVISOIRE, RES2, LOCKGP, TOUR2 } from './data.js';
 export function homeCalendar(now, completed) {
   const stages = [
     { key: 'l1', title: 'Qui sera toujours là en janvier ?', lock: LOCK1, end: RES1 },
