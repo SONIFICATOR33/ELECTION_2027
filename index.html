@@ -199,10 +199,7 @@
         <small id="home-vote-help" hidden>Ouvre un gouve, puis donne-lui de 0 à 3 pouces.</small>
       </div>
       <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve</a>
-      <div class="collective-links" role="group" aria-label="Gouves des joueurs">
-        <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small></button>
-        <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small></button>
-      </div>
+      <a class="game-action" href="#classement" data-go="classement#tab-gouves">Voir les joueurs</a>
     </article>
   </div>
 </section>
@@ -537,13 +534,13 @@
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
         </div>
         <div class="ranking-results" hidden>
+          <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Reçus</span><span>Mon vote</span></div>
+          <ul class="players-list" aria-label="Classement des gouves"></ul>
+          <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
           <div class="collective-links" role="group" aria-label="Gouves des joueurs">
             <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small></button>
             <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small></button>
           </div>
-          <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Reçus</span><span>Mon vote</span></div>
-          <ul class="players-list" aria-label="Classement des gouves"></ul>
-          <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
           <details class="ranking-sort"><summary>Options de tri</summary>
             <label>Trier les gouves par<select><option value="thumbs">Pouces reçus</option><option value="name">Ordre alphabétique</option><option value="politics">De gauche à droite</option></select></label>
             <div class="politics-legend" hidden><span>Gauche</span><i aria-hidden="true"></i><span>Droite</span></div>
