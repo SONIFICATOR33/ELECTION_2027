@@ -475,19 +475,35 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     }
   });
 
+  function playerForecast(id) {
+    const prediction = current(display.pronos[id]);
+    const top = orderedTop(prediction?.top);
+    const unavailable = !prediction && (display.players[id]?.submitted?.includes('weeks') || display.unavailable?.includes('weeks'));
+    if (unavailable) return '<section class="player-forecast"><h3>Ses pronos</h3><p class="fine">Prono temporairement indisponible.</p></section>';
+    const ranking = top.length
+      ? '<ol class="player-top-five">' + top.map((pick, index) =>
+        `<li><span class="player-pick-rank">${index + 1}</span><span>${escape(name(pick.id))}</span>${pick.pct > 0 ? '<span class="player-pick-percent">' + fmt(pick.pct) + ' %</span>' : ''}</li>`
+      ).join('') + '</ol>'
+      : '<p class="fine">Top 5 à compléter.</p>';
+    const president = prediction?.pres
+      ? '<div class="player-president-pick">' + personPortrait(name(prediction.pres), 'player-president-avatar') +
+        '<div><strong>' + escape(name(prediction.pres)) + '</strong>' +
+        (prediction.win ? '<small>' + fmt(prediction.win) + ' % au second tour</small>' : '') + '</div></div>'
+      : '<p class="fine">Président à choisir.</p>';
+    return '<section class="player-forecast"><h3>Son top 5</h3>' + ranking +
+      '<div class="player-president"><h3>Son président</h3>' + president + '</div></section>';
+  }
+
   function playerPronos(id, { players, pronos }) {
     const row = rows.find(item => item.pid === id);
-    const live = STAGES.filter(([key]) => key !== 'l1' || pronos[id]?.l1?.length).map(([key, label]) => {
+    const live = STAGES.filter(([key]) => key !== 'weeks' && (key !== 'l1' || pronos[id]?.l1?.length)).map(([key, label]) => {
       const value = pronos[id]?.[key];
-      const g = key === 'weeks' && value ? current({ weeks: value }) : null;
       let text = 'Prono à jouer.';
-      if (g) text = orderedTop(g.top).map((t, index) => (index + 1) + '. ' + escape(name(t.id))).join(' · ') +
-        '<br>Finale : ' + escape(name(g.pres)) + ' gagne avec ' + fmt(g.win) + ' %.';
-      else if (Array.isArray(value) && value.length) text = value.map(candidate => escape(name(candidate))).join(', ');
+      if (Array.isArray(value) && value.length) text = value.map(candidate => escape(name(candidate))).join(', ');
       else if (players[id]?.submitted?.includes(key) || display.unavailable?.includes(key)) {
         text = 'Prono temporairement indisponible.';
       }
-      const points = key === 'weeks' ? (row?.t1 || 0) + (row?.fin || 0) : (key === 'l1' ? row?.e1 : row?.e2) || 0;
+      const points = (key === 'l1' ? row?.e1 : row?.e2) || 0;
       return `<section class="group-stage"><h3>${label} · ${fmt(points)} pts</h3><p>${text}</p></section>`;
     }).join('');
     const photos = monthlyPhotos(pronos[id] || {});
@@ -506,7 +522,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
         const date = new Date(weeklyDeadline(Number(week)) - 1).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
         return `<li>${date} · En hausse : ${label('up')} · En baisse : ${label('down')}</li>`;
       }).join('');
-    return live + '<h3>Pronos hebdo</h3>' + (weekly ? '<ul>' + weekly + '</ul>' : '<p>Aucun prono hebdo enregistré.</p>') + '<h3>Photos mensuelles</h3>' + (history || '<p>La première photo s’affichera après la fin du mois.</p>');
+    return '<p class="fine">Top 5 et président · ' + fmt((row?.t1 || 0) + (row?.fin || 0)) + ' pts</p>' + live + '<h3>Pronos hebdo</h3>' + (weekly ? '<ul>' + weekly + '</ul>' : '<p>Aucun prono hebdo enregistré.</p>') + '<h3>Photos mensuelles</h3>' + (history || '<p>La première photo s’affichera après la fin du mois.</p>');
   }
 
   async function resume(showTable) {
@@ -635,18 +651,26 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const store = getStore(), own = store.me()?.pid === id;
     heading.textContent = discovery ? 'Gouvernement de ' + player.pseudo : player.pseudo;
     heading.classList.toggle('visually-hidden', discovery);
+    dialog.classList.toggle('is-player-profile', !discovery);
     const profile = discovery
       ? '<div class="player-owner player-identity">' + avatar(id) + '<button type="button" class="player-name-link" data-player="' + escape(id) + '">' + escape(player.pseudo) + '</button></div>'
-      : '<div class="player-owner player-identity">' + avatar(id) + '<div><strong>Déjeuner avec</strong><p data-lunch>Chargement…</p></div></div><h3>Son Gouve</h3>';
-    details.innerHTML = profile + (hasGouve
-      ? '<div data-team-image>Chargement de l’image…</div>' + (own ? '<p data-own-thumbs></p>' : '<section class="team-vote-panel" data-team-vote></section>') + (store.groups ? '<section class="group-stage" data-team-comments></section>' : '')
-      : '<p>Aucun Gouve enregistré.</p>') + (discovery ? '' : '<h3>Ses pronos</h3>' + playerPronos(id, display));
+      : '<div class="player-profile-photo">' + avatar(id) + '</div>' + playerForecast(id);
+    const government = hasGouve
+      ? '<div data-team-image>Chargement de l’image…</div>' + (own ? '<p data-own-thumbs></p>' : '<section class="team-vote-panel" data-team-vote></section>')
+      : '<p class="fine">Aucun Gouve enregistré.</p>';
+    const comments = hasGouve && store.groups ? '<section class="group-stage" data-team-comments></section>' : '';
+    const more = '<details class="player-more"><summary><span class="player-more-open">Voir le reste</span><span class="player-more-close">Réduire</span></summary>' +
+      '<div class="player-more-content"><section class="group-stage"><h3>Déjeuner avec</h3><p data-lunch>Chargement…</p></section>' +
+      playerPronos(id, display) + comments + '</div></details>';
+    details.innerHTML = discovery ? profile + government + comments
+      : profile + '<section class="player-government"><h3>Son Gouve</h3>' + government + '</section>' + more;
     if (hasGouve && !own) openTeam = { id, discovery, composition: structuredClone(team) };
     refreshVotePanel();
     if (!dialog.open) dialog.showModal();
     else dialog.querySelector('.dialog-close').focus({ preventScroll: true });
     dialog.scrollTop = 0;
     loadVisiblePortraits();
+    hydratePersonPortraits(details);
     dialogRequest = new AbortController();
     const { signal } = dialogRequest;
     const lunch = details.querySelector('[data-lunch]');

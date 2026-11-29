@@ -382,6 +382,35 @@ h2{font-weight:600;letter-spacing:-.2px}
 #player-dialog { width: min(94vw, 520px); max-height: 90dvh; border: 1px solid var(--line); border-radius: 16px; padding: 16px; color: var(--ink); background: var(--bg); }
 #player-dialog::backdrop { background: rgb(0 0 0 / .55); }
 #player-dialog img { display: block; width: 100%; height: auto; }
+#player-dialog.is-player-profile { border-color:var(--or); border-radius:22px; box-shadow:0 20px 70px rgb(0 0 0 / .35); }
+#player-dialog.is-player-profile #player-title { margin:0; text-align:center; color:var(--orC); font:600 var(--fs-xl)/1.2 "Bodoni Moda",Georgia,serif; overflow-wrap:anywhere; }
+.player-profile-photo { display:flex; justify-content:center; padding:14px 0 24px; }
+#player-dialog .player-profile-photo .player-avatar { width:80px; height:80px; flex-basis:80px; border:1px solid var(--or); padding:3px; }
+.player-forecast { padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--card); }
+#player-dialog :is(.player-forecast,.player-government,.player-more-content) h3 { margin:0 0 10px; font-size:var(--fs-m); font-weight:600; color:var(--orC); }
+.player-top-five { list-style:none; padding:0; margin:0; }
+.player-top-five li { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:baseline; gap:10px; padding:7px 0; font-size:var(--fs-m); }
+.player-top-five li + li { border-top:1px solid var(--line); }
+.player-pick-rank { color:var(--orC); font-variant-numeric:tabular-nums; }
+.player-pick-percent { color:var(--mut); font-size:var(--fs-s); font-variant-numeric:tabular-nums; }
+.player-president { margin-top:14px; padding-top:14px; border-top:1px solid var(--or); }
+.player-president-pick { display:flex; align-items:center; gap:12px; }
+.player-president-pick > div { min-width:0; }
+.player-president-pick strong { display:block; font-size:var(--fs-m); font-weight:600; overflow-wrap:anywhere; }
+.player-president-pick small { display:block; margin-top:3px; font-size:var(--fs-s); color:var(--mut); }
+#player-dialog .player-president-avatar { --s:48px; width:48px; height:48px; flex:0 0 48px; border-radius:50%; overflow:hidden; background:var(--bg); border:1px solid var(--line); }
+#player-dialog .player-president-avatar img { width:100%; height:100%; object-fit:cover; }
+.player-government { margin-top:24px; }
+.player-government [data-team-image] { overflow:hidden; border-radius:12px; }
+.player-more { margin-top:18px; border-top:1px solid var(--line); }
+.player-more > summary { display:flex; align-items:center; justify-content:space-between; min-height:48px; gap:16px; padding:8px 2px; list-style:none; cursor:pointer; color:var(--orC); font-size:var(--fs-m); }
+.player-more > summary::-webkit-details-marker { display:none; }
+.player-more > summary::after { content:""; width:9px; height:9px; margin-right:4px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); }
+.player-more[open] > summary::after { transform:rotate(225deg); }
+.player-more-close, .player-more[open] .player-more-open { display:none; }
+.player-more[open] .player-more-close { display:inline; }
+.player-more-content { padding-top:6px; font-size:var(--fs-m); }
+.player-more-content .group-stage { margin-top:0; padding-block:14px; }
 .dialog-toolbar { display: flex; justify-content: flex-end; margin: 0 0 4px; }
 .dialog-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 10px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--bg); }
 .dialog-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
