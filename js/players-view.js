@@ -416,7 +416,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     nextVote.disabled = Boolean(votePending) || !nextUnvotedGovernment(discoveryQueue(), openTeam?.id);
     const panel = details.querySelector('[data-team-vote]');
     if (!panel || !openTeam || !display) return;
-    const score = scores[openTeam.id], points = score?.points || 0, voters = score?.voters || 0;
+    const score = scores[openTeam.id], points = score?.points || 0;
     const changed = !hasTeam(display.teams[openTeam.id]) || !sameTeam(openTeam.composition, display.teams[openTeam.id]);
     const pending = votePending === openTeam;
     const incomplete = !canReceiveVotes(display.teams[openTeam.id]);
@@ -424,7 +424,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.rating : undefined;
     const voted = score?.rating != null;
     const reveal = !openTeam.discovery || voted;
-    panel.innerHTML = (reveal ? '<p class="vote-score">' + (votesReady ? points + ' 👍 · ' + voters + ' votant' + (voters === 1 ? '' : 's') : escape(voteError || 'Chargement des votes…')) + '</p>' : '') +
+    panel.innerHTML = (reveal ? '<p class="vote-score">' + (votesReady ? points + ' 👍' : escape(voteError || 'Chargement des votes…')) + '</p>' : '') +
       '<p id="team-rating-label">Pour voter, touche le nombre de pouces que tu donnes à ce gouve.</p><div class="team-rating" role="group" aria-labelledby="team-rating-label">' +
       [0, 1, 2, 3].map(rating => {
         const label = rating === 0 ? '0 · Non' : rating + ' 👍';
