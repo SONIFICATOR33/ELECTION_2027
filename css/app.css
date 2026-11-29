@@ -675,8 +675,9 @@ h2{font-weight:600;letter-spacing:-.2px}
 .vote-badge[data-state="rated"] { color: var(--vert); border-color: #477a66; }
 .vote-badge[data-state="pending"] { background: #c9a35e; color: #201b14; border-color: transparent; }
 .row-chevron { justify-self: end; width: 7px; height: 7px; border: solid var(--mut); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
-.ranking-sort { margin-top: 8px; color: var(--mut); font-size: var(--fs-s); }
-.ranking-sort summary { cursor: pointer; padding-block: 10px; }
+.ranking-sort { margin-block: 8px 16px; color: var(--mut); font-size: var(--fs-s); }
+.ranking-rules { margin-top: 8px; color: var(--mut); font-size: var(--fs-s); }
+.ranking-rules summary { cursor: pointer; padding-block: 10px; }
 .ranking-sort label { display: grid; gap: 4px; }
 .ranking-sort select { min-height: 44px; width: 100%; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding-inline: 8px; }
 .players-more { margin-top: 8px; }

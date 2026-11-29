@@ -13,6 +13,7 @@ import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './
 import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js';
 import { candidatePodium } from './candidate-podium.js';
 import { personPortrait, hydratePersonPortraits } from './people-portraits.js';
+import { sortRankingRows } from './ranking-order.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -372,12 +373,9 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const order = panel.querySelector('.ranking-sort select').value;
     const positions = order === 'politics' ? new Map(rows.map(row =>
       [row.pid, teamPosition(normalizeTeam(display.teams[row.pid])).balance])) : null;
-    const others = rows.filter(row => row.pid !== pid);
-    if (order === 'name') others.sort(alphabetical);
-    if (order === 'thumbs') others.sort((a, b) =>
-      (scores[b.pid]?.points || 0) - (scores[a.pid]?.points || 0) || alphabetical(a, b));
-    if (positions) others.sort((a, b) =>
-      (positions.get(a.pid) ?? Infinity) - (positions.get(b.pid) ?? Infinity) || alphabetical(a, b));
+    const others = sortRankingRows(rows.filter(row => row.pid !== pid), {
+      order, pronos: display.pronos, scores, positions
+    });
     const own = rows.find(row => row.pid === pid);
     const shown = others.slice(0, limit);
     if (own) shown.unshift(own);
