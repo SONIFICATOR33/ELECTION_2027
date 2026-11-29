@@ -574,7 +574,7 @@ function renderPublish() {
   const validate = $('#team-validate');
   validate.disabled = teamBusy || store?.readOnly || (!edited && !hasTeam(draft.team));
   validate.textContent = teamBusy ? 'Validation…' : edited || !hasTeam(publishedTeam) ? 'Valider mon gouve' : 'Gouve validé ✓';
-  $('#team-state').textContent = (edited || !hasTeam(publishedTeam) ? 'Brouillon' : 'Gouve validé') + ' · ' + n + '/' + TEAM_ROLE_COUNT + ' postes';
+  $('#team-state').textContent = n + '/' + TEAM_ROLE_COUNT + ' ministres choisis';
   $('#pubHelp').textContent = `${n}/${TEAM_ROLE_COUNT} postes pourvus · ${n >= MIN_VOTING_ROLES && !edited ? 'Votes ouverts' : 'Votes dès 10 postes validés'}`;
 }
 function renderTeamPortraits() {
