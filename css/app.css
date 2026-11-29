@@ -188,7 +188,7 @@ select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid 
 .shead .tag{font:600 var(--text-body)/1 var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--bleuT)}
 .shead .dl{font-size:var(--fs-s);color:var(--mut);font-weight:600}
 .shead .dl.hot{color:var(--rouge)}
-#st1.needs-prono :is(.tag, .dl, h2), #parisSummary .needs-prono :is(i, span, small) { color: var(--rouge); }
+#st1.needs-prono :is(.tag, .dl, h2) { color: var(--rouge); }
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:10px 0}
 .tile{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 4px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);text-align:center}
 .tile b{font:600 var(--text-body)/1.2 var(--cond)}
@@ -236,12 +236,6 @@ select{font:inherit;color:inherit;width:100%;min-height:44px;border:1.5px solid 
 .sel{display:grid;gap:6px}
 .sel input{display:none}.sel.other input{display:block}
 .minrow{grid-template-columns:minmax(0,1fr);gap:6px}
-.mini-steps{display:grid;gap:8px}
-.ms{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.ms i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-style:normal;font-weight:700}
-.ms.done i{background:var(--vert);color:#fff}
-.ms span{font-weight:600}.ms small{color:var(--mut);font-size:var(--fs-s);display:block;font-weight:400}
-.ms a{color:var(--bleuT);font-weight:700;text-decoration:none;padding:8px 0}
 .blackout{padding:12px;border-radius:12px;background:var(--rougebg);font-size:var(--text-body)}
 .cbar{display:grid;grid-template-columns:28px minmax(0,1fr) 46px;gap:8px;align-items:center;margin:6px 0}
 .cbar .nm{font-weight:600;font-size:var(--text-body);display:block}
@@ -461,12 +455,6 @@ h2{font-weight:600;letter-spacing:-.2px}
 .prono-pct { display: flex; align-items: center; gap: 4px; justify-self: end; white-space: nowrap; }
 .prono-pct input { width: 4.5rem; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: inherit; font: 700 var(--text-ui) var(--sans); text-align: right; padding-inline: 6px; }
 #v-paris .fine, #v-paris .help { font-size: var(--text-body); }
-#recap-dialog { width: min(94vw, 540px); max-height: 90dvh; border: 1px solid var(--line); border-radius: 16px; padding: 16px; color: var(--ink); background: var(--bg); }
-#recap-dialog::backdrop { background: rgb(0 0 0 / .55); }
-#recap-image { display: block; width: 100%; height: auto; margin-bottom: 12px; }
-#prono-recap { margin-top: 12px; min-height: 44px; }
-#v-paris .ms small { font-size: var(--text-body); }
-
 #pick { display: grid; gap: 4px; }
 #pick .candidate-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.25rem; align-items: center; gap: 6px; min-width: 0; }
 #pick .chip { justify-content: flex-start; text-align: left; min-width: 0; overflow-wrap: anywhere; }
@@ -844,10 +832,9 @@ h1,h2 { font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 
 
 /* Mes pronos: two text sizes, with gold for navigation and disclosure. */
-#v-paris :is(a, .tog, .linkbtn, .tile-fiche, .prono-rules > summary),
-#prono-recap, #recap-dialog :is(button, a) { color: var(--orC); }
+#v-paris :is(a, .tog, .linkbtn, .tile-fiche, .prono-rules > summary) { color: var(--orC); }
 #v-paris :is(p, button, .ssum, .shead, .count b, .photo b, .pn) { font-size: var(--fs-m); }
-#v-paris :is(small, .shead .tag, .shead .dl, .tiles .grp, .ms i, .ms small) { font-size: var(--fs-s); }
+#v-paris :is(small, .shead .tag, .shead .dl, .tiles .grp) { font-size: var(--fs-s); }
 #v-paris h2 { font-size: var(--fs-l); line-height: 1.2; }
 #v-paris .shead .tag, #v-paris .tiles .grp { text-transform: none; letter-spacing: 0; }
 #v-paris .pick-instruction strong { font-weight: 600; }
@@ -1090,7 +1077,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 /* Shared controls across the home and campaign views. */
 #weekly-pronos:empty { display:none; }
 #weekly-game { --accent:var(--orC); }
-#weekly-game summary, .score-links a, .mini-steps a, .home-tasks a {
+#weekly-game summary, .score-links a, .home-tasks a {
   display:flex; align-items:center; min-height:44px;
 }
 #weekly-game summary { cursor:pointer; }

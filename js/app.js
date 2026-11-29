@@ -277,13 +277,6 @@ function renderHomeCalendar() {
 }
 
 const campaignTasks = [['l2', '500 parrainages', 'st2'], ['gp', 'Top 5 du 1er tour', 'st3'], ['gp', 'Président', 'finale-title']];
-function renderParisSummary() {
-  $('#parisSummary').innerHTML = campaignTasks.map(([k, title, anchor]) => {
-    const ok = done(k);
-    return `<div class="ms"><span>${title}<small>${ok ? 'Joué' : isOpen(k) ? 'À faire' : 'Clos'}</small></span><a href="#paris" data-go="paris#${anchor}">${ok ? 'Voir' : 'Jouer'}</a></div>`;
-  }).join('');
-}
-
 function tilesHTML(key) {
   const sel = new Set(draft[key]), open = isOpen(key);
   let h = '', off = false;
@@ -471,73 +464,6 @@ $('#saveGP').onclick = () => withMe(async () => {
   await store.save({}, { pres: g.pres, top: g.top.map(t => ({ id: t.id, pct: 0 })), win: g.win });
   snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft; await refresh(true); renderAll(); toast('Prono enregistré');
 });
-const recapDialog = $('#recap-dialog');
-let recapUrl, recapFile;
-recapDialog.addEventListener('close', () => {
-  if (recapUrl) URL.revokeObjectURL(recapUrl);
-  recapUrl = recapFile = null;
-  $('#recap-image').removeAttribute('src');
-});
-$('#prono-recap').onclick = async () => {
-  const blob = await drawPronoRecap();
-  if (!blob) { toast('Impossible de créer l’image.'); return; }
-  recapFile = new File([blob], 'mes-pronos.png', { type: 'image/png' });
-  recapUrl = URL.createObjectURL(recapFile);
-  $('#recap-image').src = recapUrl;
-  recapDialog.showModal();
-};
-$('#recap-share').onclick = async () => {
-  if (navigator.canShare?.({ files: [recapFile] })) {
-    try { await navigator.share({ files: [recapFile], title: 'Mes pronos' }); }
-    catch (err) { if (err.name !== 'AbortError') toast('Partage de l’image impossible.'); }
-  } else {
-    const link = document.createElement('a');
-    link.href = recapUrl;
-    link.download = recapFile.name;
-    link.click();
-  }
-};
-
-async function drawPronoRecap() {
-  try { await Promise.all([document.fonts.load('600 64px "Manrope"'), document.fonts.load('500 32px "Manrope"')]); } catch {}
-  const font = '"Manrope", system-ui, sans-serif';
-  const saved = mine(), g = S.current(saved);
-  const candidate = id => by[id] ? by[id].p + ' ' + by[id].n : id;
-  const sections = [
-
-    ['500 parrainages', (saved.l2 || []).map(candidate)],
-    ['Premier tour · Mon top 5', S.orderedTop(g?.top).map((t, i) => `${i + 1}. ${candidate(t.id)}`)],
-    ['Second tour · Mon vainqueur', g?.pres ? [`${candidate(g.pres)} · ${fmt(g.win)} %`] : []]
-  ];
-  const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 230 + sections.reduce((h, [, lines]) => h + 92 + Math.max(lines.length, 1) * 43, 0);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = '#0a0a0a';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#F3E6C8';
-  ctx.font = '600 64px ' + font;
-  ctx.fillText('Mes pronos', 64, 96);
-  ctx.font = '500 32px ' + font;
-  ctx.fillText(ME ? `Prône ton Président · ${ME.pseudo}` : 'Prône ton Président', 64, 151, 952);
-  let y = 237;
-  for (const [title, lines] of sections) {
-    ctx.fillStyle = '#E6D3A3';
-    ctx.font = '700 36px ' + font;
-    ctx.fillText(title, 64, y, 952);
-    y += 52;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.87)';
-    ctx.font = '500 32px ' + font;
-    for (const line of lines.length ? lines : ['Prono non enregistré']) {
-      ctx.fillText(line, 64, y, 952);
-      y += 43;
-    }
-    y += 40;
-  }
-  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-}
-
 /* ===================== TEAM DE RÊVE ===================== */
 const excludedFromTeam = new Set(['Delphine Batho', 'Karim Bouamrane', 'Olivier Becht']);
 const teamCandidates = C.filter(c => !excludedFromTeam.has(c.p + ' ' + c.n));
@@ -1098,7 +1024,7 @@ const news = castingNews($('#casting-news'));
 
 function renderAll() {
   renderSession(); renderSnd();
-  renderHomeCalendar(); renderParisSummary(); renderStages(); renderSB(); renderPhoto(); renderPick(); renderDuel(); renderGPBtn();
+  renderHomeCalendar(); renderStages(); renderSB(); renderPhoto(); renderPick(); renderDuel(); renderGPBtn();
   renderTeam();
   if (currentView === 'profil') account.renderParticipation();
 }
