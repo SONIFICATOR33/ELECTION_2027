@@ -971,11 +971,6 @@ body:has(#v-accueil.on) { background:#000; }
   color-scheme:dark; background:#000; color:var(--ink);
   --bg:#000; --card:#000; --nuit:#000;
 }
-/* L'accueil reste noir : reprendre la palette sombre commune en mode clair. */
-[data-theme="light"] #v-accueil {
-  --ink:rgba(255,255,255,.87); --ink-2:rgba(255,255,255,.6); --mut:var(--ink-2); --ivoire:var(--ink);
-  --or:#C6A15B; --orC:#E6D3A3; --vert:#36C48E; --rouge:#F07A8A; --line:#383838;
-}
 .elysee-signature { display:flex; gap:10px; align-items:center; margin-bottom:9px; font:600 var(--fs-l)/1.2 Georgia,serif; letter-spacing:.04em; }
 .elysee-signature i { width:22px; height:14px; background:linear-gradient(to right,#4264a5 33%,#eee 33% 66%,#da575e 66%); }
 .home-shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -1091,3 +1086,39 @@ input, select, textarea { font-size: var(--fs-input) !important; }
   width: fit-content; max-width: 100%; min-width: 112px; min-height: 44px; margin-inline: auto;
   padding: 8px 22px; border-radius: 10px;
 }
+
+/* Shared controls across the home and campaign views. */
+#weekly-pronos:empty { display:none; }
+#weekly-game { --accent:var(--orC); }
+#weekly-game summary, .score-links a, .mini-steps a, .home-tasks a {
+  display:flex; align-items:center; min-height:44px;
+}
+#weekly-game summary { cursor:pointer; }
+#weekly-game #weekly-target { margin:.5rem 0; }
+#v-team .pick-person { width:100%; min-height:48px; text-align:left; padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+#person-picker, #team-confirm { width:min(92vw,420px); max-height:85dvh; padding:18px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); }
+#person-picker::backdrop, #team-confirm::backdrop { background:rgb(0 0 0 / .72); }
+#person-picker h2, #team-confirm h2 { font-size:var(--fs-l); margin:0 0 12px; }
+#person-search { display:block; width:100%; min-height:44px; margin:4px 0 8px; }
+#person-options { max-height:52dvh; overflow:auto; }
+#person-options button { display:block; width:100%; min-height:44px; padding:8px; text-align:left; border:0; border-bottom:1px solid var(--line); background:transparent; }
+#team-state { color:var(--vert); }
+.step-name { display:block; align-content:center; min-height:2.7em; overflow-wrap:normal; hyphens:auto; font-size:clamp(.71rem,2.9vw,.86rem); }
+.tile-fiche { width:44px; height:44px; left:auto; right:0; font-style:italic; }
+.tile-fiche::before { width:22px; height:22px; border:0; background:var(--card); border-radius:50%; }
+.candidate-status { display:block; font-weight:500; }
+#l2-save-bar { bottom:calc(66px + env(safe-area-inset-bottom)); }
+#v-team #team-validate { margin-top:8px; }
+#gouve-accueil.offline :is(#home-invitation, a[data-go="classement#tab-gouves"]) { display:none; }
+#shortcut-nudge { margin:.75rem 0; }
+#pollsBody h3, #candsCard h3 { margin-top:1.25rem; }
+#moves { display:grid; grid-template-columns:1fr; }
+#moves .mv { display:flex; gap:8px; align-items:center; }
+#moves .mv > span:last-child { margin-left:auto; }
+[data-theme="light"] body:has(#v-accueil.on), [data-theme="light"] #v-accueil {
+  color-scheme:light; --bg:inherit; --card:inherit; --nuit:inherit; background:var(--bg);
+}
+[data-theme="light"] #v-accueil .home-panel, [data-theme="light"] #v-accueil .game-action,
+[data-theme="light"] #weekly-form select, [data-theme="light"] #v-accueil .podium-step { background:var(--card); color:var(--ink); }
+[data-theme="light"] #v-accueil :is(.home-kicker,.cover-player .profile-pill,.home-tasks small,.score-links a,.step-value,.thumbs-leaders strong) { color:var(--orC); }
+[data-theme="light"] #v-accueil #home-vote, [data-theme="light"] #weekly-form .big { color:white; }

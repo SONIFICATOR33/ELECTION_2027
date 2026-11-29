@@ -201,3 +201,15 @@ test('les lecteurs voient les mises à jour sans pouvoir modifier le compte d’
   assert.deepEqual(data.get(own).l1, ['lepen']);
   stop();
 });
+
+test('validation compares the published base and records a server cutoff only for a leadership change', async () => {
+  const { groups, data } = setup({ team });
+  const edited = normalizeTeam({...team, jn:'Nouveau joker'});
+  await groups.syncSharedTeam(edited, false, team);
+  assert.equal(data.get(own).teamResetAt, undefined);
+  const next = normalizeTeam({...edited, pm:'Nouvelle titulaire'});
+  await assert.rejects(groups.syncSharedTeam(next, false, team), /autre appareil/);
+  await groups.syncSharedTeam(next, false, edited);
+  assert.ok(data.get(own).teamResetAt);
+  assert.deepEqual(data.get(own).team, next);
+});

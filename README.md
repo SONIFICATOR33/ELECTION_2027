@@ -35,8 +35,7 @@ dimanche côté serveur. Vérifications : `node --test tests/*.test.mjs` et
 
 Inscris-toi avec un pseudo et un code à quatre chiffres. Choisis **Se reconnecter**
 sur un autre appareil pour retrouver le même compte. Sur un appareil déjà connecté,
-le jeu s’ouvre sur **Accueil**. **Mon espace** donne accès au profil, aux pronos et au
-gouvernement. Le vrai nom dans le profil est facultatif. Il est stocké séparément et
+le jeu s’ouvre sur **Accueil**. Le profil est accessible depuis l’accueil. La barre du bas donne accès aux pronos et au gouve. Le vrai nom dans le profil est facultatif. Il est stocké séparément et
 seuls le joueur concerné et Vince peuvent le consulter.
 
 **Classements → Voir tous les joueurs** réunit les pronostics et gouvernements
@@ -49,7 +48,7 @@ s’il est inchangé. Les photos mensuelles restent consultables après l’éle
 Pour les pronos antérieurs à cette version, seul l’historique conservé peut
 être affiché.
 
-Le **Podium des joueurs**, dans **Sondages** sous **Ça bouge**, affiche les trois candidats en tête de
+Le **Podium des joueurs**, dans **Classements → Pronos**, affiche les cinq candidats en tête de
 la combinaison des top 5 enregistrés. Chaque place contribue de 5 points pour le premier
 à 1 point pour le cinquième. Le sélecteur permet de consulter **Aujourd’hui**
 ou une **photo hebdomadaire** : chaque lundi à minuit, heure de Paris, la semaine
@@ -61,8 +60,7 @@ par les règles Firestore : l’historique se calcule à partir des données con
 sans nouvelle collection, lecture réseau supplémentaire ni tâche serveur.
 
 Le gouvernement est sauvegardé avec le compte et retrouvé sur les autres
-appareils. Les modifications hors connexion restent sur l’appareil jusqu’à
-la prochaine synchronisation. Une ancienne composition est partagée avec tous
+appareils. Le brouillon reste sur l’appareil. Chaque nouvelle composition est publiée avec « Valider mon gouve ». Une ancienne composition est partagée avec tous
 quand son auteur rouvre le jeu en ligne. Pour les compositions restées
 uniquement sur un téléphone, leur auteur doit rouvrir le jeu une fois sur ce
 téléphone. Les gouvernements disponibles apparaissent automatiquement dans
@@ -74,15 +72,14 @@ dans Mon profil ou le menu du navigateur.
 
 ## Le jeu
 
-1. **Qui sera toujours là en janvier ?** Clôture le 11 décembre 2026 à 23 h 59.
-2. **Qui aura les 500 signatures ?** Fait foi la liste officielle du Conseil
+1. **500 parrainages.** Fait foi la liste officielle du Conseil
    constitutionnel, attendue au plus tard le 26 mars. Clôture provisoire le
    5 février 2027 à 23 h 59.
-3. **La présidentielle.** Classe les cinq premiers du premier tour avec cinq menus
+2. **Top 5 du 1er tour et Président.** Classe les cinq premiers du premier tour avec cinq menus
    déroulants, puis choisis le vainqueur de ta finale et son pourcentage au second tour. Un prono enregistré continue de compter après le
    lundi suivant. Les semaines avant ton premier prono valent zéro et le
    coefficient descend de ×2 à ×1.
-4. **Mon gouvernement.** Compose ton équipe et vote de 0 à 3 👍 pour les autres gouvernements. Le classement additionne tous les pouces reçus, séparément des points de pronostics.
+3. **Mon gouve.** Compose ton équipe et vote de 0 à 3 👍 pour les autres gouvernements. Le classement additionne tous les pouces reçus, séparément des points de pronostics.
 
 ### Votes des gouvernements
 
@@ -97,11 +94,8 @@ La page **Classements** présente deux onglets. **Gouves** s’ouvre en premier 
 
 **Pronos** classe les joueurs par points et donne accès à leurs pronostics. Ta ligne reste en tête de chaque liste et ouvre ton propre jeu. Les options de tri permettent aussi de parcourir les pseudos par ordre alphabétique et les gouves par polarité.
 
-Les votes sont conservés quand les ministres, le Premier ministre ou le joker changent.
-Ils sont comptabilisés pour le président soutenu : changer de président remet le
-total affiché à zéro pour ce nouveau président (ou retrouve ses soutiens antérieurs).
-Les bulletins déjà enregistrés sont conservés, y compris ceux masqués auparavant
-après une modification des ministres. Aucun vainqueur n’est désigné à zéro.
+Le Gouve est gardé en brouillon par compte sur l’appareil. « Valider mon gouve » publie la composition. Les ministres et le joker peuvent changer en conservant les pouces. Un changement validé de président ou de Premier ministre démarre une nouvelle période de votes. La date serveur `teamResetAt` dans le prono du joueur exclut les anciens bulletins, même s’il revient à un duo précédent. Les scores existants sont conservés jusqu’au premier changement du duo. Le vote exige dix postes pourvus, la création de l’image treize.
+
 
 ## Repères politiques
 
@@ -198,11 +192,7 @@ avec sa licence dans `fonts/OFL-Manrope.txt`.
 
 ## Parcours et sauvegarde
 
-Trois étapes : « Qui sera toujours là en janvier ? », « Qui aura les 500 signatures ? »,
-puis « La présidentielle » (top 5 et finale dans un seul prono). Le bouton Enregistrer
-reste visible dans la troisième étape. Un brouillon local par compte conserve la saisie
-incomplète sur cet appareil ; il ne compte pas dans les photos du lundi tant que le prono
-complet n’est pas enregistré. Un brouillon dont la base serveur a changé est ignoré.
+Les pronos de campagne sont « 500 parrainages », « Top 5 du 1er tour » et « Président ». Le top 5 et la finale sont validés ensemble. Un brouillon local par joueur conserve les choix de parrainages et le prono présidentiel en cours. Seul le prono présidentiel enregistré entre dans la photo du lundi. Le jeu conserve les anciens pronos de janvier pour le calcul des scores et les archives. Un brouillon dont la base serveur a changé est ignoré.
 Le premier tour utilise uniquement les rangs, y compris pour les anciens pronos.
 Le champ technique `pct` reste à zéro dans les nouveaux enregistrements pour respecter
 le format Firestore existant. Il ne contribue plus aux points du premier tour.
@@ -211,9 +201,7 @@ L’accueil propose la première étape ouverte non jouée. Dans les règles («
 aux poids des photos déjà enregistrées et encore possibles, rapportés au maximum du jeu ;
 il ne prédit pas le score et ne change pas le barème. Les anciens pouces sont conservés.
 
-La règle 12/12 est appliquée dans le parcours et lors des nouveaux votes du client.
-**Déploiement Firebase requis** : publier `firestore.rules` pour appliquer également cette
-restriction côté serveur aux anciennes versions du client. Les règles sont testées localement.
+Les votes s’ouvrent à 10 postes validés sur 13. Publier l’évolution de `firestore.rules` pour enregistrer atomiquement la date de remise à zéro des pouces lors d’un changement de président ou de Premier ministre.
 
 ## Portraits des joueurs
 

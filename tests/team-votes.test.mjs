@@ -124,3 +124,14 @@ test('incomplete gouves keep historical thumbs but cannot receive a new vote', a
   await client('bob').removeTeamVote('alice');
   assert.equal(votes().length,0);
 });
+
+test('a validated leadership change starts a new ballot period, even when the former duo returns', () => {
+  const ballot = { team:'alice', voter:'bob', composition, rating:3, createdAt:100 };
+  const oldPrimeMinister = { ...composition, pm:'Ancien premier ministre' };
+  const score = (team, votes, reset) => teamVoteScores({alice:team}, votes, 'bob', {alice:{teamResetAt:reset}}).alice?.points || 0;
+  assert.equal(score(composition, [{...ballot, composition:oldPrimeMinister}], null), 3);
+  assert.equal(score({...composition, jn:'Nouveau joker'}, [ballot], null), 3);
+  assert.equal(score(oldPrimeMinister, [ballot], 120), 0);
+  assert.equal(score(composition, [ballot], 150), 0);
+  assert.equal(score(composition, [{...ballot, createdAt:160}], 150), 3);
+});
