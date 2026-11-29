@@ -104,6 +104,7 @@ async function refresh(force) {
 }
 
 function renderSession() {
+  $('#welcome-title').dataset.player = ME?.pid || '';
   $('#welcome-title').textContent = ME?.pseudo || 'Bienvenue';
   const b = $('#banner');
   b.hidden = store.mode !== 'local';

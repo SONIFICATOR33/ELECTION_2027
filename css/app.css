@@ -1027,7 +1027,10 @@ body:has(#v-accueil.on) { background:#000; }
 .thumbs-leaders { margin:0; padding:0; list-style:none; }
 .thumbs-leaders li { display:grid; grid-template-columns:2.2em 32px minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 0; border-top:1px solid #27332e; }
 .thumbs-leaders .fine { display:block; }
-.thumbs-leaders b { overflow-wrap:anywhere; }
+.player-name-link { padding:4px 0; border:0; background:transparent; color:inherit; font:inherit; font-weight:600; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
+.player-name-link:hover { text-decoration:underline; }
+#player-detail [data-lunch] { margin:2px 0; }
+#player-dialog .player-owner .player-avatar { width:64px; height:64px; flex-basis:64px; }
 .thumbs-rank,.thumbs-leaders strong { color:#a3e2c9; }
 #v-accueil .home-discovery { border:0; }
 .cover-count strong { font-family:Georgia,serif; font-variant-numeric:lining-nums; }

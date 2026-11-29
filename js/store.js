@@ -1,4 +1,4 @@
-import { validPortrait } from './player-portrait.js';
+import { validPortrait, storedPortrait } from './player-portrait.js';
 import { weeklyCanPick, validWeeklyPick } from './weekly.js';
 /* =====================================================================
    STOCKAGE — même interface en mode essai (localStorage) et en mode partagé (Firebase)
@@ -69,8 +69,18 @@ class LocalStore {
   }
   async logout() { this.db.me = null; this.write(); }
   async loadAll() { return { players: structuredClone(this.db.players), pronos: structuredClone(this.db.pronos) }; }
+  async getLunch(pid) { return this.read().players[pid]?.lunch || ''; }
+  async setLunch(value) {
+    const pid = this.me()?.pid;
+    if (!pid) throw new StoreError('auth', 'Reconnecte-toi.');
+    this.db.players[pid].lunch = value;
+    this.write();
+  }
   watchPortrait(pid, update) {
-    const read = () => update(this.read().players[pid]?.portrait || '');
+    const read = () => {
+      const player = this.read().players[pid];
+      update(storedPortrait(pid, player?.portrait || '', player?.portraitUpdatedAt || 0));
+    };
     const changed = event => { if (event.key === this.K || event.key === null) read(); };
     window.addEventListener('storage', changed);
     queueMicrotask(read);
@@ -79,7 +89,9 @@ class LocalStore {
   async setPortrait(value) {
     const pid = this.me()?.pid;
     if (!pid || !validPortrait(value)) throw new StoreError('portrait', 'Portrait invalide.');
-    this.db.players[pid].portrait = value; this.write();
+    this.db.players[pid].portrait = value;
+    this.db.players[pid].portraitUpdatedAt = Date.now();
+    this.write();
   }
   async getRealName() {
     if (!this.me()) throw new StoreError('auth', 'Reconnecte-toi.');
@@ -197,13 +209,21 @@ class FirebaseStore {
     } while (cursor);
     return Object.fromEntries(names);
   }
+  async getLunch(pid) {
+    const player = await this.F.getDocFromServer(this.F.doc(this.db, 'players', pid));
+    return player.data()?.lunch || '';
+  }
+  async setLunch(value) {
+    if (!this._me) throw new StoreError('auth', 'Reconnecte-toi.');
+    await this.F.updateDoc(this.F.doc(this.db, 'players', this._me.pid), { lunch: value });
+  }
   watchPortrait(pid, update, fail) {
     const { F, db } = this;
     const ref = F.doc(db, 'portraits', pid);
     return F.onSnapshot(ref, { includeMetadataChanges: true }, snapshot => {
       if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
       const value = snapshot.data()?.value;
-      update(validPortrait(value) ? value : '');
+      update(validPortrait(value) ? storedPortrait(pid, value, snapshot.data()?.updatedAt?.toMillis?.() || 0) : '');
     }, fail);
   }
   async setPortrait(value) {

@@ -22,13 +22,13 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v4.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v4.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=153">
+<link rel="stylesheet" href="css/app.css?v=157">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
-    "./js/account-view.js": "./js/account-view.js?v=151",
-    "./js/app.js": "./js/app.js?v=156",
+    "./js/account-view.js": "./js/account-view.js?v=157",
+    "./js/app.js": "./js/app.js?v=157",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -42,16 +42,16 @@
     "./js/history.js": "./js/history.js?v=147",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
-    "./js/player-portrait.js": "./js/player-portrait.js?v=147",
-    "./js/players-view.js": "./js/players-view.js?v=156",
+    "./js/player-portrait.js": "./js/player-portrait.js?v=157",
+    "./js/players-view.js": "./js/players-view.js?v=157",
     "./js/people-portraits.js": "./js/people-portraits.js?v=150",
-    "./js/portrait-view.js": "./js/portrait-view.js?v=147",
+    "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/scoring.js": "./js/scoring.js?v=151",
     "./js/sound.js": "./js/sound.js?v=147",
     "./js/startup-session.js": "./js/startup-session.js?v=147",
-    "./js/store.js": "./js/store.js?v=151",
-    "./js/team-comments.js": "./js/team-comments.js?v=147",
+    "./js/store.js": "./js/store.js?v=157",
+    "./js/team-comments.js": "./js/team-comments.js?v=157",
     "./js/team-gauge.js": "./js/team-gauge.js?v=147",
     "./js/team-state.js": "./js/team-state.js?v=151",
     "./js/team-votes.js": "./js/team-votes.js?v=151",
@@ -139,7 +139,7 @@
       <p class="home-kicker">Présidentielle 2027</p>
       <div class="cover-player">
         <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="116" height="116"></a>
-        <div><h1 id="welcome-title">Bienvenue</h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
+        <div><h1><button type="button" id="welcome-title" class="player-name-link" aria-haspopup="dialog">Bienvenue</button></h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
       </div>
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
@@ -194,6 +194,7 @@
       <h2>Jeu</h2>      <div class="form profile-lunch">
         <label for="profile-lunch">Avec quel candidat aimerais-tu déjeuner ?</label>
         <select id="profile-lunch" aria-describedby="profile-lunch-status"><option value="">Sans préférence</option></select>
+        <button type="button" class="ghost" id="profile-lunch-share">Partager mon choix</button>
         <p class="fine" id="profile-lunch-status" role="status"></p>
       </div>
 
@@ -427,7 +428,7 @@
         <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="true">Gouves <span id="ranking-remaining" hidden></span></button>
       </div>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
-        <p class="ranking-help">Dès 10 postes pourvus sur 13, tu peux noter un autre gouve de 0 à 3 pouces. Touche une ligne pour ouvrir le gouve.</p>
+        <p class="ranking-help">Dès 10 postes pourvus sur 13, tu peux noter un autre gouve de 0 à 3 pouces. Touche un pseudo pour ouvrir la fiche du joueur.</p>
         <div class="vote-progress">
           <div role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
@@ -471,7 +472,7 @@
         <p class="fine" id="community-history-note"></p>
         <div class="page-links"><a href="#paris" data-go="paris">Mes pronos</a></div>
       </article>
-        <p class="ranking-help">Touche une ligne pour consulter les pronos du joueur.</p>
+        <p class="ranking-help">Touche un pseudo pour ouvrir la fiche du joueur.</p>
         <div class="ranking-results" hidden>
           <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Points</span></div>
           <ul class="players-list" aria-label="Classement des pronos"></ul>

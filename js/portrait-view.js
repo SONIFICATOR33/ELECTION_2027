@@ -1,4 +1,4 @@
-import { validPortrait, portraitSource } from './player-portrait.js';
+import { validPortrait, portraitSource, defaultPortrait } from './player-portrait.js';
 
 async function makePortrait(file) {
   if (file.size > 20 * 1024 * 1024) throw new Error('Choisis une image de moins de 20 Mo.');
@@ -91,10 +91,10 @@ export function portraitView({ getPlayer, getStore, onUpdate }) {
 
   function render() {
     load();
-    const src = portraitSource(selected);
+    const src = portraitSource(selected, player);
     for (const preview of previews) preview.src = src;
     for (const option of options) {
-      option.setAttribute('aria-pressed', String(option.dataset.portrait === selected));
+      option.setAttribute('aria-pressed', String(option.dataset.portrait === (selected || defaultPortrait(player))));
       option.disabled = saving;
     }
     share.disabled = saving || !selected;

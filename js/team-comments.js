@@ -23,7 +23,11 @@ export function showTeamComments(section, { groups, code, team, player, signal }
     form.hidden = false;
     list.replaceChildren(...comments.map(comment => {
       const row = document.createElement('li');
-      const author = document.createElement('strong');
+      const author = document.createElement('button');
+      author.type = 'button';
+      author.className = 'player-name-link';
+      author.dataset.player = comment.author;
+      author.setAttribute('aria-haspopup', 'dialog');
       author.textContent = comment.pseudo;
       const timestamp = document.createElement('small');
       timestamp.textContent = comment.createdAt ? ' · ' + date.format(comment.createdAt.toDate()) : '';
