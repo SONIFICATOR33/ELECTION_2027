@@ -7,10 +7,11 @@ export const GROUP_CODE = /^[a-f0-9]{32}$/;
 export const GROUP_ADMIN = 'vince';
 export const COMMON_GROUP = 'e1ec7100202700000000000000000001';
 export const STAGES = [
-  ['l1', 'Qui sera toujours là en janvier ?', LOCK1],
+  ['l1', 'Ancienne étape janvier · archive sans points', LOCK1],
   ['l2', '500 parrainages', LOCK2],
   ['weeks', 'Top 5 du 1er tour et Président', LOCKGP]
 ];
+const ACTIVE_STAGES = STAGES.filter(([stage]) => stage !== 'l1');
 
 export function groupsStore(store) {
   const { F, db } = store;
@@ -88,7 +89,7 @@ export function groupsStore(store) {
         const list = s.data()?.groups || {};
         if (!Object.hasOwn(list, code)) throw new Error('Rejoins d’abord ce groupe.');
         const values = p.data() || {};
-        for (const [stage] of STAGES) {
+        for (const [stage] of ACTIVE_STAGES) {
           if (hasStage(values, stage)) tx.set(entry(code, stage), sharedStage(values, stage));
         }
         // Ces champs restent présents pour les anciennes versions du jeu.
@@ -197,6 +198,7 @@ export function groupsStore(store) {
       };
     },
     async writeProno(ref, patch, gp, week, month = monthKey(Date.now())) {
+      if (Object.hasOwn(patch, 'l1') || Object.hasOwn(patch, 'l1at')) throw new Error('L’étape janvier est archivée, sans points.');
       await F.runTransaction(db, async tx => {
         const [s, p] = await Promise.all([tx.get(settings()), tx.get(ref)]);
         const data = p.data() || {};
@@ -219,7 +221,7 @@ export function groupsStore(store) {
 const hasStage = (data, stage) => stage === 'weeks'
   ? Object.keys(data.weeks || {}).length > 0
   : Array.isArray(data[stage]);
-const submitted = data => STAGES.map(([stage]) => stage).filter(stage => hasStage(data, stage));
+const submitted = data => ACTIVE_STAGES.map(([stage]) => stage).filter(stage => hasStage(data, stage));
 
 function sharedStage(prono, stage) {
   const result = { value: prono[stage] };

@@ -186,7 +186,7 @@ export const DUELS = [
 ];
 
 /* ---------- Résultats officiels (null tant qu'ils ne sont pas connus) ----------
-   etape1 : ids des candidats encore déclarés le 31 décembre (source : Toute l'Europe)
+   etape1 : ancienne étape janvier, archivée sans points ; ne plus renseigner
    etape2 : ids de la liste officielle du Conseil constitutionnel
    tour1  : [{id, pct}] dans l'ordre, au moins les 5 premiers
    tour2  : {win: id, pct: score du vainqueur} */

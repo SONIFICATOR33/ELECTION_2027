@@ -7,7 +7,7 @@ service cloud.firestore {
 
     // Dates en millisecondes (heure de Paris), identiques à js/data.js
     function T0()     { return 1795388400000; } // lundi 23 nov. 2026 0h : semaine 0 des photos
-    function LOCK1()  { return 1797029940000; } // 11 déc. 2026 23h59 : « Qui sera là ? »
+    // L'ancienne étape janvier est archivée : aucune nouvelle écriture ni suppression.
     function LOCK2()  { return 1801868340000; } // 5 févr. 2027 23h59 : « Ligne de départ » (provisoire)
     function LOCKGP() { return 1807999140000; } // 17 avril 2027 23h59 : Grand Prono
     function nowMs()  { return request.time.toMillis(); }
@@ -140,9 +140,7 @@ service cloud.firestore {
         let history = request.resource.data.get('history', {});
         let previous = resource.data.get('history', {});
         let updated = history.diff(previous).affectedKeys();
-        return history is map && updated.hasOnly(['l1', 'l2', 'weeks'])
-          && (!updated.hasAny(['l1']) || (nowMs() < LOCK1() && ch.hasAny(['l1', 'l1at'])
-              && historyStage('l1', history, previous, request.resource.data.l1)))
+        return history is map && updated.hasOnly(['l2', 'weeks'])
           && (!updated.hasAny(['l2']) || (nowMs() < LOCK2() && ch.hasAny(['l2', 'l2at'])
               && historyStage('l2', history, previous, request.resource.data.l2)))
           && (!updated.hasAny(['weeks']) || (nowMs() < LOCKGP()
@@ -154,7 +152,7 @@ service cloud.firestore {
       }
       function changesOk() {
         let ch = request.resource.data.diff(resource.data).affectedKeys();
-        return ch.hasOnly(['l1', 'l1at', 'l2', 'l2at', 'weeks', 'team', 'teamResetAt', 'updatedAt', 'history'])
+        return ch.hasOnly(['l2', 'l2at', 'weeks', 'team', 'teamResetAt', 'updatedAt', 'history'])
           && (!ch.hasAny(['teamResetAt']) || (ch.hasAny(['team']) && request.resource.data.get('teamResetAt', null) == request.time))
           && (!ch.hasAny(['team']) || !(resource.data.get('team', null) is map)
               || (leader(resource.data, 'coeur') == leader(request.resource.data, 'coeur')
@@ -162,12 +160,10 @@ service cloud.firestore {
                   ? !ch.hasAny(['teamResetAt'])
                   : ch.hasAny(['teamResetAt']) && request.resource.data.get('teamResetAt', null) == request.time))
           && (!ch.hasAny(['history']) || historyOk(ch))
-          && (!ch.hasAny(['l1', 'l1at']) || nowMs() < LOCK1())
           && (!ch.hasAny(['l2', 'l2at']) || nowMs() < LOCK2())
           && (!ch.hasAny(['weeks']) || (nowMs() < LOCKGP()
                 && request.resource.data.weeks.diff(resource.data.weeks).affectedKeys().hasOnly([weekNow()])
                 && validGrand(request.resource.data.weeks[weekNow()])))
-          && (!ch.hasAny(['l1']) || validList(request.resource.data.l1))
           && (!ch.hasAny(['l2']) || validList(request.resource.data.l2));
       }
       allow read: if registered();
@@ -295,10 +291,10 @@ service cloud.firestore {
             && (!copy.keys().hasAny(['at']) || copy.at == canonical.get(stage + 'at', null));
         }
         allow read: if canReadGroup(code) && (stage == 'teams' || isProno());
-        allow create, update: if owner(pid) && inside(code)
+        allow create, update: if stage != 'l1' && owner(pid) && inside(code)
           && ((isProno() && matchingProno()) || (stage == 'teams'
               && request.resource.data.keys().hasOnly(['value']) && validTeam(request.resource.data.value)));
-        allow delete: if owner(pid) && inside(code) && (isProno() || stage == 'teams');
+        allow delete: if stage != 'l1' && owner(pid) && inside(code) && (isProno() || stage == 'teams');
       }
     }
 

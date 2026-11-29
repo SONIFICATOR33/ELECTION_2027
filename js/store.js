@@ -124,6 +124,7 @@ class LocalStore {
     this.write();
   }
   async save(patch, gp) {
+    if (Object.hasOwn(patch, 'l1') || Object.hasOwn(patch, 'l1at')) throw new StoreError('closed', 'L’étape janvier est archivée, sans points.');
     const pid = this.db.me; if (!pid) throw new StoreError('auth', 'Choisis d’abord ton pseudo.');
     const p = this.db.pronos[pid] || (this.db.pronos[pid] = { weeks: {} });
     Object.assign(p, patch);
@@ -282,6 +283,7 @@ class FirebaseStore {
     this.cache = null;
   }
   async save(patch, gp) {
+    if (Object.hasOwn(patch, 'l1') || Object.hasOwn(patch, 'l1at')) throw new StoreError('closed', 'L’étape janvier est archivée, sans points.');
     const { F } = this; if (!this._me) throw new StoreError('auth', 'Choisis d’abord ton pseudo.');
     const ref = F.doc(this.db, 'pronos', this._me.pid);
     const w0 = clampWeek(weekOf(Date.now()));
