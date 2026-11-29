@@ -63,7 +63,7 @@ export function groupsStore(store) {
     },
     resetEnrollment() { commonEnrollment = null; },
     async create(name) {
-      if (pid() !== GROUP_ADMIN) throw new Error('Seul Vincent peut créer un groupe.');
+      if (!store.isAdmin?.()) throw new Error('Seul Vince connecté avec Google peut créer un groupe.');
       const title = name.trim();
       if (title.length < 2 || title.length > 48) throw new Error('Choisis un nom de 2 à 48 caractères.');
       const code = crypto.randomUUID().replaceAll('-', '');

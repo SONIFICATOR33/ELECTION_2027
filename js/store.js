@@ -8,6 +8,7 @@ import { COMMON_GROUP, GROUP_ADMIN, groupsStore } from './groups.js';
 import { monthKey } from './history.js';
 import { weekOf, clampWeek } from './scoring.js';
 import { readSession, cachedStore, signedOut, allowSession, clearSession } from './startup-session.js';
+import { trustedGoogleAdmin } from './admin-access.js';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
@@ -49,6 +50,7 @@ class LocalStore {
   }
   write() { try { localStorage.setItem(this.K, JSON.stringify(this.db)); } catch (e) { } }
   async init() { return this.me(); }
+  isAdmin() { return false; }
   me() { const pid = this.db.me; return pid && this.db.players[pid] ? { pid, pseudo: this.db.players[pid].pseudo, createdAt: this.db.players[pid].createdAt } : null; }
   async join(pseudo, pin, action) {
     const pid = normPid(pseudo);
@@ -137,8 +139,8 @@ class LocalStore {
 }
 
 /* ---------------- Mode partagé (Firebase) ---------------- */
-class FirebaseStore {
-  constructor(cfg) { this.mode = 'firebase'; this.cfg = cfg; this._me = null; this.cache = null; this.cacheAt = 0; }
+export class FirebaseStore {
+  constructor(cfg) { this.mode = 'firebase'; this.cfg = cfg; this._me = null; this._admin = false; this.cache = null; this.cacheAt = 0; }
   async init() {
     const [app, auth, fs] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
     this.F = fs; this.A = auth;
@@ -149,18 +151,64 @@ class FirebaseStore {
     this.user = user || (await auth.signInAnonymously(this.auth)).user;
     this.groups = groupsStore(this);
     if (signedOut()) return null;
+    if (await this.verifyAdmin()) return this.restoreAdmin();
     const dev = await fs.getDocFromServer(fs.doc(this.db, 'devices', this.user.uid));
     if (dev.exists()) {
-      const pid = dev.data().pid, pl = await fs.getDocFromServer(fs.doc(this.db, 'players', pid));
+      const pid = dev.data().pid;
+      // An old PIN session cannot restore Vince, even before the rules are deployed.
+      if (pid === GROUP_ADMIN) return null;
+      const pl = await fs.getDocFromServer(fs.doc(this.db, 'players', pid));
       if (pl.exists()) this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
     }
     return this._me;
   }
   me() { return this._me; }
+  isAdmin() { return this._admin && this._me?.pid === GROUP_ADMIN && this.auth.currentUser?.uid === this.user?.uid && !this.auth.currentUser?.isAnonymous; }
+  async verifyAdmin() {
+    this._admin = false;
+    if (!this.user || this.user.isAnonymous) return false;
+    const token = await this.A.getIdTokenResult(this.user, true);
+    if (token.claims.firebase?.sign_in_provider !== 'google.com') return false;
+    const access = await this.F.getDocFromServer(this.F.doc(this.db, 'admin', 'access'));
+    this._admin = trustedGoogleAdmin(this.user, token.claims, access.data());
+    return this._admin;
+  }
+  async restoreAdmin() {
+    const player = await this.F.getDocFromServer(this.F.doc(this.db, 'players', GROUP_ADMIN));
+    if (!player.exists()) throw new StoreError('admin', 'Le compte Vince est introuvable. Aucun nouveau joueur n’a été créé.');
+    this._me = { pid: GROUP_ADMIN, pseudo: player.data().pseudo, createdAt: player.data().createdAt?.toMillis?.() || 0 };
+    this.groups.resetEnrollment();
+    this.cache = null;
+    return this._me;
+  }
+  async loginAdmin() {
+    const provider = new this.A.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      this.user = (await this.A.signInWithPopup(this.auth, provider)).user;
+      if (!await this.verifyAdmin()) throw new StoreError('admin', 'Ce compte Google n’est pas autorisé pour Vince. Son accès doit être configuré dans Firebase.');
+      const player = await this.restoreAdmin();
+      allowSession();
+      return player;
+    } catch (error) {
+      this._admin = false; this._me = null; this.cache = null;
+      if (this.auth.currentUser && !this.auth.currentUser.isAnonymous) {
+        await this.A.signOut(this.auth);
+        this.user = null;
+      }
+      throw error;
+    }
+  }
   async join(pseudo, pin, action) {
     const { F } = this, pid = normPid(pseudo);
+    if (pid === GROUP_ADMIN) throw new StoreError('admin', 'Vince : utilise le bouton « Vince · connexion Google ».');
     if (pid.length < 2) throw new StoreError('pseudo', 'Pseudo trop court (2 caractères minimum).');
     if (!/^\d{4}$/.test(pin)) throw new StoreError('pin', 'Le code doit faire 4 chiffres.');
+    if (!this.auth.currentUser?.isAnonymous) {
+      await this.A.signOut(this.auth);
+      this.user = (await this.A.signInAnonymously(this.auth)).user;
+    }
+    this._admin = false;
     const h = await sha256(pid + ':' + pin), uid = this.user.uid;
     const pl = await F.getDocFromServer(F.doc(this.db, 'players', pid));
     checkJoin(pl.exists(), action);
@@ -191,10 +239,11 @@ class FirebaseStore {
   }
   async logout() {
     const { F } = this;
-    await F.deleteDoc(F.doc(this.db, 'devices', this.user.uid));
+    if (this.user?.isAnonymous) await F.deleteDoc(F.doc(this.db, 'devices', this.user.uid));
+    await this.A.signOut(this.auth);
     clearSession(undefined, true);
     this.groups.resetEnrollment();
-    this._me = null; this.cache = null;
+    this._me = null; this._admin = false; this.user = null; this.cache = null;
   }
   async registeredPlayers() {
     const { F } = this;
@@ -248,7 +297,7 @@ class FirebaseStore {
   }
   async listRealNames() {
     const { F, db } = this;
-    if (this._me?.pid !== GROUP_ADMIN) throw new StoreError('auth', 'Accès réservé à Vince.');
+    if (!this.isAdmin()) throw new StoreError('auth', 'Accès réservé à Vince connecté avec Google.');
     const [profiles, players] = await Promise.all([
       F.getDocsFromServer(F.collection(db, 'privateProfiles')), this.registeredPlayers()
     ]);

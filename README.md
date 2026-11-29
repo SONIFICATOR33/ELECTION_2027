@@ -241,6 +241,39 @@ avec sa licence dans `fonts/OFL-Manrope.txt`.
 
 ## Parcours et sauvegarde
 
+### Compte Vince (30 novembre 2026)
+
+Vince utilise le bouton « Vince · connexion Google ». Son identifiant de joueur
+reste `vince` : aucun prono, gouvernement, pouce ou profil n’est migré ou effacé.
+Les autres joueurs gardent leur connexion habituelle.
+
+Les privilèges dépendent du fournisseur `google.com`, d’un e-mail vérifié et du
+seul UID configuré dans le document Firestore `admin/access` (champ `uid`, chaîne).
+Ce document est modifiable uniquement depuis la console ou un outil administrateur :
+aucun client, même Vince, ne peut s’y attribuer des droits. Le PIN et les anciens
+documents `devices` de Vince ne donnent plus accès à son compte ni aux noms privés.
+Le cache local ne donne aucun droit administrateur.
+
+Déploiement : activer Google dans Authentication, autoriser le domaine
+`sonificator33.github.io`, puis utiliser le bouton Google avec le compte de Vince.
+Vérifier ce compte et son fournisseur dans Authentication avant de copier son UID
+dans `admin/access`. Publier `firestore.rules` depuis la console Firestore et vérifier
+la reconnexion Google. Sans UID configuré, l’accès administrateur reste fermé.
+Ne jamais choisir un UID anonyme obtenu par le PIN pour cette configuration.
+
+Tests : `npm ci --ignore-scripts`, `npm test`, puis `npm run test:rules` (Java 21).
+Les tests de règles tournent uniquement sur l’émulateur du projet fictif
+`demo-election2027`, sans données de production. Ils vérifient notamment le refus
+des anciens accès PIN de Vince, l’UID Google, l’interdiction d’auto-attribution des
+droits et la conservation immuable de l’archive janvier. GitHub Actions exécute
+ces contrôles sur les PR et les modifications pertinentes de `main`.
+
+Références techniques : [connexion Google](https://firebase.google.com/docs/auth/web/google-signin),
+[authentification dans les règles](https://firebase.google.com/docs/rules/rules-and-auth),
+[tests de règles](https://firebase.google.com/docs/rules/unit-tests) (consultées le 30/11/2026).
+
+### Étapes conservées
+
 Les pronos de campagne sont « 500 parrainages », « Top 5 du 1er tour » et « Président ». Le top 5 et la finale sont validés ensemble. Un brouillon local par joueur conserve les choix de parrainages et le prono présidentiel en cours. Seul le prono présidentiel enregistré entre dans la photo du lundi. L’ancienne étape janvier (`l1`) est définitivement hors classement, même si `RESULTS.etape1` est renseigné par erreur. Ses pronos et photos mensuelles restent consultables en archive, sans points ; les règles refusent leur création, modification et suppression. Un brouillon dont la base serveur a changé est ignoré.
 Le premier tour utilise uniquement les rangs, y compris pour les anciens pronos.
 Le champ technique `pct` reste à zéro dans les nouveaux enregistrements pour respecter

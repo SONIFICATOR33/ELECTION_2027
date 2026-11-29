@@ -11,6 +11,8 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
   const accessPending = $('#access-pending');
   const accessWait = $('#access-wait');
   const accessSubmit = $('#access-submit');
+  const googleButton = $('#access-google');
+  const googleError = $('#access-google-error');
   const codeField = accessForm.elements.pin;
   const profileForm = $('#profile-name-form');
   const nameField = profileForm.elements['real-name'];
@@ -81,6 +83,8 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
     accessForm.reset();
     $('#register-avatars').hidden = !registration;
     accessError.hidden = accessPending.hidden = true;
+    googleError.hidden = true;
+    googleButton.hidden = getStore().mode !== 'firebase';
     accessForm.hidden = !mode;
     options.hidden = Boolean(mode);
     accessTitle.textContent = registration ? 'Créer mon compte' : 'Retrouver mon compte';
@@ -97,6 +101,36 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
     if (button && accessForm.getAttribute('aria-busy') !== 'true') setAccess(button.dataset.access);
   });
 
+  googleButton.onclick = async () => {
+    if (googleButton.disabled || accessSubmit.disabled) return;
+    googleError.hidden = true;
+    googleButton.disabled = accessSubmit.disabled = true;
+    const choices = [...options.querySelectorAll('button'), accessForm.querySelector('[data-access]')];
+    choices.forEach(button => button.disabled = true);
+    accessPending.hidden = false;
+    accessStatus.textContent = 'Connexion Google de Vince…';
+    accessWait.textContent = 'Choisis ton compte dans la fenêtre Google.';
+    try {
+      const player = await getStore().loginAdmin();
+      sessionPin = '';
+      await onJoin(player, false);
+    } catch (error) {
+      const messages = {
+        'auth/popup-closed-by-user': 'Connexion Google annulée.',
+        'auth/popup-blocked': 'Autorise la fenêtre Google, puis réessaie.',
+        'auth/operation-not-allowed': 'La connexion Google doit être activée dans Firebase.',
+        'auth/unauthorized-domain': 'Ce domaine doit être autorisé dans Firebase Authentication.',
+        'permission-denied': 'L’accès Google de Vince doit encore être configuré dans Firebase.'
+      };
+      googleError.textContent = messages[error.code] || error.message || 'Connexion Google impossible. Réessaie.';
+      googleError.hidden = false;
+    } finally {
+      googleButton.disabled = accessSubmit.disabled = false;
+      choices.forEach(button => button.disabled = false);
+      accessPending.hidden = true;
+    }
+  };
+
   accessForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (accessSubmit.disabled) return;
@@ -107,7 +141,7 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
     accessForm.hidden = true;
     accessPending.hidden = false;
     accessForm.setAttribute('aria-busy', 'true');
-    accessSubmit.disabled = true;
+    accessSubmit.disabled = googleButton.disabled = true;
     accessForm.querySelector('[data-access]').disabled = true;
     const slow = setTimeout(() => { accessWait.textContent = 'La connexion prend un peu de temps. La vérification continue…'; }, 8000);
     try {
@@ -139,7 +173,7 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
       clearTimeout(slow);
       accessPending.hidden = true;
       accessForm.hidden = false;
-      accessSubmit.disabled = false;
+      accessSubmit.disabled = googleButton.disabled = false;
       accessForm.querySelector('[data-access]').disabled = false;
       accessForm.removeAttribute('aria-busy');
       if (!accessError.hidden) codeField.focus();
@@ -178,6 +212,10 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
     $('#profile-pseudo').textContent = player.pseudo;
     loadLunch(player, request);
     showPin.hidden = !sessionPin;
+    $('#profile-pin-row').hidden = Boolean(isVince);
+    $('#profile-pin-help').textContent = isVince
+      ? 'Retrouve le compte Vince avec le même compte Google sur tes autres appareils.'
+      : 'Utilise le même code à 4 chiffres sur tes autres appareils.';
     vinceNames.hidden = !isVince;
     const countRow = $('#profile-player-count-row');
     const count = $('#profile-player-count');
