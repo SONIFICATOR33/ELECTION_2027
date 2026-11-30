@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PEOPLE_GROUPS, POSTES } from '../js/data.js';
-import { teamPosition } from '../js/team-gauge.js';
+import { teamPosition, politicalProfile } from '../js/team-gauge.js';
 
 function cabinet(coeur, pm, ...ministers) {
   return { coeur, pm, min: Object.fromEntries(ministers.map((name, i) => [POSTES[i], name])) };
@@ -31,7 +31,7 @@ test('une majorité de sept sur douze conserve cinq voix minoritaires dans les d
 test('les cinq anciens profils société civile restent sélectionnables, avec leur repère explicite', () => {
   for (const [name, menu, band] of [
     ['Christine Lagarde', 'Droite', 'Droite'], ['Thierry Breton', 'Centre', 'Centre'],
-    ['Laurent Berger', 'Syndicalisme', 'Sans repère'], ['Teddy Riner', 'Candidatures hors axe', 'Sans repère'],
+    ['Laurent Berger', 'Syndicalisme', 'Sans étiquettes'], ['Teddy Riner', 'Candidatures hors axe', 'Sans étiquettes'],
     ['Natacha Polony', 'Centre gauche', 'Centre gauche'],
     ['Alain Bauer', 'Centre gauche', 'Centre gauche'],
     ['Raphaël Glucksmann', 'Centre gauche', 'Centre gauche']
@@ -65,7 +65,7 @@ test('les doublons gardent leurs fonctions, les postes vides et le joker ne vote
   assert.equal(result.filled, 3);
   assert.equal(result.coverage, '2/3 profils classés · hors joker');
   assert.deepEqual(result.people[0].roles, ['Président', 'Premier ministre']);
-  assert.deepEqual(result.segments.map(s => [s.label, s.count]), [['Centre droit', 2], ['Sans repère', 1]]);
+  assert.deepEqual(result.segments.map(s => [s.label, s.count]), [['Centre droit', 2], ['Sans étiquettes', 1]]);
   assert.equal(teamPosition({ jn: right[0] }).filled, 0);
 });
 
@@ -97,4 +97,17 @@ test('les repères du jeu séparent Gauche gauche de Gauche', () => {
   for (const name of ['François Hollande', 'Marine Tondelier', 'Fabien Roussel', 'Clémentine Autain', 'François Ruffin']) {
     assert.equal(teamPosition(cabinet(name)).people[0].label, 'Gauche');
   }
+});
+
+test('les six économistes restent sélectionnables sans attribution gauche-droite', () => {
+  const economists = ['Gabriel Zucman', 'Thomas Piketty', 'Nicolas Bouzou', 'Jean-Marc Daniel', 'Philippe Aghion', 'Esther Duflo'];
+  for (const name of economists) {
+    assert.equal(PEOPLE_GROUPS.filter(([, people]) => people.includes(name)).length, 1);
+    assert.equal(politicalProfile(name), null);
+    assert.equal(teamPosition(cabinet(name)).people[0].label, 'Sans étiquettes');
+  }
+  const result = teamPosition(cabinet(...economists));
+  assert.equal(result.balance, null);
+  assert.equal(result.coverage, '0/6 profils classés · hors joker');
+  assert.deepEqual(result.segments.map(s => [s.label, s.count]), [['Sans étiquettes', 6]]);
 });

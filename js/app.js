@@ -408,12 +408,15 @@ function politicalBand(name) {
   const profile = politicalProfile(name);
   return profile ? profile.position + 3 : politicalBands.length - 1;
 }
+// Ordre de présentation uniquement : les indices de l'axe de la jauge restent stables.
+const politicalMenuBands = [politicalBands.length - 1, ...politicalBands.slice(0, -1).map((_, band) => band)];
 
 function renderPick() {
   const locked = !isOpen('gp');
   $('#pick').innerHTML = gp().top.map((choice, index) => {
     const rank = index === 0 ? '1er' : (index + 1) + 'e';
-    const options = politicalBands.map(([label], band) => {
+    const options = politicalMenuBands.map(band => {
+      const [label] = politicalBands[band];
       const candidates = C.filter(c => politicalBand(c.p + ' ' + c.n) === band)
         .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
       return candidates.length ? `<optgroup label="${esc(label)}">` + candidates.map(candidate =>
@@ -533,7 +536,8 @@ function renderNames() {
     const text = option.text + ' ' + politicalBands[band][0] + ' ' + (option.parentElement.label || '') + ' ' + (candidate?.party || '');
     return (familyFilter.value === '' || Number(familyFilter.value) === band) && personKey(text).includes(term);
   }).sort((a, b) => lastName(a.text).localeCompare(lastName(b.text), 'fr') || a.text.localeCompare(b.text, 'fr'));
-  const sections = politicalBands.map(([label, color], band) => {
+  const sections = politicalMenuBands.map(band => {
+    const [label, color] = politicalBands[band];
     const rows = matches.filter(option => politicalBand(option.value) === band);
     if (!rows.length) return '';
     return `<section class="person-family" style="--family-color:${color}"><h3>${esc(label)}</h3>` + rows.map(option => {
@@ -556,8 +560,8 @@ $('#v-team').addEventListener('click', event => {
   $('#picker-title').textContent = pickerField.querySelector('select').getAttribute('aria-label');
   const available = new Set([...pickerField.querySelector('select').options]
     .filter(option => option.value && option.value !== '__autre').map(option => politicalBand(option.value)));
-  familyFilter.innerHTML = '<option value="">Toutes les familles</option>' + politicalBands.map(([label], band) =>
-    available.has(band) ? `<option value="${band}">${esc(label)}</option>` : '').join('');
+  familyFilter.innerHTML = '<option value="">Toutes les familles</option>' + politicalMenuBands.map(band =>
+    available.has(band) ? `<option value="${band}">${esc(politicalBands[band][0])}</option>` : '').join('');
   familyFilter.value = '';
   search.value = ''; renderNames(); picker.showModal(); hydratePersonPortraits(optionsList); $('#picker-title').focus({ preventScroll:true });
 });

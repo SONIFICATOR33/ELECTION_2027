@@ -178,6 +178,8 @@ Le Gouve est gardé en brouillon par compte sur l’appareil. « Valider mon gou
 
 ## Repères politiques
 
+Le 30 novembre 2026, à la demande du responsable du jeu, la catégorie « Sans repère » est renommée **« Sans étiquettes »** et placée en premier dans les listes de choix et le filtre, avant « Gauche gauche ». Les six économistes **Gabriel Zucman, Thomas Piketty, Nicolas Bouzou, Jean-Marc Daniel, Philippe Aghion et Esther Duflo** y sont réunis. Il s'agit d'un choix éditorial du jeu, pas d'une affirmation sur leurs opinions ou affiliations. Ils restent sélectionnables et ne contribuent plus aux effectifs gauche/droite de la jauge ni aux gouves collectifs de gauche/droite. Les compositions enregistrées, les identifiants et les votes ne sont pas modifiés. L'ordre des menus est séparé des indices numériques de la jauge afin de conserver ses couleurs et ses calculs.
+
 Le 30 novembre 2026, à la demande du responsable du jeu, **Alain Bauer** passe de « Gauche » à « Centre gauche », dans le menu et les repères de polarité. Ce classement est un choix éditorial du jeu. **Marine Le Pen** dispose du repère visuel bleu marine `#243E80`, y compris dans le Top 5 ; sa famille politique est inchangée.
 
 L’aiguille du cadran indique la différence entre les effectifs de droite et de gauche, divisée par le nombre de profils classés. À égalité, elle pointe au milieu. Elle est masquée si aucun profil ou moins de la moitié des personnes nommées ont un repère.
