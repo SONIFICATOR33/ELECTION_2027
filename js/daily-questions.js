@@ -4,7 +4,7 @@ export const questions = [
     "id": 1,
     "category": "CV",
     "party": "PCF",
-    "question": "Qui a travaillé comme journaliste reporter d’images ?",
+    "question": "Quel candidat a travaillé comme journaliste reporter d’images ?",
     "options": [
       "Raphaël Glucksmann",
       "Gabriel Attal",
@@ -21,7 +21,7 @@ export const questions = [
     "id": 44,
     "category": "Programme",
     "party": "Renaissance",
-    "question": "Qui propose un « Plan Voltaire » pour consacrer 30 minutes par jour, à l’école, à l’esprit critique et au décryptage de l’information ? D’après toi ? Joue sans tricher 😂",
+    "question": "Quel candidat propose un « Plan Voltaire » pour consacrer 30 minutes par jour, à l’école, à l’esprit critique et au décryptage de l’information ? D’après toi ? Joue sans tricher 😂",
     "options": [
       "Raphaël Glucksmann",
       "Édouard Philippe",
@@ -38,7 +38,7 @@ export const questions = [
     "id": 94,
     "category": "Punchline",
     "party": "LFI",
-    "question": "Qui se dit « le mieux préparé » au 20 h de TF1 en annonçant sa candidature le 3 mai 2026 ?",
+    "question": "Quel candidat se dit « le mieux préparé » au 20 h de TF1 en annonçant sa candidature le 3 mai 2026 ?",
     "options": [
       "Édouard Philippe",
       "Fabien Roussel",
@@ -72,7 +72,7 @@ export const questions = [
     "id": 31,
     "category": "Programme",
     "party": "Nouvelle Énergie",
-    "question": "Qui propose d’abroger la carte scolaire dans le programme de Nouvelle Énergie ?",
+    "question": "Quel candidat propose d’abroger la carte scolaire dans le programme de Nouvelle Énergie ?",
     "options": [
       "Raphaël Glucksmann",
       "Jean-Luc Mélenchon",
@@ -89,7 +89,7 @@ export const questions = [
     "id": 95,
     "category": "Punchline",
     "party": "Horizons",
-    "question": "« Ce que je proposerai sera massif. » Qui lance cette phrase au Point en annonçant sa candidature ?",
+    "question": "« Ce que je proposerai sera massif. » Quel candidat lance cette phrase au Point en annonçant sa candidature ?",
     "options": [
       "Bruno Retailleau",
       "François Hollande",
@@ -123,7 +123,7 @@ export const questions = [
     "id": 4,
     "category": "Programme",
     "party": "LFI",
-    "question": "Qui propose de faire de la capacité de la nature à se renouveler la limite des prélèvements humains, au nom d’une « règle verte » ?",
+    "question": "Quel candidat propose de faire de la capacité de la nature à se renouveler la limite des prélèvements humains, au nom d’une « règle verte » ?",
     "options": [
       "Raphaël Glucksmann",
       "Jean-Luc Mélenchon",
@@ -140,7 +140,7 @@ export const questions = [
     "id": 96,
     "category": "Punchline",
     "party": "Renaissance",
-    "question": "« Tu maltraites, on te fait payer. » Qui emploie cette formule à propos de la protection des animaux ?",
+    "question": "« Tu maltraites, on te fait payer. » Quel candidat emploie cette formule à propos de la protection des animaux ?",
     "options": [
       "Gabriel Attal",
       "Marine Tondelier",
@@ -157,7 +157,7 @@ export const questions = [
     "id": 68,
     "category": "CV",
     "party": "Nous France",
-    "question": "Qui a travaillé comme agent général d’assurances ?",
+    "question": "Quel candidat a travaillé comme agent général d’assurances ?",
     "options": [
       "David Lisnard",
       "Bernard Cazeneuve",
