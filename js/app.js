@@ -290,7 +290,6 @@ function renderHomeCalendar() {
   const remainingDays = daysTo(round);
   $('#home-countdown').textContent = remainingDays > 0 ? 'J−' + remainingDays : remainingDays === 0 ? 'Jour J' : 'Scrutin terminé';
   $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName;
-  requestAnimationFrame(() => guilloche($('#home-engraving'), { cx:.92, cy:.3, alpha:.28, scale:1.35 }));
   renderWeekly();
 }
 
