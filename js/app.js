@@ -1,4 +1,5 @@
 import { weeklyIndex, weeklyProgress } from './weekly.js';
+import { homeDashboard } from './home-dashboard.js';
 import { castingNews } from './casting-news.js';
 import { potentialRemaining } from './prono-progress.js';
 import { candidatePodium } from './candidate-podium.js';
@@ -185,10 +186,6 @@ function renderWeekly() {
   const results = state.latest?.points ?? null;
   $('#weekly-gain').hidden = results === null;
   $('#weekly-gain').textContent = results === null ? '' : 'Dernière manche · +' + results + (results > 1 ? ' points' : ' point');
-  /* La date des prochains résultats figure déjà sous « Mon prono de la semaine ». */
-  $('#weekly-date').textContent = state.nextResultAt !== null && state.waiting
-    ? 'Résultats du ' + weeklyDateLabel(state.nextResultAt) + ' en cours de publication.'
-    : '';
   $('#weekly-in-flight').hidden = !state.inFlight.length;
   $('#weekly-in-flight-title').textContent = state.inFlight.length > 1 ? 'Tes pronos en cours' : 'Ton prono en cours';
   $('#weekly-in-flight-picks').innerHTML = state.inFlight.map(previous => {
@@ -219,6 +216,7 @@ function renderWeekly() {
   const saved = picks[week], matches = saved && saved.up === up.value && saved.down === down.value;
   weeklyButton.textContent = weeklyBusy ? 'Enregistrement…' : matches ? 'Enregistré ✓' : saved ? 'Modifier' : 'Valider';
   weeklyButton.disabled = matches || Boolean(store?.readOnly) || !available || weeklyBusy || !up.value || !down.value || up.value === down.value;
+  renderHomeDashboard();
 }
 weeklyForm.onchange = () => { $('#weekly-status').textContent = ''; renderWeekly(); };
 weeklyForm.onsubmit = async event => {
@@ -262,16 +260,36 @@ function renderHomeCalendar() {
   const remainingDays = daysTo(round);
   $('#home-countdown').textContent = remainingDays > 0 ? 'J−' + remainingDays : remainingDays === 0 ? 'Jour J' : 'Scrutin terminé';
   $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName;
-  const milestones = [[D.LOCK2, '500 parrainages', D.LOCK2_PROVISOIRE], [round, roundName]];
-  $('#home-milestones').innerHTML = milestones.map(([date, label, approx]) => `<li><b${approx ? ' title="Date provisoire"' : ''}>${approx ? '≈ ' : ''}${dateFr(date, { day: 'numeric', month: 'short' })}</b>${label}</li>`).join('');
   requestAnimationFrame(() => guilloche($('#home-engraving'), { cx:.92, cy:.3, alpha:.28, scale:1.35 }));
-  $('#home-team-count').textContent = teamCount() + '/' + TEAM_ROLE_COUNT + ' postes';
-  const tasks = campaignTasks;
-  $('#home-tasks').innerHTML = tasks.map(([key, title, anchor]) => `<a href="#paris" data-go="paris#${anchor}"><span>${title}</span><small>${done(key) ? '✓ Joué' : isOpen(key) ? 'À faire' : 'Clos'}</small></a>`).join('');
   renderWeekly();
 }
 
-const campaignTasks = [['l2', '500 parrainages', 'st2'], ['gp', 'Top 5 du 1er tour', 'st3'], ['gp', 'Président', 'finale-title']];
+function renderHomeDashboard() {
+  if (!ME) return;
+  const state = homeDashboard({ prono:mine(), rounds:weeklyRounds, dirty:{ ...dirty, team:dirty.team || teamNeedsSync() }, team:draft.team, results:D.RESULTS });
+  $('#home-prono-progress').textContent = state.remaining ? state.remaining + ' prono' + (state.remaining > 1 ? 's' : '') + ' à compléter'
+    : state.tasks.every(task => task.state === 'closed') ? 'Pronos clos'
+    : state.tasks.some(task => task.state === 'preparing') ? 'Pronos enregistrés · bonus à venir' : 'Pronos à jour ✓';
+  $('#home-team-progress').textContent = state.teamSummary;
+  $('#home-team-action').textContent = state.teamDraft ? 'Valider mon gouve' : state.teamCount < TEAM_ROLE_COUNT ? 'Compléter mon gouve' : 'Mon gouve';
+  const labels = { todo:'À jouer', draft:'À valider', done:'Joué ✓', closed:'Clos', preparing:'Bientôt' };
+  $('#home-tasks').innerHTML = state.tasks.map(task => `<a href="#paris" data-go="paris#${task.anchor}" class="home-task ${task.state}"><span>${task.title}</span><small>${task.state === 'closed' && task.saved ? 'Joué · clos' : labels[task.state]}</small></a>`).join('');
+  const dateTime = value => new Date(value).toLocaleString('fr-FR', { timeZone:'Europe/Paris', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+  const agenda = [];
+  if (state.latest) agenda.push(`<p class="home-last-bonus">Dernier bonus : +${state.latest.points} pt${state.latest.points > 1 ? 's' : ''}</p>`);
+  if (state.nextPoints) {
+    const event = state.nextPoints;
+    const title = event.waiting ? 'Résultats en attente' : event.official ? 'Résultats attendus' : 'Prochains points';
+    const date = event.waiting ? 'Publication à venir' : event.latest ? 'Au plus tard le ' + dateFr(event.date, { day:'numeric', month:'short' }) : dateTime(event.date);
+    agenda.push(`<div><span>${title}</span><strong>${esc(date)}</strong><small>${event.label}${event.official ? ' · après confirmation officielle' : ''}</small></div>`);
+  }
+  if (state.nextDeadline) {
+    const task = state.nextDeadline;
+    agenda.push(`<a href="#paris" data-go="paris#${task.anchor}"><span>${task.saved ? 'Modifiable jusqu’au' : 'À jouer avant le'}</span><strong>${esc(dateTime(task.deadline))}${task.provisional ? ' (provisoire)' : ''}</strong><small>${task.key === 'weekly' ? 'Bonus · jusqu’à 5 points' : task.title}</small></a>`);
+  }
+  $('#home-agenda').innerHTML = agenda.join('');
+}
+
 function tilesHTML(key) {
   const sel = new Set(draft[key]), open = isOpen(key);
   let h = '', off = false;
@@ -818,10 +836,6 @@ function show() {
   if (view === currentView) return;
   if (currentView === 'profil') account.closeProfile();
   currentView = view;
-  if (view === 'accueil' || view === 'paris') {
-    $(view === 'paris' ? '#weekly-pronos' : '#weekly-home').append($('#weekly-game'));
-    $('#weekly-title').setAttribute('aria-level', view === 'paris' ? '2' : '3');
-  }
   VIEWS.forEach(name => $('#v-' + name).classList.toggle('on', name === view));
   $('.tabs').hidden = !ME;
   $$('.tabs a').forEach(tab => {
@@ -881,6 +895,7 @@ document.addEventListener('click', event => {
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
   if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
+  if (view === 'paris' && anchor === 'weekly-pronos') requestAnimationFrame(() => $('#weekly-pronos').scrollIntoView({ block:'start' }));
   if (anchor && (/^st[23]$/.test(anchor) || anchor === 'finale-title')) {
     SB[anchor === 'finale-title' ? 3 : +anchor[2]] = true;
     renderSB();

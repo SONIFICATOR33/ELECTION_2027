@@ -5,7 +5,9 @@ Jeu de pronostics sans argent sur la présidentielle 2027.
 
 ## Le prono de la semaine
 
-Dans Mes pronos, « 500 parrainages » puis « La présidentielle » précèdent « Bonus : qui monte, qui descend ? ». Les menus de hausse et de baisse ont respectivement un repère vert et rouge, avec une explication sous les choix. Le formulaire reste partagé avec l’accueil ; les dates, choix enregistrés et points sont identiques.
+Dans Mes pronos, « 500 parrainages » puis « La présidentielle » précèdent « Bonus : qui monte, qui descend ? ». Les menus de hausse et de baisse ont respectivement un repère vert et rouge, avec une explication sous les choix. Le formulaire est réservé à Mes pronos ; l’accueil donne le statut et un lien direct vers le bonus.
+
+L’accueil est un tableau de bord : photo et profil, points et pouces personnels, progression, trois premiers aux points, prochains résultats et prochaine clôture, pronos restant à jouer, puis trois gouves en tête et nombre de gouves restant à noter. Les liens ouvrent la rubrique correspondante. Le guide d’installation est replié en bas. Les classements utilisent les calculs existants, avec les ex æquo ; aucun leader n’est désigné si tous les scores valent zéro. Une publication manquante reste en attente et les résultats électoraux attendus sont distingués des points déjà acquis. Les brouillons locaux ne sont pas présentés comme validés.
 
 Choisir deux candidats différents parmi les dix proposés : celui qui montera le
 plus et celui qui descendra le plus. Les choix restent modifiables jusqu’au
