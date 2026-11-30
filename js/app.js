@@ -270,19 +270,16 @@ function renderHomeDashboard() {
   $('#home-prono-progress').textContent = state.remaining ? state.remaining + ' prono' + (state.remaining > 1 ? 's' : '') + ' à compléter'
     : state.tasks.every(task => task.state === 'closed') ? 'Pronos clos'
     : state.tasks.some(task => task.state === 'preparing') ? 'Pronos enregistrés · bonus à venir' : 'Pronos à jour ✓';
-  $('#home-team-progress').textContent = state.teamSummary;
-  $('#home-team-action').textContent = state.teamDraft ? 'Valider mon gouve' : state.teamCount < TEAM_ROLE_COUNT ? 'Compléter mon gouve' : 'Mon gouve';
-  const labels = { todo:'À jouer', draft:'À valider', done:'Joué ✓', closed:'Clos', preparing:'Bientôt' };
-  $('#home-tasks').innerHTML = state.tasks.map(task => `<a href="#paris" data-go="paris#${task.anchor}" class="home-task ${task.state}"><span>${task.title}</span><small>${task.state === 'closed' && task.saved ? 'Joué · clos' : labels[task.state]}</small></a>`).join('');
-  const agenda = [];
-  if (state.latest) agenda.push(`<p class="home-last-bonus">Dernier bonus : +${state.latest.points} pt${state.latest.points > 1 ? 's' : ''}</p>`);
-  if (state.nextPoints) {
-    const event = state.nextPoints;
-    const title = event.waiting ? 'Résultats en attente' : event.official ? 'Résultats attendus' : 'Prochains points';
-    const date = event.waiting ? 'Publication à venir' : event.latest ? 'Au plus tard le ' + dateFr(event.date, { day:'numeric', month:'long' }) : dateFr(event.date, { weekday:'long', day:'numeric', month:'long' });
-    agenda.push(`<div><span>${title}</span><strong>${esc(date)}</strong></div>`);
-  }
-  $('#home-agenda').innerHTML = agenda.join('');
+  $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié' : 'À composer')
+    + ` · ${state.teamCount}/${TEAM_ROLE_COUNT} postes`;
+  const bonus = state.tasks.find(task => task.key === 'weekly');
+  $('#home-bonus-deadline').textContent = bonus.open
+    ? 'Avant ' + dateFr(bonus.deadline) + ' · 23 h 59'
+    : bonus.preparing ? 'Préparation du prochain bonus…' : 'Les manches hebdomadaires sont closes.';
+  $('#home-bonus-gain').hidden = bonus.state === 'closed';
+  $('#home-bonus-status').hidden = !bonus.open || !bonus.saved;
+  $('#home-bonus-status').textContent = bonus.saved ? 'Bonus enregistré ✓' : '';
+  $('#home-bonus-action').textContent = !bonus.open ? 'Voir le bonus' : bonus.saved ? 'Modifier mon bonus' : 'Jouer le bonus';
 }
 
 function tilesHTML(key) {
@@ -961,7 +958,6 @@ const account = accountView({
     clearSession(undefined, true);
     savedScores = { points: null, thumbs: null };
     ME = null;
-    $('#new-player-welcome').hidden = true;
     portrait.render();
     ALL = { players: {}, pronos: {} };
     loadDraft();
@@ -975,7 +971,6 @@ const account = accountView({
 function welcomeNews(registered = false) {
   const created = ME.createdAt || ALL.players[ME.pid]?.createdAt || 0;
   const newer = registered || created >= Date.parse('2026-11-28T00:00:00+01:00');
-  $('#new-player-welcome').hidden = !registered;
   if (!newer) news.show(ME.pid);
 }
 const news = castingNews($('#casting-news'));
