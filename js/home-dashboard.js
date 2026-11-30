@@ -10,12 +10,12 @@ export function homeDashboard({ prono = {}, rounds = {}, dirty = {}, team = {}, 
   const tasks = [
     { key:'l2', title:'500 parrainages', anchor:'st2', saved:Boolean(prono.l2?.length), open:now < +LOCK2, deadline:+LOCK2, provisional:LOCK2_PROVISOIRE },
     { key:'gp', title:'La présidentielle', anchor:'st3', saved:presidential, open:now < +LOCKGP, deadline:+LOCKGP },
-    { key:'weekly', title:'Bonus de la semaine', anchor:'weekly-pronos', saved:Boolean(validWeeklyPick(prono.weekly?.[weekly.week])), open:weekly.available, deadline:weekly.deadline - 60000, preparing:!weekly.ended && !weekly.available }
+    { key:'weekly', title:'Jeu de la semaine', anchor:'weekly-pronos', saved:Boolean(validWeeklyPick(prono.weekly?.[weekly.week])), open:weekly.available, deadline:weekly.deadline - 60000, preparing:!weekly.ended && !weekly.available }
   ].map(task => ({ ...task, state:!task.open ? (task.preparing ? 'preparing' : 'closed') : dirty[task.key] ? 'draft' : task.saved ? 'done' : 'todo' }));
   const remaining = tasks.filter(task => ['todo', 'draft'].includes(task.state)).length;
   const nextDeadline = tasks.filter(task => task.open).sort((a,b) => a.deadline - b.deadline)[0] || null;
   const events = [];
-  if (weekly.nextResultAt !== null) events.push({ date:weekly.nextResultAt, label:'Bonus hebdo', waiting:weekly.waiting, official:false });
+  if (weekly.nextResultAt !== null) events.push({ date:weekly.nextResultAt, label:'Jeu de la semaine', waiting:weekly.waiting, official:false });
   if (prono.l2?.length && !results.etape2) events.push({ date:+RES2, label:'500 parrainages', official:true, latest:true });
   if (presidential && !results.tour1) events.push({ date:+TOUR1, label:'1er tour', official:true });
   if (presidential && !results.tour2) events.push({ date:+TOUR2, label:'Finale', official:true });
