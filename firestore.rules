@@ -148,6 +148,25 @@ service cloud.firestore {
         && getAfter(/databases/$(db)/documents/secrets/$(request.resource.data.pid)).data.pin == request.resource.data.pin;
     }
 
+    match /pronos/{pid} {
+      function dailyAnswerOk() {
+        let ms = request.time.toMillis();
+        let today = int((ms - 1796425200000 + (ms >= 1806195600000 ? 3600000 : 0)) / 86400000);
+        let day = request.resource.data.dailyDay;
+        let key = string(day);
+        let previous = resource.data.get('daily', {});
+        let answers = request.resource.data.daily;
+        return ms >= 1796425200000 && today <= 148 && day is int
+          && day >= 0 && day <= today && day >= today - 7
+          && answers is map && !(key in previous)
+          && answers.diff(previous).affectedKeys().hasOnly([key])
+          && answers[key] is int && answers[key] >= 0 && answers[key] < 5;
+      }
+      allow update: if owner(pid) && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['daily','dailyDay','updatedAt'])
+        && dailyAnswerOk();
+    }
+
     // Only this player's current weekly pick can be edited, through Sunday 23:59 Paris.
     match /pronos/{pid} {
       function weeklyPickOk() {
