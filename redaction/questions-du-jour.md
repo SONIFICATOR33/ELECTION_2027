@@ -531,3 +531,591 @@ Qui a travaillé comme journaliste reporter d’images ?
 - E. Édouard Philippe
 
 Corrigé après validation — Fabien Roussel. Sa fiche indique qu’il s’est formé au CFPJ et a exercé comme journaliste reporter d’images. Voir sa fiche dans le jeu, rubriques formation et métier. [Données de la fiche de Fabien Roussel, entrée `roussel`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 045 · Parcours · branco
+
+Dans quelle discipline Juan Branco a-t-il obtenu son doctorat ?
+
+- A. La philosophie
+- B. L’économie
+- C. Le droit
+- D. L’histoire
+- E. Les sciences politiques
+
+Corrigé — Le droit. [Fiche du jeu, entrée `branco`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 046 · Parcours · branco
+
+Dans quelle ville Juan Branco a-t-il prêté serment comme avocat en 2017 ?
+
+- A. Bruxelles
+- B. Genève
+- C. Luxembourg
+- D. Lyon
+- E. Paris
+
+Corrigé — Paris. [Fiche du jeu, entrée `branco`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 047 · Parcours · arthaud
+
+De quelle discipline Nathalie Arthaud est-elle agrégée ?
+
+- A. Les mathématiques
+- B. L’économie et la gestion
+- C. L’histoire
+- D. La philosophie
+- E. Les lettres modernes
+
+Corrigé — L’économie et la gestion. [Fiche du jeu, entrée `arthaud`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 048 · Parcours · arthaud
+
+Dans quel type d’établissement Nathalie Arthaud a-t-elle exercé comme enseignante ?
+
+- A. Une université
+- B. Un institut de formation en soins infirmiers
+- C. Une école primaire
+- D. Un lycée
+- E. Un centre de formation des journalistes
+
+Corrigé — Un lycée. [Fiche du jeu, entrée `arthaud`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 049 · Parcours · melenchon
+
+Quelle matière Jean-Luc Mélenchon enseignait-il en lycée technique ?
+
+- A. Le français
+- B. La philosophie
+- C. L’histoire-géographie
+- D. L’économie
+- E. Les mathématiques
+
+Corrigé — Le français. [Fiche du jeu, entrée `melenchon`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 050 · Parcours · melenchon
+
+Dans quelle discipline Jean-Luc Mélenchon a-t-il obtenu sa licence ?
+
+- A. La sociologie
+- B. L’histoire
+- C. Le droit
+- D. La philosophie
+- E. L’espagnol
+
+Corrigé — La philosophie. [Fiche du jeu, entrée `melenchon`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 051 · Parcours · roussel
+
+Quel centre a formé Fabien Roussel au reportage d’images ?
+
+- A. Le CFPJ
+- B. La Fémis
+- C. L’école Louis-Lumière
+- D. L’ESJ Lille
+- E. L’école des Gobelins
+
+Corrigé — Le CFPJ. [Fiche du jeu, entrée `roussel`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 052 · Parcours · tondelier
+
+Marine Tondelier a dirigé le réseau Atmo France. Que surveille-t-il ?
+
+- A. La qualité de l’eau
+- B. Le bruit en ville
+- C. La qualité de l’air
+- D. L’érosion du littoral
+- E. Les températures en mer
+
+Corrigé — La qualité de l’air. [Fiche du jeu, entrée `tondelier`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 053 · Parcours · tondelier
+
+Quels établissements Marine Tondelier a-t-elle étudié à gérer en master ?
+
+- A. Les établissements scolaires
+- B. Les musées
+- C. Les établissements pénitentiaires
+- D. Les complexes sportifs
+- E. Les établissements de santé
+
+Corrigé — Les établissements de santé. [Fiche du jeu, entrée `tondelier`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 054 · Parcours · batho
+
+Delphine Batho a travaillé comme collaboratrice d’élu. Dans quelle assemblée ?
+
+- A. Le Conseil de Paris
+- B. Le conseil régional d’Île-de-France
+- C. Le conseil départemental des Deux-Sèvres
+- D. Le Parlement européen
+- E. Le Sénat
+
+Corrigé — Le conseil régional d’Île-de-France. [Fiche du jeu, entrée `batho`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 055 · Parcours · batho
+
+Dans quel lycée parisien Delphine Batho a-t-elle passé son bac ?
+
+- A. Louis-le-Grand
+- B. Jules-Ferry
+- C. Charlemagne
+- D. Janson-de-Sailly
+- E. Henri-IV
+
+Corrigé — Henri-IV. [Fiche du jeu, entrée `batho`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 056 · Parcours · glucksmann
+
+Quel type de films Raphaël Glucksmann a-t-il réalisé ?
+
+- A. Des films d’animation
+- B. Des documentaires
+- C. Des comédies musicales
+- D. Des westerns
+- E. Des films fantastiques
+
+Corrigé — Des documentaires. [Fiche du jeu, entrée `glucksmann`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 057 · Parcours · glucksmann
+
+De quel pays Raphaël Glucksmann a-t-il conseillé le président ?
+
+- A. L’Arménie
+- B. La Moldavie
+- C. L’Estonie
+- D. La Géorgie
+- E. La Roumanie
+
+Corrigé — La Géorgie. [Fiche du jeu, entrée `glucksmann`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 058 · Parcours · hollande
+
+Dans quelle institution François Hollande a-t-il exercé comme magistrat ?
+
+- A. La Cour des comptes
+- B. La Cour de cassation
+- C. Le Conseil constitutionnel
+- D. La Cour européenne des droits de l’homme
+- E. Le tribunal administratif de Paris
+
+Corrigé — La Cour des comptes. [Fiche du jeu, entrée `hollande`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 059 · Parcours · hollande
+
+Quel duo a fait partie de la promotion Voltaire de l’ENA ?
+
+- A. Gabriel Attal et Édouard Philippe
+- B. François Hollande et François Asselineau
+- C. François Hollande et Dominique de Villepin
+- D. Dominique de Villepin et Nicolas Dupont-Aignan
+- E. Édouard Philippe et Florian Philippot
+
+Corrigé — François Hollande et Dominique de Villepin. [Fiche du jeu, entrée `hollande`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 060 · Parcours · bouamrane
+
+Dans quel secteur Karim Bouamrane a-t-il travaillé comme cadre commercial ?
+
+- A. La cybersécurité
+- B. Les assurances
+- C. Le ferroviaire
+- D. La grande distribution
+- E. L’aéronautique
+
+Corrigé — La cybersécurité. [Fiche du jeu, entrée `bouamrane`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 061 · Parcours · bouamrane
+
+Quelle fonction Karim Bouamrane occupait-il dans la cybersécurité ?
+
+- A. Ingénieur cryptographe
+- B. Administrateur réseau
+- C. Cadre commercial
+- D. Juriste en protection des données
+- E. Auditeur informatique
+
+Corrigé — Cadre commercial. [Fiche du jeu, entrée `bouamrane`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 062 · Parcours · cazeneuve
+
+Quelle profession juridique Bernard Cazeneuve a-t-il exercée ?
+
+- A. Notaire
+- B. Commissaire de justice
+- C. Greffier
+- D. Magistrat du parquet
+- E. Avocat
+
+Corrigé — Avocat. [Fiche du jeu, entrée `cazeneuve`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 063 · Parcours · cazeneuve
+
+Dans quelle ville la fiche de Bernard Cazeneuve situe-t-elle ses études à Sciences Po ?
+
+- A. Paris
+- B. Bordeaux
+- C. Lille
+- D. Grenoble
+- E. Toulouse
+
+Corrigé — Bordeaux. [Fiche du jeu, entrée `cazeneuve`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 064 · Parcours · attal
+
+Dans quel domaine travaillait la ministre dont Gabriel Attal a rejoint le cabinet en 2012 ?
+
+- A. L’éducation
+- B. La justice
+- C. Le logement
+- D. La santé
+- E. La culture
+
+Corrigé — La santé. [Fiche du jeu, entrée `attal`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 065 · Parcours · attal
+
+Dans quel établissement Gabriel Attal a-t-il étudié ?
+
+- A. L’ESSEC
+- B. Sciences Po Paris
+- C. L’École polytechnique
+- D. L’École du Louvre
+- E. L’École des mines de Paris
+
+Corrigé — Sciences Po Paris. [Fiche du jeu, entrée `attal`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 066 · Parcours · philippe
+
+Qui a dirigé les affaires publiques d’Areva ?
+
+- A. David Lisnard
+- B. Bruno Retailleau
+- C. Gabriel Attal
+- D. Édouard Philippe
+- E. Nicolas Dupont-Aignan
+
+Corrigé — Édouard Philippe. [Fiche du jeu, entrée `philippe`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 067 · Parcours · philippe
+
+Quel métier Édouard Philippe a-t-il exercé avant de rejoindre Areva ?
+
+- A. Avocat
+- B. Agent d’assurances
+- C. Journaliste
+- D. Professeur d’économie
+- E. Ingénieur nucléaire
+
+Corrigé — Avocat. [Fiche du jeu, entrée `philippe`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 068 · Parcours · bertrand
+
+Qui a travaillé comme agent général d’assurances ?
+
+- A. David Lisnard
+- B. Bernard Cazeneuve
+- C. Xavier Bertrand
+- D. Bruno Retailleau
+- E. Édouard Philippe
+
+Corrigé — Xavier Bertrand. [Fiche du jeu, entrée `bertrand`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 069 · Parcours · bertrand
+
+Quel domaine d’études la fiche de Xavier Bertrand associe-t-elle à l’université de Reims ?
+
+- A. L’actuariat
+- B. Les finances publiques
+- C. La sociologie
+- D. L’économie de la santé
+- E. Le droit public
+
+Corrigé — Le droit public. [Fiche du jeu, entrée `bertrand`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 070 · Parcours · villepin
+
+Dans quel corps de métier Dominique de Villepin a-t-il commencé sa carrière au service de l’État ?
+
+- A. La magistrature judiciaire
+- B. Les douanes
+- C. La diplomatie
+- D. L’inspection du travail
+- E. La préfectorale
+
+Corrigé — La diplomatie. [Fiche du jeu, entrée `villepin`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 071 · Parcours · villepin
+
+Quelle profession Dominique de Villepin a-t-il exercée après son passage à Matignon ?
+
+- A. Notaire
+- B. Agent immobilier
+- C. Commissaire aux comptes
+- D. Éditeur de presse
+- E. Avocat
+
+Corrigé — Avocat. [Fiche du jeu, entrée `villepin`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 072 · Parcours · becht
+
+Dans quelle ville Olivier Becht a-t-il exercé comme magistrat administratif ?
+
+- A. Mulhouse
+- B. Nancy
+- C. Strasbourg
+- D. Metz
+- E. Besançon
+
+Corrigé — Nancy. [Fiche du jeu, entrée `becht`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 073 · Parcours · becht
+
+Quel nom portait la promotion d’Olivier Becht à l’ENA ?
+
+- A. Voltaire
+- B. Simone Veil
+- C. Nelson Mandela
+- D. Senghor
+- E. Copernic
+
+Corrigé — Senghor. [Fiche du jeu, entrée `becht`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 074 · Parcours · retailleau
+
+Quel média local Bruno Retailleau a-t-il dirigé ?
+
+- A. Une radio
+- B. Un quotidien
+- C. Une chaîne de télévision
+- D. Un magazine économique
+- E. Une agence de presse photo
+
+Corrigé — Une radio. [Fiche du jeu, entrée `retailleau`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 075 · Parcours · retailleau
+
+Quel type d’école Bruno Retailleau a-t-il dirigé ?
+
+- A. Une école d’ingénieurs
+- B. Une école hôtelière
+- C. Une école de cinéma
+- D. Une école de communication
+- E. Une école de commerce maritime
+
+Corrigé — Une école de communication. [Fiche du jeu, entrée `retailleau`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 076 · Parcours · lisnard
+
+Dans quel commerce David Lisnard a-t-il travaillé comme chef d’entreprise ?
+
+- A. Les vêtements pour enfants
+- B. Les articles de sport
+- C. Les chaussures de randonnée
+- D. Les disques
+- E. Les jeux de société
+
+Corrigé — Les vêtements pour enfants. [Fiche du jeu, entrée `lisnard`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 077 · Parcours · lisnard
+
+Dans quelle ville la fiche de David Lisnard situe-t-elle ses études à Sciences Po ?
+
+- A. Aix-en-Provence
+- B. Paris
+- C. Bordeaux
+- D. Lyon
+- E. Grenoble
+
+Corrigé — Bordeaux. [Fiche du jeu, entrée `lisnard`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 078 · Parcours · nda
+
+À quel univers professionnel appartenait Nicolas Dupont-Aignan avant ses mandats électifs ?
+
+- A. La presse écrite
+- B. Le commerce de détail
+- C. L’enseignement secondaire
+- D. Le barreau
+- E. La haute fonction publique
+
+Corrigé — La haute fonction publique. [Fiche du jeu, entrée `nda`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 079 · Parcours · nda
+
+Quelle école d’administration Nicolas Dupont-Aignan a-t-il fréquentée après Sciences Po ?
+
+- A. L’École nationale de la magistrature
+- B. L’ENA
+- C. L’École nationale des douanes
+- D. L’École nationale des finances publiques
+- E. L’École nationale supérieure de la police
+
+Corrigé — L’ENA. [Fiche du jeu, entrée `nda`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 080 · Parcours · asselineau
+
+Dans quelle inspection générale François Asselineau a-t-il exercé ?
+
+- A. Les affaires sociales
+- B. La justice
+- C. L’administration de l’éducation nationale
+- D. Les affaires culturelles
+- E. Les finances
+
+Corrigé — Les finances. [Fiche du jeu, entrée `asselineau`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 081 · Parcours · asselineau
+
+Quelle école de commerce François Asselineau a-t-il fréquentée ?
+
+- A. L’ESSEC
+- B. HEC
+- C. L’ESCP
+- D. L’EDHEC
+- E. L’EM Lyon
+
+Corrigé — HEC. [Fiche du jeu, entrée `asselineau`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 082 · Parcours · philippot
+
+Quelle école de commerce figure dans le parcours de Florian Philippot ?
+
+- A. L’ESSEC
+- B. L’ESCP
+- C. L’EDHEC
+- D. HEC
+- E. Audencia
+
+Corrigé — HEC. [Fiche du jeu, entrée `philippot`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 083 · Parcours · philippot
+
+Quel secteur Florian Philippot a-t-il rejoint à sa sortie de l’ENA ?
+
+- A. La haute fonction publique
+- B. La banque commerciale
+- C. La presse économique
+- D. L’édition scolaire
+- E. L’audit privé
+
+Corrigé — La haute fonction publique. [Fiche du jeu, entrée `philippot`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 084 · Parcours · lepen
+
+Dans quelle spécialité Marine Le Pen a-t-elle obtenu son DEA ?
+
+- A. Le droit du travail
+- B. Le droit fiscal
+- C. Le droit pénal
+- D. Le droit européen
+- E. Le droit des affaires
+
+Corrigé — Le droit pénal. [Fiche du jeu, entrée `lepen`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 085 · Parcours · lepen
+
+Quelle profession Marine Le Pen a-t-elle exercée dans les années 1990 ?
+
+- A. Avocate
+- B. Greffière
+- C. Notaire
+- D. Magistrate
+- E. Commissaire de police
+
+Corrigé — Avocate. [Fiche du jeu, entrée `lepen`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 086 · Parcours · zemmour
+
+Dans quel journal Éric Zemmour travaillait-il avant d’entrer au Figaro ?
+
+- A. Le Parisien
+- B. France-Soir
+- C. Le Quotidien de Paris
+- D. La Croix
+- E. Libération
+
+Corrigé — Le Quotidien de Paris. [Fiche du jeu, entrée `zemmour`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 087 · Parcours · zemmour
+
+Pour quel quotidien Éric Zemmour a-t-il travaillé comme journaliste politique à partir de 1996 ?
+
+- A. Le Monde
+- B. Les Échos
+- C. L’Humanité
+- D. La Tribune
+- E. Le Figaro
+
+Corrigé — Le Figaro. [Fiche du jeu, entrée `zemmour`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 088 · Parcours · lassalle
+
+Quel candidat a suivi une formation de technicien agricole ?
+
+- A. Fabien Roussel
+- B. Jean Lassalle
+- C. David Lisnard
+- D. Bruno Retailleau
+- E. Xavier Bertrand
+
+Corrigé — Jean Lassalle. [Fiche du jeu, entrée `lassalle`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 089 · Parcours · lassalle
+
+Quel ancien métier Jean Lassalle met-il en avant pour parler de son parcours ?
+
+- A. Bûcheron
+- B. Maréchal-ferrant
+- C. Apiculteur
+- D. Berger
+- E. Viticulteur
+
+Corrigé — Berger. [Fiche du jeu, entrée `lassalle`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 090 · Parcours · riner
+
+Quel type de baccalauréat Teddy Riner a-t-il obtenu ?
+
+- A. Un bac scientifique
+- B. Un bac professionnel
+- C. Un bac littéraire
+- D. Un bac économique et social
+- E. Un bac technologique
+
+Corrigé — Un bac professionnel. [Fiche du jeu, entrée `riner`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 091 · Parcours · riner
+
+Quel établissement a délivré à Teddy Riner un certificat pour sportifs de haut niveau ?
+
+- A. HEC
+- B. L’ESSEC
+- C. L’université Paris-Dauphine
+- D. Sciences Po
+- E. L’École polytechnique
+
+Corrigé — Sciences Po. [Fiche du jeu, entrée `riner`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 092 · Parcours · polony
+
+De quelle discipline Natacha Polony est-elle agrégée ?
+
+- A. Les lettres modernes
+- B. La philosophie
+- C. Les lettres classiques
+- D. L’histoire
+- E. La géographie
+
+Corrigé — Les lettres modernes. [Fiche du jeu, entrée `polony`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 093 · Parcours · polony
+
+Dans quelle émission de France 2 Natacha Polony a-t-elle été chroniqueuse de 2011 à 2014 ?
+
+- A. C dans l’air
+- B. Le Grand Journal
+- C. On n’est pas couché
+- D. Ce soir (ou jamais !)
+- E. La Matinale
+
+Corrigé — On n’est pas couché. [Fiche du jeu, entrée `polony`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
