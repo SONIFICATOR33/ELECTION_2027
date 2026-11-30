@@ -1,6 +1,7 @@
 /* =====================================================================
    MOTEUR DE POINTS — fonctions pures, testables sans navigateur
    ===================================================================== */
+import { dailyPoints } from './daily-questions.js';
 import { T0, WEEK, NWEEKS, mult } from './data.js';
 
 export const weekOf = t => Math.floor((+t - +T0 + (+t >= Date.UTC(2027, 2, 28, 1) ? 3600e3 : 0)) / WEEK);
@@ -94,7 +95,7 @@ export function classement(players, pronos, R, U1, U2, weeklyPoints = () => 0) {
   const gp = (R.tour1 || R.tour2) ? scoreGrandProno(pronos, R) : {};
   const rows = Object.keys(players).map(pid => {
     const b = e2[pid] ? e2[pid].pts : 0, c = gp[pid] ? gp[pid].t1 : 0, d = gp[pid] ? gp[pid].fin : 0;
-    return { pid, pseudo: players[pid].pseudo, e1: 0, e2: b, t1: c, fin: d, total: r1(b + c + d + weeklyPoints(pid)) };
+    return { pid, pseudo: players[pid].pseudo, e1: 0, e2: b, t1: c, fin: d, total: r1(b + c + d + weeklyPoints(pid) + dailyPoints(pronos[pid]?.daily)) };
   }).sort((x, y) => y.total - x.total || x.pseudo.localeCompare(y.pseudo, 'fr'));
   rows.forEach((r, i) => r.rank = i && r.total === rows[i - 1].total ? rows[i - 1].rank : i + 1);
   return rows;
