@@ -1292,11 +1292,12 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-team h2 { color:var(--ink); margin:0 0 10px; font-size:var(--fs-l); }
 #v-team .team-executive { border-color:var(--or); }
 .executive-row + .executive-row { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
-.executive-row h3 { margin:0 0 6px; font-size:.875rem; color:var(--mut); }
+.executive-row h3 { display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:.875rem; color:var(--mut); }
+.presidential-cockade { display:inline-block; flex:none; width:20px; height:20px; border-radius:50%; background:radial-gradient(circle closest-side,#0055a4 0 32%,#fff 33% 64%,#ef4135 65%); box-shadow:0 0 0 1px rgb(255 255 255 / .2); }
 #v-team .sel { grid-template-columns:auto minmax(0,1fr) auto; gap:6px; }
 #v-team .team-avatar { --s:30px; font-size:12px; }
 #v-team .team-executive .sel { grid-template-columns:auto minmax(0,1fr) auto; gap:10px; }
-#v-team .team-executive .team-avatar { --s:44px; font-size:14px; }
+#v-team .team-executive .team-avatar { --s:72px; font-size:24px; }
 #v-team .pick-person { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:5px 0; border:0; border-radius:6px; font-size:.875rem; line-height:1.35; }
 #v-team .person-name { color:var(--ink); overflow-wrap:anywhere; }
 #v-team .is-empty .person-name { color:var(--orC); }
