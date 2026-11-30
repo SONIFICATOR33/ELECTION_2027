@@ -43,7 +43,7 @@
     "./js/community-forecast.js": "./js/community-forecast.js?v=147",
     "./js/config.js": "./js/config.js?v=147",
     "./js/data.js": "./js/data.js?v=20261130",
-    "./js/fiches.js": "./js/fiches.js?v=147",
+    "./js/fiches.js": "./js/fiches.js?v=148",
     "./js/groups.js": "./js/groups.js?v=200",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
@@ -157,6 +157,13 @@
       <p id="home-bonus-status" class="fine" hidden></p>
       <a id="home-bonus-action" class="game-action" href="#paris" data-go="paris#weekly-pronos">Voir le jeu de la semaine</a>
     </section>
+    <div class="home-programmes">
+      <select id="home-programme-choice" aria-label="Les programmes, choisir un candidat" disabled>
+        <option value="">Les programmes</option>
+      </select>
+      <div id="home-programme-result" aria-live="polite"></div>
+      <button type="button" class="linkbtn" id="home-programme-retry" hidden>Réessayer</button>
+    </div>
     <article id="pronos-accueil" class="home-panel" aria-labelledby="home-pronos-title">
       <div class="home-section-heading"><h2 id="home-pronos-title">Mes pronos</h2><a href="#classement" data-go="classement#tab-pronos">Classement</a></div>
       <div class="home-own-score">
