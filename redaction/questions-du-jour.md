@@ -1,8 +1,27 @@
 # Questions du jour · Présidentielle 2027
 
-Carnet de rédaction de Vince. Une bonne réponse vaut 1 point dès la validation. Chaque QCM propose cinq choix. La date de lancement est le samedi 5 décembre 2026 (S49). Les autres dates restent ouvertes. Une place est réservée après le débat d’entre-deux-tours.
+Carnet de rédaction de Vince. Une bonne réponse vaut 1 point dès la validation. Chaque QCM propose cinq choix. La date de lancement est le samedi 5 décembre 2026 (S49). Les dates suivantes figurent dans le calendrier d’ouverture. Une place est réservée après le débat d’entre-deux-tours.
 
 Les pistes viennent de la liste de Vince. Avant programmation, retrouver la déclaration de campagne, vérifier les chiffres et écarter les choix également défendables. Pour les propositions collectives, les cinq choix sont des mouvements. Pour une mesure commune à plusieurs candidats, préférer une question sur son contenu. La « règle verte » est ici limitée au principe étayé par la source. Pour la piste Linky, la fin tronquée a été comprise comme « refus gratuit ».
+
+## Calendrier d’ouverture
+
+Une bonne réponse vaut un point, y compris pour les sept jours précédents. Une réponse validée est définitive. Les jours plus anciens restent consultables. Clôture finale le 2 mai 2027, heure de Paris.
+
+| Semaine | Décembre 2026 | Question | Catégorie | Formation |
+|---|---:|---:|---|---|
+| S49 | 5 | 1 | CV | PCF |
+| S49 | 6 | 44 | Programme | Renaissance |
+| S50 | 7 | 94 | Punchline | LFI |
+| S50 | 8 | 84 | CV | RN |
+| S50 | 9 | 31 | Programme | Nouvelle Énergie |
+| S50 | 10 | 95 | Punchline | Horizons |
+| S50 | 11 | 52 | CV | Les Écologistes |
+| S50 | 12 | 4 | Programme | LFI |
+| S50 | 13 | 96 | Punchline | Renaissance |
+| S51 | 14 | 68 | CV | Nous France |
+
+Pour la suite, conserver la rotation CV, Programme, Punchline et changer de formation chaque jour. Réserver la question du débat à l’entre-deux-tours.
 
 ## 001 · S49 · samedi 5 décembre 2026 · CV
 
@@ -366,7 +385,7 @@ Piste de Vince à vérifier — Bruno Retailleau.
 
 ## 031
 
-Qui propose d’abroger la carte scolaire ?
+Qui propose d’abroger la carte scolaire dans le programme de Nouvelle Énergie ?
 
 - A. Raphaël Glucksmann
 - B. Jean-Luc Mélenchon
@@ -374,7 +393,7 @@ Qui propose d’abroger la carte scolaire ?
 - D. Dominique de Villepin
 - E. David Lisnard
 
-Piste de Vince à vérifier — David Lisnard.
+Attribution sourcée — David Lisnard. [Nouvelle Énergie](https://www.unenouvelleenergie.fr/questions/quel-candidat-veut-supprimer-la-carte-scolaire/).
 
 ## 032
 
@@ -1119,3 +1138,39 @@ Dans quelle émission de France 2 Natacha Polony a-t-elle été chroniqueuse de 
 - E. La Matinale
 
 Corrigé — On n’est pas couché. [Fiche du jeu, entrée `polony`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+
+## 094 · Punchline
+
+Qui se dit « le mieux préparé » au 20 h de TF1 en annonçant sa candidature le 3 mai 2026 ?
+
+- A. Édouard Philippe
+- B. Fabien Roussel
+- C. Jean-Luc Mélenchon
+- D. Gabriel Attal
+- E. David Lisnard
+
+Corrigé — Jean-Luc Mélenchon annonce alors sa quatrième candidature à la présidentielle. [Intervention ou texte de campagne](https://www.tf1info.fr/politique/le-mieux-prepare-jean-luc-melenchon-officialise-sur-tf1-sa-candidature-pour-la-presidentielle-2027-2439507.html).
+
+## 095 · Punchline
+
+« Ce que je proposerai sera massif. » Qui lance cette phrase au Point en annonçant sa candidature ?
+
+- A. Bruno Retailleau
+- B. François Hollande
+- C. David Lisnard
+- D. Édouard Philippe
+- E. Raphaël Glucksmann
+
+Corrigé — Édouard Philippe annonce sa candidature dans un entretien publié le 3 septembre 2024. [Intervention ou texte de campagne](https://www.lepoint.fr/politique/exclusif-edouard-philippe-je-serai-candidat-a-la-prochaine-election-presidentielle-03-09-2024-2569359_20.php).
+
+## 096 · Punchline
+
+« Tu maltraites, on te fait payer. » Qui emploie cette formule à propos de la protection des animaux ?
+
+- A. Gabriel Attal
+- B. Marine Tondelier
+- C. Édouard Philippe
+- D. Fabien Roussel
+- E. David Lisnard
+
+Corrigé — Gabriel Attal propose une amende dès le premier acte de maltraitance animale. [Intervention ou texte de campagne](https://attalpresident.fr/programme/mesures/amende-des-le-premier-acte-maltraitance).
