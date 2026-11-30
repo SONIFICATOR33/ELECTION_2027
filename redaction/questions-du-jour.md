@@ -1175,7 +1175,7 @@ Corrigé — Édouard Philippe annonce sa candidature dans un entretien publié 
 
 Corrigé — Gabriel Attal propose une amende dès le premier acte de maltraitance animale. [Intervention ou texte de campagne](https://attalpresident.fr/programme/mesures/amende-des-le-premier-acte-maltraitance).
 
-## 97 · Programme · Attribution à vérifier
+## 097 · Programme · Attribution à vérifier
 
 Quel candidat propose d’interdire les gobelets jetables en plastique lors des événements publics en plein air ?
 
@@ -1189,7 +1189,7 @@ Réponse pressentie d’après la liste de Vince — Jean-Luc Mélenchon.
 
 Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
 
-## 98 · Programme · Attribution à vérifier
+## 098 · Programme · Attribution à vérifier
 
 Quel candidat propose de rendre obligatoire, pour les collégiens, une visite de l’Assemblée nationale ou du Sénat dans leur parcours citoyen ?
 
@@ -1203,7 +1203,7 @@ Réponse pressentie d’après la liste de Vince — Fabien Roussel.
 
 Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
 
-## 99 · Programme · Attribution à vérifier
+## 099 · Programme · Attribution à vérifier
 
 Quel candidat propose d’imposer un étiquetage « empreinte carbone » sur les forfaits et billets d’avion dès la réservation en ligne ?
 
