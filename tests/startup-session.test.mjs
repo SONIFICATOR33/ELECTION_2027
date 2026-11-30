@@ -76,7 +76,8 @@ test('registration illustration preload is restricted to visitors without a reme
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('registration illustration'));
  const check=d=>{const links=[];runInNewContext(script,{localStorage:d,document:{createElement:()=>({}),head:{append:link=>links.push(link)}}});return links;};
- const d=disk();assert.equal(check(d)[0].href,'img/habit.jpg');rememberSession(source(),d);assert.equal(check(d).length,0);
+ const illustration=html.match(/<img class="access-portrait" data-src="([^"]+)"/)[1];
+ const d=disk();assert.equal(check(d)[0].href,illustration);rememberSession(source(),d);assert.equal(check(d).length,0);
  clearSession(d,true);assert.equal(check(d).length,1);
  assert.equal(check({getItem(){throw Error('blocked');}}).length,1);
  assert.match(html,/<img class="access-portrait" data-src=/);

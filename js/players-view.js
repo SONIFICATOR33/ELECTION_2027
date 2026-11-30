@@ -98,6 +98,14 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     for (const image of document.querySelectorAll('[data-public-portrait]')) {
       if (image.dataset.publicPortrait === pid && image.getAttribute('src') !== src) image.src = src;
     }
+    const row = rows.find(player => player.pid === pid);
+    if (row) {
+      const title = playerTitle(row);
+      for (const label of document.querySelectorAll('[data-player-title]')) {
+        if (label.dataset.playerTitle === pid) label.textContent = title.label;
+      }
+    }
+    if (pid === getStore().me()?.pid) renderTitles();
   }
   function loadVisiblePortraits() {
     const store = getStore(), me = store.me();
@@ -192,7 +200,8 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   }
 
   function playerTitle(row) {
-    return titleForPlayer(row, display?.pronos[row.pid] || {}, rows.length, {results:RESULTS});
+    const portrait = row.pid === getStore().me()?.pid ? getOwnPortrait() : portraitCache.get(row.pid)?.value;
+    return titleForPlayer(row, display?.pronos[row.pid] || {}, rows.length, {results:RESULTS, portrait});
   }
 
   function renderTitles() {
@@ -201,10 +210,10 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     find('#my-title-heading').textContent = title?.label || (getStore().readOnly ? 'Connexion nécessaire' : retry.hidden ? 'Chargement…' : 'Titre indisponible');
     find('#my-title-hint').textContent = !title ? 'Retrouve ici les titres du classement des pronos.'
       : !title.ranked ? !title.openCount ? 'Les titres de classement arrivent après les premiers résultats officiels.' : title.index === 0
-        ? 'Complète tes pronos de campagne ouverts pour devenir Attaché parlementaire.'
+        ? 'Complète tes pronos de campagne ouverts pour devenir Plume.'
         : 'Pronos ouverts complétés. La suite se joue au classement, après les premiers résultats officiels.'
       : title.next ? 'Prochain titre : ' + title.next + '.' : 'En tête du classement des pronos.';
-    find('#ranking-title-ladder').innerHTML = TITRES.map((label,index) => {
+    find('#ranking-title-ladder').innerHTML = (title?.titles || TITRES).map((label,index) => {
       const condition = !title?.ranked && index < 2
         ? index === 0 ? 'Avant les résultats : ton point de départ' : 'Avant les résultats : tous tes pronos ouverts complétés'
         : 'Après les résultats : ' + TITLE_RULES[index].toLocaleLowerCase('fr-FR');
@@ -389,7 +398,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function pronoRow(row, own) {
     const title = playerTitle(row);
-    const subtitle = `<span class="player-title">${escape(title.label)}</span>`;
+    const subtitle = `<span class="player-title" data-player-title="${escape(row.pid)}">${escape(title.label)}</span>`;
     const rank = rows.some(item => item.total > 0) ? row.rank : null;
     return `<li><button type="button" class="ranking-row${own ? ' own-player' : ''}" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank)}<span class="player-score">${fmt(row.total)} <span class="score-unit">pts</span></span></button></li>`;
   }
@@ -688,7 +697,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     dialog.classList.toggle('is-player-profile', !discovery);
     const profile = discovery
       ? '<div class="player-owner player-identity">' + avatar(id) + '<button type="button" class="player-name-link" data-player="' + escape(id) + '">' + escape(player.pseudo) + '</button></div>'
-      : '<div class="player-profile-photo">' + avatar(id) + '</div><p class="player-profile-title">' + escape(playerTitle(rows.find(row => row.pid === id) || {pid:id,rank:rows.length}).label) + '</p>' + playerForecast(id);
+      : '<div class="player-profile-photo">' + avatar(id) + '</div><p class="player-profile-title" data-player-title="' + escape(id) + '">' + escape(playerTitle(rows.find(row => row.pid === id) || {pid:id,rank:rows.length}).label) + '</p>' + playerForecast(id);
     const government = hasGouve
       ? '<div data-team-image>Chargement de l’image…</div>' + (own ? '<p data-own-thumbs></p>' : '<section class="team-vote-panel" data-team-vote></section>')
       : '<p class="fine">Aucun Gouve enregistré.</p>';

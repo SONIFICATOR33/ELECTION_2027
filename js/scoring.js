@@ -102,13 +102,15 @@ export function classement(players, pronos, R, U1, U2, weeklyPoints = () => 0) {
 export const hasResults = R => !!(R.etape2 || R.tour1 || R.tour2);
 
 /* ---- Titres ---- */
-export const TITRES = ['Militant', 'Attaché parlementaire', 'Conseiller de l’ombre', 'Sondeur', 'Analyste politique', 'Oracle de l’Élysée'];
+export const TITRES = ['Bénévole', 'Plume', 'Porte-parole', 'Ministre', 'Conseiller spécial du Président', 'Secrétaire général de l’Élysée'];
+export const TITRES_FEMININS = [...TITRES.slice(0, 4), 'Conseillère spéciale du Président', 'Secrétaire générale de l’Élysée'];
 /* Avant les résultats : titre selon les paris faits. Après : selon la place au classement. */
 export function titre({ rank, n, parisFaits, parisOuverts, results }) {
   if (!results) return parisOuverts && parisFaits >= parisOuverts ? 1 : 0;
   if (rank === 1) return 5;
+  if (rank === 2) return 4;
   const q = (rank - 1) / Math.max(1, n - 1);
-  return q <= .1 ? 4 : q <= .25 ? 3 : q <= .5 ? 2 : q <= .75 ? 1 : 0;
+  return q <= .25 ? 3 : q <= .5 ? 2 : q <= .75 ? 1 : 0;
 }
 
 /* ---- Paris ouverts à une date donnée ---- */
