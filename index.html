@@ -22,14 +22,14 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=177">
+<link rel="stylesheet" href="css/app.css?v=178">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=177",
+    "./js/app.js": "./js/app.js?v=178",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -338,34 +338,35 @@
 </section>
 
 <!-- ===================== TEAM DE RÊVE ===================== -->
-<section class="view" id="v-team">
+<section class="view" id="v-team" aria-labelledby="team-title">
   <div class="wrap stack">
-    <h1 class="page-title">Mon gouve</h1>
-    <strong id="team-state"></strong><p id="team-save-status" class="fine" role="status">Brouillon gardé sur cet appareil. Valide pour publier ton gouve.</p>
-    <article class="card team-gauge" id="team-gauge" hidden>
-      <h2>Polarité politique</h2>
-      <canvas id="team-gauge-canvas" width="640" height="250" role="img" aria-label="Polarité politique"></canvas>
+    <header class="team-header">
+      <h1 class="page-title" id="team-title">MON GOUVE</h1>
+      <div class="team-badges"><span id="team-state"></span><span id="team-publication-state" role="status">Brouillon local</span></div>
+    </header>
+    <article class="card team-executive" aria-labelledby="executive-title">
+      <h2 id="executive-title">L’exécutif</h2>
+      <div class="executive-row"><h3>Président</h3><div id="t-coeur"></div></div>
+      <div class="executive-row"><h3>Premier ministre</h3><div id="t-pm"></div></div>
     </article>
-    <article class="card pm">
-      <h2>Président</h2>
-      <div id="t-coeur"></div>
-    </article>
-    <article class="card pm">
-      <h2>Premier ministre</h2>
-      <div id="t-pm"></div>
-    </article>
-    <article class="card">
-      <h2>Les 11 ministères clés</h2>
+    <article class="card team-ministries" aria-labelledby="ministries-title">
+      <h2 id="ministries-title">Les 11 ministères clés</h2>
       <div id="mins"></div>
     </article>
-    <article class="card">
-      <h2>Le joker</h2>
-      <p class="help">Invente un ministère et nomme quelqu'un, politique ou pas.</p>
-      <div class="jk"><input type="text" id="t-jl" placeholder="Ministère de…" autocomplete="off" maxlength="60"><div id="t-jn"></div></div>
+    <article class="card team-joker" aria-labelledby="joker-title">
+      <h2 id="joker-title">Le joker</h2>
+      <div class="jk"><label for="t-jl">Ministère libre<input type="text" id="t-jl" placeholder="Ministère de la Nuit…" autocomplete="off" maxlength="60"></label><div><span class="joker-person-label">Personnalité</span><div id="t-jn"></div></div></div>
     </article>
-    <button type="button" class="big" id="team-validate">Valider mon gouve</button>
-    <p class="help" id="pubHelp" tabindex="-1"></p>
-    <button class="big" id="teamShare" disabled>Voir l’image de mon gouve</button>
+    <details class="card team-gauge campaign-fold" id="team-gauge" hidden>
+      <summary>Voir la polarité de mon gouve</summary>
+      <canvas id="team-gauge-canvas" width="640" height="250" role="img" aria-label="Polarité politique"></canvas>
+    </details>
+    <p class="fine" id="pubHelp" tabindex="-1"></p>
+    <p id="team-save-status" class="fine" role="status"></p>
+    <div class="team-actions" aria-label="Actions du gouvernement">
+      <button type="button" class="big" id="team-validate">Valider mon gouve</button>
+      <button type="button" class="ghost" id="teamShare" disabled>Voir / partager l’affiche</button>
+    </div>
     <details class="portrait-credits" hidden><summary>Crédits des photos</summary><p>Portraits redimensionnés et, si nécessaire, recadrés en vignettes WebP. Chaque image conserve la licence indiquée.</p><ul></ul></details>
   </div>
 </section>
@@ -584,9 +585,8 @@
 </dialog>
 <dialog id="team-confirm" aria-labelledby="team-warning"><form method="dialog" class="stack"><h2 id="team-warning"></h2><button class="ghost" value="cancel" autofocus>Garder mon gouve actuel</button><button class="big" value="publish">Valider et remettre les pouces à zéro</button></form></dialog>
 <dialog id="person-picker" aria-labelledby="picker-title">
-  <form method="dialog">
-    <div class="dialog-toolbar"><button class="dialog-close" aria-label="Fermer">×</button></div>
-    <h2 id="picker-title" tabindex="-1"></h2>
+  <form method="dialog" class="person-picker-form">
+    <div class="picker-heading"><h2 id="picker-title" tabindex="-1"></h2><button class="dialog-close" aria-label="Fermer">×</button></div>
     <label>Rechercher un nom<input type="search" id="person-search" autocomplete="off"></label>
     <label>Famille politique<select id="person-family"><option value="">Toutes les familles</option></select></label>
     <p class="fine picker-reference">Repères politiques de la jauge du jeu</p>

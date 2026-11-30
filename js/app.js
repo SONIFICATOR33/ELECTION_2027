@@ -485,7 +485,7 @@ const OPTS = '<option value="">Choisir…</option>' + GROUPS_HTML + '<option val
 const OPTS_PM = '<option value="">Choisir…</option>' + GROUPS_HTML;
 const OPTS_COEUR = '<option value="">Choisir…</option>' + [['De gauche à droite', teamCandidates.filter(c => !c.off)], ['Hors axe gauche-droite', teamCandidates.filter(c => c.off)]]
   .map(([g, l]) => `<optgroup label="${g}">${l.map(c => `<option>${esc(c.p + ' ' + c.n)}</option>`).join('')}</optgroup>`).join('');
-const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><span class="team-selection-portrait">${personPortrait('', 'team-avatar')}</span><div class="team-selection-fields"><button class="pick-person" type="button" aria-haspopup="dialog" aria-label="${esc(label)}">Choisir…</button><select hidden aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div></div>`;
+const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><span class="team-selection-portrait">${personPortrait('', 'team-avatar')}</span><div class="team-selection-fields"><button class="pick-person" type="button" aria-haspopup="dialog" aria-label="${esc(label)}"><span class="person-name">+ Choisir</span>${['coeur', 'pm'].includes(k) ? '<span class="person-action">Choisir</span>' : ''}</button><select hidden aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div>${['coeur', 'pm'].includes(k) ? '' : `<button class="clear-person" type="button" aria-label="Vider le poste ${esc(label)}" hidden>×</button>`}</div>`;
 $('#t-pm').innerHTML = selHTML('pm', 'Premier ministre', OPTS_PM);
 $('#t-coeur').innerHTML = selHTML('coeur', 'Président', OPTS_COEUR);
 $('#mins').innerHTML = D.POSTES.map(p => `<div class="minrow"><span>${esc(p)}</span>${selHTML('min:' + p, p)}</div>`).join('');
@@ -518,6 +518,13 @@ function renderNames() {
   hydratePersonPortraits(optionsList);
 }
 $('#v-team').addEventListener('click', event => {
+  const clear = event.target.closest('.clear-person');
+  if (clear) {
+    const field = clear.closest('.sel');
+    setT(field.dataset.k, ''); saveTeam(); renderTeam();
+    field.querySelector('.pick-person').focus();
+    return;
+  }
   const button = event.target.closest('.pick-person');
   if (!button) return;
   pickerField = button.closest('.sel');
@@ -538,18 +545,13 @@ optionsList.onclick = event => {
   select.value = option.dataset.choice;
   picker.close();
   select.dispatchEvent(new Event('change', { bubbles:true }));
-  const button = pickerField.querySelector('.pick-person');
-  button.textContent = getT(pickerField.dataset.k) || (select.value === '__autre' ? 'Autre nom' : 'Choisir…');
-  button.setAttribute('aria-label', select.getAttribute('aria-label') + ' · ' + button.textContent);
+  renderSelectionControl(pickerField);
 };
 function getT(k) { return ['pm', 'jn', 'coeur'].includes(k) ? draft.team[k] || '' : (draft.team.min || {})[k.slice(4)] || ''; }
 function setT(k, v) { if (['pm', 'jn', 'coeur'].includes(k)) draft.team[k] = v; else { draft.team.min = draft.team.min || {}; draft.team.min[k.slice(4)] = v; } dirty.team = true; }
 function renderTeam() {
   $$('#v-team .sel').forEach(d => {
     const v = getT(d.dataset.k), s = d.querySelector('select'), i = d.querySelector('input');
-    const button = d.querySelector('.pick-person');
-    button.textContent = v || 'Choisir…';
-    button.setAttribute('aria-label', s.getAttribute('aria-label') + ' · ' + button.textContent);
     if (!v) { s.value = ''; i.value = ''; d.classList.remove('other'); }
     else if ([...s.options].some(o => o.value === v)) { s.value = v; i.value = ''; d.classList.remove('other'); }
     else if ([...s.options].some(o => o.value === '__autre')) { s.value = '__autre'; i.value = v; d.classList.add('other'); }
@@ -601,21 +603,31 @@ function renderPublish() {
   for (const field of $$('#v-team .sel, #t-jl')) field.inert = teamBusy || Boolean(store?.readOnly);
   const edited = !sameTeam(draft.team, publishedTeam);
   b.disabled = !ok || edited || teamBusy;
-  b.textContent = 'Voir l’image de mon gouve · ' + n + '/' + TEAM_ROLE_COUNT;
+  b.textContent = 'Voir / partager l’affiche';
   const validate = $('#team-validate');
   validate.disabled = teamBusy || store?.readOnly || (!edited && !hasTeam(draft.team));
   validate.textContent = teamBusy ? 'Validation…' : edited || !hasTeam(publishedTeam) ? 'Valider mon gouve' : 'Gouve validé ✓';
-  $('#team-state').textContent = n + '/' + TEAM_ROLE_COUNT + ' ministres choisis';
-  $('#pubHelp').textContent = `${n}/${TEAM_ROLE_COUNT} postes pourvus · ${n >= MIN_VOTING_ROLES && !edited ? 'Votes ouverts' : 'Votes dès 10 postes validés'}`;
+  $('#team-state').textContent = n + '/' + TEAM_ROLE_COUNT + ' postes';
+  const state = $('#team-publication-state');
+  state.textContent = teamBusy ? 'Validation…' : dirty.team ? 'Brouillon non sauvegardé' : edited || !hasTeam(publishedTeam) ? 'Brouillon local' : 'Publié';
+  state.dataset.state = edited || !hasTeam(publishedTeam) ? 'draft' : 'published';
+  $('#pubHelp').textContent = edited ? (ok ? 'Valide tes changements pour voir l’affiche.' : 'Affiche disponible après validation des 13 postes.') : ok ? 'Votes ouverts' : 'Votes dès 10 postes validés · affiche à 13/13.';
+}
+function renderSelectionControl(field) {
+  const name = getT(field.dataset.k), button = field.querySelector('.pick-person');
+  const action = field.querySelector('.person-action'), clear = field.querySelector('.clear-person');
+  button.querySelector('.person-name').textContent = field.classList.contains('other') ? 'Choisir dans la liste' : name || '+ Choisir';
+  button.classList.toggle('is-empty', !name);
+  button.setAttribute('aria-label', field.querySelector('select').getAttribute('aria-label') + ' · ' + (name ? name + ' · Changer' : 'Choisir'));
+  if (action) { action.textContent = name ? 'Changer' : 'Choisir'; action.hidden = !name; }
+  if (clear) clear.hidden = !name;
 }
 function renderTeamPortraits() {
   for (const field of $$('#v-team .sel')) {
     const name = getT(field.dataset.k);
     const preview = field.querySelector('.team-selection-portrait');
+    renderSelectionControl(field);
     if (preview.dataset.name !== name) {
-      const button = field.querySelector('.pick-person');
-      button.textContent = name || (field.classList.contains('other') ? 'Autre nom' : 'Choisir…');
-      button.setAttribute('aria-label', field.querySelector('select').getAttribute('aria-label') + ' · ' + button.textContent);
       preview.dataset.name = name;
       preview.innerHTML = personPortrait(name, 'team-avatar');
     }
@@ -639,13 +651,13 @@ function saveTeam() {
   try {
     localStorage.setItem(teamKey() + '-draft', JSON.stringify(draft.team));
     dirty.team = false;
-    $('#team-save-status').textContent = 'Brouillon gardé sur cet appareil. Valide pour publier tes changements.';
+    $('#team-save-status').textContent = '';
   } catch {
     dirty.team = true;
     $('#team-save-status').textContent = 'Stockage local indisponible. Valide avant de quitter.';
   }
 }
-const validationMessage = 'Gouve validé ✓ Tu peux encore changer tes ministres et ton joker en gardant tes pouces. Changer de président ou de Premier ministre remettra tes pouces à zéro.';
+const validationMessage = 'Gouve publié ✓';
 const confirmTeam = $('#team-confirm');
 let pendingConfirmation;
 function confirmReset(points) {
@@ -838,7 +850,7 @@ function show() {
     requestPollDraw();
   }
   if (view === 'profil') account.openProfile(ME, Boolean(store.isAdmin?.()));
-  if (view === 'team') { renderPublish(); if (sameTeam(draft.team, publishedTeam) && hasTeam(publishedTeam)) $('#team-save-status').textContent = validationMessage; }
+  if (view === 'team') { renderPublish(); if (sameTeam(draft.team, publishedTeam)) $('#team-save-status').textContent = ''; }
   if (view === 'accueil' || view === 'profil') portrait.render();
   if (ME) players.resume(view === 'classement');
   else players.pause();
