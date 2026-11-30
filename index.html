@@ -26,14 +26,14 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=192-president">
+<link rel="stylesheet" href="css/app.css?v=193">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=186",
+    "./js/app.js": "./js/app.js?v=193",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -50,7 +50,7 @@
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=2",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=183",
+    "./js/players-view.js": "./js/players-view.js?v=193",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -163,7 +163,7 @@
       </div>
       <p id="home-prono-progress" class="home-own-status fine"></p>
       <ol class="thumbs-leaders home-point-leaders" data-home-prono-leaders aria-label="Les trois premiers en points"></ol>
-      <a id="home-pronos-action" class="home-card-link" href="#paris" data-go="paris">Voir mes pronos ›</a>
+      <a id="home-pronos-action" class="game-action" href="#paris" data-go="paris">Voir mes pronos</a>
     </article>
     <article id="gouve-accueil" class="home-panel home-gouve" aria-labelledby="gouve-title">
       <div class="home-section-heading"><h2 id="gouve-title">Mon gouve</h2><a href="#classement" data-go="classement#tab-gouves">Classement</a></div>
@@ -173,7 +173,7 @@
       </div>
       <p id="home-team-progress" class="home-own-status fine"></p>
       <ol class="thumbs-leaders" data-home-gouve-leaders aria-label="Les trois premiers en pouces reçus"></ol>
-      <a class="home-card-link" href="#team" data-go="team" id="home-team-action">Éditer mon gouve ›</a>
+      <a class="game-action" href="#team" data-go="team" id="home-team-action">Voir mon gouve</a>
     </article>
     <details class="shortcut-guide" id="shortcut-guide" open>
       <summary>
