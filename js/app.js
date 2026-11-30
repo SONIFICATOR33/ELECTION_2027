@@ -310,7 +310,7 @@ function renderHomeDashboard() {
   $('#home-bonus-gain').hidden = bonus.state === 'closed';
   $('#home-bonus-status').hidden = !bonus.open || !bonus.saved;
   $('#home-bonus-status').textContent = bonus.saved ? 'Bonus enregistré ✓' : '';
-  $('#home-bonus-action').textContent = !bonus.open ? 'Voir le bonus' : bonus.saved ? 'Modifier mon bonus' : 'Jouer le bonus';
+  $('#home-bonus-action').textContent = !bonus.open ? 'Voir le bonus' : bonus.saved ? 'Voir mon bonus' : 'Jouer le bonus';
 }
 
 let allParrainages = false;
