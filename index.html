@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=181">
+<link rel="stylesheet" href="css/app.css?v=182">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -46,7 +46,7 @@
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=1",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=181",
+    "./js/players-view.js": "./js/players-view.js?v=182",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -513,7 +513,7 @@
         <div class="vote-progress" role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
         <div class="politics-legend" hidden><span>Gauche</span><i aria-hidden="true"></i><span>Droite</span></div>
         <div class="ranking-results" hidden>
-          <p class="ranking-help">Touche un pseudo pour voir son gouve, ou note-le ici.</p>
+          <p class="ranking-help">Touche un pseudo pour voir son gouve et le noter.</p>
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
         </div>
@@ -523,7 +523,7 @@
             <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
           </div>
           <h3>Les votes</h3>
-          <p>De 0 à 3 pouces pour les gouves des autres joueurs, dès 10 postes pourvus sur 13. « 0 · Non » est un vote enregistré, sans pouce. Tu peux modifier ta note ici ou l’annuler depuis la fiche.</p>
+          <p>De 0 à 3 pouces pour les gouves des autres joueurs, dès 10 postes pourvus sur 13. « 0 · Non » est un vote enregistré, sans pouce. Tu peux voter, modifier ou annuler ta note depuis la fiche du joueur.</p>
           <p>Les pouces restent acquis si les ministres ou le joker changent. Valider un autre Président ou Premier ministre remet les votes et les pouces à zéro.</p>
           <h3>Les repères politiques</h3>
           <p>Le tri suit la polarité de la jauge, de gauche à droite. Les gouves sans repère sont placés en dernier. Chaque gouve collectif rassemble les personnalités de ce côté les plus choisies à chaque poste ; les pouces n’interviennent pas.</p>

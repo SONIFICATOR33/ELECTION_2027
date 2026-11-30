@@ -89,7 +89,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   let openTeam, votePending, dialogRequest, imageUrl, opener, sortViewer;
   const votingOrder = createVotingOrder();
   const portraitCache = new Map();
-  let rowVoteTargets = new Map();
   function avatar(pid) {
     const value = pid === getStore().me()?.pid ? getOwnPortrait() : portraitCache.get(pid)?.value;
     return `<img class="player-avatar" data-public-portrait="${escape(pid)}" src="${escape(portraitSource(value, pid))}" alt="" width="32" height="32" loading="lazy">`;
@@ -307,11 +306,9 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function focusPlayerAction(button) {
     if (!button) return;
-    const { player, quickTeam, rating } = button.dataset;
-    if (!player && !quickTeam) return;
-    const target = quickTeam
-      ? panel.querySelector(`[data-quick-team="${CSS.escape(quickTeam)}"][data-rating="${rating}"]`)
-      : panel.querySelector(`[data-player="${CSS.escape(player)}"]`);
+    const { player } = button.dataset;
+    if (!player) return;
+    const target = panel.querySelector(`[data-player="${CSS.escape(player)}"]`);
     if (target) target.focus({ preventScroll: true });
     else if (!dialog.open) tab.focus({ preventScroll: true });
   }
@@ -387,15 +384,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const rank = votesReady && rows.some(item => (scores[item.pid]?.points || 0) > 0)
       ? 1 + rows.filter(item => (scores[item.pid]?.points || 0) > (score?.points || 0)).length : null;
     const points = votesReady ? fmt(score?.points || 0) + ' ' + thumbIcon : '—';
-    const canVote = canReceiveVotes(team), store = getStore();
-    const disabled = !votesReady || !canVote || Boolean(votePending) || store.readOnly || !navigator.onLine || !store.groups;
-    if (!own && canVote) rowVoteTargets.set(row.pid, {id:row.pid, composition:structuredClone(team)});
-    const voteLabel = own ? 'Ton gouve' : votePending?.id === row.pid ? 'Enregistrement…'
-      : !canVote ? 'Votes dès 10/13 postes' : score?.rating != null ? 'Mon vote : ' + score.rating : 'À noter';
-    const buttons = own || !canVote ? '' : `<div class="ranking-ratings" role="group" aria-label="Noter le gouve de ${escape(row.pseudo)}">${[0,1,2,3].map(rating =>
-      `<button type="button" data-quick-team="${escape(row.pid)}" data-rating="${rating}" aria-pressed="${score?.rating === rating}" aria-label="${rating === 0 ? '0 · Non, sans pouce' : rating + (rating === 1 ? ' pouce' : ' pouces')}${score?.rating === rating ? ', mon vote' : ''}"${disabled ? ' disabled' : ''}>${rating}</button>`
-    ).join('')}</div>`;
-    return `<li><div class="ranking-row government-row${own ? ' own-player' : ''}"><button type="button" class="government-identity" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank,indicator)}</button><span class="player-score"><span class="visually-hidden">Pouces reçus </span>${points}</span><div class="ranking-quick-vote"><span>${voteLabel}</span>${buttons}</div></div></li>`;
+    return `<li><div class="ranking-row government-row${own ? ' own-player' : ''}"><button type="button" class="government-identity" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank,indicator)}</button><span class="player-score"><span class="visually-hidden">Pouces reçus </span>${points}</span></div></li>`;
   }
 
   function pronoRow(row, own) {
@@ -422,7 +411,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const shown = others.slice(0, limit);
     if (own) shown.unshift(own);
     const focus = document.activeElement;
-    rowVoteTargets = new Map();
     list.innerHTML = shown.map(row => isGouve ? governmentRow(row, row.pid === pid, positions) : pronoRow(row, row.pid === pid)).join('');
     focusPlayerAction(focus);
     loadVisiblePortraits();
@@ -492,28 +480,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     refresh();
     return true;
   }
-
-  root.addEventListener('click', async event => {
-    const button = event.target.closest('[data-quick-team]');
-    if (!button || button.disabled || votePending || !votesReady) return;
-    const target = rowVoteTargets.get(button.dataset.quickTeam);
-    if (!target || target.id === getStore().me()?.pid) return;
-    const rating = Number(button.dataset.rating);
-    if (rating === scores[target.id]?.rating) return;
-    votePending = target;
-    renderPlayers();
-    try {
-      if (await persistVote(target, rating)) notify('Vote enregistré !');
-    } catch (error) {
-      notify(error.code === 'permission-denied' ? 'Le vote n’est pas encore disponible.' : error.message || 'Vote non enregistré. Vérifie ta connexion.');
-    } finally {
-      if (votePending === target) votePending = null;
-      if (visible) {
-        renderPlayers();
-        if (document.activeElement === document.body) focusPlayerAction(button);
-      }
-    }
-  });
 
   details.addEventListener('click', async event => {
     if (event.target.closest('[data-vote-next]')) { nextGovernment(); return; }

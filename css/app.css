@@ -1374,7 +1374,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-sondages .polls-reference-title { margin:8px 0 0; }
 @media (max-width:360px) { #v-sondages .step-rank { height:52px; } }
 
-/* Classements : les titres visibles, les votes accessibles dans chaque ligne. */
+/* Classements : titres visibles et lignes compactes, votes dans les fiches. */
 #players-view [hidden] { display:none !important; }
 #v-classement .page-title, #players-view h2, #players-view h3 { color:var(--ink); }
 .ranking-tabs { margin-bottom:2px; }
@@ -1404,12 +1404,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #players-view .government-identity { display:flex; align-items:center; min-width:0; min-height:44px; padding:0; border:0; background:none; text-align:left; color:var(--orC); }
 #players-view .government-identity .player-identity { width:100%; }
 #players-view .government-identity .player-caption > strong { color:var(--orC); }
-.ranking-quick-vote { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:10px; padding-left:29px; }
-.ranking-quick-vote > span { font-size:.875rem; color:var(--mut); }
-.ranking-ratings { display:flex; gap:5px; }
-.ranking-ratings button { min-width:40px; min-height:40px; padding:4px 9px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--orC); font-weight:600; }
-.ranking-ratings button[aria-pressed="true"] { border-color:var(--vert); background:var(--vertbg); color:var(--ink); }
-.ranking-ratings button:disabled { opacity:.45; cursor:default; }
 #players-view .ranking-fold { margin:4px 0 0; }
 #players-view .ranking-fold > summary { color:var(--orC); font-size:1rem; }
 #players-view .ranking-fold p { font-size:.875rem; }
@@ -1424,8 +1418,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 .current-title-label { color:var(--ink); font-size:.75rem; font-weight:400; }
 .player-profile-title { text-align:center; color:var(--ink); font-weight:600; }
 @media (min-width:640px) {
-  #players-view .government-row { grid-template-columns:minmax(0,1fr) auto auto; }
-  .ranking-quick-vote { grid-column:auto; padding-left:8px; flex-direction:column; gap:3px; align-items:flex-end; }
   .ranking-title-card { grid-template-columns:minmax(0,1fr) auto; }
   .ranking-title-card > div { grid-row:1 / 3; align-self:center; }
   .ranking-title-card p, .ranking-title-card .linkbtn { grid-column:2; max-width:360px; }
@@ -1433,8 +1425,5 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 @media (max-width:360px) {
   .ranking-toolbar { flex-wrap:wrap; gap:8px; }
   .ranking-toolbar #players-start-vote { flex:1 1 100%; }
-  .ranking-quick-vote { padding-left:0; gap:5px; }
-  .ranking-ratings { gap:4px; }
-  .ranking-ratings button { min-width:39px; }
   #ranking-community-podium .step-rank { height:52px; }
 }
