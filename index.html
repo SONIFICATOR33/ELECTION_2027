@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=180">
+<link rel="stylesheet" href="css/app.css?v=181">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -44,8 +44,9 @@
     "./js/home-dashboard.js": "./js/home-dashboard.js?v=1",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
+    "./js/player-titles.js": "./js/player-titles.js?v=1",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=180",
+    "./js/players-view.js": "./js/players-view.js?v=181",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -317,21 +318,21 @@
     </article>
         <details class="card rules campaign-fold" id="prono-rules">
           <summary>Règles et calcul des points</summary>
-<h3>Bonus hebdo</h3><p>Choisis deux candidats différents parmi les dix proposés : qui montera le plus et qui descendra le plus. Tu peux modifier ton prono jusqu’au dimanche à 23 h 59. On compare les moyennes PrésiTracker figées le dimanche soir à celles du vendredi suivant à 20 h. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a>
+<h3>Bonus hebdo</h3><p data-scoring-rule>Choisis deux candidats différents parmi les dix proposés : qui montera le plus et qui descendra le plus. Tu peux modifier ton prono jusqu’au dimanche à 23 h 59. On compare les moyennes PrésiTracker figées le dimanche soir à celles du vendredi suivant à 20 h. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a>
 <h3>500 parrainages : calendrier</h3>
       <p>Fait foi : la liste officielle du Conseil constitutionnel, au plus tard le 26 mars. Un candidat qui a ses parrainages mais se retire compte comme absent.</p>
       <p>Le recueil officiel ouvre le lendemain de la publication du décret de convocation. Clôture le 12 mars 2027 à 18 h. <a href="https://www.info.gouv.fr/actualite/election-presidentielle-2027">Calendrier du Gouvernement</a></p>
       <p>La clôture du prono dans le jeu est distincte : sa date figure sur la carte « 500 parrainages ».</p>
           <h3>Points et titres</h3>
-          <ul class="pts">
+          <ul class="pts" data-scoring-rule>
             <li><b>Archives</b><span>L’ancienne étape « janvier » est conservée sans points. Elle ne compte plus dans le classement.</span></li>
             <li><b>1 à 5</b><span><b>500 parrainages</b> : par candidat bien jugé. 1 point si tout le monde avait bon, jusqu'à 5 si presque tout le monde s'est trompé. Pour les 500 parrainages : +3 si tu as le nombre exact de candidats, +1 à un près.</span></li>
             <li><b>+3</b><span>par candidat au bon rang de ton top 5, +1 s'il est dans le top 5 mais mal classé</span></li>
             <li><b>+5</b><span>par finaliste trouvé</span></li>
             <li><b>10 à 30</b><span>pour le bon président : 10 si tout le monde l'avait choisi, jusqu'à 30 si tu étais presque seul. +3 si son score au 2nd tour est à 2 points près.</span></li>
           </ul>
-          <p class="help"><b>Les photos du lundi :</b> <span id="rules-photo-explanation"></span></p>
-          <p class="help">La 1re photo compte ×2, la dernière ×1. Ton score est la moyenne de toutes les photos du jeu : une semaine sans prono compte zéro.</p>
+          <p class="help" data-scoring-rule><b>Les photos du lundi :</b> <span id="rules-photo-explanation"></span></p>
+          <p class="help" data-scoring-rule>La 1re photo compte ×2, la dernière ×1. Ton score est la moyenne de toutes les photos du jeu : une semaine sans prono compte zéro.</p>
           <p class="help"><b>Les titres :</b> Militant, Attaché parlementaire, Conseiller de l'ombre, Sondeur, Analyste politique et, pour le premier, Oracle de l'Élysée. Avant les premiers résultats, fais tes pronos de campagne ouverts pour passer Attaché parlementaire.</p>
         </details>
   </div>
@@ -496,46 +497,65 @@
     <h1 class="page-title" id="players-title">Classements</h1>
     <div id="players-view">
       <div class="ranking-tabs" role="tablist" aria-label="Jeu">
-        <button type="button" role="tab" id="tab-pronos" aria-controls="ranking-pronos" aria-selected="false" tabindex="-1">Pronos</button>
-        <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="true">Gouves <span id="ranking-remaining" hidden></span></button>
+        <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="true">GOUVES <span id="ranking-remaining" hidden></span></button>
+        <button type="button" role="tab" id="tab-pronos" aria-controls="ranking-pronos" aria-selected="false" tabindex="-1">PRONOS</button>
       </div>
+      <aside class="ranking-title-card" aria-labelledby="my-title-heading">
+        <div><span class="title-eyebrow">TON TITRE</span><h2 id="my-title-heading">Chargement…</h2></div>
+        <p id="my-title-hint" class="fine"></p>
+        <button type="button" class="linkbtn" id="discover-titles" aria-controls="ranking-scoring">Les 6 titres à décrocher</button>
+      </aside>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
-        <p class="ranking-help">Touche un pseudo pour ouvrir la fiche du joueur.</p>
-        <div class="vote-progress">
-          <div role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
+        <div class="ranking-toolbar">
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
+          <div class="ranking-sort"><label>Trier les gouves<select><option value="updated">Dernier modifié</option><option value="thumbs">Nombre de 👍</option><option value="politics">Couleur politique · Gauche → Droite</option></select></label></div>
         </div>
+        <div class="vote-progress" role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
+        <div class="politics-legend" hidden><span>Gauche</span><i aria-hidden="true"></i><span>Droite</span></div>
         <div class="ranking-results" hidden>
-          <div class="ranking-sort">
-            <label>Trier les gouves par<select><option value="updated">Dernier modifié</option><option value="thumbs">Nombre de 👍</option><option value="politics">Couleur politique · de gauche à droite</option></select></label>
-            <div class="politics-legend" hidden><span>Gauche</span><i aria-hidden="true"></i><span>Droite</span></div>
-          </div>
-          <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Reçus</span><span>Mon vote</span></div>
+          <p class="ranking-help">Touche un pseudo pour voir son gouve, ou note-le ici.</p>
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
+        </div>
+        <details class="card campaign-fold ranking-fold" id="collective-rules"><summary>Gouves collectifs &amp; règles de vote</summary>
           <div class="collective-links" role="group" aria-label="Gouves des joueurs">
             <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
             <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
           </div>
-          <details class="ranking-rules"><summary>Règles des votes</summary>
-          <p>Chaque joueur peut donner de 0 à 3 pouces à un gouve avec au moins 10 postes pourvus sur 13. Les pouces restent acquis quand les ministres ou le joker changent. Valider un autre président ou Premier ministre remet le total à zéro. « 0 · Non » compte comme un vote. Rouvre la fiche pour modifier ou annuler ta note.</p>
-          </details>
-        </div>
-
-        <p class="fine" id="players-sync" hidden>Ton gouvernement attend une connexion pour être partagé. <button class="linkbtn" id="players-resync">Réessayer la synchronisation</button></p>
+          <h3>Les votes</h3>
+          <p>De 0 à 3 pouces pour les gouves des autres joueurs, dès 10 postes pourvus sur 13. « 0 · Non » est un vote enregistré, sans pouce. Tu peux modifier ta note ici ou l’annuler depuis la fiche.</p>
+          <p>Les pouces restent acquis si les ministres ou le joker changent. Valider un autre Président ou Premier ministre remet les votes et les pouces à zéro.</p>
+          <h3>Les repères politiques</h3>
+          <p>Le tri suit la polarité de la jauge, de gauche à droite. Les gouves sans repère sont placés en dernier. Chaque gouve collectif rassemble les personnalités de ce côté les plus choisies à chaque poste ; les pouces n’interviennent pas.</p>
+        </details>
+        <p class="fine" id="players-sync" hidden>Synchronisation en attente. <button class="linkbtn" id="players-resync">Réessayer</button></p>
       </section>
       <section id="ranking-pronos" class="ranking-panel" role="tabpanel" aria-labelledby="tab-pronos" hidden>
-
-        <p class="ranking-help">Touche un pseudo pour ouvrir la fiche du joueur.</p>
+        <div class="ranking-toolbar prono-controls">
+          <div class="ranking-sort"><label>Trier les pronos<select><option value="updated">Dernier modifié</option><option value="points">Points de pronos</option><option value="name">Ordre alphabétique</option></select></label></div>
+          <label class="ranking-photo-label">Podium du Top 5<select id="ranking-community-period" disabled><option value="live">Aujourd’hui</option></select></label>
+        </div>
         <div class="ranking-results" hidden>
-          <div class="ranking-sort">
-            <label>Trier les pronos par<select><option value="updated">Dernier modifié</option><option value="points">Points de pronos</option><option value="name">Ordre alphabétique</option></select></label>
-          </div>
-          <div class="ranking-columns" aria-hidden="true"><span>Joueur</span><span>Points</span></div>
+          <p class="ranking-help">Touche un pseudo pour voir ses pronos.</p>
           <ul class="players-list" aria-label="Classement des pronos"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
         </div>
-        <a class="prono-rules-link" href="#paris" data-go="paris#prono-rules">Règles et calcul des points</a>
+        <details class="card campaign-fold ranking-fold" id="ranking-podium-details"><summary>Podium du Top 5 &amp; historique des lundis</summary>
+          <p class="fine" id="ranking-community-status" role="status">Chargement des pronostics…</p>
+          <div class="step-podium" role="group" id="ranking-community-podium" aria-label="Candidats en tête des pronostics à la date choisie"></div>
+          <p class="fine" id="ranking-community-note"></p>
+          <p class="fine">5 points pour le premier du Top 5, puis 4, 3, 2 et 1. Chaque joueur compte une fois. Ce podium classe les candidats ; il ne change pas les points des joueurs.</p>
+          <p class="fine">Photo le lundi à minuit, heure de Paris, à partir des semaines conservées. Une modification ultérieure ne change pas une ancienne photo.</p>
+        </details>
+        <details class="card campaign-fold ranking-fold" id="ranking-scoring"><summary>Calcul des points &amp; titres</summary>
+          <h2 id="ranking-titles-heading" tabindex="-1">Les 6 titres à décrocher</h2>
+          <p class="fine">Avant les premiers résultats officiels : Militant, puis Attaché parlementaire quand tous tes pronos de campagne ouverts sont enregistrés.</p>
+          <ol class="title-ladder" id="ranking-title-ladder"></ol>
+          <p class="fine">Après les premiers résultats officiels, le titre suit ton rang. Les paliers utilisent (rang − 1) / (nombre de joueurs − 1). Les ex æquo ont le même titre ; les pouces reçus n’interviennent pas.</p>
+          <h3>Comment gagner des points</h3>
+          <div id="ranking-points"></div>
+          <a href="#paris" data-go="paris">Faire mes pronos</a>
+        </details>
       </section>
       <p class="fine" id="players-status" role="status"></p>
       <button class="ghost" id="players-retry" hidden>Réessayer</button>

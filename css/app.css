@@ -1373,3 +1373,68 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-sondages .campaign-fold > summary { color:var(--orC); }
 #v-sondages .polls-reference-title { margin:8px 0 0; }
 @media (max-width:360px) { #v-sondages .step-rank { height:52px; } }
+
+/* Classements : les titres visibles, les votes accessibles dans chaque ligne. */
+#players-view [hidden] { display:none !important; }
+#v-classement .page-title, #players-view h2, #players-view h3 { color:var(--ink); }
+.ranking-tabs { margin-bottom:2px; }
+.ranking-tabs button { min-height:50px; }
+.ranking-title-card { display:grid; gap:6px; padding:14px 16px; margin-bottom:8px; border:1px solid var(--orC); border-radius:13px; background:var(--card); }
+.title-eyebrow { color:var(--mut); font-size:.75rem; font-weight:700; letter-spacing:.08em; }
+#players-view #my-title-heading { font-size:1.25rem; margin:3px 0 0; }
+.ranking-title-card p { margin:0; font-size:.875rem; }
+.ranking-title-card .linkbtn { justify-self:start; min-height:40px; padding:4px 0; font-size:.875rem; }
+.ranking-toolbar { display:flex; align-items:end; gap:12px; }
+.ranking-toolbar > * { flex:1; min-width:0; }
+.ranking-toolbar #players-start-vote { flex:0 1 44%; min-height:44px; margin-bottom:0; font-size:.875rem; }
+#players-view .ranking-sort { margin:0; font-size:.875rem; }
+#players-view .ranking-toolbar select { min-height:44px; width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; color:var(--orC); background:var(--card); font-size:.875rem !important; font-weight:400; }
+.ranking-photo-label { display:grid; gap:4px; color:var(--mut); font-size:.875rem; }
+#players-view .vote-progress { display:flex; gap:5px; padding:0; margin:0; border:0; background:transparent; color:var(--mut); font-size:.875rem; }
+#players-view .vote-progress strong, #players-view .vote-progress span { display:inline; font-size:inherit; font-weight:400; }
+#players-view .ranking-help { margin:0 0 8px; font-size:.875rem; }
+#players-view .ranking-row { grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; padding:10px; }
+#players-view .ranking-row .player-identity { gap:7px; min-width:0; }
+.player-rank { flex:none; min-width:22px; color:var(--mut); font-size:.875rem; font-weight:600; text-align:center; }
+#players-view .player-caption { min-width:0; }
+#players-view .player-caption strong { font-size:1rem; }
+#players-view .player-caption .player-title { display:block; margin-top:5px; color:var(--ink); font-size:.875rem; font-weight:500; line-height:1.3; }
+#players-view .player-score { justify-content:flex-end; white-space:nowrap; font-size:1.125rem; }
+#players-view .score-unit { color:var(--mut); font-size:.75rem; font-weight:400; }
+#players-view .government-identity { display:flex; align-items:center; min-width:0; min-height:44px; padding:0; border:0; background:none; text-align:left; color:var(--orC); }
+#players-view .government-identity .player-identity { width:100%; }
+#players-view .government-identity .player-caption > strong { color:var(--orC); }
+.ranking-quick-vote { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:10px; padding-left:29px; }
+.ranking-quick-vote > span { font-size:.875rem; color:var(--mut); }
+.ranking-ratings { display:flex; gap:5px; }
+.ranking-ratings button { min-width:40px; min-height:40px; padding:4px 9px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--orC); font-weight:600; }
+.ranking-ratings button[aria-pressed="true"] { border-color:var(--vert); background:var(--vertbg); color:var(--ink); }
+.ranking-ratings button:disabled { opacity:.45; cursor:default; }
+#players-view .ranking-fold { margin:4px 0 0; }
+#players-view .ranking-fold > summary { color:var(--orC); font-size:1rem; }
+#players-view .ranking-fold p { font-size:.875rem; }
+#players-view .ranking-fold h2 { font-size:1.125rem; }
+#players-view .ranking-fold h3 { font-size:1rem; }
+.title-ladder { display:grid; gap:8px; list-style:none; padding:0; margin:14px 0; }
+.title-ladder li { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:center; gap:10px; padding:10px; border:1px solid var(--line); border-radius:10px; }
+.title-ladder li[aria-current] { border-color:var(--orC); background:rgb(198 161 91 / .06); }
+.title-step { text-align:center; color:var(--mut); font-size:.875rem; }
+.title-ladder strong { display:block; font-size:1rem; }
+.title-ladder small { display:block; margin-top:3px; color:var(--mut); font-size:.875rem; }
+.current-title-label { color:var(--ink); font-size:.75rem; font-weight:400; }
+.player-profile-title { text-align:center; color:var(--ink); font-weight:600; }
+@media (min-width:640px) {
+  #players-view .government-row { grid-template-columns:minmax(0,1fr) auto auto; }
+  .ranking-quick-vote { grid-column:auto; padding-left:8px; flex-direction:column; gap:3px; align-items:flex-end; }
+  .ranking-title-card { grid-template-columns:minmax(0,1fr) auto; }
+  .ranking-title-card > div { grid-row:1 / 3; align-self:center; }
+  .ranking-title-card p, .ranking-title-card .linkbtn { grid-column:2; max-width:360px; }
+}
+@media (max-width:360px) {
+  .ranking-toolbar { flex-wrap:wrap; gap:8px; }
+  .ranking-toolbar #players-start-vote { flex:1 1 100%; }
+  .ranking-quick-vote { padding-left:0; gap:5px; }
+  .ranking-ratings { gap:4px; }
+  .ranking-ratings button { min-width:39px; }
+  #ranking-community-podium .step-rank { height:52px; }
+}

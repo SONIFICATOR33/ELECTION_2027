@@ -3,7 +3,7 @@ import { portraitSource } from './player-portrait.js';
 import { showTeamComments } from './team-comments.js';
 import { monthlyPhotos } from './history.js';
 import { by, RESULTS, U1, U2 } from './data.js';
-import { classement, current, orderedTop } from './scoring.js';
+import { classement, current, orderedTop, TITRES } from './scoring.js';
 import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js';
 import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js';
 import { teamVoteScores } from './team-votes.js';
@@ -15,6 +15,7 @@ import { candidatePodium } from './candidate-podium.js';
 import { personPortrait, hydratePersonPortraits } from './people-portraits.js';
 import { sortRankingRows } from './ranking-order.js';
 import { homeStandings } from './home-dashboard.js';
+import { titleForPlayer, TITLE_RULES } from './player-titles.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -37,6 +38,31 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   const syncStatus = find('#players-sync');
   const forecastPeriod = document.querySelector('#community-period');
   forecastPeriod.addEventListener('change', renderCommunityForecast);
+  const rankingPeriod = find('#ranking-community-period');
+  rankingPeriod.addEventListener('change', () => {
+    renderCommunityForecast();
+    find('#ranking-podium-details').open = true;
+    find('#ranking-podium-details').scrollIntoView({block:'start'});
+  });
+  const scoringDetails = find('#ranking-scoring');
+  scoringDetails.addEventListener('toggle', () => {
+    if (!scoringDetails.open) return;
+    // Réutiliser le barème de Mes pronos, sans seconde copie à maintenir.
+    const rules = [...document.querySelectorAll('#prono-rules [data-scoring-rule]')].map(source => {
+      const copy = source.cloneNode(true);
+      copy.removeAttribute('id');
+      copy.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+      return copy;
+    });
+    find('#ranking-points').replaceChildren(...rules);
+  });
+  find('#discover-titles').onclick = () => {
+    selectTab(find('#tab-pronos'));
+    scoringDetails.open = true;
+    const title = find('#ranking-titles-heading');
+    title.scrollIntoView({block:'start'});
+    title.focus({preventScroll:true});
+  };
   const dialog = document.querySelector('#player-dialog');
   const collectiveDialog = document.querySelector('#collective-dialog');
   const collectiveButtons = [...document.querySelectorAll('[data-collective]')];
@@ -63,6 +89,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   let openTeam, votePending, dialogRequest, imageUrl, opener, sortViewer;
   const votingOrder = createVotingOrder();
   const portraitCache = new Map();
+  let rowVoteTargets = new Map();
   function avatar(pid) {
     const value = pid === getStore().me()?.pid ? getOwnPortrait() : portraitCache.get(pid)?.value;
     return `<img class="player-avatar" data-public-portrait="${escape(pid)}" src="${escape(portraitSource(value, pid))}" alt="" width="32" height="32" loading="lazy">`;
@@ -165,6 +192,27 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     loadVisiblePortraits();
   }
 
+  function playerTitle(row) {
+    return titleForPlayer(row, display?.pronos[row.pid] || {}, rows.length, {results:RESULTS});
+  }
+
+  function renderTitles() {
+    const own = rows.find(row => row.pid === getStore().me()?.pid);
+    const title = display && own ? playerTitle(own) : null;
+    find('#my-title-heading').textContent = title?.label || (getStore().readOnly ? 'Connexion nécessaire' : retry.hidden ? 'Chargement…' : 'Titre indisponible');
+    find('#my-title-hint').textContent = !title ? 'Retrouve ici les titres du classement des pronos.'
+      : !title.ranked ? !title.openCount ? 'Les titres de classement arrivent après les premiers résultats officiels.' : title.index === 0
+        ? 'Complète tes pronos de campagne ouverts pour devenir Attaché parlementaire.'
+        : 'Pronos ouverts complétés. La suite se joue au classement, après les premiers résultats officiels.'
+      : title.next ? 'Prochain titre : ' + title.next + '.' : 'En tête du classement des pronos.';
+    find('#ranking-title-ladder').innerHTML = TITRES.map((label,index) => {
+      const condition = !title?.ranked && index < 2
+        ? index === 0 ? 'Avant les résultats : ton point de départ' : 'Avant les résultats : tous tes pronos ouverts complétés'
+        : 'Après les résultats : ' + TITLE_RULES[index].toLocaleLowerCase('fr-FR');
+      return `<li${title?.index === index ? ' aria-current="step"' : ''}><span class="title-step" aria-hidden="true">${index + 1}</span><div><strong>${escape(label)}${title?.index === index ? ' <span class="current-title-label">· ton titre</span>' : ''}</strong><small>${condition}</small></div></li>`;
+    }).join('');
+  }
+
   function renderCommunityForecast() {
     const podium = document.querySelector('#community-podium');
     const summary = document.querySelector('#community-podium-status');
@@ -181,6 +229,11 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       note.textContent = '';
       summary.textContent = status.textContent || 'Chargement des pronostics…';
       pollsSummary.textContent = getStore().readOnly ? 'Connexion nécessaire pour le podium des joueurs.' : summary.textContent;
+      rankingPeriod.disabled = true;
+      rankingPeriod.value = 'live';
+      find('#ranking-community-podium').replaceChildren();
+      find('#ranking-community-status').textContent = pollsSummary.textContent;
+      find('#ranking-community-note').textContent = '';
       return;
     }
     const live = firstRoundForecast(display.pronos, by);
@@ -194,20 +247,25 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const dateLabel = date => date.toLocaleDateString('fr-FR', {
       timeZone: 'Europe/Paris', day: 'numeric', month: 'short', year: 'numeric'
     });
-    const selected = forecastPeriod.value;
     const options = '<option value="live">Aujourd’hui</option>' + photos.map(({ week, date }) =>
       `<option value="${week}">Photo du ${dateLabel(date)}</option>`).join('');
-    if (forecastPeriod.innerHTML !== options) forecastPeriod.innerHTML = options;
-    const archived = photos.find(({ week }) => String(week) === selected);
-    forecastPeriod.value = archived ? selected : 'live';
-    forecastPeriod.disabled = false;
-    note.textContent = photos.length ? 'Une photo chaque lundi.'
-      : 'Première photo le ' + dateLabel(forecastPhotoDate(0)) + '.';
-    const { participants, rows: forecast } = archived ? firstRoundForecast(display.pronos, by, archived.week) : live;
-    summary.textContent = participants
-      ? `${archived ? 'Photo hebdo' : '1er tour'} · ${participants} prono${participants > 1 ? 's' : ''}`
-      : archived ? 'Aucun top 5 enregistré à cette date.' : 'Le podium apparaîtra dès le premier top 5 enregistré.';
-    podium.innerHTML = candidatePodium(forecast.map(({id,total}) => ({id, value: total})));
+    for (const [period, target, label, help] of [
+      [forecastPeriod, podium, summary, note],
+      [rankingPeriod, find('#ranking-community-podium'), find('#ranking-community-status'), find('#ranking-community-note')]
+    ]) {
+      const selected = period.value;
+      if (period.innerHTML !== options) period.innerHTML = options;
+      const archived = photos.find(({ week }) => String(week) === selected);
+      period.value = archived ? selected : 'live';
+      period.disabled = false;
+      help.textContent = archived ? 'Photo du ' + dateLabel(archived.date) + '.'
+        : photos.length ? 'Une photo chaque lundi.' : 'Première photo le ' + dateLabel(forecastPhotoDate(0)) + '.';
+      const { participants, rows: forecast } = archived ? firstRoundForecast(display.pronos, by, archived.week) : live;
+      label.textContent = participants
+        ? `${archived ? 'Photo hebdo' : '1er tour'} · ${participants} prono${participants > 1 ? 's' : ''}`
+        : archived ? 'Aucun top 5 enregistré à cette date.' : 'Le podium apparaîtra dès le premier top 5 enregistré.';
+      target.innerHTML = candidatePodium(forecast.map(({id,total}) => ({id, value: total})));
+    }
   }
 
   function clearDialog() {
@@ -248,9 +306,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   }
 
   function focusPlayerAction(button) {
-    if (!button?.dataset.player) return;
-    const { player } = button.dataset;
-    const target = panel.querySelector(`[data-player="${CSS.escape(player)}"]`);
+    if (!button) return;
+    const { player, quickTeam, rating } = button.dataset;
+    if (!player && !quickTeam) return;
+    const target = quickTeam
+      ? panel.querySelector(`[data-quick-team="${CSS.escape(quickTeam)}"][data-rating="${rating}"]`)
+      : panel.querySelector(`[data-player="${CSS.escape(player)}"]`);
     if (target) target.focus({ preventScroll: true });
     else if (!dialog.open) tab.focus({ preventScroll: true });
   }
@@ -258,8 +319,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   dialog.addEventListener('close', () => {
     clearDialog();
     loadVisiblePortraits();
-    if (opener === homeVote) homeVote.focus({ preventScroll: true });
-    else if (opener === startVote) (startVote.hidden ? tab : startVote).focus({ preventScroll: true });
+    if (opener === startVote) (startVote.hidden ? tab : startVote).focus({ preventScroll: true });
     else if (visible) focusPlayerAction(opener);
     opener = null;
   });
@@ -310,31 +370,13 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   }
   selectTab(find('#tab-gouves'));
 
-  function playerRow(row, { own, subtitle, value, scoreLabel, badge = '', indicator = '' }) {
-    const label = escape(row.pseudo);
-    const identity = `<span class="player-identity">${indicator}${avatar(row.pid)}<span class="player-caption"><strong>${label}${own ? '<small> (toi)</small>' : ''}</strong><small>${subtitle}</small></span></span>`;
-    const content = identity + `<span class="player-score"><span class="visually-hidden">${scoreLabel} </span>${value}</span>`
-      + badge + '<span class="row-chevron" aria-hidden="true"></span>';
-    return `<li><button type="button" class="ranking-row${own ? ' own-player' : ''}" data-player="${escape(row.pid)}" aria-haspopup="dialog"><span class="visually-hidden">Fiche de </span>${content}</button></li>`;
+  function playerIdentity(row, own, subtitle, rank, indicator = '') {
+    return `<span class="player-identity"><span class="player-rank"${rank ? ' aria-label="Rang ' + rank + '"' : ' aria-label="Classement en attente"'}>${rank || '—'}</span>${avatar(row.pid)}<span class="player-caption"><strong>${indicator}${escape(row.pseudo)}${own ? '<small> (toi)</small>' : ''}</strong>${subtitle}</span></span>`;
   }
 
   function governmentRow(row, own, positions) {
-    const team = display.teams[row.pid];
-    const count = countTeamRoles(team);
-    const full = count === TEAM_ROLE_COUNT;
-    const slots = `${count}/${TEAM_ROLE_COUNT}`;
-    const available = hasTeam(team);
-    const subtitle = !count && !available ? 'Aucun gouve' : (full ? '' : 'En cours · ') + slots + ' postes';
-    const score = scores[row.pid];
-    let state = 'partial', ballot = slots, voteLabel = '';
-    if (own) { ballot = '—'; voteLabel = 'Ton propre gouve'; }
-    else if (votesReady && score?.rating != null) {
-      state = 'rated';
-      ballot = '✓ Noté';
-      voteLabel = ` · ${score.rating} ${score.rating > 1 ? 'pouces' : 'pouce'}`;
-    } else if (canReceiveVotes(team) && votesReady) { state = 'pending'; ballot = 'À noter'; }
-    else if (canReceiveVotes(team) || !available) ballot = '—';
-    const badge = `<span class="vote-badge" data-state="${state}">${ballot}<span class="visually-hidden">${voteLabel}</span></span>`;
+    const team = display.teams[row.pid], count = countTeamRoles(team), score = scores[row.pid];
+    const subtitle = `<small>${count ? count + '/' + TEAM_ROLE_COUNT + ' postes' : 'Aucun gouve'}</small>`;
     let indicator = '';
     if (positions) {
       const balance = positions.get(row.pid);
@@ -342,15 +384,25 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       const position = balance == null ? 'Sans repère' : balance < 0 ? 'À gauche' : balance > 0 ? 'À droite' : 'À l’équilibre';
       indicator = `<span class="politics-swatch" ${color ? 'style="--position:' + color + '"' : ''} title="${position}" aria-label="${position}"></span>`;
     }
-    const value = votesReady ? fmt(score?.points || 0) + ' ' + thumbIcon : '—';
-    return playerRow(row, { own, subtitle, value, scoreLabel: 'Pouces reçus', badge, indicator });
+    const rank = votesReady && rows.some(item => (scores[item.pid]?.points || 0) > 0)
+      ? 1 + rows.filter(item => (scores[item.pid]?.points || 0) > (score?.points || 0)).length : null;
+    const points = votesReady ? fmt(score?.points || 0) + ' ' + thumbIcon : '—';
+    const canVote = canReceiveVotes(team), store = getStore();
+    const disabled = !votesReady || !canVote || Boolean(votePending) || store.readOnly || !navigator.onLine || !store.groups;
+    if (!own && canVote) rowVoteTargets.set(row.pid, {id:row.pid, composition:structuredClone(team)});
+    const voteLabel = own ? 'Ton gouve' : votePending?.id === row.pid ? 'Enregistrement…'
+      : !canVote ? 'Votes dès 10/13 postes' : score?.rating != null ? 'Mon vote : ' + score.rating : 'À noter';
+    const buttons = own || !canVote ? '' : `<div class="ranking-ratings" role="group" aria-label="Noter le gouve de ${escape(row.pseudo)}">${[0,1,2,3].map(rating =>
+      `<button type="button" data-quick-team="${escape(row.pid)}" data-rating="${rating}" aria-pressed="${score?.rating === rating}" aria-label="${rating === 0 ? '0 · Non, sans pouce' : rating + (rating === 1 ? ' pouce' : ' pouces')}${score?.rating === rating ? ', mon vote' : ''}"${disabled ? ' disabled' : ''}>${rating}</button>`
+    ).join('')}</div>`;
+    return `<li><div class="ranking-row government-row${own ? ' own-player' : ''}"><button type="button" class="government-identity" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank,indicator)}</button><span class="player-score"><span class="visually-hidden">Pouces reçus </span>${points}</span><div class="ranking-quick-vote"><span>${voteLabel}</span>${buttons}</div></div></li>`;
   }
 
   function pronoRow(row, own) {
-    const prono = display.pronos[row.pid] || {};
-    const stages = Number(Boolean(prono.l2?.length)) + 2 * Number(Boolean(current(prono)));
-    const subtitle = stages ? `${stages}/3 pronos de campagne` : 'Aucun prono';
-    return playerRow(row, { own, subtitle, value: fmt(row.total), scoreLabel: 'Points' });
+    const title = playerTitle(row);
+    const subtitle = `<span class="player-title">${escape(title.label)}</span>`;
+    const rank = rows.some(item => item.total > 0) ? row.rank : null;
+    return `<li><button type="button" class="ranking-row${own ? ' own-player' : ''}" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank)}<span class="player-score">${fmt(row.total)} <span class="score-unit">pts</span></span></button></li>`;
   }
 
   function renderPlayers() {
@@ -370,6 +422,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const shown = others.slice(0, limit);
     if (own) shown.unshift(own);
     const focus = document.activeElement;
+    rowVoteTargets = new Map();
     list.innerHTML = shown.map(row => isGouve ? governmentRow(row, row.pid === pid, positions) : pronoRow(row, row.pid === pid)).join('');
     focusPlayerAction(focus);
     loadVisiblePortraits();
@@ -388,6 +441,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       renderVoteInvitation();
       renderLeaders();
       renderCommunityForecast();
+      renderTitles();
       renderCollective();
       if (visible) renderPlayers();
       refreshVotePanel();
@@ -426,6 +480,41 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     if (focused != null && !disabled) panel.querySelector('[data-rating="' + focused + '"]')?.focus({ preventScroll: true });
   }
 
+  async function persistVote(target, rating) {
+    const store = getStore(), voter = store.me().pid, voteGeneration = generation;
+    let ballot;
+    if (rating === null) await store.groups.removeTeamVote(target.id);
+    else ballot = await store.groups.setTeamVote(target.id, target.composition, rating);
+    if (voteGeneration !== generation) return false;
+    votes = votes.filter(vote => vote.voter !== voter || vote.team !== target.id);
+    if (ballot) votes.push(ballot);
+    scores = teamVoteScores(display.teams, votes, voter, display.pronos);
+    refresh();
+    return true;
+  }
+
+  root.addEventListener('click', async event => {
+    const button = event.target.closest('[data-quick-team]');
+    if (!button || button.disabled || votePending || !votesReady) return;
+    const target = rowVoteTargets.get(button.dataset.quickTeam);
+    if (!target || target.id === getStore().me()?.pid) return;
+    const rating = Number(button.dataset.rating);
+    if (rating === scores[target.id]?.rating) return;
+    votePending = target;
+    renderPlayers();
+    try {
+      if (await persistVote(target, rating)) notify('Vote enregistré !');
+    } catch (error) {
+      notify(error.code === 'permission-denied' ? 'Le vote n’est pas encore disponible.' : error.message || 'Vote non enregistré. Vérifie ta connexion.');
+    } finally {
+      if (votePending === target) votePending = null;
+      if (visible) {
+        renderPlayers();
+        if (document.activeElement === document.body) focusPlayerAction(button);
+      }
+    }
+  });
+
   details.addEventListener('click', async event => {
     if (event.target.closest('[data-vote-next]')) { nextGovernment(); return; }
     const button = event.target.closest('[data-rating], [data-vote-withdraw]');
@@ -434,19 +523,10 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const withdrawing = button.hasAttribute('data-vote-withdraw');
     const rating = withdrawing ? null : Number(button.dataset.rating);
     if (rating === scores[target.id]?.rating) return;
-    const store = getStore(), voter = store.me().pid, voteGeneration = generation;
     votePending = target;
     refreshVotePanel();
     try {
-      let ballot;
-      if (withdrawing) await store.groups.removeTeamVote(target.id);
-      else ballot = await store.groups.setTeamVote(target.id, target.composition, rating);
-
-      if (voteGeneration !== generation) return;
-      votes = votes.filter(vote => vote.voter !== voter || vote.team !== target.id);
-      if (ballot) votes.push(ballot);
-      scores = teamVoteScores(display.teams, votes, voter, display.pronos);
-      refresh();
+      if (!await persistVote(target, rating)) return;
       if (openTeam === target) {
         if (!target.discovery) dialog.close();
         notify(withdrawing ? 'Vote annulé.' : 'Vote enregistré !');
@@ -454,7 +534,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     } catch (error) {
       if (openTeam === target) notify(error.code === 'permission-denied' ? 'Le vote n’est pas encore disponible.' : error.message || 'Vote non enregistré. Vérifie ta connexion.');
     } finally {
-      votePending = null;
+      if (votePending === target) votePending = null;
       if (dialog.open) refreshVotePanel();
       if (dialog.open && openTeam === target) {
         const selector = withdrawing ? '[data-vote-withdraw]' : `[data-rating="${rating}"]`;
@@ -518,6 +598,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     if (!visible && dialog.open) dialog.close();
     if (active) {
       renderCommunityForecast();
+      renderTitles();
       if (visible) renderPlayers();
       else loadVisiblePortraits();
       return;
@@ -641,12 +722,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     dialog.classList.toggle('is-player-profile', !discovery);
     const profile = discovery
       ? '<div class="player-owner player-identity">' + avatar(id) + '<button type="button" class="player-name-link" data-player="' + escape(id) + '">' + escape(player.pseudo) + '</button></div>'
-      : '<div class="player-profile-photo">' + avatar(id) + '</div>' + playerForecast(id);
+      : '<div class="player-profile-photo">' + avatar(id) + '</div><p class="player-profile-title">' + escape(playerTitle(rows.find(row => row.pid === id) || {pid:id,rank:rows.length}).label) + '</p>' + playerForecast(id);
     const government = hasGouve
       ? '<div data-team-image>Chargement de l’image…</div>' + (own ? '<p data-own-thumbs></p>' : '<section class="team-vote-panel" data-team-vote></section>')
       : '<p class="fine">Aucun Gouve enregistré.</p>';
     const comments = hasGouve && store.groups ? '<section class="group-stage" data-team-comments></section>' : '';
-    const more = '<details class="player-more"><summary><span class="player-more-open">Voir les autres prones</span><span class="player-more-close">Réduire</span></summary>' +
+    const more = '<details class="player-more"><summary><span class="player-more-open">Voir les autres pronos</span><span class="player-more-close">Réduire</span></summary>' +
       '<div class="player-more-content"><section class="group-stage"><h3>Déjeuner avec</h3><p data-lunch>Chargement…</p></section>' +
       playerPronos(id, display) + comments + '</div></details>';
     details.innerHTML = discovery ? profile + government + comments
