@@ -68,7 +68,7 @@ export async function drawTeamPoster(team, pseudo = '') {
   ]);
   const position = teamPosition(t);
   const W = 1080, margin = 44, gap = 18, cardWidth = (W - 2 * margin - gap) / 2;
-  const leadersTop = 150, leadersHeight = 370, ministersTop = leadersTop + leadersHeight + 24;
+  const leadersTop = 150, leadersHeight = 430, ministersTop = leadersTop + leadersHeight + 24;
   const rowHeight = 118, rowGap = 12;
   const ministersBottom = ministersTop + Math.ceil(POSTES.length / 2) * (rowHeight + rowGap) - rowGap;
   const hasJoker = Boolean(t.jl && t.jn);
@@ -113,17 +113,26 @@ export async function drawTeamPoster(team, pseudo = '') {
     visible.forEach((line, i) => x.fillText(fit(x, line, width), left, top + i * lineHeight));
     x.textAlign = 'left';
   }
-  function leader(label, name, left, accent) {
+  function leader(label, name, left, accent, presidential = false) {
     box(left, leadersTop, cardWidth, leadersHeight, accent);
     x.textAlign = 'center'; x.fillStyle = accent; x.font = '700 40px ' + font;
-    x.fillText(label, left + cardWidth / 2, leadersTop + 50);
-    portrait(name, left + (cardWidth - 200) / 2, leadersTop + 74, 200, accent);
-    nameLines(name, left + cardWidth / 2, leadersTop + 310, cardWidth - 44, 40, 43, 'center');
+    const labelCenter = left + cardWidth / 2;
+    if (presidential) {
+      const labelWidth = x.measureText(label).width, badgeCenter = labelCenter - (labelWidth + 44) / 2 + 16;
+      x.save();
+      for (const [radius, color] of [[16, '#ef4135'], [11, '#ffffff'], [6, '#0055a4']]) {
+        x.fillStyle = color; x.beginPath(); x.arc(badgeCenter, leadersTop + 36, radius, 0, Math.PI * 2); x.fill();
+      }
+      x.restore();
+      x.fillText(label, labelCenter + 22, leadersTop + 50);
+    } else x.fillText(label, labelCenter, leadersTop + 50);
+    portrait(name, left + (cardWidth - 260) / 2, leadersTop + 74, 260, accent);
+    nameLines(name, labelCenter, leadersTop + 370, cardWidth - 44, 40, 43, 'center');
   }
   x.fillStyle = colors[0]; x.fillRect(margin, 38, 60, 5);
   x.fillStyle = ink; x.font = '600 54px ' + font;
   x.fillText(fit(x, castingTitle(pseudo), W - 2 * margin), margin, 111);
-  leader('Président', t.coeur, margin, colors[0]);
+  leader('Président', t.coeur, margin, colors[0], true);
   leader('Premier ministre', t.pm, margin + cardWidth + gap, colors[3]);
   POSTES.forEach((post, index) => {
     const left = margin + (index % 2) * (cardWidth + gap), top = ministersTop + Math.floor(index / 2) * (rowHeight + rowGap);
