@@ -944,7 +944,6 @@ h1,h2 { font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 [data-theme="light"] .game-action { color:white; }
 
 .campaign-hero { position:relative; isolation:isolate; padding:4px 4px 8px; }
-#home-engraving { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
 .campaign-hero small { color:var(--orC); font-weight:700; }
 .campaign-count { display:grid; margin:8px 0 14px; }
 .campaign-count strong { font-size:var(--fs-num); line-height:1; letter-spacing:-.045em; }
@@ -1186,7 +1185,16 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 
 /* Accueil : le point du jeu, puis des liens vers les espaces pour jouer. */
 #v-accueil .wrap { gap:16px; }
-#v-accueil .home-cover { padding:4px 2px 0; }
+#v-accueil .home-cover { display:grid; grid-template-columns:minmax(0,1fr) clamp(88px,25vw,150px); column-gap:12px; padding:4px 2px 0; }
+#v-accueil .home-cover > :is(.home-kicker,.cover-player,.cover-count) { grid-column:1; min-width:0; }
+#v-accueil .home-logo { grid-column:2; grid-row:1 / 4; align-self:start; display:block; width:100%; height:auto; max-height:210px; object-fit:contain; object-position:right top; }
+#v-accueil .cover-player { gap:12px; }
+#v-accueil .cover-player > div { min-width:0; }
+[data-theme="light"] #v-accueil .home-logo { filter:brightness(.42); }
+@media (max-width:360px) {
+  #v-accueil .home-cover { grid-template-columns:minmax(0,1fr) 72px; column-gap:8px; }
+  #v-accueil .cover-player { gap:8px; }
+}
 #v-accueil .cover-player img { width:84px; }
 #v-accueil .cover-player h1 { font-family:var(--sans); }
 #v-accueil .cover-count { margin:20px 0 4px; gap:12px; color:var(--mut); font-size:.875rem; }

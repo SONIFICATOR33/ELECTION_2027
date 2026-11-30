@@ -3,6 +3,8 @@
 Jeu de pronostics sans argent sur la présidentielle 2027.
 [Ouvrir le jeu](https://sonificator33.github.io/ELECTION_2027/)
 
+Le logo de l’accueil, ajouté le 30 novembre 2026, est une Marianne imaginaire en filaire générée pour le jeu, au visage doux et au drapé léger (`img/marianne-filaire-v1.webp`). Il occupe le haut droit de l’en-tête à la place du fond guilloché. Le visuel transparent est optimisé pour le web ; sa taille s’adapte aux petits écrans, sans réduire les caractères du compte à rebours. Le mode clair conserve un contraste adapté.
+
 ## Le prono de la semaine
 
 Dans Mes pronos, trois ancres donnent accès à « Bonus hebdo », « 500 parrainages » et « Top 5 & Président », dans cet ordre. Le bonus garde ses deux menus vert/rouge, sa clôture du dimanche et le rappel 2 points / 5 points pour le doublé. Les parrainages affichent six candidats en aperçu, en privilégiant les choix déjà cochés ; « Voir tous les candidats » ouvre la liste entière, sans effacer de sélection. Les photos ouvrent les fiches. Le top 5 interdit les doublons et conserve le gagnant et son score de finale. Chaque formulaire indique les modifications non enregistrées et garde sa propre sauvegarde. Les étapes sont ouvertes ; les règles complètes sont regroupées dans un accordéon replié au bas de Mes pronos, accessible aussi depuis Classements. La date provisoire de clôture des parrainages dans le jeu reste le 5 février : elle est distincte du calendrier officiel.
