@@ -548,6 +548,9 @@ h2{font-weight:600;letter-spacing:-.2px}
 .access { display: grid; align-items: center; gap: 20px; padding-block: clamp(32px, 9vh, 84px) 32px; }
 .access-portrait { width: min(42vw, 164px); height: auto; margin-inline: auto; border: 1px solid var(--line); border-radius: 60px 60px 5px 5px; }
 .access-card { padding: clamp(16px, 5vw, 28px); }
+.access-admin { position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 1; width: auto; min-width: 44px; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--bg); color: var(--mut); font-size: var(--fs-s); }
+.access-admin:hover { color: var(--ink); text-decoration: underline; }
+.access-admin:disabled { opacity: .5; cursor: default; }
 .access-card h1, .page-title, .welcome h1 { margin: 0; line-height: 1.2; font-size: var(--fs-xl); }
 .access-card > p, .welcome p { margin: 8px 0 16px; font-size: var(--text-ui); }
 .access-options, .page-links { display: grid; gap: 6px; }

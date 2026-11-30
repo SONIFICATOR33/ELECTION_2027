@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=162">
+<link rel="stylesheet" href="css/app.css?v=169">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -98,7 +98,6 @@
         <button class="big" data-access="register">S’inscrire</button>
         <button class="ghost" data-access="login">Se reconnecter</button>
       </div>
-      <button class="ghost" id="access-google" type="button" hidden>Admin</button>
       <p class="err" id="access-google-error" role="alert" hidden></p>
       <form class="form" id="access-form" hidden>
         <button type="button" class="page-back" data-access="">Retour</button>
@@ -120,6 +119,7 @@
       </div>
     </article>
   </div>
+  <button class="access-admin" id="access-google" type="button" title="Connexion administrateur avec Google" hidden>Admin</button>
 </section>
 
 <section class="view" id="v-accueil" aria-labelledby="welcome-title">
