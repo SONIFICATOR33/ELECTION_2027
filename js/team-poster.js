@@ -68,7 +68,7 @@ export async function drawTeamPoster(team, pseudo = '') {
   ]);
   const position = teamPosition(t);
   const W = 1080, margin = 44, gap = 18, cardWidth = (W - 2 * margin - gap) / 2;
-  const leadersTop = 150, leadersHeight = 430, ministersTop = leadersTop + leadersHeight + 24;
+  const leadersTop = 150, leadersHeight = 460, ministersTop = leadersTop + leadersHeight + 24;
   const rowHeight = 118, rowGap = 12;
   const ministersBottom = ministersTop + Math.ceil(POSTES.length / 2) * (rowHeight + rowGap) - rowGap;
   const hasJoker = Boolean(t.jl && t.jn);
@@ -118,16 +118,19 @@ export async function drawTeamPoster(team, pseudo = '') {
     x.textAlign = 'center'; x.fillStyle = accent; x.font = '700 40px ' + font;
     const labelCenter = left + cardWidth / 2;
     if (presidential) {
-      const labelWidth = x.measureText(label).width, badgeCenter = labelCenter - (labelWidth + 44) / 2 + 16;
+      const labelWidth = x.measureText(label).width, flagLeft = labelCenter - (labelWidth + 48) / 2;
       x.save();
-      for (const [radius, color] of [[16, '#ef4135'], [11, '#ffffff'], [6, '#0055a4']]) {
-        x.fillStyle = color; x.beginPath(); x.arc(badgeCenter, leadersTop + 36, radius, 0, Math.PI * 2); x.fill();
+      for (const [stripe, color] of ['#0055a4', '#ffffff', '#ef4135'].entries()) {
+        x.fillStyle = color; x.fillRect(flagLeft + stripe * 12, leadersTop + 24, 12, 24);
       }
       x.restore();
-      x.fillText(label, labelCenter + 22, leadersTop + 50);
+      x.fillText(label, labelCenter + 24, leadersTop + 50);
     } else x.fillText(label, labelCenter, leadersTop + 50);
-    portrait(name, left + (cardWidth - 260) / 2, leadersTop + 74, 260, accent);
-    nameLines(name, labelCenter, leadersTop + 370, cardWidth - 44, 40, 43, 'center');
+    const portraitSize = presidential ? 280 : 260;
+    const portraitTop = leadersTop + 74;
+    const nameSize = presidential ? 44 : 40;
+    portrait(name, left + (cardWidth - portraitSize) / 2, portraitTop, portraitSize, accent);
+    nameLines(name, labelCenter, portraitTop + portraitSize + 36, cardWidth - 44, nameSize, nameSize + 3, 'center');
   }
   x.fillStyle = colors[0]; x.fillRect(margin, 38, 60, 5);
   x.fillStyle = ink; x.font = '600 54px ' + font;
