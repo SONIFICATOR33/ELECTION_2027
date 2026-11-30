@@ -554,7 +554,7 @@ h2{font-weight:600;letter-spacing:-.2px}
 [hidden] { display: none !important; }
 .tabs a.on { background: rgb(198 161 91 / .08); box-shadow: inset 0 2px var(--or); }
 .access { display: grid; align-items: center; gap: 20px; padding-block: clamp(32px, 9vh, 84px) 32px; }
-.access-portrait { width: min(42vw, 164px); height: auto; margin-inline: auto; border: 1px solid var(--line); border-radius: 60px 60px 5px 5px; }
+.access-portrait { width: min(42vw, 164px); height: auto; margin-inline: auto; border: 1px solid var(--line); border-radius: 5px; }
 .access-card { padding: clamp(16px, 5vw, 28px); }
 .access-admin { position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 1; width: auto; min-width: 44px; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--bg); color: var(--mut); font-size: var(--fs-s); }
 .access-admin:hover { color: var(--ink); text-decoration: underline; }
@@ -576,7 +576,7 @@ h2{font-weight:600;letter-spacing:-.2px}
 @media(prefers-reduced-motion:reduce){.access-spinner{animation:none}}
 @media (min-width: 760px) {
   .access { grid-template-columns: 200px minmax(0, 1fr); max-width: 710px; gap: 28px; }
-  .access-portrait { width: 100%; border-radius: 92px 92px 8px 8px; }
+  .access-portrait { width: 100%; border-radius: 8px; }
 }
 .welcome { padding: clamp(18px, 4vh, 34px) 2px 0; }
 .welcome h1 { color: var(--orC); overflow-wrap: anywhere; }
@@ -1190,7 +1190,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil .home-logo { grid-column:2; grid-row:1 / 4; align-self:start; display:block; width:100%; height:auto; max-height:260px; object-fit:contain; object-position:right top; }
 #v-accueil .cover-player { gap:12px; }
 #v-accueil .cover-player > div { min-width:0; }
-[data-theme="light"] #v-accueil .home-logo { filter:brightness(.42); }
 @media (max-width:360px) {
   #v-accueil .home-cover { grid-template-columns:minmax(0,1fr) 88px; column-gap:8px; }
   #v-accueil .cover-player { gap:8px; }
