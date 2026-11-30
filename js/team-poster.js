@@ -78,12 +78,8 @@ export async function drawTeamPoster(team, pseudo = '') {
   cv.width = W;
   const x = cv.getContext('2d'), font = '"Manrope", system-ui, sans-serif';
   const colors = ['#F4D078', '#F5AE96', '#C9D9FF', '#9ED8D2', '#D9BBFF'];
-  const ink = '#E8E8E8', muted = '#B5B5B5';
-  // Credits travel with the downloaded image; full sources and licences stay in the catalogue.
-  const credits = [...new Map([...portraits.values()].filter(entry => entry?.image).map(entry => [entry.name, entry])).values()];
-  x.font = '400 18px ' + font;
-  const creditLines = credits.length ? textLines(x, 'Photos · ' + credits.map(entry => `${entry.name} : ${entry.author} (${entry.license})`).join(' · '), W - 2 * margin) : [];
-  cv.height = Math.ceil(gaugeBottom + 118 + (creditLines.length ? creditLines.length * 24 + 70 : 0));
+  const ink = '#E8E8E8';
+  cv.height = Math.ceil(gaugeBottom + 118);
   x.fillStyle = '#0A0A0A';
   x.fillRect(0, 0, W, cv.height);
 
@@ -152,11 +148,5 @@ export async function drawTeamPoster(team, pseudo = '') {
   drawTeamGauge(x, (W - gaugeWidth) / 2, gaugeTop + 62, gaugeWidth, position);
   x.fillStyle = colors[0]; x.font = '600 26px ' + font;
   x.fillText('Prône ton Président · Just for fun', W / 2, gaugeBottom + 74);
-  if (creditLines.length) {
-    x.fillStyle = muted; x.textAlign = 'left'; x.font = '400 18px ' + font;
-    creditLines.forEach((line, i) => x.fillText(line, margin, gaugeBottom + 126 + i * 24));
-    x.font = '400 17px ' + font;
-    x.fillText('Portraits recadrés · Sources et licences : sonificator33.github.io/ELECTION_2027/data/people-portraits.json', margin, cv.height - 28);
-  }
   return new Promise(resolve => cv.toBlob(resolve, 'image/png'));
 }

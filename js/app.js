@@ -595,7 +595,7 @@ function renderPublish() {
   for (const field of $$('#v-team .sel, #t-jl')) field.inert = teamBusy || Boolean(store?.readOnly);
   const edited = !sameTeam(draft.team, publishedTeam);
   b.disabled = !ok || edited || teamBusy;
-  b.textContent = 'Créer l’image de mon gouve · ' + n + '/' + TEAM_ROLE_COUNT;
+  b.textContent = 'Voir l’image de mon gouve · ' + n + '/' + TEAM_ROLE_COUNT;
   const validate = $('#team-validate');
   validate.disabled = teamBusy || store?.readOnly || (!edited && !hasTeam(draft.team));
   validate.textContent = teamBusy ? 'Validation…' : edited || !hasTeam(publishedTeam) ? 'Valider mon gouve' : 'Gouve validé ✓';
@@ -740,7 +740,7 @@ $('#teamShare').onclick = async event => {
     teamImageShare.hidden = !(navigator.share && navigator.canShare?.({ files: [teamImageFile] }));
     teamImageDialog.showModal();
   } catch {
-    toast('Impossible de créer l’image. Réessaie.');
+    toast('Impossible d’afficher l’image. Réessaie.');
   } finally {
     renderPublish();
   }
