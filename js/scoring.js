@@ -1,7 +1,7 @@
 /* =====================================================================
    MOTEUR DE POINTS — fonctions pures, testables sans navigateur
    ===================================================================== */
-import { T0, WEEK, NWEEKS, mult, LOCK2, LOCKGP } from './data.js';
+import { T0, WEEK, NWEEKS, mult } from './data.js';
 
 export const weekOf = t => Math.floor((+t - +T0 + (+t >= Date.UTC(2027, 2, 28, 1) ? 3600e3 : 0)) / WEEK);
 export const clampWeek = w => Math.max(0, Math.min(NWEEKS - 1, w));
@@ -104,19 +104,11 @@ export const hasResults = R => !!(R.etape2 || R.tour1 || R.tour2);
 /* ---- Titres ---- */
 export const TITRES = ['Bénévole', 'Plume', 'Porte-parole', 'Ministre', 'Conseiller spécial du Président', 'Secrétaire général de l’Élysée'];
 export const TITRES_FEMININS = [...TITRES.slice(0, 4), 'Conseillère spéciale du Président', 'Secrétaire générale de l’Élysée'];
-/* Avant les résultats : titre selon les paris faits. Après : selon la place au classement. */
-export function titre({ rank, n, parisFaits, parisOuverts, results }) {
-  if (!results) return parisOuverts && parisFaits >= parisOuverts ? 1 : 0;
+export const LEVEL_POINTS = [0, 1, 10, 25];
+
+export function titre({ rank, total = 0 }) {
+  if (total < LEVEL_POINTS[1]) return 0;
   if (rank === 1) return 5;
   if (rank === 2) return 4;
-  const q = (rank - 1) / Math.max(1, n - 1);
-  return q <= .25 ? 3 : q <= .5 ? 2 : q <= .75 ? 1 : 0;
-}
-
-/* ---- Paris ouverts à une date donnée ---- */
-export function parisOuverts(now) {
-  const o = [];
-  if (now < LOCK2) o.push('l2');
-  if (now < LOCKGP) o.push('gp');
-  return o;
+  return LEVEL_POINTS.findLastIndex(minimum => total >= minimum);
 }

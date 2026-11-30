@@ -1395,10 +1395,12 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 .ranking-tabs { margin-bottom:2px; }
 .ranking-tabs button { min-height:50px; }
 .ranking-title-card { display:grid; gap:6px; padding:14px 16px; margin-bottom:8px; border:1px solid var(--orC); border-radius:13px; background:var(--card); }
-.title-eyebrow { color:var(--mut); font-size:.75rem; font-weight:700; letter-spacing:.08em; }
-#players-view #my-title-heading { font-size:1.25rem; margin:3px 0 0; }
+.level-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.level-heading form { margin:0; }
+#players-view #my-title-heading, #level-dialog-heading { margin:0; font:700 1.125rem/1.3 var(--sans); color:var(--ink); }
+.level-info { display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0; border:0; background:transparent; color:var(--orC); }
+.level-info span { display:grid; place-items:center; width:23px; height:23px; border:1.5px solid currentColor; border-radius:50%; font:700 1rem/1 Georgia,serif; }
 .ranking-title-card p { margin:0; font-size:.875rem; }
-.ranking-title-card .linkbtn { justify-self:start; min-height:40px; padding:4px 0; font-size:.875rem; }
 .ranking-toolbar { display:flex; align-items:end; gap:12px; }
 .ranking-toolbar > * { flex:1; min-width:0; }
 .ranking-toolbar #players-start-vote { flex:0 1 44%; min-height:44px; margin-bottom:0; font-size:.875rem; }
@@ -1424,19 +1426,19 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #players-view .ranking-fold p { font-size:.875rem; }
 #players-view .ranking-fold h2 { font-size:1.125rem; }
 #players-view .ranking-fold h3 { font-size:1rem; }
-.title-ladder { display:grid; gap:8px; list-style:none; padding:0; margin:14px 0; }
-.title-ladder li { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:center; gap:10px; padding:10px; border:1px solid var(--line); border-radius:10px; }
-.title-ladder li[aria-current] { border-color:var(--orC); background:rgb(198 161 91 / .06); }
+.title-ladder { display:grid; gap:2px; padding:0; margin:0; list-style:none; }
+.title-ladder li { display:grid; grid-template-columns:1.3rem minmax(0,1fr); align-items:baseline; gap:8px; padding:5px 8px; border-radius:7px; color:var(--ink); font-size:1rem; line-height:1.4; }
+.title-ladder li[aria-current] { background:color-mix(in srgb,var(--ink) 8%,var(--card)); }
+.title-ladder strong { font-weight:700; }
 .title-step { text-align:center; color:var(--mut); font-size:.875rem; }
-.title-ladder strong { display:block; font-size:1rem; }
-.title-ladder small { display:block; margin-top:3px; color:var(--mut); font-size:.875rem; }
-.current-title-label { color:var(--ink); font-size:.75rem; font-weight:400; }
+#level-dialog { width:min(92vw,440px); max-height:88dvh; overflow:auto; padding:16px 18px; border:1px solid var(--orC); border-radius:15px; color:var(--ink); background:var(--card); }
+#level-dialog::backdrop { background:rgb(0 0 0 / .68); }
+#level-dialog h3 { margin:16px 0 6px; color:var(--orC); font:600 1rem/1.4 var(--sans); }
+#level-dialog dl { margin:0; }
+#level-dialog dl > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:4px 0; }
+#level-dialog dd { margin:0; text-align:right; }
+#level-dialog p { margin:12px 0 0; }
 .player-profile-title { text-align:center; color:var(--ink); font-weight:600; }
-@media (min-width:640px) {
-  .ranking-title-card { grid-template-columns:minmax(0,1fr) auto; }
-  .ranking-title-card > div { grid-row:1 / 3; align-self:center; }
-  .ranking-title-card p, .ranking-title-card .linkbtn { grid-column:2; max-width:360px; }
-}
 @media (max-width:360px) {
   .ranking-toolbar { flex-wrap:wrap; gap:8px; }
   .ranking-toolbar #players-start-vote { flex:1 1 100%; }

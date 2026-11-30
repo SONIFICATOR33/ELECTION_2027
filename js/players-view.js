@@ -3,7 +3,7 @@ import { portraitSource } from './player-portrait.js';
 import { showTeamComments } from './team-comments.js';
 import { monthlyPhotos } from './history.js';
 import { by, RESULTS, U1, U2 } from './data.js';
-import { classement, current, orderedTop, TITRES } from './scoring.js';
+import { classement, current, orderedTop, LEVEL_POINTS, TITRES } from './scoring.js';
 import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js';
 import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js';
 import { teamVoteScores } from './team-votes.js';
@@ -15,7 +15,7 @@ import { candidatePodium } from './candidate-podium.js';
 import { personPortrait, hydratePersonPortraits } from './people-portraits.js';
 import { sortRankingRows } from './ranking-order.js';
 import { homeStandings } from './home-dashboard.js';
-import { titleForPlayer, TITLE_RULES } from './player-titles.js';
+import { titleForPlayer } from './player-titles.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -56,13 +56,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     });
     find('#ranking-points').replaceChildren(...rules);
   });
-  find('#discover-titles').onclick = () => {
-    selectTab(find('#tab-pronos'));
-    scoringDetails.open = true;
-    const title = find('#ranking-titles-heading');
-    title.scrollIntoView({block:'start'});
-    title.focus({preventScroll:true});
-  };
+  const levelDialog = document.querySelector('#level-dialog');
+  const levelButton = find('#discover-titles');
+  levelButton.onclick = () => levelDialog.showModal();
+  levelDialog.addEventListener('close', () => {
+    if (visible) levelButton.focus({preventScroll:true});
+  });
   const dialog = document.querySelector('#player-dialog');
   const collectiveDialog = document.querySelector('#collective-dialog');
   const collectiveButtons = [...document.querySelectorAll('[data-collective]')];
@@ -201,24 +200,27 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function playerTitle(row) {
     const portrait = row.pid === getStore().me()?.pid ? getOwnPortrait() : portraitCache.get(row.pid)?.value;
-    return titleForPlayer(row, display?.pronos[row.pid] || {}, rows.length, {results:RESULTS, portrait});
+    return titleForPlayer(row, portrait);
   }
 
   function renderTitles() {
     const own = rows.find(row => row.pid === getStore().me()?.pid);
     const title = display && own ? playerTitle(own) : null;
-    find('#my-title-heading').textContent = title?.label || (getStore().readOnly ? 'Connexion nécessaire' : retry.hidden ? 'Chargement…' : 'Titre indisponible');
-    find('#my-title-hint').textContent = !title ? 'Retrouve ici les titres du classement des pronos.'
-      : !title.ranked ? !title.openCount ? 'Les titres de classement arrivent après les premiers résultats officiels.' : title.index === 0
-        ? 'Complète tes pronos de campagne ouverts pour devenir Plume.'
-        : 'Pronos ouverts complétés. La suite se joue au classement, après les premiers résultats officiels.'
-      : title.next ? 'Prochain titre : ' + title.next + '.' : 'En tête du classement des pronos.';
-    find('#ranking-title-ladder').innerHTML = (title?.titles || TITRES).map((label,index) => {
-      const condition = !title?.ranked && index < 2
-        ? index === 0 ? 'Avant les résultats : ton point de départ' : 'Avant les résultats : tous tes pronos ouverts complétés'
-        : 'Après les résultats : ' + TITLE_RULES[index].toLocaleLowerCase('fr-FR');
-      return `<li${title?.index === index ? ' aria-current="step"' : ''}><span class="title-step" aria-hidden="true">${index + 1}</span><div><strong>${escape(label)}${title?.index === index ? ' <span class="current-title-label">· ton titre</span>' : ''}</strong><small>${condition}</small></div></li>`;
+    const titles = title?.titles || TITRES;
+    const hint = find('#my-title-hint');
+    hint.hidden = Boolean(title);
+    if (!title) hint.textContent = getStore().readOnly ? 'Connexion nécessaire pour voir ton niveau.'
+      : retry.hidden && !display ? 'Chargement…' : 'Niveau indisponible.';
+    find('#ranking-title-ladder').innerHTML = titles.map((label, index) => {
+      const current = title?.index === index;
+      const name = current ? `<strong>${label} <span aria-hidden="true">🇫🇷</span></strong>` : `<span>${label}</span>`;
+      return `<li${current ? ' aria-current="step"' : ''}><span class="title-step" aria-hidden="true">${index + 1}</span>${name}</li>`;
     }).join('');
+
+    const rule = (label, condition) => `<div><dt>${label}</dt><dd>${condition}</dd></div>`;
+    levelDialog.querySelector('#point-levels').innerHTML = LEVEL_POINTS.map((points, index) =>
+      rule(titles[index], points === 0 ? 'Au départ' : `Dès ${points} ${points === 1 ? 'pt' : 'pts'}`)).join('');
+    levelDialog.querySelector('#rank-levels').innerHTML = rule(titles[4], '2ᵉ place') + rule(titles[5], '1ʳᵉ place');
   }
 
   function renderCommunityForecast() {
@@ -340,6 +342,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     frame = null;
     if (dialog.open) dialog.close();
     if (collectiveDialog.open) collectiveDialog.close();
+    if (levelDialog.open) levelDialog.close();
     for (const button of collectiveButtons) button.disabled = true;
     clearDialog();
   }
@@ -439,6 +442,11 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       renderLeaders();
       renderCommunityForecast();
       renderTitles();
+      const profileLevel = details.querySelector('[data-player-title]');
+      if (profileLevel && display) {
+        const row = rows.find(player => player.pid === profileLevel.dataset.playerTitle);
+        if (row) profileLevel.textContent = playerTitle(row).label;
+      }
       renderCollective();
       if (visible) renderPlayers();
       refreshVotePanel();
@@ -571,6 +579,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   async function resume(showTable) {
     visible = showTable;
     if (!visible && dialog.open) dialog.close();
+    if (!visible && levelDialog.open) levelDialog.close();
     if (active) {
       renderCommunityForecast();
       renderTitles();

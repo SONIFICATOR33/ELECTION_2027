@@ -1,60 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { classement } from '../js/scoring.js';
 import { titleForPlayer } from '../js/player-titles.js';
-import { LOCK2, LOCKGP } from '../js/data.js';
 
-const now = Date.parse('2026-11-30T12:00:00+01:00');
-const full = { l2:['lp'], weeks:{ 0:{ pres:'lp', top:[] } } };
-
-test('before official results, a weekly score or first place does not award the Élysée title', () => {
-  assert.equal(titleForPlayer({rank:1,total:5}, {}, 20, {now}).label, 'Bénévole');
-  assert.equal(titleForPlayer({rank:1,total:5}, full, 20, {now}).label, 'Plume');
-});
-
-test('only the open campaign predictions count towards the initial title', () => {
-  assert.equal(titleForPlayer({rank:9}, {weeks:full.weeks}, 20, {now}).index, 0);
-  assert.equal(titleForPlayer({rank:9}, {weeks:full.weeks}, 20, {now:+LOCK2 + 1}).index, 1);
-  assert.equal(titleForPlayer({rank:9}, full, 20, {now:+LOCKGP + 1}).index, 0);
-});
-
-test('January archives do not switch on ranking titles', () => {
-  assert.equal(titleForPlayer({rank:1}, full, 20, {now,results:{etape1:['lp']}}).index, 1);
-});
-
-test('official results use the first two ranks and the remaining thresholds including tied leaders', () => {
-  const options = {now,results:{etape2:['lp']}};
-  const expected = [[1,5],[2,4],[3,3],[4,3],[6,3],[7,2],[11,2],[12,1],[16,1],[17,0],[21,0]];
-  for (const [rank,index] of expected) assert.equal(titleForPlayer({rank}, {}, 21, options).index, index);
-  assert.equal(titleForPlayer({rank:1}, {}, 1, options).label, 'Secrétaire général de l’Élysée');
-  assert.equal(titleForPlayer({rank:1}, {}, 21, options).next, null);
-});
-
-test('display order and points cannot change a title at an unchanged rank', () => {
-  const options = {now,results:{tour1:[]}};
-  assert.equal(titleForPlayer({rank:4,total:20}, {}, 21, options).label, 'Ministre');
-  assert.equal(titleForPlayer({rank:4,total:200}, {}, 21, options).label, 'Ministre');
-});
-
-test('the adviser title is reserved for rank two whatever the number of players', () => {
-  const options = { now, results:{etape2:['lp']} };
-  for (const size of [2, 3, 10, 21, 101]) {
-    assert.equal(titleForPlayer({rank:2}, {}, size, options).index, 4);
-    for (let rank = 3; rank <= size; rank++) {
-      assert.notEqual(titleForPlayer({rank}, {}, size, options).index, 4);
-    }
+test('les quatre premiers niveaux suivent les seuils inclusifs, même avec des points décimaux', () => {
+  const cases = [[0,0], [0.9,0], [1,1], [9.9,1], [10,2], [24.9,2], [25,3], [120,3]];
+  for (const [total, expected] of cases) {
+    for (const rank of [3, 5, 37]) assert.equal(titleForPlayer({ total, rank }).index, expected);
   }
 });
 
-test('Chatoune gives feminine current, next and ladder titles, including existing photo profiles', () => {
-  const options = { now, results:{etape2:['lp']}, portrait:'chatte' };
-  const second = titleForPlayer({pid:'joueuse',rank:2}, {}, 21, options);
-  assert.equal(second.label, 'Conseillère spéciale du Président');
-  assert.equal(second.next, 'Secrétaire générale de l’Élysée');
-  assert.equal(second.titles[5], second.next);
-  assert.equal(titleForPlayer({pid:'joueuse',rank:1}, {}, 21, options).label, second.next);
-  assert.equal(titleForPlayer({pid:'joueuse',rank:2}, {}, 21, {...options,portrait:'bouc'}).label, 'Conseiller spécial du Président');
-  for (const portrait of ['', 'data:image/jpeg;base64,/9j/AA==']) {
-    assert.equal(titleForPlayer({pid:'pauline',rank:2}, {}, 21, {...options,portrait}).label, second.label);
+test('la première et la deuxième place priment dès un point, et seulement tant que le joueur les occupe', () => {
+  for (const rank of [1, 2]) {
+    for (const total of [undefined, 0, 0.9]) assert.equal(titleForPlayer({ rank, total }).index, 0);
+    for (const total of [1, 10, 25, 120]) assert.equal(titleForPlayer({ rank, total }).index, 6 - rank);
   }
-  assert.equal(titleForPlayer({pid:'joueuse',rank:1}, full, 21, {now,portrait:'chatte'}).label, 'Plume');
+  assert.equal(titleForPlayer({ rank:3, total:10 }).label, 'Porte-parole');
+});
+
+test('un prono rempli à zéro point reste Bénévole et le bonus hebdo compte dès son attribution', () => {
+  const players = Object.fromEntries(['a','b','c','d'].map(pid => [pid, {pseudo:pid}]));
+  const pronos = { a:{l2:['lp'], weeks:{0:{pres:'lp'}}} };
+  const labels = points => classement(players, pronos, {}, [], [], pid => points[pid] || 0)
+    .map(row => [row.pid, titleForPlayer(row).index]);
+  assert.deepEqual(labels({}), [['a',0], ['b',0], ['c',0], ['d',0]]);
+  assert.deepEqual(labels({a:5,b:5,c:2}), [['a',5], ['b',5], ['c',1], ['d',0]]);
+  assert.deepEqual(labels({a:10,b:5,c:5}), [['a',5], ['b',4], ['c',4], ['d',0]]);
+});
+
+test('la liste et le niveau appliquent le féminin aux profils Chatoune et aux anciennes photos', () => {
+  for (const portrait of ['chatte', '', 'data:image/jpeg;base64,/9j/AA==']) {
+    const second = titleForPlayer({ pid:'pauline', rank:2, total:2 }, portrait);
+    assert.equal(second.label, 'Conseillère spéciale du Président');
+    assert.equal(second.titles[5], 'Secrétaire générale de l’Élysée');
+    assert.equal(titleForPlayer({ pid:'pauline', rank:1, total:2 }, portrait).label, second.titles[5]);
+  }
+  assert.equal(titleForPlayer({ pid:'pauline', rank:2, total:2 }, 'bouc').label, 'Conseiller spécial du Président');
 });

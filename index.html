@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=196">
+<link rel="stylesheet" href="css/app.css?v=197">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -48,14 +48,14 @@
     "./js/home-dashboard.js": "./js/home-dashboard.js?v=1",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
-    "./js/player-titles.js": "./js/player-titles.js?v=2",
+    "./js/player-titles.js": "./js/player-titles.js?v=3",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=193",
+    "./js/players-view.js": "./js/players-view.js?v=194",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/ranking-order.js": "./js/ranking-order.js?v=1",
-    "./js/scoring.js": "./js/scoring.js?v=167",
+    "./js/scoring.js": "./js/scoring.js?v=168",
     "./js/sound.js": "./js/sound.js?v=147",
     "./js/startup-session.js": "./js/startup-session.js?v=167",
     "./js/store.js": "./js/store.js?v=168",
@@ -322,7 +322,7 @@
       <p>Fait foi : la liste officielle du Conseil constitutionnel, au plus tard le 26 mars. Un candidat qui a ses parrainages mais se retire compte comme absent.</p>
       <p>Le recueil officiel ouvre le lendemain de la publication du décret de convocation. Clôture le 12 mars 2027 à 18 h. <a href="https://www.info.gouv.fr/actualite/election-presidentielle-2027">Calendrier du Gouvernement</a></p>
       <p>La clôture du prono dans le jeu est distincte : sa date figure sur la carte « 500 parrainages ».</p>
-          <h3>Points et titres</h3>
+          <h3>Points et niveaux</h3>
           <ul class="pts" data-scoring-rule>
             <li><b>Archives</b><span>L’ancienne étape « janvier » est conservée sans points. Elle ne compte plus dans le classement.</span></li>
             <li><b>1 à 5</b><span><b>500 parrainages</b> : par candidat bien jugé. 1 point si tout le monde avait bon, jusqu'à 5 si presque tout le monde s'est trompé. Pour les 500 parrainages : +3 si tu as le nombre exact de candidats, +1 à un près.</span></li>
@@ -332,7 +332,7 @@
           </ul>
           <p class="help" data-scoring-rule><b>Les photos du lundi :</b> <span id="rules-photo-explanation"></span></p>
           <p class="help" data-scoring-rule>La 1re photo compte ×2, la dernière ×1. Ton score est la moyenne de toutes les photos du jeu : une semaine sans prono compte zéro.</p>
-          <p class="help"><b>Les six titres sont</b> Bénévole, Plume, Porte-parole, Ministre, Conseiller spécial ou Conseillère spéciale du Président (2e), Secrétaire général ou Secrétaire générale de l’Élysée (1er). Avant les premiers résultats, fais tes pronos de campagne ouverts pour devenir Plume.</p>
+          <p class="help">Tes points de pronos, bonus hebdo compris, déterminent ton niveau. Dès 1 point, les deux premières places du classement donnent accès aux deux niveaux les plus élevés. <a href="#classement" data-go="classement">Voir les six niveaux</a></p>
         </details>
   </div>
 </section>
@@ -500,9 +500,12 @@
         <button type="button" role="tab" id="tab-pronos" aria-controls="ranking-pronos" aria-selected="false" tabindex="-1">PRONOS</button>
       </div>
       <aside class="ranking-title-card" aria-labelledby="my-title-heading">
-        <div><span class="title-eyebrow">TON TITRE</span><h2 id="my-title-heading">Chargement…</h2></div>
-        <p id="my-title-hint" class="fine"></p>
-        <button type="button" class="linkbtn" id="discover-titles" aria-controls="ranking-scoring">Les 6 titres à décrocher</button>
+        <div class="level-heading">
+          <h2 id="my-title-heading">Ton niveau</h2>
+          <button type="button" class="level-info" id="discover-titles" aria-label="Comment progresser ?" aria-haspopup="dialog" aria-controls="level-dialog"><span aria-hidden="true">i</span></button>
+        </div>
+        <ol class="title-ladder" id="ranking-title-ladder" role="list"></ol>
+        <p id="my-title-hint" class="fine" role="status">Chargement…</p>
       </aside>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
         <div class="ranking-toolbar">
@@ -546,11 +549,7 @@
           <p class="fine">5 points pour le premier du Top 5, puis 4, 3, 2 et 1. Chaque joueur compte une fois. Ce podium classe les candidats ; il ne change pas les points des joueurs.</p>
           <p class="fine">Photo le lundi à minuit, heure de Paris, à partir des semaines conservées. Une modification ultérieure ne change pas une ancienne photo.</p>
         </details>
-        <details class="card campaign-fold ranking-fold" id="ranking-scoring"><summary>Calcul des points &amp; titres</summary>
-          <h2 id="ranking-titles-heading" tabindex="-1">Les 6 titres à décrocher</h2>
-          <p class="fine">Avant les premiers résultats officiels, tu es Bénévole, puis Plume quand tous tes pronos de campagne ouverts sont enregistrés.</p>
-          <ol class="title-ladder" id="ranking-title-ladder"></ol>
-          <p class="fine">Après les premiers résultats officiels, les deux plus hauts titres correspondent aux rangs 1 et 2. Les quatre autres utilisent les paliers 25 %, 50 % et 75 %, calculés avec (rang − 1) / (nombre de joueurs − 1). Les ex æquo ont le même titre. Les formes féminines suivent le choix Chatoune du profil.</p>
+        <details class="card campaign-fold ranking-fold" id="ranking-scoring"><summary>Calcul des points de pronos</summary>
           <h3>Comment gagner des points</h3>
           <div id="ranking-points"></div>
           <a href="#paris" data-go="paris">Faire mes pronos</a>
@@ -661,6 +660,17 @@
   <button type="button" id="portrait-save" class="ghost" disabled>Partager ce portrait</button>
   <p class="fine portrait-help">Ton portrait sera visible des autres joueurs dans les classements et les fiches de gouve.</p>
   <p id="portrait-status" class="fine" role="status" hidden></p>
+</dialog>
+<dialog id="level-dialog" aria-labelledby="level-dialog-heading">
+  <div class="level-heading">
+    <h2 id="level-dialog-heading">Comment progresser ?</h2>
+    <form method="dialog"><button class="dialog-close" aria-label="Fermer" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+  </div>
+  <h3>Avec tes points de pronos</h3>
+  <dl id="point-levels"></dl>
+  <h3>Avec ta place au classement</h3>
+  <dl id="rank-levels"></dl>
+  <p class="fine">Dès 1 point, ta place au classement des pronos prime sur les paliers de points si tu es en tête ou à la 2ᵉ place. Les ex æquo partagent le même niveau.</p>
 </dialog>
 <dialog id="player-dialog" aria-labelledby="player-title">
   <form method="dialog" class="dialog-toolbar"><button type="button" class="ghost" id="player-next-vote" hidden>Gouve suivant</button><button class="dialog-close" aria-label="Fermer" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
