@@ -33,9 +33,9 @@ const el = () => $('#fiche');
 let cur = null, opener = null;
 
 const dateLabel = iso => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR');
-function programmeLink(c, p) {
+function programmeLink(c, p, label) {
   if (!p || !/^https:\/\//.test(p.url)) return '';
-  return `<a class="programme-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(p.label + ' de ' + c.p + ' ' + c.n)} — site officiel, nouvel onglet">${esc(p.label)} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`;
+  return `<a class="programme-link" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(label || p.label + ' de ' + c.p + ' ' + c.n)} — site officiel, nouvel onglet">${esc(label || p.label)} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`;
 }
 function renderDirectory(state = 'ready') {
   $('#candidateDirectory').innerHTML = C.map(c => {
@@ -50,17 +50,42 @@ function renderDirectory(state = 'ready') {
     </li>`;
   }).join('');
 }
+function showHomeProgramme() {
+  const c = by[$('#home-programme-choice').value];
+  const p = c && DATA?.candidats[c.id]?.programme;
+  $('#home-programme-result').innerHTML = p
+    ? programmeLink(c, p, 'Voir le site de ' + c.p + ' ' + c.n)
+    : '';
+}
+
 async function loadDirectory() {
+  const choice = $('#home-programme-choice');
+  const result = $('#home-programme-result');
+  const retry = $('#home-programme-retry');
+  if (retry) retry.hidden = true;
   $('#programmeRetry').hidden = true;
   $('#programmeStatus').hidden = false;
   $('#programmeStatus').textContent = 'Chargement des liens…';
   try {
     await load();
     renderDirectory();
+    if (choice) {
+      const candidates = C.filter(c => programmeLink(c, DATA.candidats[c.id]?.programme))
+        .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
+      choice.length = 1;
+      for (const c of candidates) choice.add(new Option(c.p + ' ' + c.n, c.id));
+      choice.disabled = !candidates.length;
+      result.textContent = candidates.length ? '' : 'Aucun site disponible pour le moment.';
+    }
     $('#programmeStatus').textContent = '';
     $('#programmeStatus').hidden = true;
   } catch {
     renderDirectory('error');
+    if (choice) {
+      choice.disabled = true;
+      result.textContent = 'Les liens des programmes sont indisponibles.';
+      retry.hidden = false;
+    }
     $('#programmeStatus').textContent = 'Les liens n’ont pas pu être chargés. Réessaie dans un instant.';
     $('#programmeRetry').hidden = false;
   }
@@ -157,6 +182,8 @@ export function initFiches() {
     if (e.target.classList?.contains('candidate-thumb')) e.target.classList.add('loaded');
   }, true);
   if ($('#candidateDirectory')) {
+    $('#home-programme-choice')?.addEventListener('change', showHomeProgramme);
+    $('#home-programme-retry')?.addEventListener('click', loadDirectory);
     renderDirectory('loading');
     $('#programmeRetry').addEventListener('click', loadDirectory);
     loadDirectory();
