@@ -519,3 +519,15 @@ Qui propose de garantir le droit de refuser gratuitement l’installation d’un
 - E. Jean-Luc Mélenchon
 
 Piste de Vince à vérifier — Nicolas Dupont-Aignan.
+
+## 044 · Parcours des candidats
+
+Qui a travaillé comme journaliste reporter d’images à France 3 ?
+
+- A. Raphaël Glucksmann
+- B. Gabriel Attal
+- C. Marine Tondelier
+- D. Fabien Roussel
+- E. Édouard Philippe
+
+Corrigé après validation — Fabien Roussel. Avant ses mandats électifs, il filmait des reportages pour France 3. [Source biographique](https://www.hydara.fr/candidats/fabien-roussel).
