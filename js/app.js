@@ -352,10 +352,9 @@ function renderStage(key) {
 }
 function l2Status(storageFailed = false) {
   $('#l2-draft-status').textContent = storageFailed ? 'Stockage local indisponible. Enregistre avant de quitter.' :
-    dirty.l2 ? 'Modifications non enregistrées' : done('l2') ? 'Enregistré ✓' : '';
+    dirty.l2 ? 'Modifications non enregistrées' : '';
 }
 function renderStages() {
-  $('#lock2note').textContent = D.LOCK2_PROVISOIRE ? 'Date provisoire' : '';
   renderStage('l2');
 }
 $('#tiles2').addEventListener('click', e => {
@@ -488,7 +487,7 @@ function persistPronoDraft() {
     const key = 'pdm-gp-draft-' + ME.pid;
     if (dirty.gp) localStorage.setItem(key, JSON.stringify({ base: JSON.stringify(S.current(mine())), value: draft.gp }));
     else localStorage.removeItem(key);
-    $('#gp-draft-status').textContent = dirty.gp ? 'Modifications non enregistrées' : done('gp') ? 'Enregistré ✓' : '';
+    $('#gp-draft-status').textContent = dirty.gp ? 'Modifications non enregistrées' : '';
   } catch { $('#gp-draft-status').textContent = 'Brouillon non sauvegardé sur cet appareil. Enregistre ton prono avant de quitter.'; }
 }
 window.addEventListener('pagehide', persistPronoDraft);
