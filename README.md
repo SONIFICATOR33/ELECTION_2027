@@ -86,9 +86,9 @@ Références techniques : [planification GitHub Actions](https://docs.github.com
 
 ## Composition de Mon gouve
 
-La page affiche la progression sur 13 postes et l’état « Brouillon local » ou « Publié ». Président et Premier ministre sont réunis dans « L’exécutif » ; les 11 ministères existants restent en lignes compactes, avec une action pour vider chaque poste. Le sélecteur commun garde la recherche et le filtre politique en tête pendant le défilement des noms. Le joker conserve ses deux champs libres. La polarité est repliée par défaut, les actions de validation et d’affiche restent au-dessus des onglets, et les crédits restent en pied de page.
+La page affiche la progression sur 13 postes et l’état « Brouillon local » ou « Publié ». Président et Premier ministre sont réunis dans « L’exécutif » ; les 11 ministères existants restent en lignes compactes, avec une coche non cliquable pour chaque nom identique à la version publiée. La coche disparaît pour un poste modifié et revient après validation ; Président, Premier ministre et joker suivent le même principe. On peut toujours libérer un poste depuis son sélecteur. Le sélecteur commun garde la recherche et le filtre politique en tête pendant le défilement des noms. Le joker conserve ses deux champs libres. Les actions de validation et d’affiche sont placées juste sous le joker, avant la polarité qui reste toujours dépliée. Les crédits restent en pied de page.
 
-Seul un changement de Président ou de Premier ministre par rapport au gouve publié déclenche la confirmation de remise à zéro des pouces. Les ministères et le joker gardent une validation simple. Aucun poste, bulletin ou calcul de vote ne change.
+Un rappel sous l’exécutif annonce que changer le Président ou le Premier ministre remet les votes et les pouces à zéro. Seul ce changement par rapport au gouve publié déclenche la confirmation de remise à zéro des pouces. Les ministères et le joker gardent une validation simple. Aucun poste, bulletin ou calcul de vote ne change.
 
 ## Jouer entre amis
 
