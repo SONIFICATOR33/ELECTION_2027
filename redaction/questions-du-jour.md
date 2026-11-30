@@ -522,7 +522,7 @@ Piste de Vince à vérifier — Nicolas Dupont-Aignan.
 
 ## 044 · Parcours des candidats
 
-Qui a travaillé comme journaliste reporter d’images à France 3 ?
+Qui a travaillé comme journaliste reporter d’images ?
 
 - A. Raphaël Glucksmann
 - B. Gabriel Attal
@@ -530,4 +530,4 @@ Qui a travaillé comme journaliste reporter d’images à France 3 ?
 - D. Fabien Roussel
 - E. Édouard Philippe
 
-Corrigé après validation — Fabien Roussel. Avant ses mandats électifs, il filmait des reportages pour France 3. [Source biographique](https://www.hydara.fr/candidats/fabien-roussel).
+Corrigé après validation — Fabien Roussel. Sa fiche indique qu’il s’est formé au CFPJ et a exercé comme journaliste reporter d’images. Voir sa fiche dans le jeu, rubriques formation et métier. [Données de la fiche de Fabien Roussel, entrée `roussel`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
