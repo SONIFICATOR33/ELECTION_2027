@@ -26,14 +26,14 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=197">
+<link rel="stylesheet" href="css/app.css?v=198">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=195",
+    "./js/app.js": "./js/app.js?v=196",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -132,6 +132,7 @@
 <section class="view" id="v-accueil" aria-labelledby="welcome-title">
   <div class="wrap stack">
     <header class="campaign-hero home-cover">
+      <canvas id="home-engraving" aria-hidden="true"></canvas>
       <img class="home-logo" src="img/marianne-filaire-v4.webp" width="480" height="643" alt="Marianne, logo de Prône ton Président" decoding="async">
       <div class="home-brand"><span class="home-tricolour" aria-hidden="true"></span></div>
       <div class="cover-player">

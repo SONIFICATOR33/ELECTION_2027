@@ -284,6 +284,11 @@ async function loadWeekly() {
   } catch { /* The next foreground refresh retries the published reference. */ }
   finally { loadingWeekly = false; renderWeekly(); }
 }
+const homeEngraving = $('#home-engraving');
+new ResizeObserver(() => {
+  guilloche(homeEngraving, { cx:.92, cy:.3, alpha:.28, scale:1.35 });
+}).observe(homeEngraving);
+
 function renderHomeCalendar() {
   const round = daysTo(D.TOUR1) >= 0 ? D.TOUR1 : D.TOUR2;
   const roundName = round === D.TOUR1 ? '1er tour' : '2d tour';
