@@ -35,7 +35,8 @@
     "./js/admin-accounts.js": "./js/admin-accounts.js?v=1",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=200",
-    "./js/app.js": "./js/app.js?v=200",
+    "./js/daily-questions.js": "./js/daily-questions.js?v=1",
+    "./js/app.js": "./js/app.js?v=20261205",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -57,10 +58,10 @@
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/ranking-order.js": "./js/ranking-order.js?v=1",
-    "./js/scoring.js": "./js/scoring.js?v=169",
+    "./js/scoring.js": "./js/scoring.js?v=20261205",
     "./js/sound.js": "./js/sound.js?v=147",
     "./js/startup-session.js": "./js/startup-session.js?v=200",
-    "./js/store.js": "./js/store.js?v=200",
+    "./js/store.js": "./js/store.js?v=20261205",
     "./js/team-comments.js": "./js/team-comments.js?v=157",
     "./js/team-gauge.js": "./js/team-gauge.js?v=183",
     "./js/team-poster.js": "./js/team-poster.js?v=186",
@@ -150,6 +151,15 @@
       <div id="home-programme-result" aria-live="polite"></div>
       <button type="button" class="linkbtn" id="home-programme-retry" hidden>Réessayer</button>
     </div>
+    <details class="home-panel" id="daily-quiz" hidden>
+      <summary>La question du jour</summary>
+      <p class="fine" data-label></p>
+      <form><label for="daily-answer"></label><select name="answer" id="daily-answer"></select>
+        <button type="submit" class="game-action">Valider ma réponse</button></form>
+      <p role="status"></p><a data-source hidden target="_blank" rel="noopener noreferrer">Voir la source ↗</a>
+      <p><button type="button" class="ghost" data-prev>‹ Jour précédent</button>
+        <button type="button" class="ghost" data-next>Jour suivant ›</button></p>
+    </details>
     <section class="home-panel home-bonus" aria-labelledby="home-bonus-title">
       <h2 id="home-bonus-title">Jeu de la semaine</h2>
       <div class="home-bonus-heading">
