@@ -1185,14 +1185,14 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 
 /* Accueil : le point du jeu, puis des liens vers les espaces pour jouer. */
 #v-accueil .wrap { gap:16px; }
-#v-accueil .home-cover { display:grid; grid-template-columns:minmax(0,1fr) clamp(88px,25vw,150px); column-gap:12px; padding:4px 2px 0; }
+#v-accueil .home-cover { display:grid; grid-template-columns:minmax(0,1fr) clamp(100px,28vw,170px); column-gap:12px; padding:4px 2px 0; }
 #v-accueil .home-cover > :is(.home-brand,.cover-player,.cover-count) { grid-column:1; min-width:0; }
-#v-accueil .home-logo { grid-column:2; grid-row:1 / 4; align-self:start; display:block; width:100%; height:auto; max-height:210px; object-fit:contain; object-position:right top; }
+#v-accueil .home-logo { grid-column:2; grid-row:1 / 4; align-self:start; display:block; width:100%; height:auto; max-height:235px; object-fit:contain; object-position:right top; }
 #v-accueil .cover-player { gap:12px; }
 #v-accueil .cover-player > div { min-width:0; }
 [data-theme="light"] #v-accueil .home-logo { filter:brightness(.42); }
 @media (max-width:360px) {
-  #v-accueil .home-cover { grid-template-columns:minmax(0,1fr) 72px; column-gap:8px; }
+  #v-accueil .home-cover { grid-template-columns:minmax(0,1fr) 80px; column-gap:8px; }
   #v-accueil .cover-player { gap:8px; }
 }
 #v-accueil .cover-player img { width:84px; }
