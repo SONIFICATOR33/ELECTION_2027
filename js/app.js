@@ -820,6 +820,7 @@ function show() {
   currentView = view;
   if (view === 'accueil' || view === 'paris') {
     $(view === 'paris' ? '#weekly-pronos' : '#weekly-home').append($('#weekly-game'));
+    $('#weekly-title').setAttribute('aria-level', view === 'paris' ? '2' : '3');
   }
   VIEWS.forEach(name => $('#v-' + name).classList.toggle('on', name === view));
   $('.tabs').hidden = !ME;

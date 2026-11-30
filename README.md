@@ -5,6 +5,8 @@ Jeu de pronostics sans argent sur la présidentielle 2027.
 
 ## Le prono de la semaine
 
+Dans Mes pronos, « 500 parrainages » puis « La présidentielle » précèdent « Bonus : qui monte, qui descend ? ». Les menus de hausse et de baisse ont respectivement un repère vert et rouge, avec une explication sous les choix. Le formulaire reste partagé avec l’accueil ; les dates, choix enregistrés et points sont identiques.
+
 Choisir deux candidats différents parmi les dix proposés : celui qui montera le
 plus et celui qui descendra le plus. Les choix restent modifiables jusqu’au
 **dimanche à 23 h 59, heure de Paris**. La référence PrésiTracker est figée le
