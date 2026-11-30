@@ -485,7 +485,7 @@ const OPTS = '<option value="">Choisir…</option>' + GROUPS_HTML + '<option val
 const OPTS_PM = '<option value="">Choisir…</option>' + GROUPS_HTML;
 const OPTS_COEUR = '<option value="">Choisir…</option>' + [['De gauche à droite', teamCandidates.filter(c => !c.off)], ['Hors axe gauche-droite', teamCandidates.filter(c => c.off)]]
   .map(([g, l]) => `<optgroup label="${g}">${l.map(c => `<option>${esc(c.p + ' ' + c.n)}</option>`).join('')}</optgroup>`).join('');
-const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><span class="team-selection-portrait">${personPortrait('', 'team-avatar')}</span><div class="team-selection-fields"><button class="pick-person" type="button" aria-haspopup="dialog" aria-label="${esc(label)}"><span class="person-name">+ Choisir</span>${['coeur', 'pm'].includes(k) ? '<span class="person-action">Choisir</span>' : ''}</button><select hidden aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div>${['coeur', 'pm'].includes(k) ? '' : `<button class="clear-person" type="button" aria-label="Vider le poste ${esc(label)}" hidden>×</button>`}</div>`;
+const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><span class="team-selection-portrait">${personPortrait('', 'team-avatar')}</span><div class="team-selection-fields"><button class="pick-person" type="button" aria-haspopup="dialog" aria-label="${esc(label)}"><span class="person-name">+ Choisir</span></button><select hidden aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div><span class="team-saved" role="img" aria-label="Poste enregistré" title="Enregistré" hidden>✓</span></div>`;
 $('#t-pm').innerHTML = selHTML('pm', 'Premier ministre', OPTS_PM);
 $('#t-coeur').innerHTML = selHTML('coeur', 'Président', OPTS_COEUR);
 $('#mins').innerHTML = D.POSTES.map(p => `<div class="minrow"><span>${esc(p)}</span>${selHTML('min:' + p, p)}</div>`).join('');
@@ -518,13 +518,6 @@ function renderNames() {
   hydratePersonPortraits(optionsList);
 }
 $('#v-team').addEventListener('click', event => {
-  const clear = event.target.closest('.clear-person');
-  if (clear) {
-    const field = clear.closest('.sel');
-    setT(field.dataset.k, ''); saveTeam(); renderTeam();
-    field.querySelector('.pick-person').focus();
-    return;
-  }
   const button = event.target.closest('.pick-person');
   if (!button) return;
   pickerField = button.closest('.sel');
@@ -587,10 +580,10 @@ function syncExistingTeam() {
 const teamCount = () => countTeamRoles(draft.team);
 function renderTeamGauge() {
   const position = teamPosition(draft.team);
-  const card = $('#team-gauge');
-  card.hidden = !position.filled;
-  if (card.hidden) return;
   const canvas = $('#team-gauge-canvas');
+  canvas.hidden = !position.filled;
+  $('#team-gauge-empty').hidden = Boolean(position.filled);
+  if (!position.filled) return;
   canvas.height = gaugeHeight(position);
   canvas.setAttribute('aria-label', 'Polarité politique : ' + position.label);
   drawTeamGauge(canvas.getContext('2d'), 0, 0, canvas.width, position);
@@ -614,13 +607,12 @@ function renderPublish() {
   $('#pubHelp').textContent = edited ? (ok ? 'Valide tes changements pour voir l’affiche.' : 'Affiche disponible après validation des 13 postes.') : ok ? 'Votes ouverts' : 'Votes dès 10 postes validés · affiche à 13/13.';
 }
 function renderSelectionControl(field) {
-  const name = getT(field.dataset.k), button = field.querySelector('.pick-person');
-  const action = field.querySelector('.person-action'), clear = field.querySelector('.clear-person');
+  const key = field.dataset.k, name = getT(key), button = field.querySelector('.pick-person');
+  const savedName = ['coeur', 'pm', 'jn'].includes(key) ? publishedTeam[key] : publishedTeam.min?.[key.slice(4)];
   button.querySelector('.person-name').textContent = field.classList.contains('other') ? 'Choisir dans la liste' : name || '+ Choisir';
   button.classList.toggle('is-empty', !name);
   button.setAttribute('aria-label', field.querySelector('select').getAttribute('aria-label') + ' · ' + (name ? name + ' · Changer' : 'Choisir'));
-  if (action) { action.textContent = name ? 'Changer' : 'Choisir'; action.hidden = !name; }
-  if (clear) clear.hidden = !name;
+  field.querySelector('.team-saved').hidden = !name || name !== savedName || (key === 'jn' && draft.team.jl !== publishedTeam.jl);
 }
 function renderTeamPortraits() {
   for (const field of $$('#v-team .sel')) {

@@ -22,14 +22,14 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=178">
+<link rel="stylesheet" href="css/app.css?v=179">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=178",
+    "./js/app.js": "./js/app.js?v=179",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -348,6 +348,7 @@
       <h2 id="executive-title">L’exécutif</h2>
       <div class="executive-row"><h3>Président</h3><div id="t-coeur"></div></div>
       <div class="executive-row"><h3>Premier ministre</h3><div id="t-pm"></div></div>
+      <p class="fine team-executive-warning">Changer le Président ou le Premier ministre remet les votes et les 👍 à zéro.</p>
     </article>
     <article class="card team-ministries" aria-labelledby="ministries-title">
       <h2 id="ministries-title">Les 11 ministères clés</h2>
@@ -357,16 +358,17 @@
       <h2 id="joker-title">Le joker</h2>
       <div class="jk"><label for="t-jl">Ministère libre<input type="text" id="t-jl" placeholder="Ministère de la Nuit…" autocomplete="off" maxlength="60"></label><div><span class="joker-person-label">Personnalité</span><div id="t-jn"></div></div></div>
     </article>
-    <details class="card team-gauge campaign-fold" id="team-gauge" hidden>
-      <summary>Voir la polarité de mon gouve</summary>
-      <canvas id="team-gauge-canvas" width="640" height="250" role="img" aria-label="Polarité politique"></canvas>
-    </details>
-    <p class="fine" id="pubHelp" tabindex="-1"></p>
-    <p id="team-save-status" class="fine" role="status"></p>
     <div class="team-actions" aria-label="Actions du gouvernement">
       <button type="button" class="big" id="team-validate">Valider mon gouve</button>
       <button type="button" class="ghost" id="teamShare" disabled>Voir / partager l’affiche</button>
     </div>
+    <p class="fine" id="pubHelp" tabindex="-1"></p>
+    <p id="team-save-status" class="fine" role="status"></p>
+    <article class="card team-gauge" id="team-gauge" aria-labelledby="team-gauge-title">
+      <h2 id="team-gauge-title">Polarité de mon gouve</h2>
+      <p class="fine" id="team-gauge-empty">Choisis tes personnalités pour voir la polarité.</p>
+      <canvas id="team-gauge-canvas" width="640" height="250" role="img" aria-label="Polarité politique"></canvas>
+    </article>
     <details class="portrait-credits" hidden><summary>Crédits des photos</summary><p>Portraits redimensionnés et, si nécessaire, recadrés en vignettes WebP. Chaque image conserve la licence indiquée.</p><ul></ul></details>
   </div>
 </section>
