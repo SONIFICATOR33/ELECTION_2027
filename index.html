@@ -22,14 +22,14 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=172">
+<link rel="stylesheet" href="css/app.css?v=173">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=172",
+    "./js/app.js": "./js/app.js?v=173",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -155,14 +155,15 @@
       <p class="home-kicker">Points</p>
       <div class="game-heading"><h2 id="home-pronos-title">Mes pronos</h2><strong data-player-points><span class="score-number">…</span> <span class="score-unit">pts</span></strong></div>
       <div class="score-links"><small id="weekly-date"></small><a href="#classement" data-go="classement#tab-pronos">Classement ›</a></div>
-      <div id="weekly-home"><section id="weekly-game" aria-labelledby="weekly-title"><h3 id="weekly-title">Mon prono de la semaine</h3>
+      <div id="weekly-home"><section id="weekly-game" aria-labelledby="weekly-title"><h3 id="weekly-title">Bonus : qui monte, qui descend ?</h3>
       <p id="weekly-target" class="fine"></p>
       <p id="weekly-gain" hidden></p>
       <form id="weekly-form">
-        <label><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Qui monte le plus ?<select name="up" required></select></label>
-        <label><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Qui descend le plus ?<select name="down" required></select></label>
+        <label class="weekly-choice weekly-up"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Qui monte le plus ?<select name="up" required></select></label>
+        <label class="weekly-choice weekly-down"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Qui descend le plus ?<select name="down" required></select></label>
         <button class="big" type="submit" disabled>Valider</button>
       </form>
+      <p class="weekly-explanation">Chaque semaine, gagne des points de bonus en devinant quel candidat va monter et quel autre va descendre dans les sondages la semaine prochaine.</p>
       <p id="weekly-status" class="fine" role="status"></p>
       <aside id="weekly-in-flight" aria-labelledby="weekly-in-flight-title" hidden>
         <h4 id="weekly-in-flight-title">Ton prono en cours</h4>
@@ -259,7 +260,6 @@
 <section class="view" id="v-paris">
   <div class="wrap stack">
     <h1 class="page-title">Mes pronos</h1>
-    <div class="card" id="weekly-pronos"></div>
     <article class="card stage" id="st2">
       <div class="shead"><span class="dl" id="dl2"></span></div>
       <h2>500 parrainages</h2>
@@ -298,6 +298,7 @@
       </div>
       </div>
     </article>
+    <div class="card" id="weekly-pronos"></div>
   </div>
 </section>
 

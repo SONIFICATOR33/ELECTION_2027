@@ -987,9 +987,11 @@ h1,h2 { font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 .weekly-card h2 { color:var(--orC); }
 #weekly-form:not([hidden]) { display:grid; gap:10px; margin:12px 0; }
 #weekly-form label { font-weight:600; }
-#weekly-form label span { color:var(--vert); }
-#weekly-form label:nth-child(2) span { color:var(--rouge); }
+#weekly-form .weekly-up { --trend:var(--vert); --trend-bg:var(--vertbg); }
+#weekly-form .weekly-down { --trend:var(--rouge); --trend-bg:var(--rougebg); }
+#weekly-form .weekly-choice { color:var(--trend); }
 #weekly-form select { width:100%; min-height:44px; margin-top:3px; padding:6px 10px; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; }
+#weekly-form label.weekly-choice select { border-color:var(--trend); border-inline-start-width:4px; background:var(--trend-bg); }
 .weekly-card details { margin-top:8px; color:var(--mut); }
 .weekly-card details p { margin:6px 0; }
 .weekly-card details a { color:var(--orC); }
@@ -1128,6 +1130,8 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 }
 #weekly-game summary { cursor:pointer; }
 #weekly-game #weekly-target { margin:.5rem 0; }
+#v-paris #weekly-title { margin:0 0 12px; font-size:var(--fs-l); color:var(--orC); }
+#weekly-game .weekly-explanation { margin:12px 0; font-size:1rem; line-height:1.5; }
 #v-team .pick-person { width:100%; min-height:48px; text-align:left; padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
 #person-picker, #team-confirm { width:min(92vw,420px); max-height:85dvh; padding:18px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); }
 #person-picker::backdrop, #team-confirm::backdrop { background:rgb(0 0 0 / .72); }
