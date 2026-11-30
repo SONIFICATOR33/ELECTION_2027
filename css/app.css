@@ -1192,7 +1192,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil .cover-count { margin:20px 0 4px; gap:12px; color:var(--mut); font-size:.875rem; }
 #v-accueil .cover-count strong { font:400 clamp(3.5rem,16vw,5rem)/1 Georgia,serif; }
 #v-accueil .home-panel { padding:16px; border-radius:16px; }
-#v-accueil :is(#pronos-accueil,#gouve-accueil) { border-color:var(--line); }
+#v-accueil :is(#pronos-accueil,#gouve-accueil) { border-color:var(--gold); }
 #v-accueil .home-panel h2,#v-accueil #gouve-title { margin:0; font:700 1.125rem/1.3 var(--sans); color:var(--ink); }
 .home-own-score { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 12px; margin:4px 0; }
 #v-accueil .home-own-score .score-number { font-size:2rem; }
@@ -1209,7 +1209,8 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil .thumbs-leaders a { text-decoration:none; min-height:44px; display:flex; align-items:center; }
 #v-accueil .thumbs-leaders .thumbs-rank { font-size:.875rem; }
 #v-accueil .game-action { display:flex; justify-content:center; align-items:center; min-height:46px; width:100%; margin-top:14px; border-radius:10px; text-decoration:none; font-weight:700; }
-#v-accueil #home-bonus-title { color:var(--orC); }
+#v-accueil :is(#home-bonus-title,#home-pronos-title,#gouve-title) { color:var(--ink); text-transform:uppercase; }
+#v-accueil #gouve-accueil .thumbs-leaders li { padding-block:3px; }
 .home-bonus-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; }
 .home-bonus-heading h3 { margin:0; color:var(--ink); font:700 1.5rem/1.2 var(--sans); }
 .home-bonus-arrows { display:flex; gap:4px; flex:none; }
@@ -1229,4 +1230,53 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 @media (max-width:360px) {
   .home-section-heading { align-items:flex-start; flex-direction:column; gap:0; }
   #v-accueil .thumbs-leaders li { grid-template-columns:2em 28px minmax(0,1fr) auto; gap:6px; }
+}
+
+/* Mes pronos : trois accès rapides, des formulaires compacts, les règles repliées. */
+.pronos-page-links { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.pronos-page-links a,.prono-rules-link { display:inline-flex; align-items:center; min-height:44px; color:var(--orC); }
+.pronos-header .page-title { margin:0; }
+.pronos-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); position:sticky; top:0; z-index:8; background:var(--bg); border-bottom:1px solid var(--line); }
+.pronos-nav a { display:flex; align-items:center; justify-content:center; min-height:56px; padding:8px 4px; color:var(--orC); text-align:center; text-decoration:none; font-size:.875rem; font-weight:600; line-height:1.25; border-bottom:3px solid transparent; }
+.pronos-nav a[aria-current] { border-bottom-color:var(--orC); background:rgb(198 161 91 / .06); }
+#v-paris :is(#weekly-pronos,#st2,#st3,#finale-title,#prono-rules) { scroll-margin-top:76px; }
+#v-paris .stage { border:1px solid var(--line); }
+#v-paris h2 { color:var(--ink); font-size:var(--fs-l); margin:0 0 8px; }
+#v-paris #weekly-title { color:var(--ink); margin-bottom:6px; }
+#weekly-pronos { border-color:var(--orC); }
+#weekly-game .weekly-question { margin:0 0 8px; color:var(--ink); font-size:var(--fs-l); }
+#weekly-form label.weekly-choice select { background:var(--card); min-height:44px; }
+#weekly-form :is(.weekly-points,#weekly-draft-status) { margin:0; }
+#v-paris #weekly-form .big,#v-paris .prono-save-bar .big { width:100%; min-height:44px; margin:0; background:var(--orC); color:var(--bg); border:0; }
+#v-paris :is(#weekly-draft-status,#l2-draft-status,#gp-draft-status) { color:var(--mut); font-size:.875rem; }
+#v-paris .prono-save-bar { position:static; margin-top:10px; padding:0; border:0; }
+#v-paris .sbody { margin-top:10px; }
+#v-paris :is(.dl,#lock2note) { font-size:.875rem; }
+#lock2note:empty { display:none; }
+#v-paris .count { font-weight:400; }
+#v-paris .count b { color:var(--ink); font-size:inherit; }
+#tiles2.parrainage-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.parrainage-grid .tile-wrap { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:stretch; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.parrainage-grid .tile-wrap[hidden] { display:none; }
+.parrainage-grid .tile-wrap:has(.tile.on) { border-color:var(--orC); }
+.parrainage-fiche { display:flex; align-items:center; justify-content:center; min-height:56px; padding:4px; background:transparent; border:0; color:var(--orC); }
+.parrainage-grid .tile-wrap .tile { display:flex; align-items:center; justify-content:space-between; gap:5px; padding:8px 6px 8px 0; border:0; border-radius:0; text-align:left; background:transparent; }
+.parrainage-grid .tile b { font:500 .875rem/1.3 var(--sans); overflow-wrap:anywhere; }
+.parrainage-grid .tile .ok { position:static; display:grid; flex:none; width:16px; height:16px; border-radius:3px; border:1px solid var(--mut); background:transparent; }
+.parrainage-grid .tile .ok svg { visibility:hidden; }
+.parrainage-grid .tile.on .ok { background:var(--orC); border-color:var(--orC); }
+.parrainage-grid .tile.on .ok svg { visibility:visible; stroke:var(--bg); }
+#show-all-candidates { display:block; min-height:44px; padding:8px 0; color:var(--orC); text-align:left; }
+#v-paris .top-order { gap:8px; margin:12px 0 10px; }
+#v-paris .top-position { grid-template-columns:28px minmax(0,1fr); gap:8px; }
+#v-paris .top-position select { min-height:44px; padding:8px; }
+#prono-rules { margin:0; }
+#prono-rules > summary { min-height:44px; color:var(--orC); }
+#prono-rules h3 { margin-top:18px; color:var(--ink); }
+
+.parrainage-grid .tile-wrap:focus-within { outline:2px solid var(--vert); outline-offset:2px; }
+#v-paris #finale-title { color:var(--ink); font-size:var(--fs-l); }
+@media (max-width:360px) {
+  #tiles2.parrainage-grid { grid-template-columns:1fr; }
+  .parrainage-grid .tile b { overflow-wrap:normal; }
 }

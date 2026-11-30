@@ -179,10 +179,7 @@ function renderWeekly() {
   const state = weeklyProgress(weeklyRounds, picks);
   const { week, ended, available } = state, round = weeklyRounds[week];
   weeklyForm.hidden = !available;
-  const parisDay = value => new Date(value || 0).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
-  const days = Math.round((Date.parse(parisDay(state.deadline - 60000)) - Date.parse(parisDay(Date.now()))) / 86400000);
-  const when = days === 0 ? 'ce soir' : days === 1 ? 'demain' : 'dans ' + days + ' jours';
-  $('#weekly-target').textContent = available ? 'Clôture ' + when + ' à 23 h 59 · Résultat ' + weeklyDateLabel(state.resultAt) + ' à 20 h' : '';
+  $('#weekly-target').textContent = available ? 'Avant ' + dateFr(state.deadline - 60000) + ' · 23 h 59' : '';
   const results = state.latest?.points ?? null;
   $('#weekly-gain').hidden = results === null;
   $('#weekly-gain').textContent = results === null ? '' : 'Dernière manche · +' + results + (results > 1 ? ' points' : ' point');
@@ -214,7 +211,8 @@ function renderWeekly() {
   for (const option of up.options) option.disabled = !!option.value && option.value === down.value;
   for (const select of weeklyForm.querySelectorAll('select')) select.disabled = Boolean(store?.readOnly) || weeklyBusy;
   const saved = picks[week], matches = saved && saved.up === up.value && saved.down === down.value;
-  weeklyButton.textContent = weeklyBusy ? 'Enregistrement…' : matches ? 'Enregistré ✓' : saved ? 'Modifier' : 'Valider';
+  $('#weekly-draft-status').textContent = matches ? 'Enregistré ✓' : up.value || down.value ? 'Modifications non enregistrées' : 'Choisis deux candidats différents.';
+  weeklyButton.textContent = weeklyBusy ? 'Enregistrement…' : matches ? 'Enregistré ✓' : 'Valider mon bonus';
   weeklyButton.disabled = matches || Boolean(store?.readOnly) || !available || weeklyBusy || !up.value || !down.value || up.value === down.value;
   renderHomeDashboard();
 }
@@ -274,7 +272,7 @@ function renderHomeDashboard() {
     + ` · ${state.teamCount}/${TEAM_ROLE_COUNT} postes`;
   const bonus = state.tasks.find(task => task.key === 'weekly');
   $('#home-bonus-deadline').textContent = bonus.open
-    ? 'Avant ' + dateFr(bonus.deadline) + ' · 23 h 59'
+    ? 'Avant ' + dateFr(bonus.deadline) + ' · 23 h 59'
     : bonus.preparing ? 'Préparation du prochain bonus…' : 'Les manches hebdomadaires sont closes.';
   $('#home-bonus-gain').hidden = bonus.state === 'closed';
   $('#home-bonus-status').hidden = !bonus.open || !bonus.saved;
@@ -282,35 +280,50 @@ function renderHomeDashboard() {
   $('#home-bonus-action').textContent = !bonus.open ? 'Voir le bonus' : bonus.saved ? 'Modifier mon bonus' : 'Jouer le bonus';
 }
 
+let allParrainages = false;
 function tilesHTML(key) {
-  const sel = new Set(draft[key]), open = isOpen(key);
-  let h = '', off = false;
-  h += '<span class="grp">De gauche à droite</span>';
-  for (const c of C) {
-    if (!(key === 'l1' ? D.U1 : D.U2).includes(c.id)) continue;
-    if (c.off && !off) { h += '<span class="grp">Hors axe gauche-droite</span>'; off = true; }
-    const on = sel.has(c.id);
-    h += `<div class="tile-wrap"><button class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-pressed="${on}"${open ? '' : ' disabled'}>${av(c, 44)}<b><span class="pn">${esc(c.p)}</span>${esc(c.n)}</b><small>${esc(politicalBands[politicalBand(c.p + ' ' + c.n)][0])}</small><small class="candidate-status">${esc(c.note || (c.und ? 'En réflexion' : 'Déclaré'))}</small><span class="ok">${OKSVG}</span></button><button type="button" class="tile-fiche" data-fiche="${c.id}" aria-label="Voir la fiche de ${esc(c.p + ' ' + c.n)}">i</button></div>`;
-  }
-  return h;
+  const selected = new Set(draft[key]), open = isOpen(key);
+  const candidates = C.filter(c => D.U2.includes(c.id));
+  // Keep saved choices in the preview without changing the full candidate list or its order.
+  const preview = new Set([...candidates.filter(c => selected.has(c.id)), ...candidates.filter(c => !selected.has(c.id))].slice(0, 6).map(c => c.id));
+  return candidates.map(c => {
+    const name = c.p + ' ' + c.n, on = selected.has(c.id);
+    return `<div class="tile-wrap" data-preview="${preview.has(c.id)}"${!allParrainages && !preview.has(c.id) ? ' hidden' : ''}>
+      <button type="button" class="parrainage-fiche" data-fiche="${c.id}" aria-label="Voir la fiche de ${esc(name)}">${av(c, 28)}</button>
+      <button type="button" class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-label="${esc(name)} aura ses 500 parrainages" aria-pressed="${on}"${open ? '' : ' disabled'}><b>${esc(name)}</b><span class="ok" aria-hidden="true">${OKSVG}</span></button></div>`;
+  }).join('');
+}
+function renderCandidateDisclosure() {
+  const items = $$('#tiles2 .tile-wrap');
+  items.forEach(item => item.hidden = !allParrainages && item.dataset.preview !== 'true');
+  const button = $('#show-all-candidates');
+  button.hidden = items.length <= 6;
+  button.setAttribute('aria-expanded', String(allParrainages));
+  button.textContent = allParrainages ? 'Réduire la liste' : `Voir tous les candidats (${items.length})`;
+}
+$('#show-all-candidates').onclick = () => { allParrainages = !allParrainages; renderCandidateDisclosure(); };
+function renderParrainageCount() {
+  $('#n2').textContent = draft.l2.length;
+  $('#parrainage-count-label').textContent = draft.l2.length > 1 ? 'candidats cochés' : 'candidat coché';
 }
 function renderStage(key) {
   const n = key === 'l1' ? 1 : 2, open = isOpen(key), dl = deadline(key);
   $('#st' + n).classList.toggle('closed', !open);
   $('#st' + n).classList.toggle('needs-prono', key === 'l1' && open && !done(key));
-  const e = $('#dl' + n); e.textContent = dl.txt; e.classList.toggle('hot', dl.hot);
+  const e = $('#dl' + n); e.textContent = open ? 'Clôture du prono : ' + dateFr(D.LOCK2, {day:'numeric', month:'short', year:'numeric'}) + ' · 23 h 59' : dl.txt; e.classList.toggle('hot', dl.hot);
   $('#tiles' + n).innerHTML = tilesHTML(key);
-  $('#n' + n).textContent = draft[key].length;
+  renderCandidateDisclosure();
+  renderParrainageCount();
   const b = $('#save' + n); b.hidden = !open;
-  b.textContent = done(key) ? (dirty[key] ? 'Enregistrer mes changements' : 'Prono enregistré') : 'Enregistrer mon prono';
+  b.textContent = done(key) && !dirty[key] ? 'Enregistré ✓' : 'Enregistrer';
   l2Status();
 }
 function l2Status(storageFailed = false) {
   $('#l2-draft-status').textContent = storageFailed ? 'Stockage local indisponible. Enregistre avant de quitter.' :
-    draft.l2.length + ' choisi' + (draft.l2.length > 1 ? 's' : '') + (dirty.l2 ? ' · Brouillon sur cet appareil' : '');
+    dirty.l2 ? 'Modifications non enregistrées' : done('l2') ? 'Enregistré ✓' : '';
 }
 function renderStages() {
-  $('#lock2note').textContent = D.LOCK2_PROVISOIRE ? 'Date provisoire, à confirmer avant les premiers parrainages.' : '';
+  $('#lock2note').textContent = D.LOCK2_PROVISOIRE ? 'Date provisoire' : '';
   renderStage('l2');
 }
 $('#tiles2').addEventListener('click', e => {
@@ -320,7 +333,7 @@ $('#tiles2').addEventListener('click', e => {
   if (i >= 0) draft.l2.splice(i, 1); else draft.l2.push(id);
   dirty.l2 = true;
   b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
-  $('#n2').textContent = draft.l2.length;
+  renderParrainageCount();
   $('#save2').textContent = 'Enregistrer';
   if (i < 0) snd.pick(AXIS(id)); else snd.unpick(AXIS(id));
   try {
@@ -339,34 +352,9 @@ $('#save2').onclick = () => withMe(async () => {
     (ALL.pronos[player] ||= {}).l2 = picks;
     dirty.l2 = false;
     try { localStorage.removeItem('pdm-l2-draft-' + player); } catch {}
-    await refresh(true); initSB(); renderAll(); snd.vote(); toast('500 parrainages · Prono enregistré');
+    await refresh(true); renderAll(); snd.vote(); toast('500 parrainages · Prono enregistré');
   } finally { body.inert = false; }
 });
-
-/* ---- Repli des étapes ---- */
-const SB = { 1: false, 2: false, 3: false }, SBK = { 1: 'l1', 2: 'l2', 3: 'gp' };
-function initSB() {
-  const first = [2, 3].find(i => isOpen(SBK[i]) && !done(SBK[i]));
-  [2, 3].forEach(i => SB[i] = i === (first || 3));
-}
-function renderSB() {
-  [2, 3].forEach(i => {
-    const b = $(`.tog[data-sb="${i}"]`), body = $('#sb' + i), k = SBK[i];
-    body.hidden = !SB[i]; b.setAttribute('aria-expanded', SB[i]);
-    b.textContent = SB[i] ? 'Replier' : isOpen(k) ? (done(k) ? 'Modifier mon prono' : 'Faire ce prono') : 'Voir mon prono';
-    const p = mine();
-    let t;
-    if (k === 'gp') {
-      const c = S.current(p);
-      t = c ? (i === 3 ? 'Ton top 5 : ' + c.top.map(candidate => by[candidate.id].n).join(', ')
-        : `Ton gagnant : ${by[c.pres].p} ${by[c.pres].n} · ${fmt(c.win)} %`)
-        : (isOpen(k) ? 'Pas encore joué.' : 'Non joué.');
-    }
-    else t = p[k] && p[k].length ? `Ton prono : ${p[k].length} candidats ${k === 'l1' ? 'encore là le 31 décembre' : 'auront leurs 500 parrainages'}.` : (isOpen(k) ? 'Pas encore joué.' : 'Non joué.');
-    $('#sum' + i).textContent = t;
-  });
-}
-$$('.tog').forEach(b => b.onclick = () => { const i = +b.dataset.sb; SB[i] = !SB[i]; renderSB(); if (SB[i]) b.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
 /* ---- Grand Prono ---- */
 const gp = () => draft.gp;
@@ -377,7 +365,9 @@ function renderPhoto() {
   const el = $('#photo'), dl = deadline('gp');
   $('#rules-photo-explanation').textContent = photoExplanation();
   el.hidden = isOpen('gp');
-  for (const id of ['dl3']) { const e = $('#' + id); e.textContent = dl.txt; e.classList.toggle('hot', dl.hot); }
+  const deadlineLabel = $('#dl3');
+  deadlineLabel.textContent = isOpen('gp') ? 'Modifiable jusqu’au ' + dateFr(D.LOCKGP, {day:'numeric',month:'long'}) + ' · 23 h 59' : dl.txt;
+  deadlineLabel.classList.toggle('hot', dl.hot);
   if (!isOpen('gp')) { el.innerHTML = '<p class="okbar">Pronostic clos.</p>'; return; }
   el.textContent = '';
 }
@@ -395,7 +385,7 @@ function renderPick() {
       const candidates = C.filter(c => politicalBand(c.p + ' ' + c.n) === band)
         .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
       return candidates.length ? `<optgroup label="${esc(label)}">` + candidates.map(candidate =>
-        `<option value="${candidate.id}" ${choice.id === candidate.id ? 'selected' : ''}>${esc(candidate.p + ' ' + candidate.n)}</option>`
+        `<option value="${candidate.id}" ${choice.id === candidate.id ? 'selected' : ''} ${gp().top.some((other, otherIndex) => otherIndex !== index && other.id === candidate.id) ? 'disabled' : ''}>${esc(candidate.p + ' ' + candidate.n)}</option>`
       ).join('') + '</optgroup>' : '';
     }).join('');
     const selected = by[choice.id];
@@ -409,7 +399,7 @@ $('#pick').addEventListener('change', event => {
   if (!select || !isOpen('gp')) return;
   const index = Number(select.dataset.rank), id = select.value;
   const duplicate = id ? gp().top.findIndex(choice => choice.id === id) : -1;
-  if (duplicate >= 0 && duplicate !== index) gp().top[duplicate].id = gp().top[index].id;
+  if (duplicate >= 0 && duplicate !== index) { select.value = gp().top[index].id; toast('Ce candidat occupe déjà un autre rang.'); return; }
   gp().top[index].id = id;
   if (!finalists().some(choice => choice.id === gp().pres)) gp().pres = null;
   dirty.gp = true;
@@ -463,14 +453,14 @@ function persistPronoDraft() {
     const key = 'pdm-gp-draft-' + ME.pid;
     if (dirty.gp) localStorage.setItem(key, JSON.stringify({ base: JSON.stringify(S.current(mine())), value: draft.gp }));
     else localStorage.removeItem(key);
-    $('#gp-draft-status').textContent = dirty.gp ? 'Brouillon conservé sur cet appareil. Enregistre le prono complet pour qu’il compte.' : '';
+    $('#gp-draft-status').textContent = dirty.gp ? 'Modifications non enregistrées' : done('gp') ? 'Enregistré ✓' : '';
   } catch { $('#gp-draft-status').textContent = 'Brouillon non sauvegardé sur cet appareil. Enregistre ton prono avant de quitter.'; }
 }
 window.addEventListener('pagehide', persistPronoDraft);
 function renderGPBtn() {
   persistPronoDraft();
   const b = $('#saveGP'); b.hidden = !isOpen('gp');
-  b.textContent = done('gp') ? (dirty.gp ? 'Enregistrer mon prono' : 'Prono enregistré') : 'Enregistrer mon prono';
+  b.textContent = done('gp') && !dirty.gp ? 'Enregistré ✓' : 'Enregistrer mes pronos';
 }
 $('#saveGP').onclick = () => withMe(async () => {
   const g = gp(), er = [];
@@ -480,7 +470,7 @@ $('#saveGP').onclick = () => withMe(async () => {
   if (g.pres && !finalists().some(choice => choice.id === g.pres)) er.push('Choisis le vainqueur parmi les deux premiers de ton classement.');
   if (!Number.isFinite(g.win) || g.win < 50 || g.win > 80) er.push('Saisis un score de finale entre 50 et 80 %.');
   const E = $('#errs');
-  if (er.length) { SB[3] = true; renderSB(); snd.error(); E.innerHTML = er.map(esc).join('<br>'); E.classList.add('on'); E.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (er.length) { snd.error(); E.innerHTML = er.map(esc).join('<br>'); E.classList.add('on'); E.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   E.classList.remove('on');
   const savedDraft = JSON.stringify(g);
   await store.save({}, { pres: g.pres, top: g.top.map(t => ({ id: t.id, pct: 0 })), win: g.win });
@@ -887,14 +877,26 @@ document.addEventListener('click', event => {
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
   if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
-  if (view === 'paris' && anchor === 'weekly-pronos') requestAnimationFrame(() => $('#weekly-pronos').scrollIntoView({ block:'start' }));
-  if (anchor && (/^st[23]$/.test(anchor) || anchor === 'finale-title')) {
-    SB[anchor === 'finale-title' ? 3 : +anchor[2]] = true;
-    renderSB();
-    requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block: 'start' }));
+  if (view === 'paris' && ['weekly-pronos', 'st2', 'st3', 'finale-title', 'prono-rules'].includes(anchor)) {
+    if (anchor === 'prono-rules') $('#prono-rules').open = true;
+    highlightPronoAnchor(anchor === 'finale-title' ? 'st3' : anchor);
+    requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block:'start' }));
   }
 });
 window.addEventListener('popstate', show);
+function highlightPronoAnchor(id) {
+  for (const link of $$('[data-prono-anchor]')) {
+    if (link.dataset.pronoAnchor === id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+const pronoSections = new IntersectionObserver(entries => {
+  if (!$('#v-paris').classList.contains('on')) return;
+  const section = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+  if (section) highlightPronoAnchor(section.target.id);
+}, { rootMargin:'-70px 0px -65% 0px', threshold:0 });
+for (const id of ['weekly-pronos','st2','st3']) pronoSections.observe(document.getElementById(id));
+
 window.addEventListener('hashchange', show);
 window.addEventListener('beforeunload', event => {
   if (dirty.team) { event.preventDefault(); event.returnValue = ''; }
@@ -946,7 +948,6 @@ const account = accountView({
     ME = player;
     await refresh(true);
     loadDraft();
-    initSB();
     renderAll();
     go('accueil', { replace: true });
     syncExistingTeam();
@@ -961,7 +962,6 @@ const account = accountView({
     portrait.render();
     ALL = { players: {}, pronos: {} };
     loadDraft();
-    initSB();
     go('acces', { replace: true });
     showAccessPortrait();
     if (store.readOnly) connect();
@@ -977,7 +977,7 @@ const news = castingNews($('#casting-news'));
 
 function renderAll() {
   renderSession(); renderSnd();
-  renderHomeCalendar(); renderStages(); renderSB(); renderPhoto(); renderPick(); renderDuel(); renderGPBtn();
+  renderHomeCalendar(); renderStages(); renderPhoto(); renderPick(); renderDuel(); renderGPBtn();
   renderTeam();
   if (currentView === 'profil') account.renderParticipation();
 }
@@ -1007,7 +1007,7 @@ const connection = sessionConnection({
     connectionStatus('');
     renderSession();
     if (ME) {
-      loadDraft(); initSB(); renderAll(); saveStartup();
+      loadDraft(); renderAll(); saveStartup();
       if (previous !== ME.pid || currentView === 'acces') go('accueil', { replace: true });
       else {
         portrait.render();
@@ -1051,7 +1051,7 @@ document.addEventListener('visibilitychange', () => {
   }
   if (ME) {
     ALL = await store.loadAll();
-    loadDraft(); initSB(); renderAll();
+    loadDraft(); renderAll();
     go('accueil', { replace: true });
   } else {
     renderSession(); account.ready(); showAccessPortrait();
