@@ -25,7 +25,7 @@ Pour la suite, conserver la rotation CV, Programme, Punchline et changer de form
 
 ## 001 · S49 · samedi 5 décembre 2026 · CV
 
-Qui a travaillé comme journaliste reporter d’images ?
+Quel candidat a travaillé comme journaliste reporter d’images ?
 
 - A. Raphaël Glucksmann
 - B. Gabriel Attal
@@ -37,7 +37,7 @@ Corrigé après validation — Fabien Roussel. Sa fiche indique qu’il s’est 
 
 ## 002
 
-Qui propose d’interdire les vols entre 23 h et 6 h dans tous les aéroports français ?
+Quel candidat propose d’interdire les vols entre 23 h et 6 h dans tous les aéroports français ?
 
 - A. Nicolas Dupont-Aignan
 - B. Raphaël Glucksmann
@@ -49,7 +49,7 @@ Piste de Vince à vérifier — Jean-Luc Mélenchon.
 
 ## 003
 
-Qui propose de fixer dans la loi une température minimale et une température maximale dans les locaux de travail ?
+Quel candidat propose de fixer dans la loi une température minimale et une température maximale dans les locaux de travail ?
 
 - A. Bernard Cazeneuve
 - B. Bruno Retailleau
@@ -61,7 +61,7 @@ Piste de Vince à vérifier — Jean-Luc Mélenchon.
 
 ## 004
 
-Qui propose de faire de la capacité de la nature à se renouveler la limite des prélèvements humains, au nom d’une « règle verte » ?
+Quel candidat propose de faire de la capacité de la nature à se renouveler la limite des prélèvements humains, au nom d’une « règle verte » ?
 
 - A. Raphaël Glucksmann
 - B. Jean-Luc Mélenchon
@@ -73,7 +73,7 @@ Attribution sourcée — Jean-Luc Mélenchon. [Source de campagne](https://melen
 
 ## 005
 
-Qui propose de confier à une même agence nationale la récupération des eaux de pluie et le désamiantage intégral ?
+Quel candidat propose de confier à une même agence nationale la récupération des eaux de pluie et le désamiantage intégral ?
 
 - A. Édouard Philippe
 - B. David Lisnard
@@ -85,7 +85,7 @@ Piste de Vince à vérifier — Jean-Luc Mélenchon.
 
 ## 006
 
-Qui propose de faire prendre en charge intégralement par la Sécurité sociale les soins en psychotraumatologie des victimes et covictimes de violences sexuelles ou conjugales ?
+Quel candidat propose de faire prendre en charge intégralement par la Sécurité sociale les soins en psychotraumatologie des victimes et covictimes de violences sexuelles ou conjugales ?
 
 - A. Bernard Cazeneuve
 - B. Fabien Roussel
@@ -97,7 +97,7 @@ Piste de Vince à vérifier — Fabien Roussel.
 
 ## 007
 
-Qui propose d’accorder dès 6 ans un chèque annuel de 300 € à dépenser en sport et en culture ?
+Quel candidat propose d’accorder dès 6 ans un chèque annuel de 300 € à dépenser en sport et en culture ?
 
 - A. Raphaël Glucksmann
 - B. David Lisnard
@@ -109,7 +109,7 @@ Piste de Vince à vérifier — Fabien Roussel.
 
 ## 008
 
-Qui propose d’ouvrir la prime d’activité aux étudiants dès qu’ils occupent un emploi à temps partiel ?
+Quel candidat propose d’ouvrir la prime d’activité aux étudiants dès qu’ils occupent un emploi à temps partiel ?
 
 - A. Bruno Retailleau
 - B. Jean-Luc Mélenchon
@@ -121,7 +121,7 @@ Piste de Vince à vérifier — Fabien Roussel.
 
 ## 009
 
-Qui propose de créer une « carte vitale professionnelle » pour conserver ses droits sociaux et ses droits à la formation en changeant d’emploi ?
+Quel candidat propose de créer une « carte vitale professionnelle » pour conserver ses droits sociaux et ses droits à la formation en changeant d’emploi ?
 
 - A. Édouard Philippe
 - B. Dominique de Villepin
@@ -133,7 +133,7 @@ Piste de Vince à vérifier — Marine Tondelier.
 
 ## 010
 
-Qui propose de plafonner les frais bancaires par la loi ?
+Quel candidat propose de plafonner les frais bancaires par la loi ?
 
 - A. Nicolas Dupont-Aignan
 - B. David Lisnard
@@ -145,7 +145,7 @@ Piste de Vince à vérifier — Marine Tondelier.
 
 ## 011
 
-Qui propose de créer un congé menstruel en cas de règles douloureuses ?
+Quel candidat propose de créer un congé menstruel en cas de règles douloureuses ?
 
 - A. Édouard Philippe
 - B. Marine Tondelier
@@ -157,7 +157,7 @@ Piste de Vince à vérifier — Marine Tondelier.
 
 ## 012
 
-Qui propose de faire rembourser par la Sécurité sociale un vélo prescrit par un médecin ?
+Quel candidat propose de faire rembourser par la Sécurité sociale un vélo prescrit par un médecin ?
 
 - A. Gabriel Attal
 - B. Dominique de Villepin
@@ -169,7 +169,7 @@ Piste de Vince à vérifier — Marine Tondelier.
 
 ## 013
 
-Qui propose de fusionner le Livret A et le LDDS dans un livret au plafond doublé, rémunéré à 2,5 %, pour financer des prêts à taux bas aux collectivités ?
+Quel candidat propose de fusionner le Livret A et le LDDS dans un livret au plafond doublé, rémunéré à 2,5 %, pour financer des prêts à taux bas aux collectivités ?
 
 - A. Fabien Roussel
 - B. Nicolas Dupont-Aignan
@@ -181,7 +181,7 @@ Piste de Vince à vérifier — Raphaël Glucksmann.
 
 ## 014
 
-Qui propose de rendre obligatoire un service civique associant défense et transition écologique ?
+Quel candidat propose de rendre obligatoire un service civique associant défense et transition écologique ?
 
 - A. Marine Tondelier
 - B. Bernard Cazeneuve
@@ -193,7 +193,7 @@ Piste de Vince à vérifier — Raphaël Glucksmann.
 
 ## 015
 
-Qui propose d’étendre au lycée l’interdiction du téléphone portable ?
+Quel candidat propose d’étendre au lycée l’interdiction du téléphone portable ?
 
 - A. Raphaël Glucksmann
 - B. Marine Tondelier
@@ -205,7 +205,7 @@ Piste de Vince à vérifier — Raphaël Glucksmann.
 
 ## 016
 
-Qui propose de transformer les cours d’école en îlots de fraîcheur en rendant leurs sols perméables, puis les ouvrir au quartier hors des heures de classe ?
+Quel candidat propose de transformer les cours d’école en îlots de fraîcheur en rendant leurs sols perméables, puis les ouvrir au quartier hors des heures de classe ?
 
 - A. Raphaël Glucksmann
 - B. Bernard Cazeneuve
@@ -217,7 +217,7 @@ Piste de Vince à vérifier — Bernard Cazeneuve.
 
 ## 017
 
-Qui propose d’équiper les grandes métropoles de radars sonores dans le cadre d’un « bouclier anti-bruit » ?
+Quel candidat propose d’équiper les grandes métropoles de radars sonores dans le cadre d’un « bouclier anti-bruit » ?
 
 - A. Bernard Cazeneuve
 - B. Bruno Retailleau
@@ -229,7 +229,7 @@ Piste de Vince à vérifier — Bernard Cazeneuve.
 
 ## 018
 
-Qui propose d’expérimenter l’uniforme scolaire dans les établissements volontaires ?
+Quel candidat propose d’expérimenter l’uniforme scolaire dans les établissements volontaires ?
 
 - A. David Lisnard
 - B. Raphaël Glucksmann
@@ -241,7 +241,7 @@ Piste de Vince à vérifier — Bernard Cazeneuve.
 
 ## 019
 
-Qui propose de tenir un Conseil des ministres en région tous les quinze jours et réunir deux fois par mois un Conseil territorial ?
+Quel candidat propose de tenir un Conseil des ministres en région tous les quinze jours et réunir deux fois par mois un Conseil territorial ?
 
 - A. Bernard Cazeneuve
 - B. Fabien Roussel
@@ -253,7 +253,7 @@ Piste de Vince à vérifier — Dominique de Villepin.
 
 ## 020
 
-Qui propose de créer un ministère de plein exercice réunissant Méditerranée et Francophonie ?
+Quel candidat propose de créer un ministère de plein exercice réunissant Méditerranée et Francophonie ?
 
 - A. Bernard Cazeneuve
 - B. Raphaël Glucksmann
@@ -265,7 +265,7 @@ Piste de Vince à vérifier — Dominique de Villepin.
 
 ## 021
 
-Qui propose de donner à chaque enfant du primaire un droit opposable à l’enseignement artistique et musical ?
+Quel candidat propose de donner à chaque enfant du primaire un droit opposable à l’enseignement artistique et musical ?
 
 - A. Dominique de Villepin
 - B. Raphaël Glucksmann
@@ -277,7 +277,7 @@ Piste de Vince à vérifier — Dominique de Villepin.
 
 ## 022
 
-Qui propose d’associer un fichier national des personnes interdites de détenir un animal à une amende dès le premier acte de maltraitance ?
+Quel candidat propose d’associer un fichier national des personnes interdites de détenir un animal à une amende dès le premier acte de maltraitance ?
 
 - A. Gabriel Attal
 - B. Jean-Luc Mélenchon
@@ -289,7 +289,7 @@ Attribution sourcée — Gabriel Attal. [Source de campagne](https://attalpresid
 
 ## 023
 
-Qui propose d’interdire les réseaux sociaux avant 15 ans et vérifier l’âge par biométrie ou au moyen de l’identité numérique européenne ?
+Quel candidat propose d’interdire les réseaux sociaux avant 15 ans et vérifier l’âge par biométrie ou au moyen de l’identité numérique européenne ?
 
 - A. David Lisnard
 - B. Nicolas Dupont-Aignan
@@ -301,7 +301,7 @@ Piste de Vince à vérifier — Gabriel Attal.
 
 ## 024
 
-Qui propose d’ouvrir automatiquement un plan d’épargne retraite au premier emploi avec un versement initial de 500 € de l’État ?
+Quel candidat propose d’ouvrir automatiquement un plan d’épargne retraite au premier emploi avec un versement initial de 500 € de l’État ?
 
 - A. Marine Tondelier
 - B. David Lisnard
@@ -313,7 +313,7 @@ Piste de Vince à vérifier — Édouard Philippe.
 
 ## 025
 
-Qui propose de vérifier systématiquement les antécédents judiciaires du personnel périscolaire et donner un droit de regard aux parents ?
+Quel candidat propose de vérifier systématiquement les antécédents judiciaires du personnel périscolaire et donner un droit de regard aux parents ?
 
 - A. Marine Tondelier
 - B. Édouard Philippe
@@ -325,7 +325,7 @@ Piste de Vince à vérifier — Édouard Philippe.
 
 ## 026
 
-Qui propose de prolonger la scolarité obligatoire jusqu’à 18 ans avec un parcours professionnel renforcé ?
+Quel candidat propose de prolonger la scolarité obligatoire jusqu’à 18 ans avec un parcours professionnel renforcé ?
 
 - A. David Lisnard
 - B. Jean-Luc Mélenchon
@@ -337,7 +337,7 @@ Piste de Vince à vérifier — Édouard Philippe.
 
 ## 027
 
-Qui propose de supprimer l’obligation de construction de logements sociaux liée à la loi SRU dans les communes rurales et périurbaines ?
+Quel candidat propose de supprimer l’obligation de construction de logements sociaux liée à la loi SRU dans les communes rurales et périurbaines ?
 
 - A. Bruno Retailleau
 - B. Raphaël Glucksmann
@@ -349,7 +349,7 @@ Piste de Vince à vérifier — Bruno Retailleau.
 
 ## 028
 
-Qui propose de supprimer la Commission nationale du débat public ?
+Quel candidat propose de supprimer la Commission nationale du débat public ?
 
 - A. Fabien Roussel
 - B. Marine Tondelier
@@ -361,7 +361,7 @@ Piste de Vince à vérifier — Bruno Retailleau.
 
 ## 029
 
-Qui propose de permettre aux branches du privé de négocier une semaine de 39 heures payées 37 ?
+Quel candidat propose de permettre aux branches du privé de négocier une semaine de 39 heures payées 37 ?
 
 - A. Fabien Roussel
 - B. Bernard Cazeneuve
@@ -373,7 +373,7 @@ Piste de Vince à vérifier — Bruno Retailleau.
 
 ## 030
 
-Qui propose de créer un livret d’épargne défense pour permettre aux particuliers de financer directement l’industrie française de l’armement ?
+Quel candidat propose de créer un livret d’épargne défense pour permettre aux particuliers de financer directement l’industrie française de l’armement ?
 
 - A. Bruno Retailleau
 - B. Fabien Roussel
@@ -385,7 +385,7 @@ Piste de Vince à vérifier — Bruno Retailleau.
 
 ## 031
 
-Qui propose d’abroger la carte scolaire dans le programme de Nouvelle Énergie ?
+Quel candidat propose d’abroger la carte scolaire dans le programme de Nouvelle Énergie ?
 
 - A. Raphaël Glucksmann
 - B. Jean-Luc Mélenchon
@@ -397,7 +397,7 @@ Attribution sourcée — David Lisnard. [Nouvelle Énergie](https://www.unenouve
 
 ## 032
 
-Qui propose de rémunérer directement les agriculteurs selon le carbone stocké dans leurs sols, en s’appuyant sur l’initiative « 4 pour 1 000 » ?
+Quel candidat propose de rémunérer directement les agriculteurs selon le carbone stocké dans leurs sols, en s’appuyant sur l’initiative « 4 pour 1 000 » ?
 
 - A. Bruno Retailleau
 - B. David Lisnard
@@ -409,7 +409,7 @@ Piste de Vince à vérifier — David Lisnard.
 
 ## 033
 
-Qui propose de privatiser France Télévisions et Radio France ?
+Quel candidat propose de privatiser France Télévisions et Radio France ?
 
 - A. David Lisnard
 - B. Nicolas Dupont-Aignan
@@ -421,7 +421,7 @@ Piste de Vince à vérifier — David Lisnard.
 
 ## 034
 
-Qui propose d’interdire les écrans dans les crèches et les écoles maternelles ?
+Quel candidat propose d’interdire les écrans dans les crèches et les écoles maternelles ?
 
 - A. Édouard Philippe
 - B. Fabien Roussel
@@ -505,7 +505,7 @@ Piste de Vince à vérifier — Reconquête.
 
 ## 041
 
-Qui propose de supprimer la TVA appliquée à la TICPE sur les carburants ?
+Quel candidat propose de supprimer la TVA appliquée à la TICPE sur les carburants ?
 
 - A. Marine Tondelier
 - B. Jean-Luc Mélenchon
@@ -517,7 +517,7 @@ Piste de Vince à vérifier — Nicolas Dupont-Aignan.
 
 ## 042
 
-Qui propose de compter les votes blancs parmi les suffrages exprimés et annuler l’élection s’ils dépassent 50 % ?
+Quel candidat propose de compter les votes blancs parmi les suffrages exprimés et annuler l’élection s’ils dépassent 50 % ?
 
 - A. Bernard Cazeneuve
 - B. Nicolas Dupont-Aignan
@@ -529,7 +529,7 @@ Piste de Vince à vérifier — Nicolas Dupont-Aignan.
 
 ## 043
 
-Qui propose de garantir le droit de refuser gratuitement l’installation d’un compteur communicant comme Linky ?
+Quel candidat propose de garantir le droit de refuser gratuitement l’installation d’un compteur communicant comme Linky ?
 
 - A. Fabien Roussel
 - B. David Lisnard
@@ -541,7 +541,7 @@ Piste de Vince à vérifier — Nicolas Dupont-Aignan.
 
 ## 044 · Programme
 
-Qui propose un « Plan Voltaire » pour consacrer 30 minutes par jour, à l’école, à l’esprit critique et au décryptage de l’information ? D’après toi ? Joue sans tricher 😂
+Quel candidat propose un « Plan Voltaire » pour consacrer 30 minutes par jour, à l’école, à l’esprit critique et au décryptage de l’information ? D’après toi ? Joue sans tricher 😂
 
 - A. Raphaël Glucksmann
 - B. Édouard Philippe
@@ -805,7 +805,7 @@ Corrigé — Sciences Po Paris. [Fiche du jeu, entrée `attal`](https://github.c
 
 ## 066 · Parcours · philippe
 
-Qui a dirigé les affaires publiques d’Areva ?
+Quel candidat a dirigé les affaires publiques d’Areva ?
 
 - A. David Lisnard
 - B. Bruno Retailleau
@@ -829,7 +829,7 @@ Corrigé — Avocat. [Fiche du jeu, entrée `philippe`](https://github.com/SONIF
 
 ## 068 · Parcours · bertrand
 
-Qui a travaillé comme agent général d’assurances ?
+Quel candidat a travaillé comme agent général d’assurances ?
 
 - A. David Lisnard
 - B. Bernard Cazeneuve
@@ -1141,7 +1141,7 @@ Corrigé — On n’est pas couché. [Fiche du jeu, entrée `polony`](https://gi
 
 ## 094 · Punchline
 
-Qui se dit « le mieux préparé » au 20 h de TF1 en annonçant sa candidature le 3 mai 2026 ?
+Quel candidat se dit « le mieux préparé » au 20 h de TF1 en annonçant sa candidature le 3 mai 2026 ?
 
 - A. Édouard Philippe
 - B. Fabien Roussel
@@ -1153,7 +1153,7 @@ Corrigé — Jean-Luc Mélenchon annonce alors sa quatrième candidature à la p
 
 ## 095 · Punchline
 
-« Ce que je proposerai sera massif. » Qui lance cette phrase au Point en annonçant sa candidature ?
+« Ce que je proposerai sera massif. » Quel candidat lance cette phrase au Point en annonçant sa candidature ?
 
 - A. Bruno Retailleau
 - B. François Hollande
@@ -1165,7 +1165,7 @@ Corrigé — Édouard Philippe annonce sa candidature dans un entretien publié 
 
 ## 096 · Punchline
 
-« Tu maltraites, on te fait payer. » Qui emploie cette formule à propos de la protection des animaux ?
+« Tu maltraites, on te fait payer. » Quel candidat emploie cette formule à propos de la protection des animaux ?
 
 - A. Gabriel Attal
 - B. Marine Tondelier
@@ -1174,3 +1174,185 @@ Corrigé — Édouard Philippe annonce sa candidature dans un entretien publié 
 - E. David Lisnard
 
 Corrigé — Gabriel Attal propose une amende dès le premier acte de maltraitance animale. [Intervention ou texte de campagne](https://attalpresident.fr/programme/mesures/amende-des-le-premier-acte-maltraitance).
+
+## 97 · Programme · Attribution à vérifier
+
+Quel candidat propose d’interdire les gobelets jetables en plastique lors des événements publics en plein air ?
+
+- A. Marine Tondelier
+- B. Jean-Luc Mélenchon
+- C. Raphaël Glucksmann
+- D. Fabien Roussel
+- E. David Lisnard
+
+Réponse pressentie d’après la liste de Vince — Jean-Luc Mélenchon.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 98 · Programme · Attribution à vérifier
+
+Quel candidat propose de rendre obligatoire, pour les collégiens, une visite de l’Assemblée nationale ou du Sénat dans leur parcours citoyen ?
+
+- A. Bernard Cazeneuve
+- B. Gabriel Attal
+- C. Dominique de Villepin
+- D. Raphaël Glucksmann
+- E. Fabien Roussel
+
+Réponse pressentie d’après la liste de Vince — Fabien Roussel.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 99 · Programme · Attribution à vérifier
+
+Quel candidat propose d’imposer un étiquetage « empreinte carbone » sur les forfaits et billets d’avion dès la réservation en ligne ?
+
+- A. Marine Tondelier
+- B. Jean-Luc Mélenchon
+- C. Raphaël Glucksmann
+- D. Édouard Philippe
+- E. David Lisnard
+
+Réponse pressentie d’après la liste de Vince — Marine Tondelier.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 100 · Programme · Attribution à vérifier
+
+Quel candidat propose un bilan auditif gratuit et systématique à l’entrée en sixième ?
+
+- A. Fabien Roussel
+- B. Gabriel Attal
+- C. Marine Tondelier
+- D. Raphaël Glucksmann
+- E. Bernard Cazeneuve
+
+Réponse pressentie d’après la liste de Vince — Raphaël Glucksmann.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 101 · Programme · Attribution à vérifier
+
+Quel candidat propose de rendre obligatoire l’affichage du temps d’attente réel aux guichets des services publics locaux ?
+
+- A. Gabriel Attal
+- B. Édouard Philippe
+- C. Bernard Cazeneuve
+- D. Dominique de Villepin
+- E. David Lisnard
+
+Réponse pressentie d’après la liste de Vince — Bernard Cazeneuve.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 102 · Programme · Attribution à vérifier
+
+Quel candidat propose de créer, dans les lycées, une journée nationale dédiée aux métiers de l’artisanat d’art ?
+
+- A. David Lisnard
+- B. Dominique de Villepin
+- C. Bernard Cazeneuve
+- D. Bruno Retailleau
+- E. Édouard Philippe
+
+Réponse pressentie d’après la liste de Vince — Dominique de Villepin.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 103 · Programme · Attribution à vérifier
+
+Quel candidat propose de généraliser un numéro unique pour signaler les incivilités dans les transports en commun ?
+
+- A. Gabriel Attal
+- B. Bruno Retailleau
+- C. Édouard Philippe
+- D. David Lisnard
+- E. Bernard Cazeneuve
+
+Réponse pressentie d’après la liste de Vince — Gabriel Attal.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 104 · Programme · Attribution à vérifier
+
+Quel candidat propose un guichet unique numérique pour ouvrir un compteur d’eau ou d’électricité lors d’un déménagement ?
+
+- A. Gabriel Attal
+- B. David Lisnard
+- C. Bernard Cazeneuve
+- D. Nicolas Dupont-Aignan
+- E. Édouard Philippe
+
+Réponse pressentie d’après la liste de Vince — Édouard Philippe.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 105 · Programme · Attribution à vérifier
+
+Quel candidat propose de réserver un quota de places de stationnement de courte durée devant les commerces de proximité ?
+
+- A. David Lisnard
+- B. Édouard Philippe
+- C. Bruno Retailleau
+- D. Marine Le Pen
+- E. Nicolas Dupont-Aignan
+
+Réponse pressentie d’après la liste de Vince — Bruno Retailleau.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 106 · Programme · Attribution à vérifier
+
+Quel candidat propose de supprimer les obligations déclaratives redondantes pour les micro-entreprises sans salarié ?
+
+- A. Édouard Philippe
+- B. Gabriel Attal
+- C. Bruno Retailleau
+- D. David Lisnard
+- E. Nicolas Dupont-Aignan
+
+Réponse pressentie d’après la liste de Vince — David Lisnard.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026.
+
+## 107 · Programme · Attribution à vérifier
+
+Quel parti propose d’exiger l’affichage de l’origine précise des matières premières sur les menus des cantines scolaires ?
+
+- A. Rassemblement national
+- B. Les Écologistes
+- C. Parti communiste français
+- D. Les Républicains
+- E. Debout la France
+
+Réponse pressentie d’après la liste de Vince — Rassemblement national.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026. La proposition est attribuée par Vince à Marine Le Pen / Jordan Bardella.
+
+## 108 · Programme · Attribution à vérifier
+
+Quel parti propose de supprimer la taxe de séjour dans les communes rurales de moins de 2 000 habitants ?
+
+- A. Rassemblement national
+- B. Debout la France
+- C. Reconquête
+- D. Les Républicains
+- E. Nouvelle Énergie
+
+Réponse pressentie d’après la liste de Vince — Reconquête.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026. La proposition est attribuée par Vince à Éric Zemmour / Sarah Knafo.
+
+## 109 · Programme · Attribution à vérifier
+
+Quel candidat propose de rétablir la gratuité des timbres postaux pour envoyer les bulletins de vote par correspondance ?
+
+- A. Marine Le Pen
+- B. Nicolas Dupont-Aignan
+- C. Éric Zemmour
+- D. Bruno Retailleau
+- E. Dominique de Villepin
+
+Réponse pressentie d’après la liste de Vince — Nicolas Dupont-Aignan.
+
+Source de campagne à retrouver. L’attribution n’a pas été confirmée lors de la recherche du 1er décembre 2026. Retrouver aussi l’élection concernée et le dispositif auquel renvoie le mot « rétablir ».
