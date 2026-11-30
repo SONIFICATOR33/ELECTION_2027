@@ -1186,7 +1186,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 /* Accueil : le point du jeu, puis des liens vers les espaces pour jouer. */
 #v-accueil .wrap { gap:16px; }
 #v-accueil .home-cover { display:grid; grid-template-columns:minmax(0,1fr) clamp(88px,25vw,150px); column-gap:12px; padding:4px 2px 0; }
-#v-accueil .home-cover > :is(.home-kicker,.cover-player,.cover-count) { grid-column:1; min-width:0; }
+#v-accueil .home-cover > :is(.home-brand,.cover-player,.cover-count) { grid-column:1; min-width:0; }
 #v-accueil .home-logo { grid-column:2; grid-row:1 / 4; align-self:start; display:block; width:100%; height:auto; max-height:210px; object-fit:contain; object-position:right top; }
 #v-accueil .cover-player { gap:12px; }
 #v-accueil .cover-player > div { min-width:0; }
@@ -1436,3 +1436,9 @@ input, select, textarea { font-size: var(--fs-input) !important; }
   .ranking-toolbar #players-start-vote { flex:1 1 100%; }
   #ranking-community-podium .step-rank { height:52px; }
 }
+
+/* Signature du jeu validée avec la Marianne au drapé noué. */
+.home-brand { margin-bottom:16px; }
+.home-brand .home-kicker { margin-bottom:6px; }
+.home-brand-title { margin:0; color:var(--ink); font:600 clamp(1.125rem,3.6vw,1.5rem)/1.25 var(--sans); text-wrap:balance; }
+.home-tricolour { display:block; width:132px; max-width:70%; height:3px; margin:12px 0 0; background:linear-gradient(to right,#0055a4 0 33.333%,#fff 33.333% 66.667%,#ef4135 66.667%); }
