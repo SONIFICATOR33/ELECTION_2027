@@ -170,10 +170,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const summary = document.querySelector('#community-podium-status');
     const pollsPodium = document.querySelector('#polls-community-podium');
     const pollsSummary = document.querySelector('#polls-community-status');
+    const pollsGap = document.querySelector('#polls-player-gap');
     const note = document.querySelector('#community-history-note');
     if (!display) {
       podium.replaceChildren();
       pollsPodium.replaceChildren();
+      pollsGap.textContent = '';
       forecastPeriod.disabled = true;
       forecastPeriod.value = 'live';
       note.textContent = '';
@@ -183,6 +185,8 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     }
     const live = firstRoundForecast(display.pronos, by);
     pollsPodium.innerHTML = candidatePodium(live.rows.map(({ id, total }) => ({ id, value: total })));
+    const gap = live.rows.length > 1 ? live.rows[0].total - live.rows[1].total : null;
+    pollsGap.textContent = gap === null ? '' : gap === 0 ? 'En tête à égalité.' : 'Écart en tête : ' + fmt(gap) + ' points de top 5.';
     pollsSummary.textContent = live.participants
       ? `1er tour · ${live.participants} prono${live.participants > 1 ? 's' : ''}`
       : 'Le podium apparaîtra dès le premier top 5 enregistré.';

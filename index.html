@@ -22,14 +22,14 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=179">
+<link rel="stylesheet" href="css/app.css?v=180">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=179",
+    "./js/app.js": "./js/app.js?v=180",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -45,7 +45,7 @@
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=176",
+    "./js/players-view.js": "./js/players-view.js?v=180",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -374,56 +374,84 @@
 </section>
 
 <!-- ===================== SONDAGES ===================== -->
-<section class="view" id="v-sondages">
+<section class="view" id="v-sondages" aria-labelledby="polls-title">
   <div class="wrap stack">
-    <h1 class="page-title">Sondages</h1>
+    <header class="polls-page-header">
+      <h1 class="page-title" id="polls-title">Sondages &amp; tendances</h1>
+      <a href="#paris" data-go="paris">Faire mes pronos</a>
+    </header>
+    <nav class="polls-nav" aria-label="Accès rapides aux sondages">
+      <a href="#polls-podiums" data-go="sondages#polls-podiums" data-poll-anchor="polls-podiums" aria-current="location">Podiums</a>
+      <a href="#pollsBody" data-go="sondages#pollsBody" data-poll-anchor="pollsBody" data-poll-restricted>Courbes 1er tour</a>
+      <a href="#polls-duels" data-go="sondages#polls-duels" data-poll-anchor="polls-duels" data-poll-restricted>Duels 2nd tour</a>
+    </nav>
     <p class="blackout" id="polls-blackout" hidden></p>
-    <div class="stack poll-overview" id="pollsOverview">
-      <article class="card" id="polls-leaders">
-        <h2>Le podium des sondages</h2>
+    <article class="card" id="polls-podiums" aria-labelledby="polls-podium-title">
+      <h2 id="polls-podium-title">Les podiums du 1er tour</h2>
+      <div class="podium-tabs" role="tablist" aria-label="Choisir le podium">
+        <button type="button" role="tab" id="podium-tab-polls" aria-controls="polls-leaders" aria-selected="true">Sondages</button>
+        <button type="button" role="tab" id="podium-tab-players" aria-controls="polls-players" aria-selected="false" tabindex="-1">Joueurs</button>
+      </div>
+      <section id="polls-leaders" role="tabpanel" aria-labelledby="podium-tab-polls">
         <p class="poll-date" id="podDate"></p>
-
         <div class="step-podium" id="podium" role="group" aria-label="Les cinq candidats en tête des sondages"></div>
-      </article>
-      <article class="card" aria-labelledby="polls-community-title">
-        <h2 id="polls-community-title">Podium des joueurs</h2>
+        <p class="fine podium-gap" id="polls-podium-gap"></p>
+      </section>
+      <section id="polls-players" role="tabpanel" aria-labelledby="podium-tab-players" hidden>
         <p class="fine" id="polls-community-status" role="status">Chargement des pronostics…</p>
         <div class="step-podium" role="group" id="polls-community-podium" aria-label="Les cinq candidats en tête des pronostics des joueurs"></div>
-        <p class="fine">Chaque prono compte une fois : 5 points pour le premier candidat, puis 4, 3, 2 et 1. La hauteur des marches suit ces totaux. Ce ne sont pas les points gagnés par les joueurs.</p>
-      </article>
-      <article class="card" id="polls-moves">
-        <div class="poll-heading"><h2>Ça bouge</h2><time id="movesDate" class="poll-date"></time></div>
+        <p class="fine podium-gap" id="polls-player-gap"></p>
+        <details class="podium-method"><summary>Comment est calculé le podium ?</summary>
+          <p>Chaque joueur compte une fois, avec son dernier top 5 enregistré : 5 points au premier, puis 4, 3, 2 et 1. Un candidat absent vaut 0. À égalité, les candidats partagent le même rang et sont présentés par ordre alphabétique.</p>
+          <p>Ce podium reflète les pronostics du jeu. Ce ne sont ni des pourcentages d’intentions de vote, ni les points gagnés par les joueurs.</p>
+        </details>
+      </section>
+    </article>
+    <section id="polls-moves" class="stack" aria-labelledby="polls-moves-title">
+      <h2 id="polls-moves-title">Ça bouge</h2>
+      <article class="card" id="polls-trends">
+        <div class="poll-heading"><h3>Sur quatre semaines</h3><time id="movesDate" class="poll-date"></time></div>
         <div class="moves" id="moves"></div>
       </article>
-
-    </div>
-    <details class="card campaign-fold" id="pollsBody"><summary>Tous les sondages</summary>
-      <section>
-        <h3>Dernier sondage</h3>
-        <p class="src" id="lastSrc"></p>
+      <details class="card campaign-fold" id="polls-player-history">
+        <summary>Photos hebdomadaires des joueurs</summary>
+        <label for="community-period">Date de la photo</label>
+        <select id="community-period" disabled><option value="live">Aujourd’hui</option></select>
+        <p class="fine" id="community-podium-status" role="status">Chargement des pronostics…</p>
+        <div class="step-podium" role="group" id="community-podium" aria-label="Candidats en tête des pronostics du premier tour"></div>
+        <p class="fine" id="community-history-note"></p>
+        <p class="fine">Chaque lundi à minuit, heure de Paris, la photo reprend la semaine précédente. Les changements suivants ne modifient pas les anciennes photos.</p>
+      </details>
+    </section>
+    <article class="card" id="pollsBody" aria-labelledby="polls-curves-title">
+      <h2 id="polls-curves-title">Dernier sondage &amp; évolution</h2>
+      <p class="src" id="lastSrc"></p>
+      <p class="fine"><a id="lastLink">Notice de la Commission des sondages</a></p>
+      <div id="last"></div>
+      <h3>Courbes du 1er tour</h3>
+      <p class="src">Moyennes mensuelles · juillet–novembre 2026</p>
+      <div class="chips" id="lchips"></div>
+      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Évolution mensuelle des intentions de vote au premier tour"></svg><div class="tip" id="tip" hidden></div></div>
+      <p class="fine">Moyennes simples · scénarios variables · novembre provisoire en pointillé.</p>
+      <details class="poll-figures" id="poll-figures"><summary>Voir tous les sondages et les chiffres</summary>
+        <h3>Dernier sondage : tous les candidats</h3>
+        <p class="fine" id="lastDetail"></p>
         <p class="fine" id="lastQuestion"></p>
-        <p class="fine"><a id="lastLink">Notice de la Commission des sondages</a></p>
-        <div id="last"></div>
-      </section>
-      <section>
-        <h3>Les courbes du 1er tour</h3>
-        <p class="src">Moyenne mensuelle des intentions de vote, juillet à novembre 2026</p>
-        <div class="chips" id="lchips"></div>
-        <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Évolution mensuelle des intentions de vote au premier tour"></svg><div class="tip" id="tip" hidden></div></div>
-        <p class="fine">Moyenne simple des enquêtes retenues, rangées au mois de fin de terrain. Les scénarios peuvent différer ; ceux de novembre sont précisés ci-dessous. Novembre en pointillé : chiffre provisoire.</p>
-        <details class="tbl"><summary>Voir les chiffres</summary><div class="scroll"><table id="tbl"></table></div></details>
-      </section>
-      <section>
-        <h3>Les derniers sondages</h3>
-        <div id="novlist"></div>
-      </section>
-      <section>
-        <h3>Seconds tours testés</h3>
-        <p class="src">Intentions de vote mesurées dans chaque hypothèse</p>
-        <p class="fine" id="duelQuestion"></p>
-        <div id="duels"></div>
-      </section>
-    </details>
+        <div id="lastMore"></div>
+        <h3>Les moyennes mensuelles</h3>
+        <p class="fine">Les enquêtes retenues sont rangées au mois de fin de terrain. Leurs scénarios peuvent différer ; les hypothèses de novembre sont précisées ci-dessous.</p>
+        <div class="scroll"><table id="tbl"></table></div>
+        <h3>Les derniers sondages</h3><div id="novlist"></div>
+      </details>
+    </article>
+    <article class="card" id="polls-duels" aria-labelledby="polls-duels-title">
+      <h2 id="polls-duels-title">Seconds tours testés</h2>
+      <label for="duel-select">Choisir une affiche</label>
+      <select id="duel-select"></select>
+      <div id="duels" aria-live="polite"></div>
+      <details class="podium-method"><summary>La question posée</summary><p id="duelQuestion"></p></details>
+    </article>
+    <h2 class="polls-reference-title">Repères &amp; sources</h2>
     <details class="card campaign-fold">
       <summary>Campagne et règles</summary><h3>Calendrier</h3>
       <div class="hero">
@@ -497,26 +525,7 @@
         <p class="fine" id="players-sync" hidden>Ton gouvernement attend une connexion pour être partagé. <button class="linkbtn" id="players-resync">Réessayer la synchronisation</button></p>
       </section>
       <section id="ranking-pronos" class="ranking-panel" role="tabpanel" aria-labelledby="tab-pronos" hidden>
-      <article class="card dashboard-card" aria-labelledby="community-podium-title">
-        <div class="leaders-heading">
-          <h2 id="community-podium-title">Podium des joueurs</h2>
-          <details class="leaders-info">
-            <summary aria-label="Comprendre le podium des joueurs"><span aria-hidden="true">i</span></summary>
-            <div class="leaders-bubble">
-              <p>Les cinq candidats en tête des pronostics du premier tour. Chaque joueur compte une fois, avec son dernier top 5 enregistré.</p>
-              <p>Le podium combine les places choisies par les joueurs. Une première place vaut 5, une deuxième 4, puis 3, 2 et 1. Un candidat absent du top 5 vaut 0.</p>
-              <p>À égalité, les candidats ont le même rang et sont affichés par ordre alphabétique. Ce podium reflète les pronostics du jeu.</p>
-              <p>Chaque lundi, une photo reprend les pronostics à la fin de la semaine précédente. Un prono inchangé continue de compter. Les modifications suivantes ne changent pas les anciennes photos.</p>
-            </div>
-          </details>
-        </div>
-        <label for="community-period" class="visually-hidden">Date du podium des joueurs</label>
-        <select id="community-period" disabled><option value="live">Aujourd’hui</option></select>
-        <p class="fine" id="community-podium-status" role="status">Chargement des pronostics…</p>
-        <div class="step-podium" role="group" id="community-podium" aria-label="Candidats en tête des pronostics du premier tour"></div>
-        <p class="fine" id="community-history-note"></p>
-        <div class="page-links"><a href="#paris" data-go="paris">Mes pronos</a></div>
-      </article>
+
         <p class="ranking-help">Touche un pseudo pour ouvrir la fiche du joueur.</p>
         <div class="ranking-results" hidden>
           <div class="ranking-sort">
