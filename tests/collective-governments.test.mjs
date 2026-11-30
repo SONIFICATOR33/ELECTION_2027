@@ -52,6 +52,16 @@ test('center and unclassified profiles do not fill either side', () => {
   assert([...result.left,...result.right].every(row => row.winners.length===0));
 });
 
+test('economists do not enter the left or right collective government', () => {
+  const result = collectiveGovernments({
+    a:{pm:'Gabriel Zucman',min:{Culture:'Thomas Piketty'}},
+    b:{pm:'Nicolas Bouzou',min:{Culture:'Jean-Marc Daniel'}},
+    c:{pm:'Philippe Aghion',min:{Culture:'Esther Duflo'}}
+  });
+  assert.equal(result.participants, 3);
+  assert([...result.left, ...result.right].every(row => row.winners.length === 0));
+});
+
 test('each role is independent; repeated names may lead at several posts', () => {
   const result=collectiveGovernments({a:{coeur:'Marine Tondelier',pm:'Marine Tondelier',min:{Culture:'Marine Tondelier'},jn:'Marine Tondelier'}});
   for (const role of ['coeur','pm','Culture']) assert.deepEqual(at(result,'left',role),[{name:'Marine Tondelier',count:1}]);

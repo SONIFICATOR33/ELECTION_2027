@@ -4,7 +4,7 @@ export const politicalBands = [
   ['Gauche gauche', '#EF7272'], ['Gauche', '#FFAD83'], ['Centre gauche', '#F4BF91'],
   ['Centre', '#F8D475'],
   ['Centre droit', '#A6DCCB'], ['Droite', '#73C9DF'], ['Droite droite', '#BD8761'],
-  ['Sans repère', '#909090']
+  ['Sans étiquettes', '#909090']
 ];
 const unknownBand = politicalBands.length - 1;
 const nameKey = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '')
@@ -24,12 +24,12 @@ for (const [family, names] of PEOPLE_GROUPS) {
   }
 }
 const profiles = [
-  [-2, ['Delphine Batho', 'Gabriel Zucman', 'Thomas Piketty']],
+  [-2, ['Delphine Batho']],
   [-1, ['Élisabeth Borne']],
   [0, ['Laurent Nuñez', 'Éric Dupond-Moretti', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Thierry Breton', 'Jean Lassalle', 'François Bayrou', 'Gabriel Attal', 'Jean-Noël Barrot', 'Yaël Braun-Pivet', 'Olivier Becht']],
   // Horizons : https://horizonsleparti.fr/organisation/
   [1, ['Édouard Philippe', 'Christophe Béchu', 'Christelle Morançais', 'Jean-Louis Borloo', 'Dominique de Villepin']],
-  [2, ['Gérald Darmanin', 'Bruno Le Maire', 'Sébastien Lecornu', 'Jean Castex', 'Nicolas Dupont-Aignan', 'Nicolas Bouzou', 'Jean-Marc Daniel']],
+  [2, ['Gérald Darmanin', 'Bruno Le Maire', 'Sébastien Lecornu', 'Jean Castex', 'Nicolas Dupont-Aignan']],
   [3, ['Florian Philippot']]
 ];
 for (const [value, names] of profiles) {
