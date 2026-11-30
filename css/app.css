@@ -11,7 +11,7 @@
 --nuit:#0a0a0a;--nuit2:#0a0a0a;--or:#C6A15B;--orC:#E6D3A3;--ivoire:var(--ink);
 --bleu:#0a0a0a;--bleuT:#E6D3A3;--rouge:#F07A8A;--vert:#36C48E;--vertbg:#0F2B22;--rougebg:#3A1418;
 --bg:#0a0a0a;--card:#0a0a0a;--line:#383838;--ink:rgba(255, 255, 255, 0.87);--mut:#C8C2B8;
---c-lp:#BD8761;--c-jlm:#E8404F;--c-ep:#3398CC;--c-rg:#E35BAD;--c-dl:#D47C0C;--c-br:#1FA391;
+--c-lp:#243E80;--c-jlm:#E8404F;--c-ep:#3398CC;--c-rg:#E35BAD;--c-dl:#D47C0C;--c-br:#1FA391;
 --sans:"Manrope",sans-serif;--cond:var(--sans)}
 *{box-sizing:border-box;min-width:0}
 .connection-notice{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 14px;color:var(--mut);font-size:var(--fs-s);background:var(--bg)}
@@ -105,10 +105,19 @@ h3{margin:12px 0 4px;font:600 var(--text-ui)/1.2 var(--cond);color:var(--mut)}
 .step button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);font-size:var(--text-ui);line-height:1}
 .step output{min-width:56px;text-align:center;font:600 var(--text-ui)/1 var(--cond);font-variant-numeric:tabular-nums}
 .total{margin-top:12px}.total p{margin:0 0 6px;font-size:var(--text-body)}.total .tr{height:10px}.total.over p{color:var(--rouge);font-weight:600}
-.duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
-.fin{display:grid;justify-items:center;gap:6px;padding:14px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
-.fin b{font:600 var(--text-ui)/1.2 var(--cond)}
-.fin.win{border-color:var(--vert);background:var(--vertbg)}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:8px}
+.duel.has-winner{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.finalist-card{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.finalist-card.is-winner{border-color:var(--vert);background:var(--vertbg)}
+.fin{display:grid;width:100%;justify-items:center;gap:9px;padding:14px 8px 10px;border:0;background:transparent}
+.fin b{font:600 var(--text-ui)/1.3 var(--cond);overflow-wrap:anywhere}
+.fin .av{max-width:100%;height:auto;aspect-ratio:1;border-radius:12px}
+.fin.win .av{width:min(100%,112px)}
+.finalist-role{font-size:.875rem;color:var(--mut)}
+.is-winner .finalist-role{color:var(--vert);font-weight:700}
+.final-score{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 8px 14px;font-size:1.25rem;font-weight:700}
+.winner-score{--fs-input:1.5rem;font-size:var(--fs-input)}
+.winner-score input{width:5rem;max-width:calc(100% - 28px);min-height:50px;border:1px solid var(--vert);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;text-align:center;padding:4px}
 .vs{font:600 var(--text-ui)/1 var(--cond);color:var(--mut)}
 .range{margin-top:14px}.range input{width:100%;accent-color:var(--vert);height:32px}
 .score{display:flex;justify-content:space-between;font:600 var(--text-ui)/1.2 var(--cond)}
@@ -490,7 +499,6 @@ h2{font-weight:600;letter-spacing:-.2px}
 #pick .candidate-help { min-width: 40px; }
 #pick .prono-pct { grid-column: 3; margin: 0; }
 #pick .prono-pct input { width: 3.7rem; }
-.final-scores { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
 .team-vote-panel { padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
 .vote-score { font-size: var(--text-ui); font-weight: 700; margin: 0 0 8px; }
 .team-rating { display: flex; gap: 6px; margin-bottom: 6px; }
@@ -1083,7 +1091,6 @@ body:has(#v-accueil.on) { background:#000; }
 .top-position > span { color:var(--orC); text-align:center; }
 .top-position select { width:100%; min-height:52px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
 .top-position select { border-inline-start:4px solid var(--choice-color,var(--line)); }
-.top-position > small { grid-column:2; margin-top:-6px; font-size:.875rem; font-weight:400; color:var(--mut); }
 .top-position select:focus-visible { outline:2px solid var(--or); outline-offset:3px; }
 #community-podium .home-poll-row { grid-template-columns:18px 32px minmax(0,1fr); }
 
