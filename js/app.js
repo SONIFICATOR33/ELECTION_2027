@@ -244,7 +244,7 @@ function renderWeekly() {
   for (const select of weeklyForm.querySelectorAll('select')) select.disabled = Boolean(store?.readOnly) || weeklyBusy;
   const saved = picks[week], matches = saved && saved.up === up.value && saved.down === down.value;
   $('#weekly-draft-status').textContent = matches ? 'Enregistré ✓' : up.value || down.value ? 'Modifications non enregistrées' : 'Choisis deux candidats différents.';
-  weeklyButton.textContent = weeklyBusy ? 'Enregistrement…' : matches ? 'Enregistré ✓' : 'Valider mon bonus';
+  weeklyButton.textContent = weeklyBusy ? 'Enregistrement…' : matches ? 'Enregistré ✓' : 'Valider ma réponse';
   weeklyButton.disabled = matches || Boolean(store?.readOnly) || !available || weeklyBusy || !up.value || !down.value || up.value === down.value;
   renderHomeDashboard();
 }
@@ -298,7 +298,7 @@ function renderHomeDashboard() {
   const state = homeDashboard({ prono:mine(), rounds:weeklyRounds, dirty:{ ...dirty, team:dirty.team || teamNeedsSync() }, team:draft.team, results:D.RESULTS });
   $('#home-prono-progress').textContent = state.remaining ? state.remaining + ' prono' + (state.remaining > 1 ? 's' : '') + ' à compléter'
     : state.tasks.every(task => task.state === 'closed') ? 'Pronos clos'
-    : state.tasks.some(task => task.state === 'preparing') ? 'Pronos enregistrés · bonus à venir' : 'Pronos à jour ✓';
+    : state.tasks.some(task => task.state === 'preparing') ? 'Pronos enregistrés · jeu à venir' : 'Pronos à jour ✓';
   $('#home-prono-progress').classList.toggle('is-saved', state.remaining === 0 && state.tasks.some(task => task.saved));
   $('#home-team-progress').classList.toggle('is-saved', !state.teamDraft && state.teamCount > 0);
   $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié ✓' : 'À composer')
@@ -306,11 +306,11 @@ function renderHomeDashboard() {
   const bonus = state.tasks.find(task => task.key === 'weekly');
   $('#home-bonus-deadline').textContent = bonus.open
     ? 'Avant ' + dateFr(bonus.deadline) + ' · 23 h 59'
-    : bonus.preparing ? 'Préparation du prochain bonus…' : 'Les manches hebdomadaires sont closes.';
+    : bonus.preparing ? 'Préparation du prochain jeu…' : 'Les manches hebdomadaires sont closes.';
   $('#home-bonus-gain').hidden = bonus.state === 'closed';
   $('#home-bonus-status').hidden = !bonus.open || !bonus.saved;
-  $('#home-bonus-status').textContent = bonus.saved ? 'Bonus enregistré ✓' : '';
-  $('#home-bonus-action').textContent = !bonus.open ? 'Voir le bonus' : bonus.saved ? 'Voir mon bonus' : 'Jouer le bonus';
+  $('#home-bonus-status').textContent = bonus.saved ? 'Jeu enregistré ✓' : '';
+  $('#home-bonus-action').textContent = !bonus.open ? 'Voir le jeu de la semaine' : bonus.saved ? 'Voir mon jeu' : 'Jouer cette semaine';
 }
 
 let allParrainages = false;
