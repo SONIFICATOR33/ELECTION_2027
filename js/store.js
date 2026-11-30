@@ -1,4 +1,5 @@
 import { validPortrait, storedPortrait } from './player-portrait.js';
+import { canAnswer } from './daily-questions.js';
 import { weeklyCanPick, validWeeklyPick } from './weekly.js';
 /* =====================================================================
    STOCKAGE — même interface en mode essai (localStorage) et en mode partagé (Firebase)
@@ -111,6 +112,16 @@ class LocalStore {
   async listRealNames() {
     if (this.me()?.pid !== GROUP_ADMIN) throw new StoreError('auth', 'Accès réservé à Vince.');
     return Object.entries(this.db.privateProfiles || {}).map(([pid, name]) => [this.db.players[pid]?.pseudo || pid, name]);
+  }
+  async saveDaily(day, answer) {
+    const pid = this.me()?.pid;
+    this.db = this.read();
+    if (!pid || this.db.me !== pid || this.fallback || !canAnswer(day) || !Number.isInteger(answer) || answer < 0 || answer > 4)
+      throw new Error('Réponse indisponible.');
+    const daily = this.db.pronos[pid].daily ||= {};
+    if (Object.hasOwn(daily, day)) throw new Error('Déjà joué.');
+    daily[day] = answer;
+    this.write();
   }
   async saveWeekly(week, picks) {
     if (!this.me() || this.fallback) throw new Error('Reconnecte-toi pour jouer.');
@@ -325,6 +336,14 @@ export class FirebaseStore {
     }
     this.cache = { players, pronos }; this.cacheAt = Date.now();
     return this.cache;
+  }
+  async saveDaily(day, answer) {
+    if (!this._me || !canAnswer(day) || !Number.isInteger(answer) || answer < 0 || answer > 4)
+      throw new Error('Réponse indisponible.');
+    const { F } = this;
+    const ref = F.doc(this.db, 'pronos', this._me.pid);
+    await F.updateDoc(ref, { ['daily.' + day]: answer, dailyDay: day, updatedAt: F.serverTimestamp() });
+    this.cache = null;
   }
   async saveWeekly(week, picks) {
     if (!this._me) throw new Error('Reconnecte-toi pour jouer.');
