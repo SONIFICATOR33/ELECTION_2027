@@ -84,6 +84,14 @@ fraîcheur et le traitement d’un demi-pari annulé restent des décisions sép
 Références techniques : [planification GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule),
 [publication Pages et GITHUB_TOKEN](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#troubleshooting-publishing-from-a-branch).
 
+## Classements et titres
+
+Les onglets Gouves et Pronos n'affichent qu'un classement à la fois. Le tri reste « Dernier modifié » par défaut ; le joueur connecté reste épinglé en tête et le rang affiché suit les points ou les pouces, quel que soit le tri. Sans point attribué, aucun rang n'est annoncé. Chaque ligne de gouve permet de voter de 0 à 3, en réutilisant la transaction existante qui vérifie la composition et le minimum de 10 postes. Le vote sur soi est absent, un zéro reste un bulletin et un échec n'ajoute pas de points. La fiche permet toujours d'annuler sa note. Les collectifs et les règles sont repliés.
+
+Le titre personnel est visible dans les deux onglets ; chaque ligne de Pronos et chaque fiche joueur affiche aussi son titre. Les six titres et leurs conditions sont accessibles directement. `js/player-titles.js` utilise le calcul existant de `scoring.js` : avant les résultats officiels actifs, Militant ou Attaché parlementaire selon les pronos de campagne ouverts ; ensuite, le rang et les seuils existants, ex æquo compris. Les seuls points du bonus hebdomadaire ne déclenchent pas cette seconde phase. Le barème n'est pas modifié.
+
+Pronos possède un sélecteur de date et un podium replié, calculés avec les mêmes semaines conservées que l'historique de Sondages. Aucune nouvelle photo ni aucun prono n'est écrit. L'accordéon des points réutilise le contenu de Mes pronos, sans seconde copie du barème. Les tests couvrent les titres avant/après résultats, les étapes fermées et les ex æquo.
+
 ## Sondages et tendances
 
 Trois ancres mènent aux podiums, aux courbes du premier tour et aux duels du second tour. Une bascule affiche soit les sondages, soit les pronostics des joueurs ; leur méthode est repliée. « Ça bouge » conserve l’évolution sur quatre semaines, suivie des photos hebdomadaires des joueurs (auparavant dans Classements). L’historique utilise toujours les semaines enregistrées, sans écriture supplémentaire.
