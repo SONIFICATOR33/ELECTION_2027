@@ -143,14 +143,43 @@ function deadline(k) {
 }
 const done = k => { const p = mine(); return k === 'gp' ? !!S.current(p) : !!(p[k] && p[k].length); };
 
+let podiumView = 'sondages';
+function renderPodiumTabs() {
+  const blocked = inBlackout();
+  if (blocked) podiumView = 'joueurs';
+  const polls = $('#podium-tab-polls'), players = $('#podium-tab-players');
+  polls.disabled = blocked;
+  for (const [button, value] of [[polls, 'sondages'], [players, 'joueurs']]) {
+    const active = podiumView === value;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+  }
+  $('#polls-leaders').hidden = blocked || podiumView !== 'sondages';
+  $('#polls-players').hidden = podiumView !== 'joueurs';
+}
+for (const [id, value] of [['podium-tab-polls','sondages'], ['podium-tab-players','joueurs']]) {
+  $('#' + id).onclick = () => { podiumView = value; renderPodiumTabs(); };
+}
+$('.podium-tabs').addEventListener('keydown', event => {
+  if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+  event.preventDefault();
+  const buttons = $$('.podium-tabs button').filter(button => !button.disabled);
+  const index = buttons.indexOf(document.activeElement);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + (event.key === 'ArrowLeft' ? -1 : 1) + buttons.length) % buttons.length;
+  buttons[next].click(); buttons[next].focus();
+});
 function renderPollsOverview() {
   const blocked = inBlackout();
-  $('#polls-leaders').hidden = $('#polls-moves').hidden = $('#pollsBody').hidden = blocked;
+  for (const id of ['polls-trends','pollsBody','polls-duels']) $('#' + id).hidden = blocked;
+  $$('[data-poll-restricted]').forEach(link => link.hidden = blocked);
+  renderPodiumTabs();
   $('#polls-blackout').hidden = !blocked;
   $('#polls-blackout').textContent = blocked ? 'Sondages masqués la veille et le jour du vote.' : '';
   if (blocked) return;
   $('#podDate').textContent = D.POLL_DATE + ' · ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
   $('#podium').innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent: true });
+  const gap = D.POD.length > 1 ? D.POD[0][1] - D.POD[1][1] : null;
+  $('#polls-podium-gap').textContent = gap === null ? '' : gap === 0 ? 'En tête à égalité.' : 'Écart en tête : ' + fmt(gap) + ' points.';
   const trend = D.FOUR_WEEK_TREND;
   $('#movesDate').textContent = 'Sondax · ' + dateFr(trend.start, {day:'numeric', month:'short'}) + ' au ' + dateFr(trend.end, {day:'numeric',month:'short'});
   $('#movesDate').dateTime = trend.end;
@@ -161,11 +190,14 @@ function renderPollsOverview() {
     const label = valid ? (delta > 0 ? '+' : '') + fmt(delta) + ' pt' + (Math.abs(delta) > 1 ? 's' : '') : 'Comparaison indisponible';
     return '<div class="mv">' + av(by[id], 32) + '<b>' + esc(by[id].n) + '</b><span>' + label + '</span></div>';
   }).join('');
-  $('#lastSrc').textContent = D.LAST_SRC;
+  $('#lastSrc').textContent = D.LAST_SRC.split(' · ').slice(0, 2).join(' · ');
+  $('#lastDetail').textContent = D.LAST_SRC;
   $('#lastLink').href = D.LAST_LINK;
   $('#lastQuestion').textContent = D.LAST_QUESTION;
   $('#duelQuestion').textContent = D.DUEL_QUESTION;
-  $('#last').innerHTML = D.LAST.map(([id, v]) => `<div class="bar" data-fiche="${id}" role="button" tabindex="0">${av(by[id], 28)}<span class="nm">${by[id].n}</span><div class="tr">${typeof v === 'number' ? `<i style="width:${v / 35 * 100}%;--c:${by[id].col}"></i>` : ''}</div><span class="v">${esc(v)} %</span></div>`).join('');
+  const pollRows = rows => rows.map(([id, v]) => `<div class="bar" data-fiche="${id}" role="button" tabindex="0">${av(by[id], 28)}<span class="nm">${by[id].n}</span><div class="tr">${typeof v === 'number' ? `<i style="width:${v / 35 * 100}%;--c:${by[id].col}"></i>` : ''}</div><span class="v">${esc(v)} %</span></div>`).join('');
+  $('#last').innerHTML = pollRows(D.LAST.slice(0, 5));
+  $('#lastMore').innerHTML = pollRows(D.LAST);
 }
 
 /* ===================== MES PARIS ===================== */
@@ -768,7 +800,6 @@ function initPolls() {
   $('#lchips').innerHTML = D.SER.map(id => `<button class="lchip" data-id="${id}" aria-pressed="true"><i style="--c:var(${D.CV[id]})"></i>${by[id].n}</button>`).join('');
   $('#lchips').addEventListener('click', e => { const b = e.target.closest('.lchip'); if (!b) return; const id = b.dataset.id; if (onS.has(id)) { if (onS.size > 1) onS.delete(id); } else onS.add(id); b.setAttribute('aria-pressed', onS.has(id)); draw(); });
   new ResizeObserver(draw).observe($('#fig'));
-  $('#chart').closest('details').addEventListener('toggle', requestPollDraw);
   $('#gHero').closest('details').addEventListener('toggle', event => {
     if (event.currentTarget.open) renderHero();
   });
@@ -783,12 +814,31 @@ function initPolls() {
   $('#tbl').innerHTML = '<tr><th>Candidat</th>' + D.ML.map(l => `<th>${l}</th>`).join('') + '</tr>' + D.SER.map(id => `<tr><td>${by[id].n}</td>${AVG[id].map(v => `<td>${v == null ? '–' : fmt(Math.round(v * 10) / 10)}</td>`).join('')}</tr>`).join('') + `<tr><td>Nb de sondages</td>${D.MO.map(m => `<td>${D.P.filter(p => p[0].startsWith(m)).length}</td>`).join('')}</tr>`;
   const notice = url => url ? ` · <a href="${esc(url)}">Notice</a>` : '';
   $('#novlist').innerHTML = D.NOV.map(([a, b, c, url]) => `<div class="poll"><b>${esc(a)}</b>, ${esc(b)}<p>${esc(c)} (en %)${notice(url)}</p></div>`).join('');
-  $('#duels').innerHTML = D.DUELS.map(([a, v, b, s, url]) => `<div class="db"><div class="lbl"><span>${by[a].n} ${v} %</span><span>${by[b].n} ${100 - v} %</span></div><div class="sp"><i style="width:${v}%;--c:${by[a].col}"></i><i style="width:${100 - v}%;--c:${by[b].col}"></i></div><span class="fine">${esc(s)}${notice(url)}</span></div>`).join('');
+  $('#duel-select').innerHTML = D.DUELS.map(([a,,b], index) => `<option value="${index}">${esc(by[a].n + ' / ' + by[b].n)}</option>`).join('');
+  $('#duel-select').onchange = renderPollDuel;
+  renderPollDuel();
   $('#pollUpdateDate').textContent = 'Données vérifiées le ' + dateFr(D.POLL_UPDATE_DATE, { day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+}
+function renderPollDuel() {
+  const row = D.DUELS[Number($('#duel-select').value)];
+  if (!row) { $('#duels').replaceChildren(); return; }
+  const [a, value, b, source, url] = row;
+  const person = (id, score) => `<button type="button" class="duel-person" data-fiche="${esc(id)}">${av(by[id], 36)}<span>${esc(by[id].p + ' ' + by[id].n)}</span><strong>${fmt(score)} %</strong></button>`;
+  $('#duels').innerHTML = `<div class="db"><div class="poll-duel-people">${person(a,value)}${person(b,100-value)}</div><div class="sp" aria-hidden="true"><i style="width:${value}%;--c:${by[a].col}"></i><i style="width:${100-value}%;--c:${by[b].col}"></i></div><p class="fine">${esc(source)}${url ? ` · <a href="${esc(url)}">Notice</a>` : ''}</p></div>`;
+}
+let pollBoundaryTimer;
+function schedulePollBoundary() {
+  clearTimeout(pollBoundaryTimer);
+  const next = D.BLACKOUT.flat().map(Number).filter(time => time > now()).sort((a,b) => a-b)[0];
+  if (!next) return;
+  pollBoundaryTimer = setTimeout(() => {
+    if (currentView === 'sondages') { renderPollsOverview(); requestPollDraw(); }
+    schedulePollBoundary();
+  }, Math.min(next - now() + 20, 2147483647));
 }
 function requestPollDraw() { requestAnimationFrame(draw); }
 function draw() {
-  if (!svg) return; const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  if (!svg || inBlackout()) return; const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
   const nar = W < 420, m = { l: 30, r: nar ? 98 : 116, t: 14, b: 28 }, stepX = (W - m.l - m.r) / (D.MO.length - 1);
   const x = i => m.l + i * stepX, y = v => m.t + (1 - v / 40) * (H - m.t - m.b);
   let g = ''; [0, 10, 20, 30, 40].forEach(t => g += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`);
@@ -881,6 +931,11 @@ document.addEventListener('click', event => {
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
   if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
+  if (view === 'sondages' && ['polls-podiums','pollsBody','polls-duels','polls-player-history'].includes(anchor)) {
+    if (anchor === 'polls-player-history') $('#polls-player-history').open = true;
+    highlightPollAnchor(anchor);
+    requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block:'start' }));
+  }
   if (view === 'paris' && ['weekly-pronos', 'st2', 'st3', 'finale-title', 'prono-rules'].includes(anchor)) {
     if (anchor === 'prono-rules') $('#prono-rules').open = true;
     highlightPronoAnchor(anchor === 'finale-title' ? 'st3' : anchor);
@@ -900,6 +955,21 @@ const pronoSections = new IntersectionObserver(entries => {
   if (section) highlightPronoAnchor(section.target.id);
 }, { rootMargin:'-70px 0px -65% 0px', threshold:0 });
 for (const id of ['weekly-pronos','st2','st3']) pronoSections.observe(document.getElementById(id));
+
+function highlightPollAnchor(id) {
+  for (const link of $$('[data-poll-anchor]')) {
+    if (link.dataset.pollAnchor === id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+const pollSectionIds = ['polls-podiums','pollsBody','polls-duels'];
+const pollSections = new IntersectionObserver(() => {
+  if (currentView !== 'sondages') return;
+  const sections = pollSectionIds.map(id => document.getElementById(id)).filter(section => !section.hidden);
+  const section = sections.filter(section => section.getBoundingClientRect().top <= window.innerHeight * .6).at(-1) || sections[0];
+  if (section) highlightPollAnchor(section.id);
+}, {rootMargin:'-70px 0px -40% 0px', threshold:0});
+for (const id of pollSectionIds) pollSections.observe(document.getElementById(id));
 
 window.addEventListener('hashchange', show);
 window.addEventListener('beforeunload', event => {
@@ -1065,7 +1135,8 @@ document.addEventListener('visibilitychange', () => {
   initFiches();
   window.addEventListener('fiche-error', () => toast('Fiches indisponibles pour le moment, réessaie dans un instant'));
   initPolls();
+  schedulePollBoundary();
   loadWeekly();
   setInterval(() => { if (!document.hidden) { renderWeekly(); loadWeekly(); } }, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadWeekly(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadWeekly(); if (currentView === 'sondages') { renderPollsOverview(); requestPollDraw(); } schedulePollBoundary(); } });
 })();

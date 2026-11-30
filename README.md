@@ -84,6 +84,12 @@ fraîcheur et le traitement d’un demi-pari annulé restent des décisions sép
 Références techniques : [planification GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule),
 [publication Pages et GITHUB_TOKEN](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#troubleshooting-publishing-from-a-branch).
 
+## Sondages et tendances
+
+Trois ancres mènent aux podiums, aux courbes du premier tour et aux duels du second tour. Une bascule affiche soit les sondages, soit les pronostics des joueurs ; leur méthode est repliée. « Ça bouge » conserve l’évolution sur quatre semaines, suivie des photos hebdomadaires des joueurs (auparavant dans Classements). L’historique utilise toujours les semaines enregistrées, sans écriture supplémentaire.
+
+Le dernier sondage montre ses cinq premiers scores ; le détail complet, les moyennes et les autres enquêtes restent dans « Voir tous les sondages et les chiffres ». Un sélecteur affiche un seul duel à la fois, avec sa date et sa source. Calendrier, fiches et sources sont repliés en bas. Les données et les calculs ne changent pas. Les périodes de restriction masquent le podium sondages, les évolutions, courbes, détails et duels ; le masquage est réévalué aux bornes de ces périodes et au retour sur la page.
+
 ## Composition de Mon gouve
 
 La page affiche la progression sur 13 postes et l’état « Brouillon local » ou « Publié ». Président et Premier ministre sont réunis dans « L’exécutif » ; les 11 ministères existants restent en lignes compactes, avec une coche non cliquable pour chaque nom identique à la version publiée. La coche disparaît pour un poste modifié et revient après validation ; Président, Premier ministre et joker suivent le même principe. On peut toujours libérer un poste depuis son sélecteur. Le sélecteur commun garde la recherche et le filtre politique en tête pendant le défilement des noms. Le joker conserve ses deux champs libres. Les actions de validation et d’affiche sont placées juste sous le joker, avant la polarité qui reste toujours dépliée. Les crédits restent en pied de page.

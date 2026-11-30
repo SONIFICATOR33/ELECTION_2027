@@ -1337,3 +1337,39 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-team .sel.other .team-selection-fields { display:flex; flex-direction:column-reverse; }
 
 #person-search { padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+
+/* Sondages : podium au choix, courbes et duel directement accessibles. */
+#v-sondages [hidden] { display:none !important; }
+.polls-page-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; }
+#v-sondages .polls-page-header h1 { margin:0; color:var(--ink); }
+.polls-page-header a { display:flex; align-items:center; min-height:44px; color:var(--orC); font-size:.875rem; }
+.polls-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); position:sticky; top:0; z-index:8; background:var(--bg); border-bottom:1px solid var(--line); }
+.polls-nav a { display:flex; align-items:center; justify-content:center; min-height:56px; padding:8px 4px; color:var(--orC); font-size:.875rem; line-height:1.25; text-align:center; text-decoration:none; border-bottom:3px solid transparent; }
+.polls-nav a[aria-current] { border-bottom-color:var(--orC); background:rgb(198 161 91 / .06); }
+#v-sondages :is(#polls-podiums,#pollsBody,#polls-duels,#polls-player-history) { scroll-margin-top:76px; }
+#v-sondages h2 { color:var(--ink); font-size:var(--fs-l); margin:0 0 10px; }
+#v-sondages h3 { color:var(--ink); font-size:1rem; }
+.podium-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:12px 0; padding:4px; border:1px solid var(--line); border-radius:12px; }
+.podium-tabs button { min-height:44px; padding:8px; border:0; border-radius:8px; color:var(--orC); background:transparent; }
+.podium-tabs button[aria-selected="true"] { color:var(--bg); background:var(--orC); font-weight:700; }
+.podium-tabs button:disabled { opacity:.45; cursor:default; }
+#v-sondages :is(.fine,.src,.poll-date,.podium-method) { font-size:.875rem; }
+#v-sondages .podium-method summary, .poll-figures > summary { min-height:44px; align-content:center; color:var(--orC); cursor:pointer; }
+#polls-moves { padding:0; gap:10px; }
+#v-sondages #polls-moves-title { margin:4px 0 0; }
+#polls-trends h3 { margin:0; }
+#polls-player-history label { display:block; font-size:.875rem; margin:6px 0; }
+#pollsBody > h3 { margin-top:24px; }
+#pollsBody .bar { grid-template-columns:28px 94px minmax(0,1fr) 44px; gap:7px; font-size:.875rem; }
+#pollsBody .lchip { min-height:44px; font-size:.875rem; }
+.poll-figures { margin-top:12px; border-top:1px solid var(--line); }
+#duel-select { width:100%; min-height:44px; margin:6px 0 12px; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+#polls-duels > label { font-size:.875rem; }
+.poll-duel-people { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.duel-person { display:grid; justify-items:center; align-content:start; gap:6px; min-height:44px; padding:6px; border:0; background:transparent; color:var(--orC); }
+.duel-person > span:not(.av) { min-height:2.7em; font-size:.875rem; line-height:1.35; }
+.duel-person strong { color:var(--ink); font-size:1.75rem; font-weight:700; }
+#polls-duels .sp { height:16px; margin:8px 0 12px; }
+#v-sondages .campaign-fold > summary { color:var(--orC); }
+#v-sondages .polls-reference-title { margin:8px 0 0; }
+@media (max-width:360px) { #v-sondages .step-rank { height:52px; } }
