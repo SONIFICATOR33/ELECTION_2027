@@ -299,7 +299,9 @@ function renderHomeDashboard() {
   $('#home-prono-progress').textContent = state.remaining ? state.remaining + ' prono' + (state.remaining > 1 ? 's' : '') + ' à compléter'
     : state.tasks.every(task => task.state === 'closed') ? 'Pronos clos'
     : state.tasks.some(task => task.state === 'preparing') ? 'Pronos enregistrés · bonus à venir' : 'Pronos à jour ✓';
-  $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié' : 'À composer')
+  $('#home-prono-progress').classList.toggle('is-saved', state.remaining === 0 && state.tasks.some(task => task.saved));
+  $('#home-team-progress').classList.toggle('is-saved', !state.teamDraft && state.teamCount > 0);
+  $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié ✓' : 'À composer')
     + ` · ${state.teamCount}/${TEAM_ROLE_COUNT} postes`;
   const bonus = state.tasks.find(task => task.key === 'weekly');
   $('#home-bonus-deadline').textContent = bonus.open
