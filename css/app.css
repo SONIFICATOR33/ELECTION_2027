@@ -1228,7 +1228,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #home-bonus-deadline { font-size:.875rem; }
 #home-bonus-gain { margin:6px 0 0; color:var(--ink); font-weight:600; }
 #home-bonus-status { margin:8px 0 0; color:var(--vert); }
-#v-accueil .home-panel > .game-action { background:var(--orC); color:var(--bg); border:0; width:100%; margin:14px 0 0; padding:8px 14px; }
+#v-accueil .home-panel > .game-action { background:var(--orC); color:var(--bg); border:0; width:100%; min-height:46px; margin:14px 0 0; padding:8px 14px; }
 #v-accueil a:not(.game-action) { color:var(--orC); }
 #v-accueil :is(.home-section-heading a,.player-name-link):hover { text-decoration:underline; }
 #v-accueil .shortcut-guide summary { grid-template-columns:40px 1fr auto; padding:10px 12px; }
