@@ -2,9 +2,13 @@
 
 ## WhatsApp · joueurs déjà inscrits
 
-🇫🇷 Ça y est, Prône ton Président est lancé ! Première question : qui a travaillé comme journaliste reporter d’images ? 📹
+🇫🇷 **Chers bêta-testeurs,**
 
-Retrouve ton pseudo, ouvre « La question du jour » et tente le premier point. Joue sans tricher 😂
+Merci pour vos idées et vos retours. Grâce à vous, **Prône ton Président** démarre officiellement aujourd’hui ! 🥳
+
+Tous vos **prones et vos gouves** sont conservés. En attendant les 500 signatures et les deux tours, vous pouvez déjà gagner **1 point bonus par jour** en répondant à une question sur les programmes, les parcours ou les punchlines des candidats.
+
+📹 Pour ouvrir le bal : **qui a travaillé comme journaliste reporter d’images ?** À vous de jouer, sans tricher 😉
 
 https://sonificator33.github.io/ELECTION_2027/
 
