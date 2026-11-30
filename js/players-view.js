@@ -14,6 +14,7 @@ import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './co
 import { candidatePodium } from './candidate-podium.js';
 import { personPortrait, hydratePersonPortraits } from './people-portraits.js';
 import { sortRankingRows } from './ranking-order.js';
+import { homeStandings } from './home-dashboard.js';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -115,7 +116,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     const ready = Boolean(display) && votesReady;
     const remaining = ready ? discoveryQueue().length : 0;
     const available = remaining > 0;
-    homeVote.disabled = !available && !failed;
     startVote.hidden = !available;
     remainingBadge.hidden = !available;
     remainingBadge.textContent = available ? String(remaining) : '';
@@ -125,11 +125,11 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     find('#players-vote-status').textContent = !ready
       ? voteError || (!display && !retry.hidden ? 'Gouvernements indisponibles.' : 'Chargement des votes…')
       : total ? (total === 1 ? 'gouve noté' : 'gouves notés') : 'Aucun gouve à noter pour le moment.';
-    document.querySelector('#home-invitation').hidden = ready && !available && !failed;
-    homeVote.textContent = failed ? 'Réessayer' : available ? 'Noter les gouves (' + remaining + ')' : 'Noter les gouves';
+    document.querySelector('#home-invitation').hidden = false;
+    homeVote.textContent = available ? remaining + ' gouve' + (remaining > 1 ? 's' : '') + ' à noter' : 'Voir les gouves';
     homeVoteStatus.textContent = failed ? voteError || 'Gouvernements indisponibles pour le moment.'
       : !ready ? (getStore().readOnly ? 'Connexion nécessaire pour noter les gouves.' : 'Chargement des gouvernements…')
-      : available ? (remaining === 1 ? '1 gouve attend ta note' : remaining + ' gouves attendent ta note') : total ? 'Tu as noté tous les gouves.' : 'Aucun gouve à découvrir.';
+      : available ? '' : total ? 'Tous les gouves notés ✓' : 'Les premiers gouves arrivent.';
     homeVoteStatus.hidden = available && !failed || !homeVoteStatus.textContent;
   }
 
@@ -140,10 +140,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   }
 
   startVote.onclick = () => { opener = startVote; nextGovernment(); };
-  homeVote.onclick = () => {
-    if (voteError || (!display && !retry.hidden)) { pause(); resume(false); }
-    else nextGovernment();
-  };
 
   function renderLeaders() {
     const pid = getStore().me()?.pid;
@@ -159,23 +155,22 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     }
     if (display || votesReady) onScores({ ...(display ? { points } : {}), ...(votesReady ? { thumbs } : {}) });
     document.querySelector('#gouve-accueil').classList.toggle('offline', Boolean(getStore().readOnly || !navigator.onLine || voteError));
-    const topVotes = votesReady ? rows.map(row => ({ ...row, value: scores[row.pid]?.points || 0 }))
-      .sort((a, b) => b.value - a.value || alphabetical(a, b)) : [];
     const ownThumbs = scores[pid]?.points || 0;
     const ownRank = document.querySelector('#home-gouve-rank');
-    ownRank.hidden = !votesReady || !display || !ownThumbs;
-    if (!ownRank.hidden) {
-      const rank = 1 + topVotes.filter(row => row.value > ownThumbs).length;
-      const tied = topVotes.filter(row => row.value === ownThumbs).length > 1;
-      ownRank.textContent = (rank === 1 ? '1er' : rank + 'e') + (tied ? ' ex æquo' : '') + ' des gouves';
-    }
-    const topFive = topVotes[0]?.value > 0 ? topVotes.slice(0, 5) : [];
-    document.querySelector('[data-home-gouve-leaders]').innerHTML = topFive.length
-      ? topFive.map(row => {
-          const rank = topFive.findIndex(other => other.value === row.value) + 1;
-          return `<li><span class="thumbs-rank">${rank === 1 ? '1er' : rank + 'e'}</span>${avatar(row.pid)}<button type="button" class="player-name-link" data-player="${escape(row.pid)}" aria-haspopup="dialog">${escape(row.pseudo)}</button><strong>${fmt(row.value)} 👍</strong></li>`;
-        }).join('')
-      : '<li class="fine">' + (getStore().readOnly || !navigator.onLine || getStore().mode === 'local' ? 'Classement indisponible hors connexion' : voteError ? 'Classement indisponible' : getStore().readOnly ? 'Connexion nécessaire pour le classement.' : votesReady && display ? 'Le classement s’ouvre au premier pouce reçu.' : 'Chargement…') + '</li>';
+    const rankLabel = (value, score) => {
+      const rank = 1 + rows.filter(row => score(row) > value).length;
+      return (rank === 1 ? '1er' : rank + 'e') + (rows.filter(row => score(row) === value).length > 1 ? ' ex æquo' : '');
+    };
+    ownRank.textContent = !votesReady || !display ? 'Classement indisponible' : ownThumbs ? rankLabel(ownThumbs, row => scores[row.pid]?.points || 0) : 'Tes premiers pouces t’attendent';
+    document.querySelector('#home-prono-rank').textContent = !display ? 'Classement indisponible' : own?.total > 0 ? rankLabel(own.total, row => row.total) : rows.some(row => row.total > 0) ? 'À toi de marquer' : 'Départ à égalité';
+    const leaderRows = (leaders, kind, unit, empty) => leaders.length ? leaders.map(row =>
+      `<li><span class="thumbs-rank"${row.tied ? ' title="Ex æquo"' : ''}>${row.rank === 1 ? '1er' : row.rank + 'e'}${row.tied ? ' =' : ''}</span>${avatar(row.pid)}<a class="player-name-link" href="#classement" data-go="classement#tab-${kind}">${escape(row.pseudo)}</a><strong>${fmt(row.value)} ${unit}</strong></li>`
+    ).join('') : `<li class="fine">${empty}</li>`;
+    const unavailable = getStore().readOnly || !navigator.onLine;
+    document.querySelector('[data-home-prono-leaders]').innerHTML = leaderRows(display ? homeStandings(rows) : [], 'pronos', 'pts',
+      unavailable ? 'Classement indisponible hors connexion.' : !display ? (retry.hidden ? 'Chargement…' : 'Classement indisponible.') : 'Tout le monde à 0 : la course est ouverte !');
+    document.querySelector('[data-home-gouve-leaders]').innerHTML = leaderRows(display && votesReady ? homeStandings(rows, row => scores[row.pid]?.points || 0) : [], 'gouves', '👍',
+      unavailable || getStore().mode === 'local' ? 'Classement indisponible hors connexion.' : voteError ? 'Classement indisponible.' : votesReady && display ? 'Les premiers pouces feront le classement.' : 'Chargement…');
     loadVisiblePortraits();
   }
 
@@ -553,7 +548,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
     if (store.readOnly) {
       status.textContent = 'Connexion nécessaire pour actualiser les classements.';
-      homeVote.disabled = true;
       renderLeaders();
       return;
     }

@@ -22,14 +22,14 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=173">
+<link rel="stylesheet" href="css/app.css?v=174">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=173",
+    "./js/app.js": "./js/app.js?v=174",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -41,10 +41,11 @@
     "./js/groups.js": "./js/groups.js?v=167",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
+    "./js/home-dashboard.js": "./js/home-dashboard.js?v=1",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=166",
+    "./js/players-view.js": "./js/players-view.js?v=174",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -125,10 +126,49 @@
 
 <section class="view" id="v-accueil" aria-labelledby="welcome-title">
   <div class="wrap stack">
-    <details class="shortcut-guide" id="shortcut-guide" open>
+    <header class="campaign-hero home-cover">
+      <canvas id="home-engraving" aria-hidden="true"></canvas>
+      <p class="home-kicker">Présidentielle 2027</p>
+      <div class="cover-player">
+        <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="116" height="116"></a>
+        <div><h1><button type="button" id="welcome-title" class="player-name-link" aria-haspopup="dialog">Bienvenue</button></h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
+      </div>
+
+      <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
+    </header>
+    <p id="new-player-welcome" class="card" hidden>Bienvenue ! Ton prochain coup se joue juste en dessous.</p>
+    <section class="home-panel home-status" aria-labelledby="home-status-title">
+      <h2 id="home-status-title">Ton point d’étape</h2>
+      <div class="home-metrics">
+        <a href="#classement" data-go="classement#tab-pronos"><span>Pronos</span><strong data-player-points><span class="score-number">…</span><span class="score-unit">pts</span></strong><small id="home-prono-rank">Classement en cours…</small></a>
+        <a href="#classement" data-go="classement#tab-gouves"><span>Ton gouve</span><strong data-player-thumbs><span class="score-number">…</span><span class="score-unit">👍</span></strong><small id="home-gouve-rank">Classement en cours…</small></a>
+      </div>
+      <div class="home-progress">
+        <a href="#paris" data-go="paris" id="home-prono-progress"></a>
+        <a href="#team" data-go="team" id="home-team-progress"></a>
+      </div>
+    </section>
+    <article id="pronos-accueil" class="home-panel" aria-labelledby="home-pronos-title">
+      <div class="home-section-heading"><h2 id="home-pronos-title">La course aux points</h2><a href="#classement" data-go="classement#tab-pronos">Classement</a></div>
+      <ol class="thumbs-leaders home-point-leaders" data-home-prono-leaders aria-label="Les trois premiers en points"></ol>
+      <div id="home-agenda" class="home-agenda"></div>
+      <h3 class="home-task-title">À prôner</h3>
+      <div id="home-tasks" class="home-task-list"></div>
+      <a class="game-action" href="#paris" data-go="paris">Mes pronos</a>
+    </article>
+    <article id="gouve-accueil" class="home-panel home-gouve" aria-labelledby="gouve-title">
+      <div class="home-section-heading"><h2 id="gouve-title">Les gouves en vue</h2><a href="#classement" data-go="classement#tab-gouves">Classement</a></div>
+      <ol class="thumbs-leaders" data-home-gouve-leaders aria-label="Les trois premiers en pouces reçus"></ol>
+      <div class="home-discovery" id="home-invitation">
+        <p id="home-vote-status" class="fine"></p>
+        <a id="home-vote" class="game-action" href="#classement" data-go="classement#tab-gouves">Voir les gouves</a>
+      </div>
+      <a class="home-secondary-action" href="#team" data-go="team" id="home-team-action">Mon gouve</a>
+    </article>
+    <details class="shortcut-guide" id="shortcut-guide">
       <summary>
         <img src="img/raccourci-jeu.jpg" width="280" height="327" alt="Icône tricolore du jeu avec l’urne 2027">
-        <span><strong>Le jeu sur ton écran d’accueil</strong>Ajoute un raccourci pour jouer d’un geste.</span>
+        <span><strong>Installer le jeu</strong>Un raccourci sur ton téléphone.</span>
       </summary>
       <div class="shortcut-steps" data-shortcut-platform="ios">
         <strong>iPhone · Safari</strong>
@@ -139,56 +179,7 @@
         <p>Ouvre le menu <b>⋮</b>, puis <b>Installer et créer un raccourci</b> ou <b>Ajouter à l’écran d’accueil</b>. Choisis <b>Installer</b> ou <b>Créer un raccourci</b>, puis confirme.</p>
       </div>
     </details>
-    <header class="campaign-hero home-cover">
-      <canvas id="home-engraving" aria-hidden="true"></canvas>
-      <p class="home-kicker">Présidentielle 2027</p>
-      <div class="cover-player">
-        <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="116" height="116"></a>
-        <div><h1><button type="button" id="welcome-title" class="player-name-link" aria-haspopup="dialog">Bienvenue</button></h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
-      </div>
 
-      <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
-      <ol id="home-milestones" aria-label="Dates du jeu"></ol>
-    </header>
-    <p id="new-player-welcome" class="card" hidden>Bienvenue ! Chaque semaine, pronostique qui monte et qui descend.<br>Joue aussi les trois pronos de campagne.<br>Compose ton gouve pour recevoir des pouces.</p>
-    <article id="pronos-accueil" class="home-panel weekly-card" aria-labelledby="home-pronos-title">
-      <p class="home-kicker">Points</p>
-      <div class="game-heading"><h2 id="home-pronos-title">Mes pronos</h2><strong data-player-points><span class="score-number">…</span> <span class="score-unit">pts</span></strong></div>
-      <div class="score-links"><small id="weekly-date"></small><a href="#classement" data-go="classement#tab-pronos">Classement ›</a></div>
-      <div id="weekly-home"><section id="weekly-game" aria-labelledby="weekly-title"><h3 id="weekly-title">Bonus : qui monte, qui descend ?</h3>
-      <p id="weekly-target" class="fine"></p>
-      <p id="weekly-gain" hidden></p>
-      <form id="weekly-form">
-        <label class="weekly-choice weekly-up"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Qui monte le plus ?<select name="up" required></select></label>
-        <label class="weekly-choice weekly-down"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Qui descend le plus ?<select name="down" required></select></label>
-        <button class="big" type="submit" disabled>Valider</button>
-      </form>
-      <p class="weekly-explanation">Chaque semaine, gagne des points de bonus en devinant quel candidat va monter et quel autre va descendre dans les sondages la semaine prochaine.</p>
-      <p id="weekly-status" class="fine" role="status"></p>
-      <aside id="weekly-in-flight" aria-labelledby="weekly-in-flight-title" hidden>
-        <h4 id="weekly-in-flight-title">Ton prono en cours</h4>
-        <div id="weekly-in-flight-picks"></div>
-      </aside>
-      <details><summary>Comment gagner des points ?</summary><p>Choisis deux candidats différents parmi les dix proposés : qui montera le plus et qui descendra le plus. Tu peux modifier ton prono jusqu’au dimanche à 23 h 59. On compare les moyennes PrésiTracker figées le dimanche soir à celles du vendredi suivant à 20 h. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a></details>
-    </section></div>
-    <section class="home-tasks">
-      <h2>Pronos de campagne</h2>
-      <div class="page-links" id="home-tasks"></div>
-    </section>
-    </article>
-    <article id="gouve-accueil" class="home-panel home-game home-gouve" aria-labelledby="gouve-title">
-      <p class="home-kicker">Pouces</p>
-      <div class="game-heading"><h2 id="gouve-title">Mon gouve</h2><strong data-player-thumbs title="Pouces reçus"><span class="score-number">…</span> <span class="score-unit">👍</span></strong></div>
-      <div class="score-links"><span><span id="home-gouve-rank" hidden></span><span id="home-team-count"></span></span><a href="#classement" data-go="classement#tab-gouves">Classement ›</a></div>
-      <h3 class="thumbs-heading">Les 5 premiers en 👍</h3>
-      <ol class="thumbs-leaders" data-home-gouve-leaders aria-label="Les cinq premiers en pouces reçus"></ol>
-      <div class="home-discovery" id="home-invitation">
-        <button id="home-vote" type="button" aria-haspopup="dialog" disabled>Découvrir un gouve →</button>
-        <p id="home-vote-status" class="fine" role="status"></p>
-      </div>
-      <a class="game-action" href="#team" data-go="team">Ouvrir mon gouve</a>
-      <a class="game-action" href="#classement" data-go="classement#tab-gouves">Voir les joueurs</a>
-    </article>
   </div>
 </section>
 
@@ -298,7 +289,23 @@
       </div>
       </div>
     </article>
-    <div class="card" id="weekly-pronos"></div>
+    <div class="card" id="weekly-pronos">
+      <section id="weekly-game" aria-labelledby="weekly-title"><h2 id="weekly-title">Bonus : qui monte, qui descend ?</h2>
+      <p id="weekly-target" class="fine"></p>
+      <p id="weekly-gain" hidden></p>
+      <form id="weekly-form">
+        <label class="weekly-choice weekly-up"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Qui monte le plus ?<select name="up" required></select></label>
+        <label class="weekly-choice weekly-down"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Qui descend le plus ?<select name="down" required></select></label>
+        <button class="big" type="submit" disabled>Valider</button>
+      </form>
+      <p class="weekly-explanation">Chaque semaine, gagne des points de bonus en devinant quel candidat va monter et quel autre va descendre dans les sondages la semaine prochaine.</p>
+      <p id="weekly-status" class="fine" role="status"></p>
+      <aside id="weekly-in-flight" aria-labelledby="weekly-in-flight-title" hidden>
+        <h3 id="weekly-in-flight-title">Ton prono en cours</h3>
+        <div id="weekly-in-flight-picks"></div>
+      </aside>
+      <details><summary>Comment gagner des points ?</summary><p>Choisis deux candidats différents parmi les dix proposés : qui montera le plus et qui descendra le plus. Tu peux modifier ton prono jusqu’au dimanche à 23 h 59. On compare les moyennes PrésiTracker figées le dimanche soir à celles du vendredi suivant à 20 h. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a></details>
+    </section></div>
   </div>
 </section>
 
