@@ -4,17 +4,17 @@ Carnet de rédaction de Vince. Une bonne réponse vaut 1 point dès la validatio
 
 Les pistes viennent de la liste de Vince. Avant programmation, retrouver la déclaration de campagne, vérifier les chiffres et écarter les choix également défendables. Pour les propositions collectives, les cinq choix sont des mouvements. Pour une mesure commune à plusieurs candidats, préférer une question sur son contenu. La « règle verte » est ici limitée au principe étayé par la source. Pour la piste Linky, la fin tronquée a été comprise comme « refus gratuit ».
 
-## 001 · S49 · samedi 5 décembre 2026
+## 001 · S49 · samedi 5 décembre 2026 · CV
 
-Qui propose un « Plan Voltaire » pour consacrer 30 minutes par jour, à l’école, à l’esprit critique et au décryptage de l’information ? D’après toi ? Joue sans tricher 😂
+Qui a travaillé comme journaliste reporter d’images ?
 
 - A. Raphaël Glucksmann
-- B. Édouard Philippe
-- C. Gabriel Attal
-- D. Bernard Cazeneuve
-- E. David Lisnard
+- B. Gabriel Attal
+- C. Marine Tondelier
+- D. Fabien Roussel
+- E. Édouard Philippe
 
-Attribution sourcée — Gabriel Attal. [Source de campagne](https://attalpresident.fr/programme/mesures/plan-voltaire-esprit-critique). Corrigé après validation : Gabriel Attal propose que les élèves apprennent chaque jour à retrouver l’origine d’une information et à défendre un point de vue argumenté.
+Corrigé après validation — Fabien Roussel. Sa fiche indique qu’il s’est formé au CFPJ et a exercé comme journaliste reporter d’images. Voir sa fiche dans le jeu, rubriques formation et métier. [Données de la fiche de Fabien Roussel, entrée `roussel`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
 
 ## 002
 
@@ -520,17 +520,17 @@ Qui propose de garantir le droit de refuser gratuitement l’installation d’un
 
 Piste de Vince à vérifier — Nicolas Dupont-Aignan.
 
-## 044 · Parcours des candidats
+## 044 · Programme
 
-Qui a travaillé comme journaliste reporter d’images ?
+Qui propose un « Plan Voltaire » pour consacrer 30 minutes par jour, à l’école, à l’esprit critique et au décryptage de l’information ? D’après toi ? Joue sans tricher 😂
 
 - A. Raphaël Glucksmann
-- B. Gabriel Attal
-- C. Marine Tondelier
-- D. Fabien Roussel
-- E. Édouard Philippe
+- B. Édouard Philippe
+- C. Gabriel Attal
+- D. Bernard Cazeneuve
+- E. David Lisnard
 
-Corrigé après validation — Fabien Roussel. Sa fiche indique qu’il s’est formé au CFPJ et a exercé comme journaliste reporter d’images. Voir sa fiche dans le jeu, rubriques formation et métier. [Données de la fiche de Fabien Roussel, entrée `roussel`](https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json).
+Attribution sourcée — Gabriel Attal. [Source de campagne](https://attalpresident.fr/programme/mesures/plan-voltaire-esprit-critique). Corrigé après validation : Gabriel Attal propose que les élèves apprennent chaque jour à retrouver l’origine d’une information et à défendre un point de vue argumenté.
 
 ## 045 · Parcours · branco
 
