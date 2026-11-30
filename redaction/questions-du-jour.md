@@ -4,6 +4,14 @@ Carnet de rédaction de Vince. Une bonne réponse vaut 1 point dès la validatio
 
 Les pistes viennent de la liste de Vince. Avant programmation, retrouver la déclaration de campagne, vérifier les chiffres et écarter les choix également défendables. Pour les propositions collectives, les cinq choix sont des mouvements. Pour une mesure commune à plusieurs candidats, préférer une question sur son contenu. La « règle verte » est ici limitée au principe étayé par la source. Pour la piste Linky, la fin tronquée a été comprise comme « refus gratuit ».
 
+## Vérification des questions
+
+La catégorie « Programme » couvre les propositions et prises de position exprimées pendant la campagne, dans un programme, un discours, une interview ou une publication. Respecter le degré d’engagement exprimé par la personne. Une idée évoquée se formule « a évoqué », une mesure soutenue « a proposé », et un engagement annoncé « s’est engagé à ».
+
+Toutes les questions, y compris les CV et les punchlines, font l’objet d’une vérification avant leur utilisation. Consigner la source, la date de publication ou d’intervention et le passage pertinent, avec un minutage pour les vidéos lorsque possible. La source doit confirmer l’auteur, le contexte et les détails retenus. Pour les CV, vérifier les sources des fiches du jeu. Pour les punchlines, conserver les mots exacts et le contexte.
+
+Parmi les cinq choix, une seule réponse doit être défendable au regard de la question. Si plusieurs candidats ont exprimé la même proposition, préciser l’intervention datée ou poser une question sur le contenu de la mesure. Le corrigé donne une courte explication et le lien de la source.
+
 ## Calendrier d’ouverture
 
 Une bonne réponse vaut un point, y compris pour les sept jours précédents. Une réponse validée est définitive. Les jours plus anciens restent consultables. Clôture finale le 2 mai 2027, heure de Paris.
