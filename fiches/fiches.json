@@ -258,7 +258,7 @@
     "tondelier": {
       "f": true,
       "naissance": "1986-08-23",
-      "statut": "Le 18 novembre 2026, Marine Tondelier se dit prête à travailler à une coalition autour de Jean-Luc Mélenchon. Les adhérents des Écologistes voteront sur leur stratégie du 10 au 13 décembre.",
+      "statut": "Le 30 novembre 2026, Marine Tondelier annonce un projet d’accord de coalition avec LFI, prévoyant le soutien à Jean-Luc Mélenchon. Il reste soumis au vote des adhérents écologistes du 10 au 13 décembre : la candidature est conservée dans le jeu en attendant cette décision.",
       "aujourdhui": "Secrétaire nationale des Écologistes depuis 2022",
       "parcours": [
         [
@@ -296,6 +296,14 @@
         [
           "Le Monde, 25 nov. 2026",
           "https://www.lemonde.fr/politique/article/2026/11/25/presidentielle-2027-lfi-force-d-attraction-a-gauche_6815035_823448.html"
+        ],
+        [
+          "LFI, communiqué du 30 nov. 2026",
+          "https://lafranceinsoumise.fr/2026/11/30/communique-un-projet-daccord-historique-entre-la-france-insoumise-et-les-ecologistes/"
+        ],
+        [
+          "LCP, 30 nov. 2026",
+          "https://lcp.fr/actualites/presidentielle-2027-marine-tondelier-annonce-un-accord-avec-lfi-pour-faire-gagner-jean"
         ]
       ],
       "portrait": {
@@ -312,7 +320,7 @@
         "detail": "Projet 2027 des Écologistes",
         "checkedAt": "2026-11-25"
       },
-      "maj": "2026-11-25"
+      "maj": "2026-11-30"
     },
     "batho": {
       "f": true,
