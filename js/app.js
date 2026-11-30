@@ -1,3 +1,4 @@
+import { dailyView } from './daily-questions.js';
 import { weeklyIndex, weeklyProgress } from './weekly.js';
 import { homeDashboard } from './home-dashboard.js';
 import { castingNews } from './casting-news.js';
@@ -293,8 +294,22 @@ function renderHomeCalendar() {
   renderWeekly();
 }
 
+const renderDaily = dailyView({
+  root: $('#daily-quiz'), player: () => ME?.pid, answers: () => mine().daily || {},
+  locked: () => !ME || !store || store.readOnly,
+  save: async (day, answer) => {
+    const pid = ME.pid;
+    await store.saveDaily(day, answer);
+    if (ME?.pid !== pid) return;
+    const own = ALL.pronos[pid] ||= {};
+    (own.daily ||= {})[day] = answer;
+    saveStartup();
+    players.refresh();
+  }
+});
 function renderHomeDashboard() {
   if (!ME) return;
+  renderDaily();
   const state = homeDashboard({ prono:mine(), rounds:weeklyRounds, dirty:{ ...dirty, team:dirty.team || teamNeedsSync() }, team:draft.team, results:D.RESULTS });
   $('#home-prono-progress').textContent = state.remaining ? state.remaining + ' prono' + (state.remaining > 1 ? 's' : '') + ' à compléter'
     : state.tasks.every(task => task.state === 'closed') ? 'Pronos clos'
