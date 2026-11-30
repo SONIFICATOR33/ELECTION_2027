@@ -1185,15 +1185,20 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 
 /* Accueil : le point du jeu, puis des liens vers les espaces pour jouer. */
 #v-accueil .wrap { gap:16px; }
-#v-accueil .home-cover { display:grid; grid-template-columns:minmax(0,1fr) clamp(118px,32.5vw,200px); column-gap:12px; padding:4px 2px 0; }
-#v-accueil .home-cover > :is(.home-brand,.cover-player,.cover-count) { grid-column:1; min-width:0; }
-#v-accueil .home-logo { grid-column:2; grid-row:1 / 4; align-self:start; display:block; width:100%; height:auto; max-height:270px; object-fit:contain; object-position:right top; }
+#v-accueil .home-cover { --logo-width:clamp(118px,32.5vw,200px); position:relative; isolation:isolate; display:block; min-height:calc(var(--logo-width) * 643 / 480 + 4px); padding:4px 2px 0; }
+#v-accueil .home-cover > :is(.home-brand,.cover-player,.cover-count) { position:relative; z-index:1; min-width:0; }
+#v-accueil .home-logo { position:absolute; z-index:0; top:4px; right:-8px; display:block; width:var(--logo-width); height:auto; max-height:270px; object-fit:contain; object-position:right top; pointer-events:none; }
 [data-theme="light"] #v-accueil .home-logo { filter:brightness(.42); }
-#v-accueil .cover-player { gap:12px; }
+#v-accueil .cover-player { gap:12px; max-width:calc(100% - var(--logo-width) + 6px); }
 #v-accueil .cover-player > div { min-width:0; }
-@media (max-width:360px) {
-  #v-accueil .home-cover { grid-template-columns:minmax(0,1fr) 92px; column-gap:8px; }
+#v-accueil .profile-pill { flex-shrink:0; width:max-content; white-space:nowrap; }
+#v-accueil .cover-count { max-width:calc(100% - var(--logo-width) + 6px); }
+@media (max-width:400px) {
   #v-accueil .cover-player { gap:8px; }
+}
+@media (max-width:360px) {
+  #v-accueil .cover-player { flex-direction:column; align-items:flex-start; gap:8px; }
+  #v-accueil .cover-count { max-width:none; }
 }
 #v-accueil .cover-player img { width:84px; }
 #v-accueil .cover-player h1 { font-family:var(--sans); }
