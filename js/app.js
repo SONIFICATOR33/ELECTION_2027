@@ -1017,6 +1017,7 @@ const players = playersView($('#players-view'), {
 const portrait = portraitView({ getPlayer: () => ME, getStore: () => store, onUpdate: players.updatePortrait });
 const account = accountView({
   getStore: () => store,
+  onAccountsChange() { players.pause(); players.resume(currentView === 'classement'); },
   getParticipation,
   notify: toast,
   async onJoin(player, registered) {

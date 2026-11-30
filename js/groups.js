@@ -238,6 +238,9 @@ export function visibleGameData(data, canonical = data.canonical) {
     if (hasTeam(value.team)) teams[pid] = normalizeTeam(value.team);
     else delete teams[pid];
   }
+  for (const pid of Object.keys(teams)) {
+    if (!Object.hasOwn(data.players, pid)) delete teams[pid];
+  }
   const pronos = Object.fromEntries(Object.entries({ ...data.pronos, ...canonical })
     .filter(([pid]) => Object.hasOwn(data.players, pid)));
   return { ...data, pronos, teams };

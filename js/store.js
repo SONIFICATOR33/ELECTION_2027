@@ -9,6 +9,7 @@ import { monthKey } from './history.js';
 import { weekOf, clampWeek } from './scoring.js';
 import { readSession, cachedStore, signedOut, allowSession, clearSession } from './startup-session.js';
 import { trustedGoogleAdmin } from './admin-access.js';
+import { listAccounts, deleteAccount } from './admin-accounts.js';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
@@ -158,7 +159,7 @@ export class FirebaseStore {
       // An old PIN session cannot restore Vince, even before the rules are deployed.
       if (pid === GROUP_ADMIN) return null;
       const pl = await fs.getDocFromServer(fs.doc(this.db, 'players', pid));
-      if (pl.exists()) this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
+      if (pl.exists() && !pl.data().deleting) this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
     }
     return this._me;
   }
@@ -212,6 +213,7 @@ export class FirebaseStore {
     const h = await sha256(pid + ':' + pin), uid = this.user.uid;
     const pl = await F.getDocFromServer(F.doc(this.db, 'players', pid));
     checkJoin(pl.exists(), action);
+    if (pl.data()?.deleting) throw new StoreError('deleted', 'Ce compte est en cours de suppression. Contacte Vince.');
     try {
       if (pl.exists()) {
         await F.setDoc(F.doc(this.db, 'devices', uid), { pid, pin: h });
@@ -253,8 +255,8 @@ export class FirebaseStore {
     do {
       const conditions = [F.orderBy(F.documentId()), F.limit(500)];
       if (cursor) conditions.push(F.startAfter(cursor));
-      const page = await F.getDocs(F.query(players, ...conditions));
-      names.push(...page.docs.map(doc => [doc.id, { pseudo: doc.data().pseudo }]));
+      const page = await F.getDocsFromServer(F.query(players, ...conditions));
+      names.push(...page.docs.filter(doc => !doc.data().deleting).map(doc => [doc.id, { pseudo: doc.data().pseudo }]));
       cursor = page.size === 500 ? page.docs.at(-1) : null;
     } while (cursor);
     return Object.fromEntries(names);
@@ -303,6 +305,8 @@ export class FirebaseStore {
     ]);
     return profiles.docs.map(doc => [players[doc.id]?.pseudo || doc.id, doc.data().realName]);
   }
+  async listAccounts() { return listAccounts(this); }
+  async deleteAccount(account) { return deleteAccount(this, account); }
   async loadAll(force) {
     if (!force && this.cache && Date.now() - this.cacheAt < 60e3) return this.cache;
     const { F } = this;

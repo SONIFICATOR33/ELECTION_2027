@@ -76,6 +76,7 @@ export function cachedStore(snapshot) {
     watchPortrait() { return () => {}; },
     join: reject, loginAdmin: reject, save: reject, saveWeekly: reject, setPortrait: reject,
     getRealName: reject, setRealName: reject, listRealNames: reject, registeredPlayers: reject,
+    listAccounts: reject, deleteAccount: reject,
     async logout() { clearSession(undefined, true); player = null; }
   };
 }

@@ -44,6 +44,14 @@ service cloud.firestore {
     }
 
     function dev() { return /databases/$(db)/documents/devices/$(request.auth.uid); }
+    function active(pid) {
+      let player = /databases/$(db)/documents/players/$(pid);
+      return exists(player) && !get(player).data.get('deleting', false);
+    }
+    function adminDeleting(pid) {
+      return pid != 'vince' && isAdmin()
+        && get(/databases/$(db)/documents/players/$(pid)).data.get('deleting', false);
+    }
     function isAdmin() {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'google.com'
@@ -52,16 +60,19 @@ service cloud.firestore {
         && request.auth.uid == get(/databases/$(db)/documents/admin/access).data.uid;
     }
     function registered() {
-      return isAdmin() || (request.auth != null && exists(dev()) && get(dev()).data.pid != 'vince');
+      return isAdmin() || (request.auth != null && exists(dev())
+        && get(dev()).data.pid != 'vince' && active(get(dev()).data.pid));
     }
     function playerId() { return isAdmin() ? 'vince' : get(dev()).data.pid; }
     function owner(pid) {
       return pid == 'vince' ? isAdmin()
-        : request.auth != null && exists(dev()) && get(dev()).data.pid == pid;
+        : request.auth != null && exists(dev()) && get(dev()).data.pid == pid && active(pid);
     }
     function ownerAfter(pid) {
       return pid == 'vince' ? isAdmin()
-        : request.auth != null && getAfter(dev()) != null && getAfter(dev()).data.pid == pid;
+        : request.auth != null && getAfter(dev()) != null && getAfter(dev()).data.pid == pid
+          && getAfter(/databases/$(db)/documents/players/$(pid)) != null
+          && !getAfter(/databases/$(db)/documents/players/$(pid)).data.get('deleting', false);
     }
     function validPid(pid) { return pid.matches('^[a-z0-9_-]{2,20}$'); }
 
@@ -83,7 +94,10 @@ service cloud.firestore {
       allow update: if owner(pid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lunch'])
         && (request.resource.data.lunch == '' || request.resource.data.lunch in candidates());
-      allow delete: if false;
+      allow update: if isAdmin() && pid != 'vince'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleting'])
+        && request.resource.data.deleting == true;
+      allow delete: if adminDeleting(pid);
     }
 
     // Small public avatars, owner writes only. Fetched per visible player, never en masse.
@@ -97,7 +111,7 @@ service cloud.firestore {
         && (request.resource.data.value in ['bouc', 'chatte']
           || request.resource.data.value.matches('^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$'))
         && request.resource.data.updatedAt == request.time;
-      allow delete: if owner(pid);
+      allow delete: if owner(pid) || adminDeleting(pid);
     }
 
     match /privateProfiles/{pid} {
@@ -108,7 +122,7 @@ service cloud.firestore {
         && request.resource.data.realName is string
         && request.resource.data.realName.size() <= 80
         && request.resource.data.realName.matches('(?s).*[^\\s].*');
-      allow delete: if owner(pid);
+      allow delete: if owner(pid) || adminDeleting(pid);
     }
 
     match /secrets/{pid} {
@@ -117,14 +131,19 @@ service cloud.firestore {
         && !exists(/databases/$(db)/documents/players/$(pid))
         && request.resource.data.keys().hasOnly(['pin'])
         && request.resource.data.pin is string && request.resource.data.pin.size() == 64;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if adminDeleting(pid);
     }
 
     match /devices/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow delete: if (request.auth != null && request.auth.uid == uid)
+        || adminDeleting(resource.data.pid);
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['pid', 'pin'])
         && request.resource.data.pid != 'vince'
+        && getAfter(/databases/$(db)/documents/players/$(request.resource.data.pid)) != null
+        && !getAfter(/databases/$(db)/documents/players/$(request.resource.data.pid)).data.get('deleting', false)
         && getAfter(/databases/$(db)/documents/secrets/$(request.resource.data.pid)) != null
         && getAfter(/databases/$(db)/documents/secrets/$(request.resource.data.pid)).data.pin == request.resource.data.pin;
     }
@@ -193,7 +212,7 @@ service cloud.firestore {
       allow update: if owner(pid)
         && request.resource.data.updatedAt == request.time
         && changesOk();
-      allow delete: if false;
+      allow delete: if adminDeleting(pid);
 
     }
 
@@ -239,14 +258,15 @@ service cloud.firestore {
           && v.rating is int && v.rating >= 0 && v.rating <= 3
           && v.team is string && validPid(v.team) && v.voter is string && owner(v.voter)
           && v.team != v.voter && ballot == v.team + '~' + v.voter
-          && exists(/databases/$(db)/documents/players/$(v.team))
+          && active(v.team)
           && validTeam(v.composition) && v.composition == currentTeam(v.team)
           && enoughRoles(v.composition)
           && v.createdAt == request.time;
       }
       allow read: if registered();
       allow create, update: if validVote();
-      allow delete: if owner(resource.data.voter);
+      allow delete: if owner(resource.data.voter)
+        || adminDeleting(resource.data.voter) || adminDeleting(resource.data.team);
     }
 
     match /players/{pid}/settings/groups {
@@ -254,9 +274,16 @@ service cloud.firestore {
       allow create, update: if owner(pid)
         && request.resource.data.keys().hasOnly(['groups'])
         && request.resource.data.groups is map && request.resource.data.groups.size() <= 5;
+      allow delete: if adminDeleting(pid);
+    }
+
+    // Enumerate comments for account cleanup without a collection-group index.
+    match /{path=**}/comments/{comment} {
+      allow list: if isAdmin() && request.query.limit <= 100;
     }
 
     match /groups/{code} {
+      allow list: if isAdmin() && request.query.limit <= 100;
       allow get: if request.auth != null && validCode(code);
       allow create: if validCode(code) && owner(request.resource.data.creator)
         && (code == commonGroup() || isAdmin())
@@ -277,11 +304,12 @@ service cloud.firestore {
           && validMember() && !request.resource.data.shared
           && request.resource.data.pseudo == get(/databases/$(db)/documents/players/$(pid)).data.pseudo;
         allow update: if owner(pid) && validMember() && request.resource.data.pseudo == resource.data.pseudo;
+        allow delete: if adminDeleting(pid);
       }
 
       match /teams/{team}/comments/{comment} {
         function canSeeTeam() {
-          return canReadGroup(code) && (exists(/databases/$(db)/documents/groups/$(code)/teams/$(team))
+          return active(team) && canReadGroup(code) && (exists(/databases/$(db)/documents/groups/$(code)/teams/$(team))
             || (code == commonGroup() && exists(/databases/$(db)/documents/pronos/$(team))
               && validTeam(get(/databases/$(db)/documents/pronos/$(team)).data.get('team', null))));
         }
@@ -296,7 +324,8 @@ service cloud.firestore {
         allow get: if canSeeTeam();
         allow list: if canSeeTeam() && request.query.limit <= 50;
         allow create: if canSeeTeam() && validComment();
-        allow delete: if canSeeTeam() && owner(resource.data.author);
+        allow delete: if (canSeeTeam() && owner(resource.data.author))
+          || adminDeleting(team) || adminDeleting(resource.data.author);
       }
 
       match /{stage}/{pid} {
@@ -313,7 +342,8 @@ service cloud.firestore {
         allow create, update: if stage != 'l1' && owner(pid) && inside(code)
           && ((isProno() && matchingProno()) || (stage == 'teams'
               && request.resource.data.keys().hasOnly(['value']) && validTeam(request.resource.data.value)));
-        allow delete: if stage != 'l1' && owner(pid) && inside(code) && (isProno() || stage == 'teams');
+        allow delete: if (stage != 'l1' && owner(pid) && inside(code) && (isProno() || stage == 'teams'))
+          || ((isProno() || stage == 'teams') && adminDeleting(pid));
       }
     }
 

@@ -641,6 +641,18 @@ h2{font-weight:600;letter-spacing:-.2px}
 .campaign-fold > summary::after { color: var(--orC); transform: rotate(135deg); }
 .campaign-fold[open] { padding-bottom: 12px; }
 .campaign-fold[open] > summary::after { transform: rotate(-45deg); }
+#admin-accounts-list { list-style:none; padding:0; margin:0; max-height:65vh; overflow:auto; }
+#admin-accounts-list li { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--line); }
+#admin-accounts-list li > div { min-width:0; overflow-wrap:anywhere; }
+#admin-accounts-list p { margin:4px 0 0; }
+.account-delete { color:#ffb5af; background:#421f20; border:1px solid #995454; }
+#admin-accounts-list .account-delete { flex-shrink:0; padding:8px 10px; }
+#delete-account-dialog { width:min(94vw,480px); max-height:90dvh; overflow:auto; padding:20px; border:1px solid var(--orC); border-radius:18px; color:var(--ink); background:var(--bg); }
+#delete-account-dialog::backdrop { background:rgb(0 0 0 / .7); }
+#delete-account-name { color:var(--orC); overflow-wrap:anywhere; }
+.admin-account-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.admin-account-actions button { flex:1 1 140px; }
+[data-theme="light"] .account-delete { color:#822121; background:#ffedeb; border-color:#bb6860; }
 .hero > :not(canvas) { position: relative; }
 #player-dialog .dialog-toolbar { position: sticky; top: -16px; z-index: 2; justify-content: flex-end; gap: 10px; padding-block: 8px; background: var(--bg); }
 #player-next-vote { color: var(--orC); min-height: 44px; }

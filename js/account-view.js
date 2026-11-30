@@ -1,6 +1,7 @@
 import { C } from './data.js';
+import { adminAccountsView } from './admin-accounts-view.js';
 
-export function accountView({ getStore, onJoin, onLogout, getParticipation, notify }) {
+export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getParticipation, notify }) {
   const $ = selector => document.querySelector(selector);
   const accessForm = $('#access-form');
   const accessTitle = $('#access-form-title');
@@ -24,6 +25,11 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
   const pinOutput = $('#profile-pin');
   const showPin = $('#show-pin');
   let mode = '', sessionPin = '', profileRequest = 0, listRequest = 0;
+  const accounts = adminAccountsView({ getStore, notify, onChange() {
+    onAccountsChange();
+    if ($('#v-profil').classList.contains('on')) openProfile(getStore().me(), Boolean(getStore().isAdmin?.()));
+    if (vinceNames.open) loadNames();
+  } });
 
   const lunch = $('#profile-lunch');
   const lunchStatus = $('#profile-lunch-status');
@@ -197,6 +203,7 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
   }
 
   function closeProfile() {
+    accounts.close();
     profileRequest++;
     listRequest++;
     $('#profile-player-count-row').hidden = true;
@@ -208,6 +215,7 @@ export function accountView({ getStore, onJoin, onLogout, getParticipation, noti
   }
 
   async function openProfile(player, isVince) {
+    accounts.open(isVince);
     const request = ++profileRequest;
     $('#profile-pseudo').textContent = player.pseudo;
     loadLunch(player, request);

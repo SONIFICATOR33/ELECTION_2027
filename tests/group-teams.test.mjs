@@ -214,3 +214,10 @@ test('validation compares the published base and records a server cutoff only fo
   assert.ok(data.get(own).teamResetAt);
   assert.deepEqual(data.get(own).team, next);
 });
+
+test('a removed account cannot reappear through a stale government copy or canonical record', () => {
+  const visible = visibleGameData({ players: { vince: { pseudo: 'Vince' } }, pronos: {},
+    teams: { removed: team }, canonical: { removed: { team, weeks: {} } } });
+  assert.equal(visible.teams.removed, undefined);
+  assert.equal(visible.pronos.removed, undefined);
+});

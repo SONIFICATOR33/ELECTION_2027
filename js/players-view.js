@@ -640,11 +640,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       const [data, registered] = await Promise.all([
         loadPublic(), store.registeredPlayers().catch(error => {
           if (error.code !== 'permission-denied') throw error;
-          return {};
+          return null;
         })
       ]);
       if (request !== generation) return;
-      data.players = Object.assign(Object.create(null), data.players, registered);
+      if (registered) data.players = Object.fromEntries(Object.entries(registered)
+        .map(([pid, player]) => [pid, { ...data.players[pid], ...player }]));
       display = visibleGameData(data);
       const update = () => {
         display = visibleGameData(data);
@@ -661,18 +662,29 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
         data.teams = teams;
         update();
       }, interrupted));
-      let loadingPlayers = false;
+      let loadingPlayers = false, reloadPlayers = false;
+      async function refreshRegisteredPlayers() {
+        reloadPlayers = true;
+        if (loadingPlayers) return;
+        loadingPlayers = true;
+        try {
+          while (reloadPlayers && request === generation) {
+            reloadPlayers = false;
+            const players = await store.registeredPlayers();
+            if (request !== generation) return;
+            data.players = Object.fromEntries(Object.entries(players)
+              .map(([pid, player]) => [pid, { ...data.players[pid], ...player }]));
+            update();
+          }
+        } catch { interrupted(); }
+        finally { loadingPlayers = false; }
+      }
       if (data.canonical) unsubscribes.push(store.groups.watchPronos(pronos => {
         if (request !== generation) return;
+        const removedPlayer = Object.keys(data.canonical).some(pid => !Object.hasOwn(pronos, pid));
         data.canonical = pronos;
         update();
-        if (loadingPlayers || Object.keys(pronos).every(pid => Object.hasOwn(data.players, pid))) return;
-        loadingPlayers = true;
-        store.registeredPlayers().then(players => {
-          if (request !== generation) return;
-          Object.assign(data.players, players);
-          update();
-        }).catch(interrupted).finally(() => { loadingPlayers = false; });
+        if (removedPlayer || Object.keys(pronos).some(pid => !Object.hasOwn(data.players, pid))) refreshRegisteredPlayers();
       }, interrupted));
       unsubscribes.push(store.groups.watchVotes(values => {
         if (request !== generation) return;

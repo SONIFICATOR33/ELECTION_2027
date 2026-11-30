@@ -26,14 +26,16 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=199">
+<link rel="stylesheet" href="css/app.css?v=200">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
-    "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=197",
+    "./js/admin-accounts.js": "./js/admin-accounts.js?v=1",
+    "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
+    "./js/account-view.js": "./js/account-view.js?v=200",
+    "./js/app.js": "./js/app.js?v=200",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -42,7 +44,7 @@
     "./js/config.js": "./js/config.js?v=147",
     "./js/data.js": "./js/data.js?v=20261130",
     "./js/fiches.js": "./js/fiches.js?v=147",
-    "./js/groups.js": "./js/groups.js?v=167",
+    "./js/groups.js": "./js/groups.js?v=200",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
     "./js/home-dashboard.js": "./js/home-dashboard.js?v=1",
@@ -50,15 +52,15 @@
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=4",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=195",
+    "./js/players-view.js": "./js/players-view.js?v=200",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/ranking-order.js": "./js/ranking-order.js?v=1",
     "./js/scoring.js": "./js/scoring.js?v=169",
     "./js/sound.js": "./js/sound.js?v=147",
-    "./js/startup-session.js": "./js/startup-session.js?v=167",
-    "./js/store.js": "./js/store.js?v=168",
+    "./js/startup-session.js": "./js/startup-session.js?v=200",
+    "./js/store.js": "./js/store.js?v=200",
     "./js/team-comments.js": "./js/team-comments.js?v=157",
     "./js/team-gauge.js": "./js/team-gauge.js?v=183",
     "./js/team-poster.js": "./js/team-poster.js?v=186",
@@ -230,6 +232,31 @@
       </form>
     </article>
 
+    <details class="card campaign-fold" id="admin-accounts" hidden>
+      <summary>Gérer les comptes</summary>
+      <div class="form">
+        <label for="admin-account-search">Rechercher un pseudo ou un nom</label>
+        <input id="admin-account-search" type="search" autocomplete="off" placeholder="Colette, Mike…">
+        <button id="admin-accounts-reload" class="ghost" type="button">Actualiser la liste</button>
+      </div>
+      <p class="fine" id="admin-accounts-status" role="status"></p>
+      <ul id="admin-accounts-list"></ul>
+    </details>
+    <dialog id="delete-account-dialog" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning">
+      <h2 id="delete-account-title">Supprimer ce compte ?</h2>
+      <p><strong id="delete-account-name"></strong></p>
+      <p class="fine" id="delete-account-details"></p>
+      <p id="delete-account-warning">Son profil, ses pronos, son gouve, ses commentaires et ses votes donnés et reçus seront définitivement supprimés. Les pouces seront recalculés. Cette action est irréversible.</p>
+      <form class="form" id="delete-account-form">
+        <label for="delete-account-pseudo">Recopie exactement le pseudo à supprimer</label>
+        <input id="delete-account-pseudo" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="24">
+        <p id="delete-account-status" class="fine" role="status"></p>
+        <div class="admin-account-actions">
+          <button type="button" class="ghost" id="delete-account-cancel">Annuler</button>
+          <button type="submit" class="account-delete" id="delete-account-submit" disabled>Supprimer définitivement</button>
+        </div>
+      </form>
+    </dialog>
     <details class="card campaign-fold" id="vince-names" hidden>
       <summary>Vrais noms renseignés</summary>
       <ul id="vince-names-list"></ul>

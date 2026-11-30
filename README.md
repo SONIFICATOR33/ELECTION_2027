@@ -304,6 +304,19 @@ des anciens accès PIN de Vince, l’UID Google, l’interdiction d’auto-attri
 droits et la conservation immuable de l’archive janvier. GitHub Actions exécute
 ces contrôles sur les PR et les modifications pertinentes de `main`.
 
+« Mon profil » propose « Gérer les comptes » à Vince connecté avec Google.
+La recherche affiche pseudo, nom privé, inscription et participation. La suppression
+demande de recopier le pseudo et retire profil, pronos et historique, gouvernement,
+copies dans les groupes, commentaires, votes donnés/reçus et sessions des appareils.
+Les comptes anonymes Firebase servant aux appareils restent gérés par Authentication.
+
+Le champ `players/{pid}.deleting` bloque les connexions et écritures pendant le nettoyage.
+Une opération interrompue se reprend depuis la liste. Chaque lot vérifie l’identité
+du compte dans une transaction pour protéger un compte recréé avec le même pseudo.
+Le compte Vince est protégé par l’application et les règles. Publier `firestore.rules`
+avec cette version pour activer la suppression. Les tests de l’émulateur couvrent les
+droits, la reprise, les anciens appareils, les inscriptions et plus de 500 votes.
+
 Références techniques : [connexion Google](https://firebase.google.com/docs/auth/web/google-signin),
 [authentification dans les règles](https://firebase.google.com/docs/rules/rules-and-auth),
 [tests de règles](https://firebase.google.com/docs/rules/unit-tests) (consultées le 30/11/2026).

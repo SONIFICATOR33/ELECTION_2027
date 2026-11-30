@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, serverTimestamp } from 'firebase/firestore';
+import * as firestore from 'firebase/firestore';
+import { FirebaseStore } from '../../js/store.js';
+import { groupsStore } from '../../js/groups.js';
+import { weekOf } from '../../js/scoring.js';
+import { POSTES } from '../../js/data.js';
 
 if (!process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Emulator required: never run these tests on a real database.');
 const projectId = 'demo-election2027', adminUid = 'verified-google-admin';
@@ -83,6 +88,24 @@ test('ordinary players retain PIN login, their private profile and government pe
   await assertSucceeds(setDoc(doc(alice, `groups/${common}/teams/alice`), { value: team }));
 });
 
+test('ordinary accounts can still save a full presidential grid and cast a valid vote', async () => {
+  const alice = client('alice-device');
+  const store = { F: firestore, db: alice, me: () => ({ pid: 'alice', pseudo: 'alice' }) };
+  const groups = groupsStore(store);
+  const full = { ...team, min: Object.fromEntries(POSTES.map(role => [role, 'Ministre test'])) };
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), 'players/alice/settings/groups'), { groups: { [common]: true } });
+    await updateDoc(doc(context.firestore(), 'pronos/vince'), { team: full });
+  });
+  const grid = { pres: 'lepen', win: 52, top: [
+    { id: 'lepen', pct: 30 }, { id: 'glucksmann', pct: 25 }, { id: 'philippe', pct: 20 },
+    { id: 'melenchon', pct: 15 }, { id: 'attal', pct: 5 }
+  ] };
+  await assertSucceeds(groups.writeProno(doc(alice, 'pronos/alice'), {}, grid, weekOf(Date.now())));
+  await assertSucceeds(groups.setTeamVote('vince', full, 2));
+  assert.equal((await getDoc(doc(alice, 'teamVotes/vince~alice'))).data().rating, 2);
+});
+
 test('January and its history are readable and immutable, including deletion and mixed writes', async () => {
   const db = client('alice-device'), ref = doc(db, 'pronos/alice');
   const before = (await assertSucceeds(getDoc(ref))).data();
@@ -99,4 +122,114 @@ test('January and its history are readable and immutable, including deletion and
   await assertFails(setDoc(copy, { value: ['lepen'] }));
   await assertFails(deleteDoc(copy));
   await assertFails(setDoc(doc(db, `groups/${common}/l1/new-copy`), { value: ['lepen'] }));
+});
+
+function adminStore() {
+  const store = new FirebaseStore({});
+  store.F = firestore;
+  store.db = client(adminUid, google);
+  store.user = { uid: adminUid, isAnonymous: false };
+  store.auth = { currentUser: store.user };
+  store._me = { pid: 'vince' }; store._admin = true;
+  return store;
+}
+
+test('only the trusted admin can begin deletion, and Vince is protected', async () => {
+  const admin = client(adminUid, google);
+  for (const db of [client('alice-device'), client('old-vince-device'), client('other-google', google)]) {
+    await assertFails(updateDoc(doc(db, 'players/alice'), { deleting: true }));
+    await assertFails(deleteDoc(doc(db, 'players/alice')));
+    await assertFails(deleteDoc(doc(db, 'pronos/alice')));
+  }
+  await assertFails(updateDoc(doc(admin, 'players/vince'), { deleting: true }));
+  await assertFails(deleteDoc(doc(admin, 'players/vince')));
+  await assertFails(deleteDoc(doc(admin, 'players/alice')));
+  await assertFails(deleteDoc(doc(admin, 'pronos/alice')));
+  const store = adminStore();
+  await assert.rejects(store.deleteAccount({ pid: 'vince' }), /protégé/);
+  await assert.rejects(store.deleteAccount({ pid: '../alice' }), /protégé/);
+  store._admin = false;
+  await assert.rejects(store.listAccounts(), /Google/);
+  await assert.rejects(store.deleteAccount({ pid: 'alice' }), /Google/);
+});
+
+test('deletion blocks old devices, new login, votes and comments while allowing new registrations', async () => {
+  const admin = client(adminUid, google), alice = client('alice-device');
+  await assertSucceeds(updateDoc(doc(admin, 'players/alice'), { deleting: true }));
+  await assertFails(getDocs(collection(alice, 'pronos')));
+  await assertFails(updateDoc(doc(alice, 'pronos/alice'), { team, updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(client('alice-second'), 'devices/alice-second'), { pid: 'alice', pin }));
+  await assertFails(setDoc(doc(admin, `groups/${common}/teams/alice/comments/new`), {
+    author: 'vince', pseudo: 'vince', text: 'Commentaire test', createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(admin, 'teamVotes/alice~vince'), {
+    team: 'alice', voter: 'vince', rating: 1, composition: team, createdAt: serverTimestamp()
+  }));
+  const newcomer = client('new-device'), batch = firestore.writeBatch(newcomer);
+  batch.set(doc(newcomer, 'players/new-player'), { pseudo: 'Nouveau', createdAt: serverTimestamp() });
+  batch.set(doc(newcomer, 'secrets/new-player'), { pin });
+  batch.set(doc(newcomer, 'devices/new-device'), { pid: 'new-player', pin });
+  batch.set(doc(newcomer, 'pronos/new-player'), { weeks: {}, updatedAt: serverTimestamp() });
+  await assertSucceeds(batch.commit());
+});
+
+test('account deletion cleans all related data, paginates votes and devices, and preserves other players', async () => {
+  const privateGroup = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore(), data = {
+      'players/alice/settings/groups': { groups: { [common]: true, [privateGroup]: true } },
+      'portraits/alice': { value: 'chatte' },
+      [`groups/${privateGroup}`]: { name: 'Privé', creator: 'vince' },
+      [`groups/${privateGroup}/members/alice`]: { pseudo: 'alice' },
+      [`groups/${privateGroup}/weeks/alice`]: { value: { 0: { pres: 'lepen' } } },
+      [`groups/${privateGroup}/teams/alice/comments/reply`]: { author: 'vince', text: 'Test' },
+      [`groups/${common}/teams/vince/comments/old`]: { author: 'alice', text: 'Test' },
+      [`groups/${common}/teams/vince/comments/keep`]: { author: 'vince', text: 'Garder' },
+      'teamVotes/alice~vince': { team: 'alice', voter: 'vince', rating: 3 },
+      'teamVotes/vince~bob': { team: 'vince', voter: 'bob', rating: 2 }
+    };
+    for (let i = 0; i < 505; i++) data[`teamVotes/team${i}~alice`] = { team: `team${i}`, voter: 'alice', rating: 1 };
+    for (let i = 0; i < 105; i++) data[`devices/alice-${i}`] = { pid: 'alice', pin };
+    for (let i = 0; i < 105; i++) data[`groups/${common}/teams/vince/comments/other-${i}`] = { author: 'vince', text: 'Garder' };
+    const entries = Object.entries(data);
+    for (let i = 0; i < entries.length; i += 100) {
+      const batch = firestore.writeBatch(db);
+      for (const [path, value] of entries.slice(i, i + 100)) batch.set(doc(db, path), value);
+      await batch.commit();
+    }
+  });
+  const store = adminStore();
+  const account = (await store.listAccounts()).find(p => p.pid === 'alice');
+  assert.equal(account.realName, 'Nom fictif alice');
+  await store.deleteAccount(account);
+  await store.deleteAccount(account); // A duplicate request is harmless.
+  assert.deepEqual((await store.listAccounts()).map(p => p.pid), ['vince']);
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    for (const path of ['players/alice', 'secrets/alice', 'pronos/alice', 'privateProfiles/alice', 'portraits/alice',
+      'players/alice/settings/groups', 'devices/alice-device', 'devices/alice-104',
+      `groups/${common}/members/alice`, `groups/${common}/l1/alice`, `groups/${privateGroup}/weeks/alice`,
+      `groups/${privateGroup}/teams/alice/comments/reply`, `groups/${common}/teams/vince/comments/old`]) {
+      assert.equal((await getDoc(doc(db, path))).exists(), false, path);
+    }
+    assert.deepEqual((await getDocs(collection(db, 'teamVotes'))).docs.map(d => d.id), ['vince~bob']);
+    assert.equal((await getDocs(collection(db, `groups/${common}/teams/vince/comments`))).size, 106);
+    assert.equal((await getDoc(doc(db, 'pronos/vince'))).data().team.coeur, team.coeur);
+    assert.equal((await getDoc(doc(db, 'admin/access'))).data().uid, adminUid);
+  });
+  await assertFails(updateDoc(doc(client('alice-device'), 'players/alice'), { lunch: 'lepen' }));
+});
+
+test('an interrupted cleanup can resume and a stale selection cannot delete a recreated account', async () => {
+  const store = adminStore(), account = (await store.listAccounts()).find(p => p.pid === 'alice');
+  store.F = { ...firestore, async getDocsFromServer() { throw new Error('Connexion coupée'); } };
+  await assert.rejects(store.deleteAccount(account), /Connexion coupée/);
+  store.F = firestore;
+  assert.equal((await store.listAccounts()).find(p => p.pid === 'alice').deleting, true);
+  await store.deleteAccount(account);
+  await env.withSecurityRulesDisabled(context => setDoc(doc(context.firestore(), 'players/alice'), {
+    pseudo: 'alice', createdAt: firestore.Timestamp.fromMillis(1796070000000)
+  }));
+  await assert.rejects(store.deleteAccount(account), /a changé/);
+  assert.equal((await getDoc(doc(store.db, 'players/alice'))).data().deleting, undefined);
 });

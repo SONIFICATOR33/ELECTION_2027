@@ -1,0 +1,105 @@
+import { GROUP_ADMIN } from './groups.js';
+import { countTeamRoles } from './team-state.js';
+
+const millis = value => value?.toMillis?.() || 0;
+const identity = player => JSON.stringify(player.createdAt || null);
+
+function requireAdmin(store) {
+  if (!store.isAdmin()) throw new Error('Accès réservé à Vince connecté avec Google.');
+}
+
+async function* pages(F, ref, size = 100) {
+  let cursor;
+  do {
+    const constraints = [F.orderBy(F.documentId()), F.limit(size)];
+    if (cursor) constraints.push(F.startAfter(cursor));
+    const page = await F.getDocsFromServer(F.query(ref, ...constraints));
+    yield page.docs;
+    cursor = page.size === size ? page.docs.at(-1) : null;
+  } while (cursor);
+}
+
+export async function listAccounts(store) {
+  requireAdmin(store);
+  const { F, db } = store;
+  const [pronos, profiles] = await Promise.all([
+    F.getDocsFromServer(F.collection(db, 'pronos')),
+    F.getDocsFromServer(F.collection(db, 'privateProfiles'))
+  ]);
+  const predictions = Object.fromEntries(pronos.docs.map(d => [d.id, d.data()]));
+  const names = Object.fromEntries(profiles.docs.map(d => [d.id, d.data().realName]));
+  const accounts = [];
+  for await (const docs of pages(F, F.collection(db, 'players'), 500)) {
+    for (const doc of docs) {
+      const player = doc.data(), prono = predictions[doc.id] || {};
+      accounts.push({ pid: doc.id, pseudo: player.pseudo, realName: names[doc.id] || '',
+        createdAt: millis(player.createdAt), identity: identity(player), deleting: Boolean(player.deleting),
+        updatedAt: millis(prono.updatedAt), teamRoles: countTeamRoles(prono.team),
+        pronos: Number(Boolean(prono.l2?.length)) + 2 * Number(Boolean(Object.keys(prono.weeks || {}).length)),
+        bonuses: Object.keys(prono.weekly || {}).length });
+    }
+  }
+  return accounts.sort((a, b) => a.pseudo.localeCompare(b.pseudo, 'fr'));
+}
+
+export async function deleteAccount(store, account) {
+  requireAdmin(store);
+  const { pid } = account;
+  if (!/^[a-z0-9_-]{2,20}$/.test(pid) || pid === GROUP_ADMIN) {
+    throw new Error('Ce compte est protégé.');
+  }
+  const { F, db } = store;
+  const playerRef = F.doc(db, 'players', pid);
+  const checkPlayer = snapshot => {
+    if (!snapshot.exists()) return false;
+    if (identity(snapshot.data()) !== account.identity || snapshot.data().pseudo !== account.pseudo) {
+      throw new Error('Ce compte a changé. Actualise la liste avant de le sélectionner.');
+    }
+    return true;
+  };
+  // Block every device and new vote before removing dependent documents.
+  // Retain the player until the final transaction so an interrupted cleanup is resumable.
+  const started = await F.runTransaction(db, async tx => {
+    const player = await tx.get(playerRef);
+    if (!checkPlayer(player)) return false;
+    tx.update(playerRef, { deleting: true });
+    return true;
+  });
+  if (!started) return;
+
+  async function remove(refs) {
+    if (!refs.length) return;
+    await F.runTransaction(db, async tx => {
+      const player = await tx.get(playerRef);
+      if (!checkPlayer(player)) return;
+      if (!player.data().deleting) throw new Error('La suppression doit être relancée.');
+      refs.forEach(ref => tx.delete(ref));
+    });
+  }
+
+  // Queries use single-collection indexes. Pagination supports more than 500 votes/devices.
+  for (const [collection, field] of [['teamVotes', 'voter'], ['teamVotes', 'team'], ['devices', 'pid']]) {
+    const query = F.query(F.collection(db, collection), F.where(field, '==', pid));
+    for await (const docs of pages(F, query)) await remove(docs.map(doc => doc.ref));
+  }
+  for await (const docs of pages(F, F.collectionGroup(db, 'comments'))) {
+    const own = docs.filter(doc => {
+      const path = doc.ref.path.split('/');
+      return path.length === 6 && path[0] === 'groups' && path[2] === 'teams'
+        && (path[3] === pid || doc.data().author === pid);
+    });
+    await remove(own.map(doc => doc.ref));
+  }
+  for await (const groups of pages(F, F.collection(db, 'groups'))) {
+    for (const group of groups) {
+      await remove(['l1', 'l2', 'weeks', 'teams', 'members'].map(stage =>
+        F.doc(db, 'groups', group.id, stage, pid)));
+    }
+  }
+  // The account and credential disappear together, after all references are cleaned.
+  await remove([
+    ...['portraits', 'privateProfiles', 'secrets', 'pronos'].map(name => F.doc(db, name, pid)),
+    F.doc(db, 'players', pid, 'settings', 'groups'), playerRef
+  ]);
+  store.cache = null;
+}
