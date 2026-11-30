@@ -516,7 +516,7 @@ h2{font-weight:600;letter-spacing:-.2px}
 
 #team-image-dialog { width: min(94vw, 540px); max-height: 90dvh; padding: 16px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--bg); }
 #team-image-dialog::backdrop { background: rgb(0 0 0 / .55); }
-#team-image-preview { display: block; width: 100%; max-height: 62dvh; object-fit: contain; }
+#team-image-preview { display: block; width: 100%; height: auto; }
 .team-image-actions { display: grid; gap: 8px; margin-top: 12px; }
 .team-image-actions a { display: grid; place-items: center; color: inherit; text-decoration: none; }
 

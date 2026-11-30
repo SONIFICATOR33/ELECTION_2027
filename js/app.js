@@ -3,6 +3,7 @@ import { castingNews } from './casting-news.js';
 import { potentialRemaining } from './prono-progress.js';
 import { candidatePodium } from './candidate-podium.js';
 import { personKey, personPortrait, hydratePersonPortraits } from './people-portraits.js';
+import { castingTitle, drawTeamPoster } from './team-poster.js';
 import { drawTeamGauge, gaugeHeight, teamPosition, politicalProfile, politicalBands } from './team-gauge.js';
 import { playersView } from './players-view.js';
 import { accountView } from './account-view.js';
@@ -700,10 +701,6 @@ const teamImageDialog = $('#team-image-dialog');
 const teamImagePreview = $('#team-image-preview');
 const teamImageShare = $('#team-image-share');
 const teamImageDownload = $('#team-image-download');
-const castingTitle = pseudo => {
-  const author = pseudo?.trim();
-  return author ? 'Le gouve ' + (/^[aeiouyàâäéèêëîïôöùûü]/i.test(author) ? 'd’' : 'de ') + author : 'Mon gouve';
-};
 let teamImageUrl, teamImageFile;
 
 teamImageDialog.addEventListener('close', () => {
@@ -748,89 +745,9 @@ $('#teamShare').onclick = async event => {
     renderPublish();
   }
 };
-async function drawTeam(t = draft.team, pseudo = ME?.pseudo || '') {
-  try { await Promise.all([document.fonts.load('600 60px "Manrope"'), document.fonts.load('700 54px "Manrope"'), document.fonts.load('500 26px "Manrope"')]); } catch {}
-  const position = teamPosition(t);
-  const gaugeWidth = 912;
-  const extraHeight = (Math.ceil(D.POSTES.length / 2) - 5) * 107;
-  const gaugeBottom = extraHeight + 1010 + gaugeHeight(position) * gaugeWidth / 640;
-  const cv = document.createElement('canvas'), W = cv.width = 1080, H = cv.height = Math.ceil(gaugeBottom + 115);
-  const x = cv.getContext('2d');
-  const font = '"Manrope", system-ui, sans-serif';
-  const cream = 'rgba(255, 255, 255, 0.87)';
-  const black = '#0a0a0a';
-  const margin = 54, gap = 16, cardWidth = (W - 2 * margin - gap) / 2;
-  const colors = ['#F4D078', '#F5AE96', '#C9D9FF', '#9ED8D2', '#D9BBFF'];
-  const title = castingTitle(pseudo);
-
-  function card(label, name, left, top, width, height, accent, role = 'ministre') {
-    const primary = role !== 'ministre', president = role === 'président';
-    x.fillStyle = black;
-    x.beginPath();
-    x.roundRect(left, top, width, height, 15);
-    x.fill();
-    x.strokeStyle = primary ? accent : '#383838';
-    x.lineWidth = 2;
-    x.stroke();
-    if (!primary) {
-      x.fillStyle = accent;
-      x.fillRect(left + 13, top + 15, 4, height - 30);
-    }
-    x.fillStyle = accent;
-    const textWidth = width - 58;
-    x.font = '700 ' + (president ? 34 : 29) + 'px ' + font;
-    x.fillText(fit(x, label, textWidth), left + 28, top + 36);
-    x.fillStyle = cream;
-    const person = name || 'Poste libre';
-    const baseSize = president ? 54 : primary ? 46 : 41;
-    x.font = '700 ' + baseSize + 'px ' + font;
-    const size = Math.max(30, Math.min(baseSize, Math.floor(baseSize * textWidth / x.measureText(person).width)));
-    x.font = '700 ' + size + 'px ' + font;
-    x.fillText(fit(x, person, textWidth), left + 28, top + (primary ? 94 : 80));
-  }
-
-  x.fillStyle = black;
-  x.fillRect(0, 0, W, H);
-  colors.forEach((color, index) => {
-    x.fillStyle = color;
-    x.fillRect(margin + index * 35, 43, 25, 6);
-  });
-  x.fillStyle = cream;
-  x.font = '600 60px ' + font;
-  const titleSize = Math.min(60, Math.floor(60 * (W - 2 * margin) / x.measureText(title).width));
-  x.font = '600 ' + titleSize + 'px ' + font;
-  x.fillText(title, margin, 140);
-  card('Président', t.coeur, margin, 188, cardWidth, 120, colors[0], 'président');
-  card('Premier ministre', t.pm, margin + cardWidth + gap, 188, cardWidth, 120, colors[3], 'premier ministre');
-  D.POSTES.forEach((post, index) => {
-    const left = margin + (index % 2) * (cardWidth + gap);
-    const top = 329 + Math.floor(index / 2) * 107;
-    card(post, t.min?.[post], left, top, cardWidth, 95, colors[index % colors.length]);
-  });
-  if (t.jl && t.jn) {
-    x.fillStyle = colors[0];
-    x.font = '700 30px ' + font;
-    x.fillText(fit(x, 'Joker · ' + t.jl + ' · ' + t.jn, W - 2 * margin), margin, 903 + extraHeight);
-  }
-
-  x.fillStyle = black;
-  x.beginPath();
-  x.roundRect(margin, 934 + extraHeight, W - 2 * margin, gaugeBottom + 20 - 934 - extraHeight, 24);
-  x.fill();
-  x.strokeStyle = '#383838';
-  x.lineWidth = 2;
-  x.stroke();
-  x.textAlign = 'center';
-  x.fillStyle = cream;
-  x.font = '600 42px ' + font;
-  x.fillText('Polarité politique', W / 2, 995 + extraHeight);
-  drawTeamGauge(x, margin + 30, 1010 + extraHeight, gaugeWidth, position);
-  x.fillStyle = colors[0];
-  x.font = '600 26px ' + font;
-  x.fillText('Prône ton Président · Just for fun', W / 2, H - 50);
-  return new Promise(r => cv.toBlob(r, 'image/png'));
+function drawTeam(t = draft.team, pseudo = ME?.pseudo || '') {
+  return drawTeamPoster(t, pseudo);
 }
-function fit(x, s, w) { s = String(s); if (x.measureText(s).width <= w) return s; while (s.length > 1 && x.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
 
 /* ===================== SONDAGES ===================== */
 const AVG = {}; D.SER.forEach((id, k) => AVG[id] = D.MO.map(m => { const v = D.P.filter(p => p[0].startsWith(m) && p[k + 2] != null).map(p => p[k + 2]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }));

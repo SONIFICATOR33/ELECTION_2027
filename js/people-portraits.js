@@ -12,9 +12,9 @@ export function personPortrait(name, className = '') {
 }
 
 let portraits, pending;
-function loadPortraits() {
+export function loadPersonPortraits() {
   if (portraits) return Promise.resolve(portraits);
-  if (!pending) pending = fetch(new URL('../data/people-portraits.json?v=164', import.meta.url))
+  if (!pending) pending = fetch(new URL('../data/people-portraits.json?v=164', import.meta.url), { signal: AbortSignal.timeout(5000) })
     .then(response => { if (!response.ok) throw new Error('Portraits indisponibles'); return response.json(); })
     .then(data => {
       const entries = Object.entries(data.people || {}).filter(([, value]) =>
@@ -37,7 +37,7 @@ function safeLink(url, label) {
 export async function hydratePersonPortraits(root) {
   if (!root?.isConnected || !root.getClientRects().length) return;
   let catalogue;
-  try { catalogue = await loadPortraits(); } catch { return; }
+  try { catalogue = await loadPersonPortraits(); } catch { return; }
   if (!root.isConnected || !root.getClientRects().length) return;
   const credits = new Map();
   for (const element of root.querySelectorAll('[data-person-name]')) {

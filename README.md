@@ -115,6 +115,8 @@ uniquement sur un téléphone, leur auteur doit rouvrir le jeu une fois sur ce
 téléphone. Les gouvernements disponibles apparaissent automatiquement dans
 la liste des membres, sans recharger la page.
 
+La fiche et l’image à partager du gouve montrent de grands portraits du président et du Premier ministre, les vignettes des ministres et du joker, puis une jauge compacte. `js/team-poster.js` réutilise les photos locales et les crédits de `data/people-portraits.json`. Un nom libre ou une photo indisponible garde ses initiales ; les échecs de chargement peuvent être retentés. La génération de cette image ne modifie aucune composition, aucun vote ni le calcul de polarité.
+
 Sur iPhone, ouvre le site dans Safari et utilise **Partager → Sur l’écran
 d’accueil → Ouvrir comme app web**. Sur Android, utilise **Installer l’app**
 dans Mon profil ou le menu du navigateur.
