@@ -48,14 +48,14 @@
     "./js/home-dashboard.js": "./js/home-dashboard.js?v=1",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
-    "./js/player-titles.js": "./js/player-titles.js?v=3",
+    "./js/player-titles.js": "./js/player-titles.js?v=4",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=194",
+    "./js/players-view.js": "./js/players-view.js?v=195",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
     "./js/ranking-order.js": "./js/ranking-order.js?v=1",
-    "./js/scoring.js": "./js/scoring.js?v=168",
+    "./js/scoring.js": "./js/scoring.js?v=169",
     "./js/sound.js": "./js/sound.js?v=147",
     "./js/startup-session.js": "./js/startup-session.js?v=167",
     "./js/store.js": "./js/store.js?v=168",
@@ -332,7 +332,7 @@
           </ul>
           <p class="help" data-scoring-rule><b>Les photos du lundi :</b> <span id="rules-photo-explanation"></span></p>
           <p class="help" data-scoring-rule>La 1re photo compte ×2, la dernière ×1. Ton score est la moyenne de toutes les photos du jeu : une semaine sans prono compte zéro.</p>
-          <p class="help">Tes points de pronos, bonus hebdo compris, déterminent ton niveau. Dès 1 point, les deux premières places du classement donnent accès aux deux niveaux les plus élevés. <a href="#classement" data-go="classement">Voir les six niveaux</a></p>
+          <p class="help">Tu commences comme militant ou militante. Deux grilles validées te font passer au niveau suivant. Ensuite, tes points de participation et de pronos déterminent ton niveau. <a href="#classement" data-go="classement">Voir les six niveaux</a></p>
         </details>
   </div>
 </section>
@@ -666,11 +666,13 @@
     <h2 id="level-dialog-heading">Comment progresser ?</h2>
     <form method="dialog"><button class="dialog-close" aria-label="Fermer" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
   </div>
-  <h3>Avec tes points de pronos</h3>
+  <p class="fine" id="level-balance" hidden></p>
+  <h3>Avec tes grilles et tes points</h3>
   <dl id="point-levels"></dl>
+  <p class="fine" id="level-grid-rule"></p>
   <h3>Avec ta place au classement</h3>
   <dl id="rank-levels"></dl>
-  <p class="fine">Dès 1 point, ta place au classement des pronos prime sur les paliers de points si tu es en tête ou à la 2ᵉ place. Les ex æquo partagent le même niveau.</p>
+  <p class="fine" id="level-rank-rule"></p>
 </dialog>
 <dialog id="player-dialog" aria-labelledby="player-title">
   <form method="dialog" class="dialog-toolbar"><button type="button" class="ghost" id="player-next-vote" hidden>Gouve suivant</button><button class="dialog-close" aria-label="Fermer" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>

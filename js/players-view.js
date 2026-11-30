@@ -3,7 +3,7 @@ import { portraitSource } from './player-portrait.js';
 import { showTeamComments } from './team-comments.js';
 import { monthlyPhotos } from './history.js';
 import { by, RESULTS, U1, U2 } from './data.js';
-import { classement, current, orderedTop, LEVEL_POINTS, TITRES } from './scoring.js';
+import { classement, current, orderedTop, LEVEL_RULES, TITRES } from './scoring.js';
 import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js';
 import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js';
 import { teamVoteScores } from './team-votes.js';
@@ -200,7 +200,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function playerTitle(row) {
     const portrait = row.pid === getStore().me()?.pid ? getOwnPortrait() : portraitCache.get(row.pid)?.value;
-    return titleForPlayer(row, portrait);
+    return titleForPlayer(row, portrait, display?.pronos[row.pid], display?.teams[row.pid]);
   }
 
   function renderTitles() {
@@ -218,9 +218,15 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     }).join('');
 
     const rule = (label, condition) => `<div><dt>${label}</dt><dd>${condition}</dd></div>`;
-    levelDialog.querySelector('#point-levels').innerHTML = LEVEL_POINTS.map((points, index) =>
-      rule(titles[index], points === 0 ? 'Au départ' : `Dès ${points} ${points === 1 ? 'pt' : 'pts'}`)).join('');
+    const { pointsPerGrid, requiredGrids, spokesperson, minister } = LEVEL_RULES;
+    levelDialog.querySelector('#point-levels').innerHTML = rule(titles[0], 'À l’inscription')
+      + rule(titles[1], `Dès ${requiredGrids} grilles`) + rule(titles[2], `${spokesperson} pts`) + rule(titles[3], `${minister} pts`);
     levelDialog.querySelector('#rank-levels').innerHTML = rule(titles[4], '2ᵉ place') + rule(titles[5], '1ʳᵉ place');
+    levelDialog.querySelector('#level-grid-rule').textContent = `Chaque grille validée compte une fois pour ${pointsPerGrid} points : 500 parrainages, Top 5, Président et Gouve complet (13/13). Ces points s’ajoutent à tes points de pronos pour calculer ton niveau.`;
+    levelDialog.querySelector('#level-rank-rule').textContent = `Dès le niveau Ministre (${minister} points), la 1ʳᵉ ou la 2ᵉ place au classement des pronos te donne le niveau correspondant. Seuls les points de pronos comptent pour ce classement. Les ex æquo qui atteignent le seuil partagent le même niveau.`;
+    const balance = levelDialog.querySelector('#level-balance');
+    balance.hidden = !title;
+    if (title) balance.textContent = `${title.grids}/4 grilles validées · ${fmt(own.total)} pts de pronos + ${title.participation} pts de participation = ${fmt(title.levelPoints)} pts de niveau.`;
   }
 
   function renderCommunityForecast() {
@@ -580,7 +586,8 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     visible = showTable;
     if (!visible && dialog.open) dialog.close();
     if (!visible && levelDialog.open) levelDialog.close();
-    if (active) {
+    // Le mode essai ne reçoit pas les mises à jour du serveur.
+    if (active && !(showTable && getStore().mode === 'local')) {
       renderCommunityForecast();
       renderTitles();
       if (visible) renderPlayers();

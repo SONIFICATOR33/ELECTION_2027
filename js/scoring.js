@@ -102,13 +102,15 @@ export function classement(players, pronos, R, U1, U2, weeklyPoints = () => 0) {
 export const hasResults = R => !!(R.etape2 || R.tour1 || R.tour2);
 
 /* ---- Titres ---- */
-export const TITRES = ['Bénévole', 'Plume', 'Porte-parole', 'Ministre', 'Conseiller spécial du Président', 'Secrétaire général de l’Élysée'];
-export const TITRES_FEMININS = [...TITRES.slice(0, 4), 'Conseillère spéciale du Président', 'Secrétaire générale de l’Élysée'];
-export const LEVEL_POINTS = [0, 1, 10, 25];
+export const TITRES = ['Militant', 'Attaché de presse', 'Porte-parole', 'Ministre', 'Conseiller spécial du Président', 'Secrétaire général de l’Élysée'];
+export const TITRES_FEMININS = ['Militante', 'Attachée de presse', TITRES[2], TITRES[3], 'Conseillère spéciale du Président', 'Secrétaire générale de l’Élysée'];
+export const LEVEL_RULES = { pointsPerGrid:2, requiredGrids:2, spokesperson:20, minister:50 };
 
-export function titre({ rank, total = 0 }) {
-  if (total < LEVEL_POINTS[1]) return 0;
+export function titre({ rank }, grids, levelPoints) {
+  if (grids < LEVEL_RULES.requiredGrids) return 0;
+  if (levelPoints < LEVEL_RULES.spokesperson) return 1;
+  if (levelPoints < LEVEL_RULES.minister) return 2;
   if (rank === 1) return 5;
   if (rank === 2) return 4;
-  return LEVEL_POINTS.findLastIndex(minimum => total >= minimum);
+  return 3;
 }
