@@ -1041,7 +1041,7 @@ body:has(#v-accueil.on) { background:#000; }
 .home-cover #home-milestones { gap:8px; }
 .home-cover #home-milestones::before { content:""; grid-column:1/-1; width:52px; height:3px; background:linear-gradient(to right,#355aa0 33%,#eee 33% 66%,#c84053 66%); }
 .home-cover #home-milestones li { font-size:var(--fs-s); }
-#v-accueil .home-panel { --accent:var(--gold); border:1px solid var(--accent); border-radius:20px; padding:clamp(14px,4vw,24px); background:#090909; }
+#v-accueil .home-panel { --accent:var(--gold); border:1px solid var(--accent); border-radius:20px; padding:clamp(14px,4vw,24px); background:rgb(9 9 9 / .86); }
 #v-accueil .home-gouve { --accent:var(--mint); }
 #v-accueil .game-heading h2,#v-accueil #gouve-title,#v-accueil .game-heading strong { font:700 var(--fs-xl)/1.2 var(--display); color:var(--orC); }
 #v-accueil .home-gouve .game-heading :is(h2,strong), #v-accueil #gouve-title { color:var(--ink); }
@@ -1184,7 +1184,13 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 [data-theme="light"] #v-accueil #home-vote, [data-theme="light"] #weekly-form .big { color:white; }
 
 /* Accueil : le point du jeu, puis des liens vers les espaces pour jouer. */
-#v-accueil .wrap { gap:16px; padding-top:max(6px,env(safe-area-inset-top,0px)); }
+#v-accueil .wrap {
+  gap:16px;
+  padding-top:max(6px,env(safe-area-inset-top,0px));
+  background-image:url(../img/fond-accueil-noir-or.webp);
+  background-size:100% auto;
+  background-repeat:repeat-y;
+}
 #v-accueil .home-cover {
   --logo-width:clamp(110px,30.5vw,188px);
   display:grid;
@@ -1194,9 +1200,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
   align-items:start;
   padding:0 2px;
 }
-#home-engraving { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
-#v-accueil .home-brand { grid-column:1/-1; grid-row:1; margin:0 0 8px; }
-#v-accueil .home-tricolour { margin:0; }
+#v-accueil .home-cover > .home-kicker { grid-column:1/-1; grid-row:1; margin:0 0 8px; }
 #v-accueil .cover-player, #v-accueil .cover-player > div { display:contents; }
 #v-accueil .cover-player > a { grid-column:1; grid-row:2/4; }
 #v-accueil .cover-player img { width:84px; }

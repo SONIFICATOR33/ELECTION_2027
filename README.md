@@ -3,7 +3,7 @@
 Jeu de pronostics sans argent sur la présidentielle 2027.
 [Ouvrir le jeu](https://sonificator33.github.io/ELECTION_2027/)
 
-Le logo de l’accueil, ajouté le 30 novembre 2026, est une Marianne imaginaire en filaire générée pour le jeu, au visage doux, au regard tourné vers la droite avec une cocarde tricolore et un drapé sur les épaules (`img/marianne-filaire-v4.webp`). La rosace guillochée d’origine occupe le fond de l’en-tête. À droite, le buste mesure jusqu’à 188 px de large et commence juste sous la ligne du pseudo. Le profil et le compte à rebours restent à gauche. Le mode clair conserve un contraste adapté.
+Le logo de l’accueil, ajouté le 30 novembre 2026, est une Marianne imaginaire en filaire générée pour le jeu, au visage doux, au regard tourné vers la droite avec une cocarde tricolore et un drapé sur les épaules (`img/marianne-filaire-v4.webp`). Le fond noir et or de l’accueil reprend le guilloché d’origine, du bandeau « Présidentielle 2027 » aux cartes du joueur. Le motif transparent est répété en arrière-plan. À droite, le buste mesure jusqu’à 188 px de large et commence juste sous la ligne du pseudo. Le profil et le compte à rebours restent à gauche. Le mode clair conserve un contraste adapté.
 
 ## Le prono de la semaine
 
