@@ -274,18 +274,13 @@ function renderHomeDashboard() {
   $('#home-team-action').textContent = state.teamDraft ? 'Valider mon gouve' : state.teamCount < TEAM_ROLE_COUNT ? 'Compléter mon gouve' : 'Mon gouve';
   const labels = { todo:'À jouer', draft:'À valider', done:'Joué ✓', closed:'Clos', preparing:'Bientôt' };
   $('#home-tasks').innerHTML = state.tasks.map(task => `<a href="#paris" data-go="paris#${task.anchor}" class="home-task ${task.state}"><span>${task.title}</span><small>${task.state === 'closed' && task.saved ? 'Joué · clos' : labels[task.state]}</small></a>`).join('');
-  const dateTime = value => new Date(value).toLocaleString('fr-FR', { timeZone:'Europe/Paris', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
   const agenda = [];
   if (state.latest) agenda.push(`<p class="home-last-bonus">Dernier bonus : +${state.latest.points} pt${state.latest.points > 1 ? 's' : ''}</p>`);
   if (state.nextPoints) {
     const event = state.nextPoints;
     const title = event.waiting ? 'Résultats en attente' : event.official ? 'Résultats attendus' : 'Prochains points';
-    const date = event.waiting ? 'Publication à venir' : event.latest ? 'Au plus tard le ' + dateFr(event.date, { day:'numeric', month:'short' }) : dateTime(event.date);
-    agenda.push(`<div><span>${title}</span><strong>${esc(date)}</strong><small>${event.label}${event.official ? ' · après confirmation officielle' : ''}</small></div>`);
-  }
-  if (state.nextDeadline) {
-    const task = state.nextDeadline;
-    agenda.push(`<a href="#paris" data-go="paris#${task.anchor}"><span>${task.saved ? 'Modifiable jusqu’au' : 'À jouer avant le'}</span><strong>${esc(dateTime(task.deadline))}${task.provisional ? ' (provisoire)' : ''}</strong><small>${task.key === 'weekly' ? 'Bonus · jusqu’à 5 points' : task.title}</small></a>`);
+    const date = event.waiting ? 'Publication à venir' : event.latest ? 'Au plus tard le ' + dateFr(event.date, { day:'numeric', month:'long' }) : dateFr(event.date, { weekday:'long', day:'numeric', month:'long' });
+    agenda.push(`<div><span>${title}</span><strong>${esc(date)}</strong></div>`);
   }
   $('#home-agenda').innerHTML = agenda.join('');
 }

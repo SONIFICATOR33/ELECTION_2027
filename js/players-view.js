@@ -168,7 +168,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     ).join('') : `<li class="fine">${empty}</li>`;
     const unavailable = getStore().readOnly || !navigator.onLine;
     document.querySelector('[data-home-prono-leaders]').innerHTML = leaderRows(display ? homeStandings(rows) : [], 'pronos', 'pts',
-      unavailable ? 'Classement indisponible hors connexion.' : !display ? (retry.hidden ? 'Chargement…' : 'Classement indisponible.') : 'Tout le monde à 0 : la course est ouverte !');
+      unavailable ? 'Classement indisponible hors connexion.' : !display ? (retry.hidden ? 'Chargement…' : 'Classement indisponible.') : 'Premiers points à gagner bientôt, faites vos jeux !');
     document.querySelector('[data-home-gouve-leaders]').innerHTML = leaderRows(display && votesReady ? homeStandings(rows, row => scores[row.pid]?.points || 0) : [], 'gouves', '👍',
       unavailable || getStore().mode === 'local' ? 'Classement indisponible hors connexion.' : voteError ? 'Classement indisponible.' : votesReady && display ? 'Les premiers pouces feront le classement.' : 'Chargement…');
     loadVisiblePortraits();

@@ -22,14 +22,14 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=174">
+<link rel="stylesheet" href="css/app.css?v=175">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=167",
-    "./js/app.js": "./js/app.js?v=174",
+    "./js/app.js": "./js/app.js?v=175",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -45,7 +45,7 @@
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=174",
+    "./js/players-view.js": "./js/players-view.js?v=175",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -138,7 +138,7 @@
     </header>
     <p id="new-player-welcome" class="card" hidden>Bienvenue ! Ton prochain coup se joue juste en dessous.</p>
     <section class="home-panel home-status" aria-labelledby="home-status-title">
-      <h2 id="home-status-title">Ton point d’étape</h2>
+      <h2 id="home-status-title">Mon actu du jeu</h2>
       <div class="home-metrics">
         <a href="#classement" data-go="classement#tab-pronos"><span>Pronos</span><strong data-player-points><span class="score-number">…</span><span class="score-unit">pts</span></strong><small id="home-prono-rank">Classement en cours…</small></a>
         <a href="#classement" data-go="classement#tab-gouves"><span>Ton gouve</span><strong data-player-thumbs><span class="score-number">…</span><span class="score-unit">👍</span></strong><small id="home-gouve-rank">Classement en cours…</small></a>
@@ -149,15 +149,15 @@
       </div>
     </section>
     <article id="pronos-accueil" class="home-panel" aria-labelledby="home-pronos-title">
-      <div class="home-section-heading"><h2 id="home-pronos-title">La course aux points</h2><a href="#classement" data-go="classement#tab-pronos">Classement</a></div>
+      <div class="home-section-heading"><h2 id="home-pronos-title">Mes prones</h2><a href="#classement" data-go="classement#tab-pronos">Classement</a></div>
       <ol class="thumbs-leaders home-point-leaders" data-home-prono-leaders aria-label="Les trois premiers en points"></ol>
       <div id="home-agenda" class="home-agenda"></div>
       <h3 class="home-task-title">À prôner</h3>
       <div id="home-tasks" class="home-task-list"></div>
-      <a class="game-action" href="#paris" data-go="paris">Mes pronos</a>
+      <a id="home-pronos-action" class="game-action" href="#paris" data-go="paris">Voir mes prones</a>
     </article>
     <article id="gouve-accueil" class="home-panel home-gouve" aria-labelledby="gouve-title">
-      <div class="home-section-heading"><h2 id="gouve-title">Les gouves en vue</h2><a href="#classement" data-go="classement#tab-gouves">Classement</a></div>
+      <div class="home-section-heading"><h2 id="gouve-title">Les gouves qui ont la cote</h2><a href="#classement" data-go="classement#tab-gouves">Classement</a></div>
       <ol class="thumbs-leaders" data-home-gouve-leaders aria-label="Les trois premiers en pouces reçus"></ol>
       <div class="home-discovery" id="home-invitation">
         <p id="home-vote-status" class="fine"></p>
@@ -441,7 +441,7 @@
         <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="true">Gouves <span id="ranking-remaining" hidden></span></button>
       </div>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
-        <p class="ranking-help">Dès 10 postes pourvus sur 13, tu peux noter un autre gouve de 0 à 3 pouces. Touche un pseudo pour ouvrir la fiche du joueur.</p>
+        <p class="ranking-help">Touche un pseudo pour ouvrir la fiche du joueur.</p>
         <div class="vote-progress">
           <div role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
