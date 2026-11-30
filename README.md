@@ -7,7 +7,7 @@ Jeu de pronostics sans argent sur la présidentielle 2027.
 
 Dans Mes pronos, « 500 parrainages » puis « La présidentielle » précèdent « Bonus : qui monte, qui descend ? ». Les menus de hausse et de baisse ont respectivement un repère vert et rouge, avec une explication sous les choix. Le formulaire est réservé à Mes pronos ; l’accueil donne le statut et un lien direct vers le bonus.
 
-L’accueil est un tableau de bord : photo et profil, points et pouces personnels, progression, trois premiers aux points, prochains résultats et prochaine clôture, pronos restant à jouer, puis trois gouves en tête et nombre de gouves restant à noter. Les liens ouvrent la rubrique correspondante. Le guide d’installation est replié en bas. Les classements utilisent les calculs existants, avec les ex æquo ; aucun leader n’est désigné si tous les scores valent zéro. Une publication manquante reste en attente et les résultats électoraux attendus sont distingués des points déjà acquis. Les brouillons locaux ne sont pas présentés comme validés.
+L’accueil conserve la photo, le profil, le grand compte à rebours et la barre de navigation. La carte « Bonus hebdo » donne la clôture en heure de Paris, « 5 points à gagner chaque semaine » et un lien vers le formulaire de Mes pronos ; elle distingue un bonus enregistré, indisponible ou clos. Les cartes « Mes pronos » et « Mon gouve », empilées sur mobile, réunissent le score personnel, le statut et les trois premiers avec les photos et liens existants. Tous les liens de ces cartes sont dorés. Le guide d’installation reste replié en bas. Les classements utilisent les calculs existants et respectent les ex æquo ; aucun leader n’est désigné si tous les scores valent zéro. Les brouillons locaux restent signalés comme à valider. Les données des joueurs, les règles et les calculs de points ne changent pas.
 
 Choisir deux candidats différents parmi les dix proposés : celui qui montera le
 plus et celui qui descendra le plus. Les choix restent modifiables jusqu’au
@@ -18,7 +18,7 @@ comptent. Les points s’ajoutent automatiquement aux points de pronos.
 
 La première manche conserve les choix déjà enregistrés sous la clé `0` : clôture
 le 29 novembre 2026, résultats le 4 décembre. Une nouvelle manche commence chaque
-lundi, pour le vendredi suivant sa clôture du dimanche. L’accueil distingue la
+lundi, pour le vendredi suivant sa clôture du dimanche. Mes pronos distingue la
 date visée par le prono en cours des prochains résultats d’un prono déjà joué.
 Dernière clôture : 11 avril 2027 ; derniers résultats : 16 avril.
 
@@ -142,7 +142,7 @@ dans Mon profil ou le menu du navigateur.
 
 ### Votes des gouvernements
 
-Sur l’accueil, **Vote pour les gouvernements des autres** ouvre directement un gouvernement non encore
+Dans Classements → Gouves, **Noter le suivant** ouvre directement un gouvernement non encore
 noté, choisi dans l’ordre aléatoire propre au joueur. Son propre gouvernement et
 les compositions vides sont exclus. Le total des pouces n’est révélé qu’après le
 vote enregistré, y compris une note de zéro. **Gouve suivant** permet de continuer
@@ -291,7 +291,7 @@ Le premier tour utilise uniquement les rangs, y compris pour les anciens pronos.
 Le champ technique `pct` reste à zéro dans les nouveaux enregistrements pour respecter
 le format Firestore existant. Il ne contribue plus aux points du premier tour.
 
-L’accueil propose la première étape ouverte non jouée. Dans les règles (« Calcul des points de pronos »), le potentiel affiché correspond
+L’accueil résume les pronos à compléter et donne accès au bonus hebdomadaire. Dans les règles (« Calcul des points de pronos »), le potentiel affiché correspond
 aux poids des photos déjà enregistrées et encore possibles, rapportés au maximum du jeu ;
 il ne prédit pas le score et ne change pas le barème. Les anciens pouces sont conservés.
 

@@ -35,8 +35,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   const remainingBadge = find('#ranking-remaining');
   const retry = find('#players-retry');
   const syncStatus = find('#players-sync');
-  const homeVote = document.querySelector('#home-vote');
-  const homeVoteStatus = document.querySelector('#home-vote-status');
   const forecastPeriod = document.querySelector('#community-period');
   forecastPeriod.addEventListener('change', renderCommunityForecast);
   const dialog = document.querySelector('#player-dialog');
@@ -112,7 +110,6 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   function renderVoteInvitation() {
     const offline = getStore().readOnly || !navigator.onLine || getStore().mode === 'local';
     document.querySelector('#gouve-accueil').classList.toggle('offline', offline);
-    const failed = Boolean(voteError) || (!display && !retry.hidden);
     const ready = Boolean(display) && votesReady;
     const remaining = ready ? discoveryQueue().length : 0;
     const available = remaining > 0;
@@ -125,18 +122,12 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     find('#players-vote-status').textContent = !ready
       ? voteError || (!display && !retry.hidden ? 'Gouvernements indisponibles.' : 'Chargement des votes…')
       : total ? (total === 1 ? 'gouve noté' : 'gouves notés') : 'Aucun gouve à noter pour le moment.';
-    document.querySelector('#home-invitation').hidden = false;
-    homeVote.textContent = available ? remaining + ' gouve' + (remaining > 1 ? 's' : '') + ' à noter' : 'Voir les gouves';
-    homeVoteStatus.textContent = failed ? voteError || 'Gouvernements indisponibles pour le moment.'
-      : !ready ? (getStore().readOnly ? 'Connexion nécessaire pour noter les gouves.' : 'Chargement des gouvernements…')
-      : available ? '' : total ? 'Tous les gouves notés ✓' : 'Les premiers gouves arrivent.';
-    homeVoteStatus.hidden = available && !failed || !homeVoteStatus.textContent;
   }
 
   function nextGovernment() {
     const next = nextUnvotedGovernment(discoveryQueue(), openTeam?.id);
     if (!next || votePending) return;
-    showPlayer(opener || homeVote, { id: next.pid, kind: 'team', discovery: true });
+    showPlayer(opener || startVote, { id: next.pid, kind: 'team', discovery: true });
   }
 
   startVote.onclick = () => { opener = startVote; nextGovernment(); };
