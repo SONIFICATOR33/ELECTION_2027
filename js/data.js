@@ -86,8 +86,8 @@ export const RETIRES = [
    Liste « réaliste » : candidats sérieux et personnalités gouvernementales, par famille. */
 export const PEOPLE_GROUPS = [
   ['Gauche gauche', ['Jean-Luc Mélenchon', 'Manuel Bompard', 'Mathilde Panot', 'David Guiraud', 'Manon Aubry', 'Clémence Guetté', 'Nathalie Arthaud', 'Philippe Poutou', 'Olivier Besancenot']],
-  ['Gauche', ['Juan Branco', 'Fabien Roussel', 'Fabien Gay', 'Marine Tondelier', 'Sandrine Rousseau', 'François Hollande', 'Anne Hidalgo', 'Lucie Castets', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Alain Bauer', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
-  ['Centre gauche', ['Raphaël Glucksmann', 'Natacha Polony']],
+  ['Gauche', ['Juan Branco', 'Fabien Roussel', 'Fabien Gay', 'Marine Tondelier', 'Sandrine Rousseau', 'François Hollande', 'Anne Hidalgo', 'Lucie Castets', 'Bernard Cazeneuve', 'Karim Bouamrane', 'Olivier Faure', 'Boris Vallaud', 'Carole Delga', 'Ségolène Royal', 'Clémentine Autain', 'François Ruffin', 'Yannick Jadot', 'Benoît Hamon', 'Arnaud Montebourg', 'Christiane Taubira', 'Najat Vallaud-Belkacem']],
+  ['Centre gauche', ['Raphaël Glucksmann', 'Natacha Polony', 'Alain Bauer']],
   ['Centre', ['Thierry Breton', 'Gabriel Attal', 'Édouard Philippe', 'Jean-Louis Borloo', 'Jean Lassalle', 'François Bayrou', 'Dominique de Villepin', 'Gérald Darmanin', 'Élisabeth Borne', 'Bruno Le Maire', 'Sébastien Lecornu', 'Yaël Braun-Pivet', 'Jean-Noël Barrot', 'Christophe Béchu', 'Christelle Morançais', 'Jean Castex', 'Édouard Geffray', 'Marc Fesneau', 'Olivier Véran', 'Amélie de Montchalin', 'Éric Dupond-Moretti', 'Laurent Nuñez']],
   ['Centre droit', ['Roselyne Bachelot']],
   ['Droite', ['Christine Lagarde', 'Bruno Retailleau', 'David Lisnard', 'Xavier Bertrand', 'Laurent Wauquiez', 'Valérie Pécresse', 'Michel Barnier', 'Rachida Dati', 'François Baroin', 'Annie Genevard', 'Othman Nasrou', 'Philippe Juvin', 'Michèle Tabarot', 'Patrick Hetzel', 'Robert Ménard', 'Gérard Larcher', 'François-Xavier Bellamy', 'Jean-François Copé']],

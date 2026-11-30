@@ -68,7 +68,7 @@ export async function drawTeamPoster(team, pseudo = '') {
   ]);
   const position = teamPosition(t);
   const W = 1080, margin = 44, gap = 18, cardWidth = (W - 2 * margin - gap) / 2;
-  const leadersTop = 150, leadersHeight = 350, ministersTop = leadersTop + leadersHeight + 24;
+  const leadersTop = 150, leadersHeight = 370, ministersTop = leadersTop + leadersHeight + 24;
   const rowHeight = 118, rowGap = 12;
   const ministersBottom = ministersTop + Math.ceil(POSTES.length / 2) * (rowHeight + rowGap) - rowGap;
   const hasJoker = Boolean(t.jl && t.jn);
@@ -115,10 +115,10 @@ export async function drawTeamPoster(team, pseudo = '') {
   }
   function leader(label, name, left, accent) {
     box(left, leadersTop, cardWidth, leadersHeight, accent);
-    x.textAlign = 'center'; x.fillStyle = accent; x.font = '700 29px ' + font;
-    x.fillText(label, left + cardWidth / 2, leadersTop + 42);
-    portrait(name, left + (cardWidth - 200) / 2, leadersTop + 58, 200, accent);
-    nameLines(name, left + cardWidth / 2, leadersTop + 294, cardWidth - 44, 40, 43, 'center');
+    x.textAlign = 'center'; x.fillStyle = accent; x.font = '700 40px ' + font;
+    x.fillText(label, left + cardWidth / 2, leadersTop + 50);
+    portrait(name, left + (cardWidth - 200) / 2, leadersTop + 74, 200, accent);
+    nameLines(name, left + cardWidth / 2, leadersTop + 310, cardWidth - 44, 40, 43, 'center');
   }
   x.fillStyle = colors[0]; x.fillRect(margin, 38, 60, 5);
   x.fillStyle = ink; x.font = '600 54px ' + font;

@@ -115,6 +115,8 @@ uniquement sur un téléphone, leur auteur doit rouvrir le jeu une fois sur ce
 téléphone. Les gouvernements disponibles apparaissent automatiquement dans
 la liste des membres, sans recharger la page.
 
+Dans Mes pronos, le Top 5 conserve ses couleurs sans répéter la famille sous chaque nom. Le second tour affiche le gagnant choisi en premier, avec un portrait et un score agrandis, puis le perdant. Cet ordre est uniquement visuel : le Top 5 enregistré, le pourcentage et le barème restent inchangés.
+
 La fiche et l’image à partager du gouve montrent de grands portraits du président et du Premier ministre, les vignettes des ministres et du joker, puis une jauge compacte. `js/team-poster.js` réutilise les photos locales et les crédits de `data/people-portraits.json`. Un nom libre ou une photo indisponible garde ses initiales ; les échecs de chargement peuvent être retentés. La génération de cette image ne modifie aucune composition, aucun vote ni le calcul de polarité.
 
 Le bouton **Voir l’image de mon gouve** ouvre l’aperçu. Les références ne sont pas imprimées dans le visuel ; les auteurs, sources et licences restent consultables dans **Crédits des photos** sur Mon gouve et dans le catalogue.
@@ -151,6 +153,8 @@ Le Gouve est gardé en brouillon par compte sur l’appareil. « Valider mon gou
 
 
 ## Repères politiques
+
+Le 30 novembre 2026, à la demande du responsable du jeu, **Alain Bauer** passe de « Gauche » à « Centre gauche », dans le menu et les repères de polarité. Ce classement est un choix éditorial du jeu. **Marine Le Pen** dispose du repère visuel bleu marine `#243E80`, y compris dans le Top 5 ; sa famille politique est inchangée.
 
 L’aiguille du cadran indique la différence entre les effectifs de droite et de gauche, divisée par le nombre de profils classés. À égalité, elle pointe au milieu. Elle est masquée si aucun profil ou moins de la moitié des personnes nommées ont un repère.
 Le président, le Premier ministre et les dix ministres ont le même poids.

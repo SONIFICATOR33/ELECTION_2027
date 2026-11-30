@@ -390,8 +390,8 @@ function renderPick() {
     }).join('');
     const selected = by[choice.id];
     const band = selected ? politicalBand(selected.p + ' ' + selected.n) : null;
-    const color = band == null ? 'var(--line)' : politicalBands[band][1];
-    return `<label class="top-position"><span>${rank}</span><select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked ? 'disabled' : ''}><option value="">Choisir un candidat</option>${options}</select>${selected ? '<small>' + esc(politicalBands[band][0]) + '</small>' : ''}</label>`;
+    const color = selected?.id === 'lepen' ? selected.col : band == null ? 'var(--line)' : politicalBands[band][1];
+    return `<label class="top-position"><span>${rank}</span><select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked ? 'disabled' : ''}><option value="">Choisir un candidat</option>${options}</select></label>`;
   }).join('');
 }
 $('#pick').addEventListener('change', event => {
@@ -411,12 +411,18 @@ function renderDuel() {
   const pair = finalists();
   if (pair.length < 2) { el.innerHTML = '<p class="help">Choisis tes deux premiers candidats pour voir ta finale.</p>'; renderCoh(); return; }
   const [a, b] = pair.map(t => t.id), inF = g.pres === a || g.pres === b;
-  const fin = (t, rank) => `<button class="fin${g.pres === t.id ? ' win' : ''}" data-id="${t.id}" aria-pressed="${g.pres === t.id}" ${isOpen('gp') ? '' : 'disabled'}>${av(by[t.id], 56)}<b>${esc(by[t.id].p + ' ' + by[t.id].n)}</b><span>${rank} de ton classement</span></button>`;
-  const w = inF ? g.pres : null, l = w === a ? b : a;
-  el.innerHTML = `<div class="duel">${fin(pair[0], '1er')}<span class="vs">contre</span>${fin(pair[1], '2e')}</div>` +
-    (w ? `<div class="final-scores"><label class="prono-pct">${esc(by[w].n)} <input type="number" id="win" min="50" max="80" step="any" inputmode="decimal" value="${g.win}" ${isOpen('gp') ? '' : 'disabled'}> %</label>
-      <span>${esc(by[l].n)} <output id="losing-score">${fmt(100 - g.win)}</output> %</span></div>`
-      : '<p class="help">Touche ton vainqueur pour saisir son score.</p>');
+  const w = inF ? g.pres : null;
+  // Display the chosen winner first without reordering the saved first-round top five.
+  const ordered = w ? [pair.find(t => t.id === w), pair.find(t => t.id !== w)] : pair;
+  const fin = t => {
+    const winner = t.id === w, fullName = by[t.id].p + ' ' + by[t.id].n;
+    const score = winner
+      ? `<label class="final-score winner-score"><span class="visually-hidden">Score de ${esc(fullName)} au second tour</span><input type="number" id="win" min="50" max="80" step="any" inputmode="decimal" value="${Number.isFinite(g.win) ? g.win : ''}" ${isOpen('gp') ? '' : 'disabled'}><span>%</span></label>`
+      : w ? `<p class="final-score"><output id="losing-score">${Number.isFinite(g.win) ? fmt(100 - g.win) : '—'}</output><span>%</span></p>` : '';
+    return `<div class="finalist-card${winner ? ' is-winner' : ''}"><button type="button" class="fin${winner ? ' win' : ''}" data-id="${t.id}" aria-label="Choisir ${esc(fullName)} comme gagnant" aria-pressed="${winner}" ${isOpen('gp') ? '' : 'disabled'}>${w ? '<span class="finalist-role">' + (winner ? 'Gagnant' : 'Perdant') + '</span>' : ''}${av(by[t.id], winner ? 112 : 68)}<b>${esc(fullName)}</b></button>${score}</div>`;
+  };
+  el.innerHTML = `<div class="duel${w ? ' has-winner' : ''}">${ordered.map(fin).join('')}</div>` +
+    (w ? '' : '<p class="help">Touche ton vainqueur pour saisir son score.</p>');
   renderCoh();
 }
 function renderCoh() {
