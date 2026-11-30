@@ -117,6 +117,8 @@ la liste des membres, sans recharger la page.
 
 La fiche et l’image à partager du gouve montrent de grands portraits du président et du Premier ministre, les vignettes des ministres et du joker, puis une jauge compacte. `js/team-poster.js` réutilise les photos locales et les crédits de `data/people-portraits.json`. Un nom libre ou une photo indisponible garde ses initiales ; les échecs de chargement peuvent être retentés. La génération de cette image ne modifie aucune composition, aucun vote ni le calcul de polarité.
 
+Le bouton **Voir l’image de mon gouve** ouvre l’aperçu. Les références ne sont pas imprimées dans le visuel ; les auteurs, sources et licences restent consultables dans **Crédits des photos** sur Mon gouve et dans le catalogue.
+
 Sur iPhone, ouvre le site dans Safari et utilise **Partager → Sur l’écran
 d’accueil → Ouvrir comme app web**. Sur Android, utilise **Installer l’app**
 dans Mon profil ou le menu du navigateur.
