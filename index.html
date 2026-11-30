@@ -143,6 +143,13 @@
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
     </header>
+    <div class="home-panel home-programmes">
+      <select id="home-programme-choice" aria-label="Les programmes, choisir un candidat" disabled>
+        <option value="">Les programmes</option>
+      </select>
+      <div id="home-programme-result" aria-live="polite"></div>
+      <button type="button" class="linkbtn" id="home-programme-retry" hidden>Réessayer</button>
+    </div>
     <section class="home-panel home-bonus" aria-labelledby="home-bonus-title">
       <h2 id="home-bonus-title">Jeu de la semaine</h2>
       <div class="home-bonus-heading">
@@ -157,13 +164,6 @@
       <p id="home-bonus-status" class="fine" hidden></p>
       <a id="home-bonus-action" class="game-action" href="#paris" data-go="paris#weekly-pronos">Voir le jeu de la semaine</a>
     </section>
-    <div class="home-programmes">
-      <select id="home-programme-choice" aria-label="Les programmes, choisir un candidat" disabled>
-        <option value="">Les programmes</option>
-      </select>
-      <div id="home-programme-result" aria-live="polite"></div>
-      <button type="button" class="linkbtn" id="home-programme-retry" hidden>Réessayer</button>
-    </div>
     <article id="pronos-accueil" class="home-panel" aria-labelledby="home-pronos-title">
       <div class="home-section-heading"><h2 id="home-pronos-title">Mes pronos</h2><a href="#classement" data-go="classement#tab-pronos">Classement</a></div>
       <div class="home-own-score">
