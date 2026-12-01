@@ -13,9 +13,11 @@ test('la semaine repart lundi à Paris sans reprendre les rattrapages',()=>{
   assert.deepEqual(quizWeek(result,Date.parse('2026-12-06T23:59:59+01:00')).days,[true,false]);
   assert.deepEqual(quizWeek(result,Date.parse('2026-12-07T00:00:00+01:00')).days,[true]);
 });
-test('le partage ne contient que les cases et le bilan, les ex aequo partagent le titre',()=>{
+test('le défi partage le résultat sans réponse ni carrés, les ex aequo partagent le titre',()=>{
   const text=quizShare(result,sun);
-  assert.match(text,/🟩🟥/);assert.match(text,/1 bonne réponse sur 2/);assert.match(text,/#2/);
+  assert.match(text,/J’ai séché aujourd’hui…/);assert.match(text,/1\/2 cette semaine/);assert.match(text,/#2/);
+  assert.match(text,/À ton tour !/);assert.doesNotMatch(text,/🟩|🟥|⬜/);
+  assert.match(quizShare(result,sat),/Trouvé aujourd’hui !/);
   assert.equal(quizChampions({a:'Alice',b:'Bob'},{a:result,b:result},sun).length,2);
 });
 test('un gouve porte un pseudo dans le groupe et son numéro partout ailleurs',()=>{

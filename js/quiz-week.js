@@ -13,10 +13,10 @@ export function quizWeek(result = {}, now = Date.now(), previous = false) {
 }
 export function quizShare(result, now = Date.now()) {
   const week = quizWeek(result,now);
-  const boxes = week.days.map(v=>v === true ? '🟩' : v === false ? '🟥' : '⬜').join('');
-  return '🇫🇷 Prône ton Président · #'+(currentDay(now)+1)+'\n'+boxes+'\n'
-    + week.points+' bonne'+(week.points === 1 ? '' : 's')+' réponse'+(week.points === 1 ? '' : 's')
-    +' sur '+week.days.length+' cette semaine\nTu fais mieux ? 👇';
+  const today = week.days.at(-1);
+  const outcome = today === true ? 'Trouvé aujourd’hui !' : today === false ? 'J’ai séché aujourd’hui…' : '';
+  return ['🇫🇷 Prône ton Président · #'+(currentDay(now)+1), outcome,
+    week.points+'/'+week.days.length+' cette semaine', 'À ton tour ! 👇'].filter(Boolean).join('\n');
 }
 export function quizChampions(members, results, now=Date.now(), previous=false) {
   const rows = Object.entries(members || {}).map(([pid,pseudo])=>({pid,pseudo,...quizWeek(results?.[pid],now,previous)}));
