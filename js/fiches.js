@@ -50,12 +50,11 @@ function renderDirectory(state = 'ready') {
     </li>`;
   }).join('');
 }
-function showHomeProgramme() {
-  const c = by[$('#home-programme-choice').value];
-  const p = c && DATA?.candidats[c.id]?.programme;
-  $('#home-programme-result').innerHTML = p
-    ? programmeLink(c, p, 'Voir le site de ' + c.p + ' ' + c.n)
-    : '';
+function openHomeFiche(event) {
+  const choice = event.currentTarget;
+  const id = choice.value;
+  choice.value = '';
+  if (id) openFiche(id, choice);
 }
 
 async function loadDirectory() {
@@ -70,12 +69,12 @@ async function loadDirectory() {
     await load();
     renderDirectory();
     if (choice) {
-      const candidates = C.filter(c => programmeLink(c, DATA.candidats[c.id]?.programme))
+      const candidates = C.filter(c => DATA.candidats[c.id])
         .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
       choice.length = 1;
       for (const c of candidates) choice.add(new Option(c.p + ' ' + c.n, c.id));
       choice.disabled = !candidates.length;
-      result.textContent = candidates.length ? '' : 'Aucun site disponible pour le moment.';
+      result.textContent = candidates.length ? '' : 'Aucune fiche disponible pour le moment.';
     }
     $('#programmeStatus').textContent = '';
     $('#programmeStatus').hidden = true;
@@ -83,7 +82,7 @@ async function loadDirectory() {
     renderDirectory('error');
     if (choice) {
       choice.disabled = true;
-      result.textContent = 'Les liens des programmes sont indisponibles.';
+      result.textContent = 'Les fiches sont indisponibles pour le moment.';
       retry.hidden = false;
     }
     $('#programmeStatus').textContent = 'Les liens n’ont pas pu être chargés. Réessaie dans un instant.';
@@ -102,7 +101,7 @@ function body(id) {
   const credit = photo ? `<p class="fsrc">Photo <a href="${esc(photo.source)}">${esc(photo.titre)}</a> · ${esc(photo.auteur)} · <a href="${esc(photo.licenceUrl)}">${esc(photo.licence)}</a> · redimensionnée et recadrée à l’affichage.</p>` : '';
   const updated = f.maj || DATA.maj;
   const maj = updated ? new Date(updated + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  const programme = programmeLink(c, f.programme);
+  const programme = programmeLink(c, f.programme, f.programme?.label === 'Programme' ? 'Voir le programme' : undefined);
   return `
   <section class="fsec fprogramme">
     <h3>Programme et propositions</h3>
@@ -182,7 +181,7 @@ export function initFiches() {
     if (e.target.classList?.contains('candidate-thumb')) e.target.classList.add('loaded');
   }, true);
   if ($('#candidateDirectory')) {
-    $('#home-programme-choice')?.addEventListener('change', showHomeProgramme);
+    $('#home-programme-choice')?.addEventListener('change', openHomeFiche);
     $('#home-programme-retry')?.addEventListener('click', loadDirectory);
     renderDirectory('loading');
     $('#programmeRetry').addEventListener('click', loadDirectory);
