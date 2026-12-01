@@ -1,3 +1,4 @@
+import { LOCK2, LOCKGP } from './data.js';
 import { weeklyTotal, validWeeklyPick, weeklyDeadline } from './weekly.js';
 import { portraitSource } from './player-portrait.js';
 import { showTeamComments } from './team-comments.js';
@@ -27,7 +28,7 @@ const thumbIcon = '<svg class="score-thumb" viewBox="0 0 24 24" aria-hidden="tru
 const alphabetical = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr') || a.pid.localeCompare(b.pid);
 const politicalColors = ['#8B142D', '#A1394E', '#A15665', '#726A71', '#486996', '#29517E', '#173968'];
 
-export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores = () => ({}), onScores = () => {}, getStore, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
+export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRounds = () => ({}), getSavedScores = () => ({}), onScores = () => {}, getStore, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
   const find = selector => root.querySelector(selector);
   const tabs = [...root.querySelectorAll('[role="tab"]')];
   let tab, panel;
@@ -83,6 +84,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   const nextVote = document.querySelector('#player-next-vote');
   nextVote.onclick = () => nextGovernment();
   const details = document.querySelector('#player-detail');
+  let globalRows = [], groupMembers = null;
   let display, rows = [], scores = {}, votes = [], votesReady = false, voteError = '';
   let active = false, visible = false, unsubscribes = [], generation = 0, frame, limit = PAGE_SIZE;
   let openTeam, votePending, dialogRequest, imageUrl, opener, sortViewer;
@@ -200,7 +202,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function playerTitle(row) {
     const portrait = row.pid === getStore().me()?.pid ? getOwnPortrait() : portraitCache.get(row.pid)?.value;
-    return titleForPlayer(row, portrait, display?.pronos[row.pid], display?.teams[row.pid]);
+    return titleForPlayer(globalRows.find(item=>item.pid===row.pid) || row, portrait, display?.pronos[row.pid], display?.teams[row.pid]);
   }
 
   function renderTitles() {
@@ -303,7 +305,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       coverage.hidden = true;
       return;
     }
-    const collective = collectiveGovernments(display.teams);
+    const collective = collectiveGovernments(Object.fromEntries(Object.entries(display.teams).filter(([pid])=>!groupMembers || Object.hasOwn(groupMembers,pid))));
     const side = collectiveSide === 'left' ? 'gauche' : 'droite';
     const roles = collective[collectiveSide];
     const filled = roles.filter(role => role.winners.length).length;
@@ -391,7 +393,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
 
   function governmentRow(row, own, positions) {
     const team = display.teams[row.pid], count = countTeamRoles(team), score = scores[row.pid];
-    const subtitle = `<small>${count ? count + '/' + TEAM_ROLE_COUNT + ' postes' : 'Aucun gouve'}</small>`;
+    const subtitle = `<small>${count ? count + '/' + TEAM_ROLE_COUNT + ' postes' : display.pronos[row.pid]?.teamOpen === false ? 'Visible par ses groupes' : 'Aucun gouve'}</small>`;
     let indicator = '';
     if (positions) {
       const balance = positions.get(row.pid);
@@ -441,8 +443,20 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
     frame = requestAnimationFrame(() => {
       if (!active) return;
       if (display) {
-        rows = classement(display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
-        scores = teamVoteScores(display.teams, votes, getStore().me().pid, display.pronos);
+        globalRows = classement(display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
+        groupMembers = getStore().launchOpen && getGroup()!==COMMON_GROUP ? display.members?.get(getGroup()) || {} : null;
+        rows = globalRows.filter(row=>!groupMembers || Object.hasOwn(groupMembers,row.pid)).map(row=>({...row}));
+        rows.forEach((row,i)=>{row.rank=i && row.total===rows[i-1].total ? rows[i-1].rank : i+1;});
+        const localVotes = groupMembers ? votes.filter(v=>Object.hasOwn(groupMembers,v.voter)) : votes;
+        scores = teamVoteScores(display.teams,localVotes,getStore().me().pid,display.pronos);
+        if(!groupMembers) for(const [pid,points] of Object.entries(display.hiddenScores || {})) scores[pid]={points,voters:0,rating:null};
+        const own=rows.find(row=>row.pid===getStore().me().pid);
+        const link=document.querySelector('#launch-rank');
+        if (link && own) link.textContent=(own.rank===1?'1ᵉʳ':own.rank+'ᵉ')+' · Voir le classement';
+        const discover=document.querySelector('[data-discover-team]');
+        const other=groupMembers && rows.find(row=>row.pid!==getStore().me().pid && hasTeam(display.teams[row.pid]));
+        if(discover) { discover.hidden=!other; if(other){discover.textContent='Voir le gouve de '+other.pseudo;discover.dataset.player=other.pid;} }
+
       }
       renderVoteInvitation();
       renderLeaders();
@@ -533,6 +547,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   });
 
   function playerForecast(id) {
+    if(getStore().launchOpen && id!==getStore().me().pid && Date.now()<+LOCKGP) return '<p class="fine">Deux tours · clôture le '+LOCKGP.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'Europe/Paris'})+' à 23 h 59.</p>';
     const prediction = current(display.pronos[id]);
     const top = orderedTop(prediction?.top);
     const unavailable = !prediction && (display.players[id]?.submitted?.includes('weeks') || display.unavailable?.includes('weeks'));
@@ -554,6 +569,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
   function playerPronos(id, { players, pronos }) {
     const row = rows.find(item => item.pid === id);
     const live = STAGES.filter(([key]) => key !== 'weeks' && (key !== 'l1' || pronos[id]?.l1?.length)).map(([key, label]) => {
+      if (key==='l2' && getStore().launchOpen && id!==getStore().me().pid && Date.now()<+LOCK2) return '<p class="fine">500 parrainages · clôture le '+LOCK2.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'Europe/Paris'})+' à 23 h 59 (provisoire).</p>';
       const value = pronos[id]?.[key];
       let text = 'Prono à jouer.';
       if (Array.isArray(value) && value.length) text = value.map(candidate => escape(name(candidate))).join(', ');
@@ -563,7 +579,8 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       const points = (key === 'l1' ? row?.e1 : row?.e2) || 0;
       return `<section class="group-stage"><h3>${label} · ${fmt(points)} pts</h3><p>${text}</p></section>`;
     }).join('');
-    const photos = monthlyPhotos(pronos[id] || {});
+    const hide = getStore().launchOpen && id!==getStore().me().pid;
+    const photos = monthlyPhotos(pronos[id] || {}).map(p=>({...p, l2:(!hide || Date.now()>=+LOCK2) && p.l2, weeks:(!hide || Date.now()>=+LOCKGP) && p.weeks})).filter(p=>p.l1 || p.l2 || p.weeks);
     const names = ids => ids.map(x => escape(name(x))).join(', ');
     const history = photos.map(photo => `<details class="group-stage"><summary>${escape(photo.label)}</summary><ul>
       ${photo.l1 ? `<li>Ancienne étape janvier (archive sans points) : ${names(photo.l1)}</li>` : ''}
@@ -572,7 +589,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       <li>Vainqueur : ${escape(name(photo.weeks.pres))} · ${fmt(photo.weeks.win)} %</li>` : ''}
       </ul></details>`).join('');
     const rounds = getWeeklyRounds();
-    const weekly = Object.entries(pronos[id]?.weekly || {}).filter(([, pick]) => validWeeklyPick(pick))
+    const weekly = Object.entries(pronos[id]?.weekly || {}).filter(([week, pick]) => validWeeklyPick(pick) && (!hide || Date.now()>=weeklyDeadline(Number(week))))
       .sort(([a], [b]) => Number(b) - Number(a)).map(([week, pick]) => {
         const roster = rounds[week]?.candidates || [];
         const label = key => escape(roster.find(c => c.id === pick[key])?.name || name(pick[key]));
@@ -628,6 +645,14 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       return;
     }
 
+    if (store.secureLaunch) {
+      unsubscribes.push(store.groups.watchGame(data=>{
+        if(request!==generation)return;
+        if (openTeam && !hasTeam(data.teams[openTeam.id])) dialog.close();
+        display=data;votes=data.votes;votesReady=data.votesReady;voteError='';status.textContent='';refresh();
+      },()=>{if(request===generation){status.textContent='Actualisation interrompue.';retry.hidden=false;}}));
+      return;
+    }
     try {
       const loadPublic = async () => {
         try { return await store.groups.load(COMMON_GROUP); }
@@ -728,7 +753,7 @@ export function playersView(root, { getWeeklyRounds = () => ({}), getSavedScores
       : '<div class="player-profile-photo">' + avatar(id) + '</div><p class="player-profile-title" data-player-title="' + escape(id) + '">' + escape(playerTitle(rows.find(row => row.pid === id) || {pid:id,rank:rows.length}).label) + '</p>' + playerForecast(id);
     const government = hasGouve
       ? '<div data-team-image>Chargement de l’image…</div>' + (own ? '<p data-own-thumbs></p>' : '<section class="team-vote-panel" data-team-vote></section>')
-      : '<p class="fine">Aucun Gouve enregistré.</p>';
+      : '<p class="fine">'+(display.pronos[id]?.teamOpen===false?'Visible par ses groupes.':'Aucun Gouve enregistré.')+'</p>';
     const comments = hasGouve && store.groups ? '<section class="group-stage" data-team-comments></section>' : '';
     const more = '<details class="player-more"><summary><span class="player-more-open">Voir les autres pronos</span><span class="player-more-close">Réduire</span></summary>' +
       '<div class="player-more-content"><section class="group-stage"><h3>Déjeuner avec</h3><p data-lunch>Chargement…</p></section>' +

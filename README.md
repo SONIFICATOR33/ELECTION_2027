@@ -354,3 +354,14 @@ aucun genre n’est déduit du pseudo ou de la photo.
 **Firebase : republier les règles** pour autoriser la collection `portraits`.
 Sans cette publication, la photo peut s’afficher localement, mais le partage affiche
 une erreur explicite. Les photos déjà partagées sont retrouvées sur les autres appareils.
+
+### Ouverture des groupes du 5 décembre
+
+Le site peut recevoir cette version avant l’ouverture. Sans configuration de lancement, les joueurs continuent d’utiliser leur parcours habituel.
+
+1. Sauvegarder la base et relever les effectifs, pronos et votes avant la répétition. Exécuter `npm test` et `npm run test:rules`, puis publier `firestore.rules` dans le projet Firebase du jeu.
+2. Connecté comme Vince, ouvrir **Mon profil → Gérer les groupes → Préparer le lancement**. La protection des compositions entre en service. Les invitations publiques restent fermées. Dans **Importer la liste des groupes**, coller une ligne par groupe au format `Nom / Capitaine / Pseudos séparés par des virgules`. Les comptes reconnus sont rattachés, les pseudos encore inconnus sont listés pour invitation. Réimporter la même liste réutilise les groupes et appartenances. Les liens se copient depuis cet écran. Garder la liste et les liens en dehors du dépôt.
+3. Pour la répétition, ajouter `&beta=1` au lien de test du groupe. Avant le 5 décembre, le premier quiz est un aperçu sans point. Tester également une reconnexion depuis un raccourci et vérifier les scores et les droits en changeant de groupe.
+4. Samedi, utiliser **Ouvrir les invitations**, puis ouvrir un lien avec un compte de test. Vérifier la réponse, la source et le point avant la diffusion. Le tableau **Suivi du lancement** distingue invités et joueurs et utilise les dates réelles de participation pour les retours du lendemain.
+
+Le document `gameConfig/launch` pilote les deux étapes. Pour suspendre l’ouverture, remettre seulement `open` à `false` et conserver `secure: true`. La confidentialité doit rester active. Le choix du quiz figure dans `quizPrivate`. Le classement lit son total dans `pronos`. Les compositions réservées et les bulletins détaillés sont protégés ; les justificatifs de vote publics contiennent uniquement la note, les identifiants et la date de remise à zéro.

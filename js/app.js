@@ -1,3 +1,4 @@
+import { launchView } from './launch-view.js';
 import { dailyView } from './daily-questions.js';
 import { weeklyIndex, weeklyProgress } from './weekly.js';
 import { homeDashboard } from './home-dashboard.js';
@@ -302,7 +303,10 @@ const renderDaily = dailyView({
     await store.saveDaily(day, answer);
     if (ME?.pid !== pid) return;
     const own = ALL.pronos[pid] ||= {};
-    (own.daily ||= {})[day] = answer;
+    if (store.secureLaunch) {
+      await refresh(true);
+    } else { (own.daily ||= {})[day] = answer; }
+    launch.labels();
     saveStartup();
     players.refresh();
   }
@@ -310,6 +314,7 @@ const renderDaily = dailyView({
 function renderHomeDashboard() {
   if (!ME) return;
   renderDaily();
+  if(store?.launchOpen) launch.labels();
   const state = homeDashboard({ prono:mine(), rounds:weeklyRounds, dirty:{ ...dirty, team:dirty.team || teamNeedsSync() }, team:draft.team, results:D.RESULTS });
   $('#home-prono-progress').textContent = state.remaining ? state.remaining + ' prono' + (state.remaining > 1 ? 's' : '') + ' à compléter'
     : state.tasks.every(task => task.state === 'closed') ? 'Pronos clos'
@@ -1023,8 +1028,13 @@ function getParticipation() {
   };
 }
 
+const launch = launchView({
+  getStore:()=>store, getGame:()=>ME ? mine() : {}, preview:new URLSearchParams(location.search).get('beta')==='1',
+  go:route=>{const [view,anchor]=route.split('#');go(view);if(anchor==='tab-pronos') $('#tab-pronos').click();},
+  updated:async reload=>{if(reload){await refresh(true);launch.labels();}players.refresh();},notify:toast
+});
 const players = playersView($('#players-view'), {
-  getSavedScores: () => savedScores,
+  getGroup:launch.codeNow, getSavedScores: () => savedScores,
   onScores: values => { savedScores = { ...savedScores, ...values }; saveStartup(); },
   getWeeklyRounds: () => weeklyRounds,
   getStore: () => store, getOwnPortrait: () => portrait.value(), drawTeam, syncExistingTeam, notify: toast
@@ -1045,6 +1055,8 @@ const account = accountView({
     renderAll();
     go('accueil', { replace: true });
     syncExistingTeam();
+    await launch.connected(true);
+    await refresh(true);launch.labels();
     welcomeNews();
   },
   onLogout() {
@@ -1053,6 +1065,7 @@ const account = accountView({
     clearSession(undefined, true);
     savedScores = { points: null, thumbs: null };
     ME = null;
+    launch.reset();
     portrait.render();
     ALL = { players: {}, pronos: {} };
     loadDraft();
@@ -1063,7 +1076,7 @@ const account = accountView({
 });
 
 function welcomeNews() {
-  if (Date.now() < Date.parse('2026-12-06T00:00:00+01:00')) news.show(ME.pid);
+  if (!store?.launchOpen && (!store.readOnly || Date.now()<Date.parse('2026-12-05T00:00:00+01:00')) && Date.now() < Date.parse('2026-12-06T00:00:00+01:00')) news.show(ME.pid);
 }
 const news = castingNews($('#casting-news'));
 
@@ -1113,6 +1126,7 @@ const connection = sessionConnection({
       go('acces', { replace: true });
       showAccessPortrait();
     }
+    launch.connected().catch(e=>toast(e.message));
   },
   failed(error) {
     console.warn(error);
@@ -1133,6 +1147,7 @@ $('#connection-retry').onclick = connect;
 window.addEventListener('online', () => { if (store?.readOnly) connect(); });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && store?.readOnly && navigator.onLine) connect();
+  else if (!document.hidden && ME && store?.launchOpen) { renderDaily(); launch.labels(); }
 });
 (async function start() {
   store = initialStore();
@@ -1147,7 +1162,7 @@ document.addEventListener('visibilitychange', () => {
     go('accueil', { replace: true });
     welcomeNews();
   } else {
-    renderSession(); account.ready(); showAccessPortrait();
+    renderSession(); account.ready(); showAccessPortrait();launch.firstPaint();
   }
   // Start Firebase without making the first rendering wait for it.
   if (store.mode === 'firebase') connect();

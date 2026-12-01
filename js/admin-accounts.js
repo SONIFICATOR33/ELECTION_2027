@@ -78,7 +78,7 @@ export async function deleteAccount(store, account) {
   }
 
   // Queries use single-collection indexes. Pagination supports more than 500 votes/devices.
-  for (const [collection, field] of [['teamVotes', 'voter'], ['teamVotes', 'team'], ['devices', 'pid']]) {
+  for (const [collection, field] of [['teamVotes', 'voter'], ['teamVotes', 'team'], ...(store.secureLaunch ? [['voteReceipts','voter'],['voteReceipts','team']]:[]), ['devices', 'pid']]) {
     const query = F.query(F.collection(db, collection), F.where(field, '==', pid));
     for await (const docs of pages(F, query)) await remove(docs.map(doc => doc.ref));
   }
@@ -98,7 +98,7 @@ export async function deleteAccount(store, account) {
   }
   // The account and credential disappear together, after all references are cleaned.
   await remove([
-    ...['portraits', 'privateProfiles', 'secrets', 'pronos'].map(name => F.doc(db, name, pid)),
+    ...['portraits', 'privateProfiles', 'secrets', 'pronos', ...(store.secureLaunch ? ['quizPrivate','quizActivity','protectedTeams','groupAccess']:[])].map(name => F.doc(db, name, pid)),
     F.doc(db, 'players', pid, 'settings', 'groups'), playerRef
   ]);
   store.cache = null;

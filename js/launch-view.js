@@ -1,0 +1,610 @@
+import { COMMON_GROUP } from './groups.js';
+import { currentDay, canAnswer, questions } from './daily-questions.js';
+import { LOCK2, LOCKGP } from './data.js';
+import {
+  invitationCode,
+  captureInvitation,
+  pendingInvitation,
+  forgetInvitation,
+  guestAnswer,
+  saveGuest,
+  shareUrl,
+  share,
+  keep,
+  readSaved,
+} from './invitation.js';
+
+const $ = (s) => document.querySelector(s);
+const each = (s) => Array.from(document.querySelectorAll(s));
+const option = (text, value) => new Option(text, value);
+const dayLabel = (date) =>
+  date.toLocaleDateString('fr-FR', { month: 'long', day: 'numeric', timeZone: 'Europe/Paris' });
+const common = { code: COMMON_GROUP, name: 'Tous les joueurs' };
+function action(label, click) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'ghost';
+  button.textContent = label;
+  button.onclick = click;
+  return button;
+}
+
+export function launchView({ getStore, getGame, updated, go, notify, preview }) {
+  captureInvitation();
+  const guest = $('#guest-question'),
+    admin = $('#launch-admin');
+  let group = common,
+    groups = [],
+    player = '',
+    context = 0,
+    invitation = '',
+    invitedName = '',
+    busy = false;
+  let adminGroups = [],
+    accounts = {};
+  const prefs = (pid) => 'pdm-group-active:' + pid;
+  const codeNow = () => group.code;
+  const visible = () => Boolean(getStore()?.launchOpen);
+  const stats = (field) =>
+    getStore()
+      .countLaunch?.(field)
+      .catch(() => {});
+  function setGroup(code) {
+    group = groups.find((g) => g.code === code) || common;
+    if (player) keep(prefs(player), group.code);
+    labels();
+    updated();
+  }
+  async function invite(g) {
+    try {
+      const result = await share('Rejoins ' + g.name + ' sur Prône ton Président !', shareUrl(g.code));
+      if (result === 'copies') notify('Lien copié.');
+    } catch {
+      notify('Partage indisponible.');
+    }
+  }
+  function labels() {
+    const active = visible() && Boolean(player);
+    for (const bar of each('[data-group-bar]')) {
+      bar.hidden = !active;
+      const select = bar.querySelector('select');
+      select.replaceChildren(
+        ...groups.map((g) => option(g.name, g.code)),
+        option(common.name, COMMON_GROUP),
+      );
+      select.value = group.code;
+      select.onchange = () => setGroup(select.value);
+      const button = bar.querySelector('[data-invite]');
+      button.hidden = group.code === COMMON_GROUP;
+      button.textContent = 'Inviter dans ' + group.name;
+      button.onclick = () => invite(group);
+    }
+    const box = $('#profile-groups');
+    box.hidden = !active;
+    box.querySelector('ul').replaceChildren(
+      ...groups.map((g) => {
+        const li = document.createElement('li');
+        li.append(
+          action(g.name, () => {
+            setGroup(g.code);
+            go('classement#tab-pronos');
+          }),
+          action('Inviter', () => invite(g)),
+        );
+        return li;
+      }),
+    );
+    const own = getGame() || {};
+    const today = currentDay(),
+      answered = Number.isInteger(own.daily?.[today]);
+    $('#daily-result-actions').hidden = !active || !answered;
+    for (const card of each('[data-prono-intro]')) {
+      const signatures = !own.l2?.length && Date.now() < +LOCK2;
+      const tours = !Object.keys(own.weeks || {}).length && Date.now() < +LOCKGP;
+      card.hidden = !active || (!signatures && !tours);
+      card.querySelector('[data-signatures-date]').textContent =
+        dayLabel(LOCK2) + ' · 23 h 59 (provisoire)';
+      card.querySelector('[data-tours-date]').textContent = dayLabel(LOCKGP) + ' · 23 h 59';
+      card.querySelector('a').dataset.go = 'paris#' + (signatures ? 'st2' : 'st3');
+    }
+    $('#team-open').closest('label').hidden = !active;
+    $('#team-open').checked = own.teamOpen !== false;
+    if (active) {
+      const quiz = $('#daily-quiz');
+      const bar = $('[data-group-bar]');
+      if (bar.nextElementSibling !== quiz) bar.after(quiz);
+      quiz.open = !answered;
+    }
+  }
+  let offlinePreview = false;
+  function guestQuiz() {
+    const access = $('#access-options'),
+      registration = access.querySelector('[data-access=register]');
+    const show = !player && Boolean(invitation && (offlinePreview || (visible() && invitedName)));
+    guest.hidden = !show;
+    if (!visible() && !offlinePreview) return;
+    if (!player) {
+      registration.textContent = 'Créer mon compte';
+      access.querySelector('[data-access=login]').textContent = 'J’ai déjà un compte';
+    }
+    registration.hidden = !show;
+    const date = currentDay(),
+      day = date < 0 && preview ? 0 : date;
+    const q = questions[day];
+    if (!show || !q) {
+      if (!q) guest.hidden = true;
+      if (!player && !invitation) {
+        $('#access-intro').textContent = 'Pour jouer, demande le lien d’un groupe à un ami.';
+      }
+      return;
+    }
+    $('#access-intro').hidden = true;
+    $('#access-loading').hidden = true;
+    const saved = guestAnswer(),
+      answered = saved?.day === day && saved?.code === invitation && Number.isInteger(saved.answer);
+    access.hidden = offlinePreview || !answered || !$('#access-form').hidden;
+    guest.querySelector('[data-group-name]').textContent = invitedName;
+    guest.querySelector('h2').textContent = q.question;
+    const form = guest.querySelector('form');
+    form.hidden = answered;
+    if (!answered && form.dataset.question !== String(day)) {
+      form.dataset.question = String(day);
+      form.querySelector('fieldset').replaceChildren(
+        ...q.options.map((text, i) => {
+          const label = document.createElement('label'),
+            input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'answer';
+          input.required = true;
+          input.value = String(i);
+          label.append(input, text);
+          return label;
+        }),
+      );
+    }
+    guest.querySelector('[role=status]').textContent = answered
+      ? (saved.answer === q.correct ? 'Bonne réponse ! ' : 'Réponse : ' + q.options[q.correct] + '. ') +
+        q.explanation
+      : '';
+    const source = guest.querySelector('[data-source]');
+    source.hidden = !answered;
+    source.href = q.source;
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const answer = Number(new FormData(form).get('answer'));
+      if (!Number.isInteger(answer) || answer < 0 || answer >= q.options.length) return;
+      saveGuest({
+        day,
+        answer,
+        code: invitation,
+        preview: date < 0,
+        counted: !offlinePreview && date >= 0,
+      });
+      if (!offlinePreview && date >= 0) stats('guestAnswers');
+      guestQuiz();
+    };
+  }
+  async function refreshGroups() {
+    const store = getStore(),
+      pid = store.me()?.pid;
+    if (!pid || !store.groups || !visible()) return;
+    const found = await store.groups.list();
+    if (getStore() !== store || getStore().me()?.pid !== pid) return;
+    groups = found
+      .filter((g) => g.code !== COMMON_GROUP)
+      .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    setGroup(readSaved(prefs(pid)) || groups[0]?.code);
+  }
+  async function accept(code, confirm) {
+    const store = getStore(),
+      pid = store.me()?.pid;
+    if (!pid || !code) return;
+    if (confirm && !groups.some((g) => g.code === code)) {
+      const dlg = $('#join-group-dialog');
+      dlg.querySelector('h2').textContent = 'Rejoindre ' + invitedName + ' ?';
+      const response = await new Promise((resolve) => {
+        dlg.addEventListener('close', () => resolve(dlg.returnValue), { once: true });
+        dlg.showModal();
+      });
+      if (response !== 'join') {
+        forgetInvitation();
+        return;
+      }
+    }
+    if (getStore() !== store || getStore().me()?.pid !== pid) return;
+    await store.groups.join(code);
+    await refreshGroups();
+    setGroup(code);
+    forgetInvitation();
+    invitation = '';
+    go('classement#tab-pronos');
+  }
+  async function connected(fromForm = false) {
+    const store = getStore(),
+      seq = ++context;
+    const pid = store.me()?.pid || '';
+    if (pid !== player) {
+      group = common;
+      groups = [];
+    }
+    player = pid;
+    labels();
+    admin.hidden = !store.isAdmin?.();
+    offlinePreview = false;
+    if (pid && store.secureLaunch) {
+      await store.groups.ensureCommonGroup();
+      await store.groups.restoreMemberships();
+      if (seq !== context || getStore() !== store) return;
+    }
+    if (!visible()) {
+      guest.hidden = true;
+      return;
+    }
+    invitation = pendingInvitation();
+    invitedName = '';
+    if (invitation) invitedName = await store.groups.groupName(invitation);
+    if (seq !== context) return;
+    if (invitation && !invitedName) {
+      forgetInvitation();
+      invitation = '';
+      notify('Invitation introuvable.');
+    }
+    if (!player) {
+      const first = guestAnswer();
+      if (first && !first.counted && !first.preview && invitedName && first.code === invitation) {
+        saveGuest({ ...first, counted: true });
+        stats('guestAnswers');
+      }
+      guestQuiz();
+      return;
+    }
+    guest.hidden = true;
+    await refreshGroups();
+    if (seq !== context) return;
+    const saved = guestAnswer();
+    if (
+      saved &&
+      saved.code === invitation &&
+      (fromForm || saved.claimant === pid) &&
+      (!saved.claimant || saved.claimant === pid)
+    ) {
+      saveGuest({ ...saved, claimant: pid });
+      if (!saved.preview && canAnswer(saved.day) && !Number.isInteger(getGame().daily?.[saved.day])) {
+        await store.saveDaily(saved.day, saved.answer);
+      }
+      saveGuest(null);
+    }
+    if (invitation) await accept(invitation, !fromForm);
+    labels();
+  }
+  $('#profile-groups form').onsubmit = async (e) => {
+    e.preventDefault();
+    const code = invitationCode(e.target.elements.invitation.value, location.href);
+    if (!code) {
+      notify('Lien invalide.');
+      return;
+    }
+    try {
+      invitedName = await getStore().groups.groupName(code);
+      if (!invitedName) throw Error('Groupe introuvable.');
+      await accept(code, true);
+      e.target.reset();
+    } catch (error) {
+      notify(error.message);
+    }
+  };
+  $('#team-open').onchange = async (e) => {
+    const button = e.target,
+      open = button.checked;
+    button.disabled = true;
+    try {
+      await getStore().groups.setVisibility(open);
+      await updated(true);
+    } catch {
+      button.checked = !open;
+      notify('Visibilité non enregistrée.');
+    } finally {
+      button.disabled = false;
+    }
+  };
+  $('#share-quiz').onclick = async () => {
+    const day = currentDay(),
+      answer = getGame().daily?.[day],
+      q = questions[day];
+    if (!q || !Number.isInteger(answer)) return;
+    try {
+      const channel = await share(
+        'Prône ton Président #' + (day + 1) + ' · ' + (answer === q.correct ? '✅' : '⬜'),
+        shareUrl(),
+      );
+      if (channel) stats(channel);
+      if (channel === 'copies') notify('Résultat copié.');
+    } catch {
+      notify('Partage indisponible.');
+    }
+  };
+  async function showMembers() {
+    const code = admin.querySelector('select').value;
+    const entries = code ? await getStore().groups.members(code) : {};
+    if (code !== admin.querySelector('select').value) return;
+    admin.querySelector('ul').replaceChildren(
+      ...Object.entries(entries)
+        .sort((a, b) => a[1].localeCompare(b[1], 'fr'))
+        .map(([id, name]) => {
+          const li = document.createElement('li');
+          li.append(
+            name,
+            action('Retirer', () =>
+              runAdmin(async () => {
+                if (window.confirm('Retirer ' + name + ' de ce groupe ?'))
+                  await getStore().groups.removeMember(code, id);
+              }),
+            ),
+          );
+          return li;
+        }),
+    );
+  }
+  async function loadAdmin() {
+    if (!getStore().isAdmin?.()) return;
+    const store = getStore();
+    const prepare = admin.querySelector('[data-prepare-release]'),
+      open = admin.querySelector('[data-open-release]');
+    prepare.hidden = store.secureLaunch;
+    admin.querySelector('[data-launch-export]').hidden = store.secureLaunch;
+    open.hidden =
+      !store.secureLaunch || store.releaseOpen || Date.now() < Date.parse('2026-12-05T00:00:00+01:00');
+    admin
+      .querySelectorAll('form,select,ul,[data-admin-copy],[data-roster],[data-launch-report]')
+      .forEach((x) => (x.hidden = !store.secureLaunch));
+    if (!store.secureLaunch) return;
+    [adminGroups, accounts] = await Promise.all([store.groups.listGroups(), store.registeredPlayers()]);
+    const select = admin.querySelector('[data-admin-group]'),
+      prev = select.value;
+    select.replaceChildren(
+      ...adminGroups.sort((a, b) => a.name.localeCompare(b.name, 'fr')).map((g) => option(g.name, g.code)),
+    );
+    if (adminGroups.some((g) => g.code === prev)) select.value = prev;
+    $('#launch-pseudos').replaceChildren(...Object.values(accounts).map((a) => option(a.pseudo, a.pseudo)));
+    await showMembers();
+  }
+  async function runAdmin(fn) {
+    if (busy) return;
+    busy = true;
+    try {
+      await fn();
+      await loadAdmin();
+      await refreshGroups();
+    } catch (e) {
+      notify(e.message);
+    } finally {
+      busy = false;
+    }
+  }
+  async function release(open) {
+    const store = getStore();
+    if (!store.isAdmin() || (open && currentDay() < 0)) return;
+    if (
+      !window.confirm(
+        open
+          ? 'Ouvrir les invitations à tous les membres ?'
+          : 'Activer les règles de confidentialité et préparer les groupes ?',
+      )
+    )
+      return;
+    await store.F.setDoc(store.F.doc(store.db, 'gameConfig', 'launch'), { secure: true, open });
+    location.reload();
+  }
+  admin.querySelector('[data-launch-export]').onclick = async (e) => {
+    const button = e.target,
+      s = getStore(),
+      F = s.F;
+    if (!s.isAdmin() || s.secureLaunch) return;
+    button.disabled = true;
+    try {
+      async function collection(...path) {
+        const result = {},
+          ref = F.collection(s.db, ...path);
+        let cursor;
+        do {
+          const parts = [F.orderBy(F.documentId()), F.limit(100)];
+          if (cursor) parts.push(F.startAfter(cursor));
+          const page = await F.getDocsFromServer(F.query(ref, ...parts));
+          for (const d of page.docs) result[d.id] = d.data();
+          cursor = page.size === 100 ? page.docs.at(-1) : null;
+        } while (cursor);
+        return result;
+      }
+      const [players, pronos, votes, groups, portraits] = await Promise.all([
+        collection('players'),
+        collection('pronos'),
+        collection('teamVotes'),
+        collection('groups'),
+        Promise.all(
+          Object.keys(await s.registeredPlayers()).map(async (id) => [
+            id,
+            (await F.getDocFromServer(F.doc(s.db, 'portraits', id))).data() || null,
+          ]),
+        ),
+      ]);
+      for (const code of Object.keys(groups)) {
+        const sections = ['members', 'teams', 'l1', 'l2', 'weeks'];
+        const entries = await Promise.all(
+          sections.map(async (key) => [key, await collection('groups', code, key)]),
+        );
+        Object.assign(groups[code], Object.fromEntries(entries));
+      }
+      const data = {
+        savedAt: new Date().toISOString(),
+        players,
+        pronos,
+        votes,
+        groups,
+        portraits: Object.fromEntries(portraits),
+      };
+      const link = document.createElement('a'),
+        url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+      link.href = url;
+      link.download = 'prone-ton-president-avant-lancement.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notify(Object.keys(players).length + ' comptes · ' + Object.keys(votes).length + ' votes exportés.');
+    } catch {
+      notify('Sauvegarde indisponible.');
+    } finally {
+      button.disabled = false;
+    }
+  };
+  admin.querySelector('[data-prepare-release]').onclick = () =>
+    release(false).catch(() => notify('Publie d’abord les règles Firestore du lancement.'));
+  admin.querySelector('[data-open-release]').onclick = () => release(true).catch((e) => notify(e.message));
+  admin.querySelector('[data-roster] form').onsubmit = (e) => {
+    e.preventDefault();
+    const form = e.target,
+      report = admin.querySelector('[data-roster] [role=status]');
+    runAdmin(async () => {
+      const rows = form.elements.roster.value
+        .trim()
+        .split(/\n+/)
+        .map((line) => line.split('/').map((s) => s.trim()));
+      if (rows.some((r) => r.length !== 3 || r[0].length < 2 || r[0].length > 48 || !r[1]))
+        throw Error('Format : Groupe / Capitaine / Membres');
+      const existing = new Map(adminGroups.map((g) => [g.name, g.code]));
+      const ids = new Map(
+        Object.entries(accounts).map(([id, a]) => [a.pseudo.normalize('NFC').toLocaleLowerCase('fr'), id]),
+      );
+      const pending = [];
+      for (const [name, captain, list] of rows) {
+        let code = existing.get(name);
+        if (!code) {
+          code = await getStore().groups.createGroup(name);
+          existing.set(name, code);
+        }
+        for (const pseudo of new Set([
+          captain,
+          ...list
+            .split(',')
+            .map((p) => p.trim())
+            .filter(Boolean),
+        ])) {
+          const id = ids.get(pseudo.normalize('NFC').toLocaleLowerCase('fr'));
+          if (!id) {
+            pending.push(pseudo + ' (' + name + ')');
+            continue;
+          }
+          await getStore().groups.addMember(code, id);
+          if (pseudo === captain) {
+            const s = getStore();
+            await s.F.updateDoc(s.F.doc(s.db, 'groups', code), { captain: id });
+          }
+        }
+      }
+      report.textContent = pending.length ? 'À inviter : ' + pending.join(', ') : 'Groupes prêts.';
+    });
+  };
+  admin.querySelector('[data-launch-report]').ontoggle = async (e) => {
+    if (!e.target.open || !getStore().isAdmin()) return;
+    const s = getStore(),
+      box = e.target.querySelector('div');
+    try {
+      const [activity, stats] = await Promise.all(
+        ['quizActivity', 'launchStats'].map((c) => s.F.getDocsFromServer(s.F.collection(s.db, c))),
+      );
+      const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' });
+      const byDay = new Map(),
+        counts = new Map(stats.docs.map((d) => [d.id, d.data()]));
+      for (const d of activity.docs)
+        for (const ts of Object.values(d.data().playedAt)) {
+          const key = calendar.format(ts.toDate());
+          if (!byDay.has(key)) byDay.set(key, new Set());
+          byDay.get(key).add(d.id);
+        }
+      const table = document.createElement('table');
+      for (const values of [
+        ['Date', 'Joueurs', 'Invités', 'Revenus à J+1', 'Partages', 'Copies'],
+        ...[...new Set([...byDay.keys(), ...counts.keys()])].sort().map((key) => {
+          const current = byDay.get(key) || new Set(),
+            next = new Date(key + 'T12:00:00Z');
+          next.setUTCDate(next.getUTCDate() + 1);
+          const tomorrow = calendar.format(next),
+            following = byDay.get(tomorrow) || new Set(),
+            stat = counts.get(key) || {};
+          return [
+            key,
+            current.size,
+            stat.guestAnswers || 0,
+            tomorrow > calendar.format(new Date())
+              ? '—'
+              : [...current].filter((id) => following.has(id)).length + '/' + current.size,
+            stat.shares || 0,
+            stat.copies || 0,
+          ];
+        }),
+      ]) {
+        const row = table.insertRow();
+        for (const value of values) row.insertCell().textContent = value;
+      }
+      box.replaceChildren(table);
+    } catch {
+      box.textContent = 'Mesures indisponibles.';
+    }
+  };
+  admin.ontoggle = () => {
+    if (admin.open) loadAdmin().catch((e) => notify(e.message));
+  };
+  admin.querySelector('select').onchange = () => showMembers().catch((e) => notify(e.message));
+  admin.querySelector('[data-add-group]').onsubmit = (e) => {
+    e.preventDefault();
+    const f = e.target;
+    runAdmin(async () => {
+      await getStore().groups.createGroup(f.elements.name.value);
+      f.reset();
+    });
+  };
+  admin.querySelector('[data-add-person]').onsubmit = (e) => {
+    e.preventDefault();
+    const f = e.target;
+    runAdmin(async () => {
+      const found = Object.entries(accounts).find(([, a]) => a.pseudo === f.elements.pseudo.value.trim());
+      if (!found) throw Error('Choisis un pseudo existant.');
+      await getStore().groups.addMember(admin.querySelector('select').value, found[0]);
+      f.reset();
+    });
+  };
+  admin.querySelector('[data-admin-copy]').onclick = async () => {
+    const code = admin.querySelector('select').value;
+    if (code)
+      try {
+        await navigator.clipboard.writeText(shareUrl(code));
+        notify('Lien copié.');
+      } catch {
+        notify('Copie indisponible.');
+      }
+  };
+  function firstPaint() {
+    invitation = pendingInvitation();
+    if (
+      !invitation ||
+      getStore().me()?.pid ||
+      (Date.now() < Date.parse('2026-12-05T08:00:00+01:00') && !preview)
+    )
+      return;
+    offlinePreview = true;
+    guestQuiz();
+  }
+  return {
+    connected,
+    labels,
+    codeNow,
+    firstPaint,
+    reset() {
+      ++context;
+      player = '';
+      groups = [];
+      group = common;
+      saveGuest(null);
+      labels();
+      guestQuiz();
+    },
+  };
+}

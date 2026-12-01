@@ -233,3 +233,44 @@ test('an interrupted cleanup can resume and a stale selection cannot delete a re
   await assert.rejects(store.deleteAccount(account), /a changé/);
   assert.equal((await getDoc(doc(store.db, 'players/alice'))).data().deleting, undefined);
 });
+
+test('un gouve réservé reste accessible et votable uniquement dans un groupe commun', async()=>{
+  const vince=client(adminUid,google), alice=client('alice-device'), stranger=client('bob-device');
+  await env.withSecurityRulesDisabled(async c=>{
+    const db=c.firestore(); await Promise.all([
+      setDoc(doc(db,'players/bob'),{pseudo:'Bob'}),setDoc(doc(db,'devices/bob-device'),{pid:'bob',pin}),
+      setDoc(doc(db,'pronos/bob'),{weeks:{}}),setDoc(doc(db,'gameConfig/launch'),{open:false,secure:true}),
+      setDoc(doc(db,'players/alice/settings/groups'),{groups:{[common]:true}}),
+      setDoc(doc(db,'players/vince/settings/groups'),{groups:{[common]:true}})
+    ]);
+  });
+  const forPlayer=(db,pid,admin=false)=>groupsStore({F:firestore,db,secureLaunch:true,isAdmin:()=>admin,me:()=>({pid,pseudo:pid})});
+  const owner=forPlayer(vince,'vince',true), member=forPlayer(alice,'alice');
+  const group=await owner.createGroup('Les amis');
+  const second=await owner.createGroup('Les autres amis');
+  for(const code of [group,second]) {
+    await owner.addMember(code,'vince');await member.join(code);
+  }
+  const full={...team,min:Object.fromEntries(POSTES.map(role=>[role,'Ministre test']))};
+  await owner.syncSharedTeam(full,false);
+  await member.setTeamVote('vince',full,3);
+  await owner.setVisibility(false);
+  assert.equal((await getDoc(doc(stranger,'pronos/vince'))).data().team,null);
+  await assertFails(getDoc(doc(stranger,'protectedTeams/vince')));
+  await assertFails(getDoc(doc(stranger,'teamVotes/vince~alice')));
+  const publicReceipt=(await getDoc(doc(stranger,'voteReceipts/vince~alice'))).data();
+  assert.equal(publicReceipt.rating,3); assert.equal(publicReceipt.composition,undefined);
+  await assertFails(getDocs(firestore.query(collection(stranger,'teamVotes'),firestore.where('team','==','vince'))));
+  await assertFails(getDoc(doc(stranger,`groups/${common}/teams/vince`)));
+  assert.deepEqual((await getDoc(doc(alice,'protectedTeams/vince'))).data().value,full);
+  await member.setTeamVote('vince',full,2);
+  assert.equal((await getDoc(doc(alice,'teamVotes/vince~alice'))).data().rating,2);
+  await owner.removeMember(group,'alice');
+  await assertSucceeds(getDoc(doc(alice,'protectedTeams/vince')));
+  await owner.removeMember(second,'alice');
+  await assertFails(getDoc(doc(alice,'protectedTeams/vince')));
+  await assertFails(member.setTeamVote('vince',full,3));
+  await owner.setVisibility(true);
+  assert.deepEqual((await getDoc(doc(stranger,'pronos/vince'))).data().team,full);
+  assert.equal((await getDoc(doc(stranger,'teamVotes/vince~alice'))).data().rating,2);
+});

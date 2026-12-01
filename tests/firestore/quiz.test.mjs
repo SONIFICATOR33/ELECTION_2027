@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { initializeTestEnvironment, assertFails } from '@firebase/rules-unit-testing';
+import * as F from 'firebase/firestore';
+import { FirebaseStore } from '../../js/store.js';
+import { currentDay, questions } from '../../js/daily-questions.js';
+
+test('le point du jour se conserve une fois et le choix reste lisible par son auteur seul', async () => {
+  if (!process.env.FIRESTORE_EMULATOR_HOST) throw Error('Émulateur requis.');
+  // Shift only the opening instant in this isolated emulator project, so Friday also tests a live round.
+  const source = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
+  const real = Date.now(),
+    launch = Date.parse('2026-12-05T10:00:00+01:00');
+  const rules = source
+    .replaceAll('1796425200000', String(real - 3600000))
+    .replaceAll('1806195600000', String(real + 86400000));
+  const env = await initializeTestEnvironment({ projectId: 'demo-quiz-launch', firestore: { rules } });
+  const original = Date.now;
+  try {
+    await env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      for (const pid of ['alice', 'bob']) {
+        await F.setDoc(F.doc(db, 'players', pid), { pseudo: pid });
+        await F.setDoc(F.doc(db, 'devices', pid), { pid });
+        await F.setDoc(F.doc(db, 'pronos', pid), { weeks: {} });
+      }
+    });
+    const alice = env.authenticatedContext('alice').firestore(),
+      bob = env.authenticatedContext('bob').firestore();
+    const store = new FirebaseStore({});
+    Object.assign(store, { _me: { pid: 'alice' }, db: alice, F, secureLaunch: true });
+    Date.now = () => launch;
+    const day = currentDay();
+    assert.equal(day, 0);
+    await store.saveDaily(day, questions[day].correct);
+    await store.saveDaily(day, 0);
+    Date.now = original;
+    assert.equal(
+      (await F.getDoc(F.doc(alice, 'quizPrivate/alice'))).data().answers['0'],
+      questions[0].correct,
+    );
+    const shared = (await F.getDoc(F.doc(bob, 'pronos/alice'))).data();
+    assert.equal(shared.quizPoints, 1);
+    assert.equal(shared.daily, undefined);
+    await assertFails(F.getDoc(F.doc(bob, 'quizPrivate/alice')));
+    await assertFails(
+      F.updateDoc(F.doc(alice, 'pronos/alice'), { quizPoints: 5, updatedAt: F.serverTimestamp() }),
+    );
+  } finally {
+    Date.now = original;
+    await env.cleanup();
+  }
+});

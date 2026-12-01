@@ -1485,3 +1485,14 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil .home-panel .thumbs-leaders li { padding-block:3px; }
 #v-accueil .home-panel .thumbs-leaders li.fine { padding:4px 0; font-size:.875rem; line-height:1.5; }
 #v-accueil .home-panel .home-own-status { margin:6px 0 0; }
+
+.launch-group-bar:not([hidden]), .launch-result:not([hidden]) {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.launch-group-bar select {max-width:100%;width:auto;flex:1}
+.launch-pronos p {display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.launch-pronos small {display:block;margin-bottom:.6rem}
+.launch-guest fieldset {border:0;padding:0;display:grid;gap:.45rem}
+.launch-guest label {display:flex;align-items:center;gap:.6rem;padding:.5rem}
+.launch-guest input,.launch-visibility input {width:auto}
+.launch-visibility:not([hidden]) {display:flex;align-items:center;gap:.55rem}
+#launch-admin li,#profile-groups li {display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.3rem 0}
+#v-acces:has(#guest-question:not([hidden])) .access-portrait {display:none}

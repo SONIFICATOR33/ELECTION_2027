@@ -1,7 +1,7 @@
 import { canReceiveVotes, hasTeam, normalizeTeam, sameTeam } from './team-state.js';
 
 // Un bulletin par couple gouvernement / votant, commun à tous les groupes.
-export function teamVotesStore({ F, db, me }) {
+export function teamVotesStore({ F, db, me, secured = () => false }) {
   function ballotFor(team) {
     const voter = me()?.pid;
     if (!voter) throw new Error('Connecte-toi pour voter.');
@@ -31,7 +31,9 @@ export function teamVotesStore({ F, db, me }) {
       return F.runTransaction(db, async tx => {
         const saved = await tx.get(F.doc(db, 'pronos', team));
         let current = saved.data()?.team;
-        if (!Object.hasOwn(saved.data() || {}, 'team')) {
+        if (saved.data()?.teamOpen === false) {
+          current = (await tx.get(F.doc(db, 'protectedTeams', team))).data()?.value;
+        } else if (!Object.hasOwn(saved.data() || {}, 'team')) {
           const legacy = await tx.get(F.doc(db, 'groups', 'e1ec7100202700000000000000000001', 'teams', team));
           current = legacy.data()?.value;
         }
@@ -41,12 +43,16 @@ export function teamVotesStore({ F, db, me }) {
         if (!canReceiveVotes(current)) throw new Error('Il faut 10 postes pourvus sur 13 pour recevoir un vote.');
         const ballot = { team, voter, rating, composition: normalizeTeam(current) };
         tx.set(ref, { ...ballot, createdAt: F.serverTimestamp() });
+        if (secured()) tx.set(F.doc(db,'voteReceipts',team+'~'+voter), {
+          team,voter,rating,epoch:saved.data()?.teamResetAt || null
+        });
         return ballot;
       });
     },
     async removeTeamVote(team) {
-      const { ref } = ballotFor(team);
-      await F.deleteDoc(ref);
+      const { voter,ref } = ballotFor(team);
+      if (!secured()) return F.deleteDoc(ref);
+      const batch=F.writeBatch(db);batch.delete(ref);batch.delete(F.doc(db,'voteReceipts',team+'~'+voter));await batch.commit();
     }
   };
 }

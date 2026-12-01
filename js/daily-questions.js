@@ -8,20 +8,20 @@ export const questions = [
     "options": [
       "Raphaël Glucksmann",
       "Gabriel Attal",
-      "Marine Tondelier",
+      "François Hollande",
       "Fabien Roussel",
       "Édouard Philippe"
     ],
     "correct": 3,
-    "explanation": "Fabien Roussel a suivi une formation de reporter d’images au CFPJ.",
-    "source": "https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json"
+    "explanation": "Fabien Roussel a exercé ce métier dans l’audiovisuel avant de devenir journaliste pigiste.",
+    "source": "https://www.pcf.fr/roussel_fabien_legislatives_2024"
   },
   {
     "day": 1,
     "id": 44,
     "category": "Programme",
     "party": "Renaissance",
-    "question": "Quel candidat propose un « Plan Voltaire » pour consacrer 30 minutes par jour, à l’école, à l’esprit critique et au décryptage de l’information ? D’après toi ? Joue sans tricher 😂",
+    "question": "Quel candidat propose un « Plan Voltaire » pour consacrer 30 minutes par jour, à l’école, à l’esprit critique et au décryptage de l’information ?",
     "options": [
       "Raphaël Glucksmann",
       "Édouard Philippe",
@@ -65,7 +65,7 @@ export const questions = [
     ],
     "correct": 2,
     "explanation": "Marine Le Pen a obtenu un DEA de droit pénal.",
-    "source": "https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json"
+    "source": "https://www.lefigaro.fr/elections/presidentielles/presidentielle-2022-marine-le-pen-candidate-20211007"
   },
   {
     "day": 4,
@@ -103,20 +103,19 @@ export const questions = [
   },
   {
     "day": 6,
-    "id": 52,
-    "category": "CV",
-    "party": "Les Écologistes",
-    "question": "Marine Tondelier a dirigé le réseau Atmo France. Que surveille-t-il ?",
+    "id": 118,
+    "category": "Punchline",
+    "question": "« couper les laisses qui enserrent le cou des Français » Quel candidat emploie cette image pour parler de dépendance énergétique, technologique et industrielle ?",
     "options": [
-      "La qualité de l’eau",
-      "Le bruit en ville",
-      "La qualité de l’air",
-      "L’érosion du littoral",
-      "Les températures en mer"
+      "Nicolas Dupont-Aignan",
+      "Raphaël Glucksmann",
+      "Gabriel Attal",
+      "Fabien Roussel",
+      "Jean-Luc Mélenchon"
     ],
-    "correct": 2,
-    "explanation": "Marine Tondelier a été déléguée générale du réseau de surveillance de la qualité de l’air.",
-    "source": "https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json"
+    "correct": 1,
+    "explanation": "Raphaël Glucksmann · LCP, entretien de TF1 du 23 août 2026.",
+    "source": "https://lcp.fr/actualites/presidentielle-2027-raphael-glucksmann-officialise-sa-candidature-et-participera-a-la"
   },
   {
     "day": 7,
@@ -143,7 +142,7 @@ export const questions = [
     "question": "« Tu maltraites, on te fait payer. » Quel candidat emploie cette formule à propos de la protection des animaux ?",
     "options": [
       "Gabriel Attal",
-      "Marine Tondelier",
+      "François Hollande",
       "Édouard Philippe",
       "Fabien Roussel",
       "David Lisnard"
@@ -167,7 +166,183 @@ export const questions = [
     ],
     "correct": 2,
     "explanation": "Xavier Bertrand a travaillé comme agent général d’assurances.",
-    "source": "https://github.com/SONIFICATOR33/ELECTION_2027/blob/main/fiches/fiches.json"
+    "source": "https://fr.wikipedia.org/wiki/Xavier_Bertrand"
+  },
+  {
+    "day": 10,
+    "id": 131,
+    "category": "Punchline",
+    "question": "« deux électrochocs pour sauver notre pays » Quel candidat annonce à Yerres un choc démocratique et un choc indépendantiste pour la présidentielle de 2027 ?",
+    "options": [
+      "Éric Zemmour",
+      "Édouard Philippe",
+      "Jean-Luc Mélenchon",
+      "Teddy Riner",
+      "Nicolas Dupont-Aignan"
+    ],
+    "correct": 4,
+    "explanation": "Nicolas Dupont-Aignan · Discours de Yerres, 8 mars 2025.",
+    "source": "https://www.debout-la-france.fr/actualite/je-suis-candidat-pour/"
+  },
+  {
+    "day": 11,
+    "id": 125,
+    "category": "Punchline",
+    "question": "« Ma chance, c’est que je n’ai pas l’esprit partisan, de petite boutique à faire prospérer » Quel candidat revendique son indépendance en ces termes à la Maison de l’Amérique latine ?",
+    "options": [
+      "Teddy Riner",
+      "Éric Zemmour",
+      "Dominique de Villepin",
+      "David Lisnard",
+      "Nathalie Arthaud"
+    ],
+    "correct": 2,
+    "explanation": "Dominique de Villepin · Le Monde, conférence de presse du 20 novembre 2026.",
+    "source": "https://www.lemonde.fr/election-presidentielle-2027/article/2026/11/20/presidentielle-2027-dominique-de-villepin-officialise-sa-candidature-entre-geste-gaullien-et-reference-revolutionnaire_6813715_6205049.html"
+  },
+  {
+    "day": 12,
+    "id": 110,
+    "category": "Punchline",
+    "question": "« Nous sommes les seuls à porter la voix du monde du travail » Quel candidat résume ainsi la place de son parti, dans le portrait que lui consacre RTL lors de son entrée en campagne ?",
+    "options": [
+      "Fabien Roussel",
+      "Jean-Luc Mélenchon",
+      "Nathalie Arthaud",
+      "Éric Zemmour",
+      "Raphaël Glucksmann"
+    ],
+    "correct": 2,
+    "explanation": "Nathalie Arthaud · RTL, 8 décembre 2025.",
+    "source": "https://www.rtl.fr/actu/politique/presidentielle-2027-nathalie-arthaud-porte-parole-de-lutte-ouvriere-annonce-sa-candidature-7900575262"
+  },
+  {
+    "day": 13,
+    "id": 126,
+    "category": "Punchline",
+    "question": "« Agir, pour ne plus subir ! » Quel candidat ouvre par cette formule une série de phrases sur l’impuissance, les renoncements et les mensonges ?",
+    "options": [
+      "Édouard Philippe",
+      "Teddy Riner",
+      "Bruno Retailleau",
+      "Éric Zemmour",
+      "Dominique de Villepin"
+    ],
+    "correct": 2,
+    "explanation": "Bruno Retailleau · Déclaration de candidature, 12 février 2026.",
+    "source": "https://www.avecretailleau.fr/presse/communiques/declaration-de-candidature-de-bruno-retailleau"
+  },
+  {
+    "day": 14,
+    "id": 129,
+    "category": "Punchline",
+    "question": "« Je cherche à faire le ménage au sommet de l’État et à rétablir le pays. » Quel candidat emploie cette image dans un entretien au Journal du dimanche sur ses ambitions et ses différences avec le RN ?",
+    "options": [
+      "Fabien Roussel",
+      "Marine Le Pen",
+      "Gabriel Attal",
+      "David Lisnard",
+      "Teddy Riner"
+    ],
+    "correct": 3,
+    "explanation": "David Lisnard · Le Journal du dimanche, 21 novembre 2026.",
+    "source": "https://www.lejdd.fr/politique/il-sagit-deliminer-les-macronistes-david-lisnard-devoile-sa-strategie-pour-la-presidentielle-de-2027-189348"
+  },
+  {
+    "day": 15,
+    "id": 117,
+    "category": "Punchline",
+    "question": "« L’homme politique fera quelque chose » Quelle personnalité entretient ainsi le suspense sur son rôle dans la présidentielle de 2027 ?",
+    "options": [
+      "François Hollande",
+      "Nicolas Dupont-Aignan",
+      "Fabien Roussel",
+      "David Lisnard",
+      "Raphaël Glucksmann"
+    ],
+    "correct": 0,
+    "explanation": "François Hollande · Le Parisien, entretien du 15 novembre 2026.",
+    "source": "https://www.leparisien.fr/elections/presidentielle/presidentielle-2027-francois-hollande-assure-quil-sagit-de-lelection-la-plus-importante-de-sa-vie-15-11-2026-K2UCWTECORGP3KKTEVH2DR5QPM.php"
+  },
+  {
+    "day": 16,
+    "id": 112,
+    "category": "Punchline",
+    "question": "« Nous ne sommes pas une foule. Nous sommes une mobilisation. » Quel candidat salue ainsi le public venu découvrir son programme au Bourget ?",
+    "options": [
+      "Jean-Luc Mélenchon",
+      "Édouard Philippe",
+      "François Hollande",
+      "Éric Zemmour",
+      "Teddy Riner"
+    ],
+    "correct": 0,
+    "explanation": "Jean-Luc Mélenchon · Discours du Bourget, 7 novembre 2026.",
+    "source": "https://melenchon.fr/2026/11/07/grand-meeting-du-bourget-notre-programme-de-gouvernement/"
+  },
+  {
+    "day": 17,
+    "id": 115,
+    "category": "Punchline",
+    "question": "« Eux, ils snifent le dollar comme certains snifent de la coke. » Quel candidat s’en prend dans ces termes aux actionnaires qui exigent des rendements à deux chiffres, en défendant la nationalisation de TotalEnergies ?",
+    "options": [
+      "Nicolas Dupont-Aignan",
+      "Nathalie Arthaud",
+      "Gabriel Attal",
+      "Fabien Roussel",
+      "Marine Le Pen"
+    ],
+    "correct": 3,
+    "explanation": "Fabien Roussel · Le Parisien, propos tenus sur BFMTV le 29 novembre 2026.",
+    "source": "https://www.leparisien.fr/elections/presidentielle/presidentielle-2027-un-traitre-a-la-nation-le-tacle-du-communiste-fabien-roussel-au-patron-de-totalenergies-patrick-pouyanne-30-11-2026-BHRSEYAUQJCE5OUWEMU7OFMX5Y.php"
+  },
+  {
+    "day": 18,
+    "id": 122,
+    "category": "Punchline",
+    "question": "« Les sondages n’ont pas de valeur prédictive, ils n’en ont jamais. » Quel candidat le rappelle sur LCI, au moment où David Lisnard progresse dans les enquêtes d’opinion ?",
+    "options": [
+      "Édouard Philippe",
+      "Nicolas Dupont-Aignan",
+      "Éric Zemmour",
+      "Dominique de Villepin",
+      "Gabriel Attal"
+    ],
+    "correct": 0,
+    "explanation": "Édouard Philippe · LCP, entretien de LCI du 24 novembre 2026.",
+    "source": "https://lcp.fr/actualites/presidentielle-2027-edouard-philippe-defie-david-lisnard-et-lui-propose-un-debat"
+  },
+  {
+    "day": 19,
+    "id": 124,
+    "category": "Punchline",
+    "question": "« Je suis pour l’ordre républicain, ce qui me met à droite » Quel candidat ajoute cette phrase après avoir expliqué que son attachement à la justice sociale le plaçait à gauche ?",
+    "options": [
+      "Bruno Retailleau",
+      "Teddy Riner",
+      "David Lisnard",
+      "Nicolas Dupont-Aignan",
+      "Dominique de Villepin"
+    ],
+    "correct": 4,
+    "explanation": "Dominique de Villepin · Le Parisien, 20 novembre 2026, rappel de sa déclaration de septembre.",
+    "source": "https://www.leparisien.fr/elections/presidentielle/presidentielle-2027-dominique-de-villepin-annonce-officiellement-sa-candidature-a-lelection-20-11-2026-VXX4JKEYUJCJJBGEHVGO2KG5IY.php"
+  },
+  {
+    "day": 20,
+    "id": 130,
+    "category": "Punchline",
+    "question": "« un escalier de secours » Quel candidat compare le Frexit à cet équipement, à utiliser en dernier recours si la négociation européenne échoue ?",
+    "options": [
+      "Bruno Retailleau",
+      "Teddy Riner",
+      "Nicolas Dupont-Aignan",
+      "Éric Zemmour",
+      "Gabriel Attal"
+    ],
+    "correct": 2,
+    "explanation": "Nicolas Dupont-Aignan · Le Parisien, meeting de Yerres du 8 mars 2025.",
+    "source": "https://www.leparisien.fr/politique/redonner-son-independance-a-la-france-nicolas-dupont-aignan-annonce-sa-candidature-a-la-presidentielle-2027-08-03-2025-ZLMGUGRHCZARXIX2G36LOK42RY.php"
   }
 ];
 
@@ -196,6 +371,8 @@ export function dailyView({root, player, answers, save, locked}) {
     const q = questions[day], response = answers()[day];
     const valid = Number.isInteger(response), open = canAnswer(day,today);
     root.querySelector('[data-label]').textContent = new Date(start + day * 86400000).toLocaleDateString('fr-FR',{timeZone:'UTC',day:'numeric',month:'long'}) + ' · ' + q.category;
+    const missed = questions.filter(item => item.day < today && canAnswer(item.day,today) && !Number.isInteger(answers()[item.day])).length;
+    if (missed) root.querySelector('[data-label]').textContent += ' · '+missed+' à rattraper';
     root.querySelector('label').textContent = q.question;
     if (field.dataset.key !== owner + ':' + day) {
       field.replaceChildren(new Option('Choisis ta réponse', ''), ...q.options.map((x,i) => new Option(x,String(i))));
