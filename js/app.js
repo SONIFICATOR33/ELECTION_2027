@@ -1,4 +1,5 @@
 import { firstPronoStep, presidentOptions } from './first-pronos.js';
+import { ROUND_STEP, otherCandidates, roundBounds, roundRowReady, validRoundScores } from './first-round.js';
 import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
 import { dailyView } from './daily-questions.js';
@@ -96,8 +97,7 @@ function loadDraft() {
     }
   } catch {}
   const ordered = S.orderedTop(draft.gp.top);
-  // Zero keeps the existing Firestore format while array order carries the prediction.
-  draft.gp.top = Array.from({ length: 5 }, (_, index) => ({ id: ordered[index]?.id || '', pct: 0 }));
+  draft.gp.top = Array.from({ length: 5 }, (_, index) => ({ id: ordered[index]?.id || '', pct: ordered[index]?.pct || 0 }));
 }
 
 async function refresh(force) {
@@ -515,9 +515,11 @@ function politicalBand(name) {
 const politicalMenuBands = [politicalBands.length - 1, ...politicalBands.slice(0, -1).map((_, band) => band)];
 
 function renderPick() {
-  const locked = !isOpen('gp');
-  $('#pick').innerHTML = gp().top.map((choice, index) => {
+  const locked = !isOpen('gp'), top = gp().top;
+  $('#pick').innerHTML = top.map((choice, index) => {
     const rank = index === 0 ? '1er' : (index + 1) + 'e';
+    const active = roundRowReady(top, index);
+    const {max} = roundBounds(top, index);
     const options = politicalMenuBands.map(band => {
       const [label] = politicalBands[band];
       const candidates = C.filter(c => politicalBand(c.p + ' ' + c.n) === band)
@@ -529,20 +531,51 @@ function renderPick() {
     const selected = by[choice.id];
     const band = selected ? politicalBand(selected.p + ' ' + selected.n) : null;
     const color = selected?.id === 'lepen' ? selected.col : band == null ? 'var(--line)' : politicalBands[band][1];
-    return `<label class="top-position"><span>${rank}</span><select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked ? 'disabled' : ''}><option value="">Choisir un candidat</option>${options}</select></label>`;
-  }).join('');
+    const scoreLabel = selected ? 'Score de ' + selected.p + ' ' + selected.n + ' au premier tour' : 'Score du ' + rank + ' candidat';
+    return `<div class="top-position round-position${!active && !choice.id ? ' is-waiting' : ''}">
+      <span class="round-rank">${rank}</span>
+      <select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked || (!active && !choice.id) ? 'disabled' : ''}><option value="" ${choice.id ? 'disabled' : ''}>Choisir un candidat</option>${options}</select>
+      <div class="round-adjust"><input type="range" data-round-score="${index}" data-ready="${choice.pct > 0}" aria-label="${esc(scoreLabel)}" min="0" max="60" step="${ROUND_STEP}" value="${choice.pct}" ${locked || !choice.id || !active || max === 0 ? 'disabled' : ''}>
+        <output data-round-value="${index}" aria-label="${esc(scoreLabel)}">${choice.pct > 0 ? fmt(choice.pct) : '—'} %</output></div>
+    </div>`;
+  }).join('') + '<div class="round-others"><span>Autres candidats</span><output id="round-others" aria-live="polite"></output></div>';
+  renderOthers();
 }
+function renderOthers() {
+  const legacy = gp().top.every(choice => choice.id && choice.pct === 0);
+  $('#round-others').textContent = legacy ? '— %' : fmt(otherCandidates(gp().top)) + ' %';
+}
+$('#pick').addEventListener('input', event => {
+  const slider = event.target.closest('input[data-round-score]');
+  if (!slider || !isOpen('gp') || store.readOnly) return;
+  const index = Number(slider.dataset.roundScore), {min, max} = roundBounds(gp().top, index);
+  gp().top[index].pct = Math.max(min, Math.min(max, slider.valueAsNumber));
+  slider.value = gp().top[index].pct;
+  $('#pick output[data-round-value="' + index + '"]').textContent = fmt(gp().top[index].pct) + ' %';
+  dirty.gp = true;
+  renderOthers(); renderGPBtn();
+});
 $('#pick').addEventListener('change', event => {
+  const slider = event.target.closest('input[data-round-score]');
+  if (slider) {
+    if (!isOpen('gp') || store.readOnly) return;
+    const index = Number(slider.dataset.roundScore);
+    const advance = slider.dataset.ready === 'false' && gp().top[index].pct > 0 && index < 4;
+    renderPick();
+    const target = advance ? '#pick select[data-rank="' + (index + 1) + '"]' : '#pick input[data-round-score="' + index + '"]';
+    $(target).focus({preventScroll:true});
+    return;
+  }
   const select = event.target.closest('select[data-rank]');
-  if (!select || !isOpen('gp')) return;
+  if (!select || !isOpen('gp') || store.readOnly) return;
   const index = Number(select.dataset.rank), id = select.value;
   const duplicate = id ? gp().top.findIndex(choice => choice.id === id) : -1;
-  if (duplicate >= 0 && duplicate !== index) { select.value = gp().top[index].id; toast('Ce candidat occupe déjà un autre rang.'); return; }
+  if (!by[id] || (duplicate >= 0 && duplicate !== index)) { select.value = gp().top[index].id; return; }
   gp().top[index].id = id;
   if (guidedStep !== 'top' && !finalists().some(choice => choice.id === gp().pres)) gp().pres = null;
   dirty.gp = true;
   renderPick(); renderDuel(); renderGPBtn();
-  $('#pick select[data-rank="' + index + '"]').focus({ preventScroll: true });
+  $('#pick input[data-round-score="' + index + '"]').focus({preventScroll:true});
 });
 function renderDuel() {
   const el = $('#duel'), g = gp();
@@ -614,11 +647,15 @@ $('#saveGP').onclick = () => withMe(async () => {
   if (new Set(g.top.map(choice => choice.id)).size !== 5) er.push('Choisis cinq candidats différents.');
   if (g.pres && !finalists().some(choice => choice.id === g.pres)) er.push('Choisis le vainqueur parmi les deux premiers de ton classement.');
   if (!Number.isFinite(g.win) || g.win < 50 || g.win > 80) er.push('Saisis un score de finale entre 50 et 80 %.');
+  const previous = S.current(mine());
+  const previousTop = S.orderedTop(previous?.top);
+  const legacy = previous && g.top.every((choice, index) => choice.pct === previousTop[index]?.pct);
+  if (!legacy && !validRoundScores(g.top)) er.push('Règle les cinq curseurs du premier tour.');
   const E = $('#errs');
   if (er.length) { snd.error(); E.innerHTML = er.map(esc).join('<br>'); E.classList.add('on'); E.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   E.classList.remove('on');
   const savedDraft = JSON.stringify(g), source = store, pid = ME.pid;
-  const prediction = { pres:g.pres, top:g.top.map(t => ({id:t.id, pct:0})), win:g.win };
+  const prediction = { pres:g.pres, top:g.top.map(t => ({id:t.id, pct:t.pct})), win:g.win };
   $('#sb3').inert = $('#first-pronos').inert = true;
   try {
     await source.save({}, prediction);

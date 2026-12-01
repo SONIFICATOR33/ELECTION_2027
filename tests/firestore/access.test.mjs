@@ -106,6 +106,21 @@ test('ordinary accounts can still save a full presidential grid and cast a valid
   assert.equal((await getDoc(doc(alice, 'teamVotes/vince~alice'))).data().rating, 2);
 });
 
+test('les scores des curseurs sont conservés et les grilles incohérentes refusées', async () => {
+  const db = client('alice-device'), ref = doc(db, 'pronos/alice');
+  const store = {F:firestore, db, secureLaunch:true, me:()=>({pid:'alice', pseudo:'alice'})};
+  const groups = groupsStore(store), week = weekOf(Date.now());
+  const ids = ['lepen','glucksmann','philippe','melenchon','attal'];
+  const grid = {pres:'glucksmann', win:52.5, top:[32.5,27.5,22.5,12.5,5].map((pct,i)=>({id:ids[i],pct}))};
+  await assertSucceeds(groups.writeProno(ref, {}, grid, week));
+  assert.deepEqual((await getDoc(ref)).data().weeks[week], grid);
+  for (const pct of [40,20]) {
+    const invalid = {...grid, top:grid.top.map((choice,i)=>i === 0 ? {...choice,pct} : choice)};
+    await assertFails(groups.writeProno(ref, {}, invalid, week));
+  }
+  assert.deepEqual((await getDoc(ref)).data().weeks[week], grid);
+});
+
 test('January and its history are readable and immutable, including deletion and mixed writes', async () => {
   const db = client('alice-device'), ref = doc(db, 'pronos/alice');
   const before = (await assertSucceeds(getDoc(ref))).data();
