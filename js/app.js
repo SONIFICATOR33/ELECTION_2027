@@ -1149,6 +1149,11 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && store?.readOnly && navigator.onLine) connect();
   else if (!document.hidden && ME && store?.launchOpen) { renderDaily(); launch.labels(); }
 });
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !navigator.onLine || store?.mode!=='firebase' || store.readOnly) return;
+  if (Object.values(dirty).some(Boolean) || (!ME && !$('#access-form').hidden)) return;
+  if (await store.releaseHasChanged?.()) location.reload();
+});
 (async function start() {
   store = initialStore();
   ME = store.me();

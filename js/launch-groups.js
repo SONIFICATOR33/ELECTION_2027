@@ -1,6 +1,6 @@
 import { teamVoteScores } from './team-votes.js';
 import { COMMON_GROUP, GROUP_CODE } from './groups.js';
-import { normalizeTeam, sameTeam, sameLeaders, hasTeam } from './team-state.js';
+import { normalizeTeam, sameTeam, sameLeaders, hasTeam, completeTeam } from './team-state.js';
 
 export function launchGroups(store) {
   const { F, db } = store;
@@ -65,8 +65,18 @@ export function launchGroups(store) {
       const title = name.trim();
       if (title.length < 2 || title.length > 48) throw new Error('Nom du groupe : 2 à 48 caractères.');
       const code = crypto.randomUUID().replaceAll('-', '');
-      await F.setDoc(doc('groups', code), { name: title, creator: own() });
-      return code;
+      const normalized = title.normalize('NFC').toLocaleLowerCase('fr');
+      const hash = new Uint8Array(
+        await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized)),
+      );
+      const index = doc('groupNames', Array.from(hash, (b) => b.toString(16).padStart(2, '0')).join(''));
+      return F.runTransaction(db, async (tx) => {
+        const existing = await tx.get(index);
+        if (existing.exists()) return existing.data().code;
+        tx.set(doc('groups', code), { name: title, creator: own() });
+        tx.set(index, { code });
+        return code;
+      });
     },
     async listGroups() {
       const result = await F.getDocs(F.query(F.collection(db, 'groups'), F.limit(100)));
@@ -339,7 +349,12 @@ export function launchGroups(store) {
               : old.data()?.value;
         const value = hasTeam(team) ? normalizeTeam(team) : null;
         tx.set(privateTeam(id), { value });
-        tx.update(account, { teamOpen: open, team: open ? value : null, updatedAt: F.serverTimestamp() });
+        tx.update(account, {
+          teamOpen: open,
+          team: open ? value : null,
+          teamComplete: completeTeam(value),
+          updatedAt: F.serverTimestamp(),
+        });
         if (open && value) tx.set(legacy, { value });
         else if (old.exists()) tx.delete(legacy);
       });
@@ -352,7 +367,7 @@ export function launchGroups(store) {
       if (expected !== undefined && !sameTeam(previous, expected))
         throw new Error('Ton gouve a changé sur un autre appareil.');
       const value = hasTeam(team) ? normalizeTeam(team) : null;
-      const patch = { updatedAt: F.serverTimestamp() };
+      const patch = { teamComplete: completeTeam(value), updatedAt: F.serverTimestamp() };
       if (hasTeam(previous) && !sameLeaders(previous, value)) patch.teamResetAt = F.serverTimestamp();
       tx.set(ref, { value });
       tx.update(saved, patch);

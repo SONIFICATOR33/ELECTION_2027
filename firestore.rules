@@ -171,6 +171,11 @@ service cloud.firestore {
       let game=get(accountGame(pid));
       return game == null || game.data.get('teamOpen',true) || playerId()==pid || groupCodes(playerId()).hasAny(groupCodes(pid));
     }
+    match /groupNames/{key} {
+      allow get: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['code']) && validCode(request.resource.data.code)
+        && existsAfter(groupDoc(request.resource.data.code));
+    }
     match /groupAccess/{pid} {
       function validAccess() {
         let v = request.resource.data;
@@ -244,9 +249,14 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quizPoints','updatedAt'])
         && request.resource.data.quizPoints == getAfter(/databases/$(db)/documents/quizPrivate/$(pid)).data.points;
     }
+    function fullProtectedAfter(pid) {
+      let value=getAfter(protectedTeam(pid)).data.value;
+      return value is map && roleCount(value) == 13;
+    }
     function visibilityChange(pid) {
       let v=request.resource.data;
-      return protectedLaunch() && v.diff(resource.data).affectedKeys().hasOnly(['teamOpen','team','updatedAt'])
+      return protectedLaunch() && v.diff(resource.data).affectedKeys().hasOnly(['teamOpen','team','teamComplete','updatedAt'])
+        && v.teamComplete == fullProtectedAfter(pid)
         && v.teamOpen is bool && v.teamOpen != resource.data.get('teamOpen', true)
         && (v.teamOpen ? v.team == get(protectedTeam(pid)).data.value
           : v.team == null && (resource.data.get('team', null) == null || getAfter(protectedTeam(pid)).data.value == resource.data.team));
@@ -312,8 +322,10 @@ service cloud.firestore {
           : ch.hasAny(['weekly']) ? ch.hasOnly(['weekly','updatedAt']) && weeklyPickOk()
           : ch.hasAny(['quizPoints']) ? quizTotalOk(pid)
           : ch.hasAny(['teamOpen']) ? visibilityChange(pid)
-          : !resource.data.get('teamOpen',true) && ch.hasAny(['teamResetAt']) ?
-              ch.hasOnly(['teamResetAt','updatedAt']) && request.resource.data.teamResetAt == request.time
+          : !resource.data.get('teamOpen',true) && ch.hasAny(['teamResetAt','teamComplete']) ?
+              ch.hasOnly(['teamResetAt','teamComplete','updatedAt'])
+              && request.resource.data.teamComplete == fullProtectedAfter(pid)
+              && (!ch.hasAny(['teamResetAt']) || request.resource.data.teamResetAt == request.time)
           : changesOk();
       }
       allow update: if owner(pid) && request.resource.data.updatedAt == request.time && validUpdate(pid);
@@ -341,6 +353,22 @@ service cloud.firestore {
           : exists(saved) && get(saved).data.keys().hasAny(['team'])
           ? get(saved).data.team : (exists(legacy) ? get(legacy).data.value : null);
       }
+      function filled(name) { return name is string && name.matches('(?s).*[^\\s].*'); }
+      function roleCount(t) {
+        return (filled(t.coeur) ? 1 : 0) + (filled(t.pm) ? 1 : 0)
+          + (filled(t.min.get('Intérieur', '')) ? 1 : 0)
+          + (filled(t.min.get('Économie et Finances', '')) ? 1 : 0)
+          + (filled(t.min.get('Affaires étrangères', '')) ? 1 : 0)
+          + (filled(t.min.get('Armées', '')) ? 1 : 0)
+          + (filled(t.min.get('Justice', '')) ? 1 : 0)
+          + (filled(t.min.get('Éducation nationale', '')) ? 1 : 0)
+          + (filled(t.min.get('Santé', '')) ? 1 : 0)
+          + (filled(t.min.get('Travail et Emploi', '')) ? 1 : 0)
+          + (filled(t.min.get('Écologie et Énergie', '')) ? 1 : 0)
+          + (filled(t.min.get('Agriculture', '')) ? 1 : 0)
+          + (filled(t.min.get('Culture', '')) ? 1 : 0)
+          ;
+      }
     match /voteReceipts/{key} {
       function validReceipt() {
         let v=request.resource.data;
@@ -359,22 +387,6 @@ service cloud.firestore {
         && !existsAfter(/databases/$(db)/documents/teamVotes/$(key))) || adminDeleting(resource.data.team) || adminDeleting(resource.data.voter);
     }
     match /teamVotes/{ballot} {
-      function filled(name) { return name is string && name.matches('(?s).*[^\\s].*'); }
-      function enoughRoles(t) {
-        return (filled(t.coeur) ? 1 : 0) + (filled(t.pm) ? 1 : 0)
-          + (filled(t.min.get('Intérieur', '')) ? 1 : 0)
-          + (filled(t.min.get('Économie et Finances', '')) ? 1 : 0)
-          + (filled(t.min.get('Affaires étrangères', '')) ? 1 : 0)
-          + (filled(t.min.get('Armées', '')) ? 1 : 0)
-          + (filled(t.min.get('Justice', '')) ? 1 : 0)
-          + (filled(t.min.get('Éducation nationale', '')) ? 1 : 0)
-          + (filled(t.min.get('Santé', '')) ? 1 : 0)
-          + (filled(t.min.get('Travail et Emploi', '')) ? 1 : 0)
-          + (filled(t.min.get('Écologie et Énergie', '')) ? 1 : 0)
-          + (filled(t.min.get('Agriculture', '')) ? 1 : 0)
-          + (filled(t.min.get('Culture', '')) ? 1 : 0)
-          >= 10;
-      }
       function validVote() {
         let v = request.resource.data;
         return v.keys().hasOnly(['team', 'voter', 'rating', 'composition', 'createdAt'])
@@ -383,7 +395,7 @@ service cloud.firestore {
           && v.team != v.voter && ballot == v.team + '~' + v.voter
           && active(v.team)
           && validTeam(v.composition) && v.composition == currentTeam(v.team)
-          && enoughRoles(v.composition)
+          && roleCount(v.composition) >= 10
           && v.createdAt == request.time;
       }
       allow get, list: if registered() && (!protectedLaunch() || teamVisible(resource.data.team)

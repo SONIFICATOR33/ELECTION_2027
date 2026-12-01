@@ -267,6 +267,12 @@ export class FirebaseStore {
     this.groups.resetEnrollment();
     this._me = null; this._admin = false; this.user = null; this.cache = null;
   }
+  async releaseHasChanged() {
+    try {
+      const current=await this.F.getDocFromServer(this.F.doc(this.db,'gameConfig','launch'));
+      return Boolean(current.data()?.secure)!==this.secureLaunch || Boolean(current.data()?.open)!==this.releaseOpen;
+    } catch { return false; }
+  }
   async countLaunch(field) {
     const day = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date());
     await this.F.setDoc(this.F.doc(this.db,'launchStats',day),{[field]:this.F.increment(1)},{merge:true});

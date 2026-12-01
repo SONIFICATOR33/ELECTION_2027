@@ -247,6 +247,7 @@ test('un gouve réservé reste accessible et votable uniquement dans un groupe c
   const forPlayer=(db,pid,admin=false)=>groupsStore({F:firestore,db,secureLaunch:true,isAdmin:()=>admin,me:()=>({pid,pseudo:pid})});
   const owner=forPlayer(vince,'vince',true), member=forPlayer(alice,'alice');
   const group=await owner.createGroup('Les amis');
+  assert.equal(await owner.createGroup('LES AMIS'),group);
   const second=await owner.createGroup('Les autres amis');
   for(const code of [group,second]) {
     await owner.addMember(code,'vince');await member.join(code);
@@ -260,6 +261,18 @@ test('un gouve réservé reste accessible et votable uniquement dans un groupe c
   await assertFails(getDoc(doc(stranger,'teamVotes/vince~alice')));
   const publicReceipt=(await getDoc(doc(stranger,'voteReceipts/vince~alice'))).data();
   assert.equal(publicReceipt.rating,3); assert.equal(publicReceipt.composition,undefined);
+  assert.equal((await getDoc(doc(stranger,'pronos/vince'))).data().teamComplete,true);
+  const outsideStore={F:firestore,db:stranger,secureLaunch:true,me:()=>({pid:'bob'}),
+    registeredPlayers:async()=>({alice:{pseudo:'Alice'},vince:{pseudo:'Vince'},bob:{pseudo:'Bob'}})};
+  const outside=groupsStore(outsideStore);
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{stop();reject(Error('Le classement extérieur ne s’est pas actualisé.'));},6500);
+    const stop=outside.watchGame(data=>{
+      if(!data.votesReady || data.hiddenScores.vince!==3) return;
+      clearTimeout(timer);stop();
+      try{assert.equal(data.teams.vince,undefined);assert.equal(data.votes.some(b=>b.team==='vince'),false);resolve();}catch(e){reject(e);}
+    },error=>{clearTimeout(timer);stop();reject(error);});
+  });
   await assertFails(getDocs(firestore.query(collection(stranger,'teamVotes'),firestore.where('team','==','vince'))));
   await assertFails(getDoc(doc(stranger,`groups/${common}/teams/vince`)));
   assert.deepEqual((await getDoc(doc(alice,'protectedTeams/vince'))).data().value,full);

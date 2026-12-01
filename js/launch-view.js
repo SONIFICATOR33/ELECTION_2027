@@ -113,8 +113,14 @@ export function launchView({ getStore, getGame, updated, go, notify, preview }) 
       const quiz = $('#daily-quiz');
       const bar = $('[data-group-bar]');
       if (bar.nextElementSibling !== quiz) bar.after(quiz);
-      quiz.open = !answered;
-    }
+      const actions = $('#daily-result-actions');
+      if (quiz.nextElementSibling !== actions) quiz.after(actions);
+      const visit = player + ':' + today;
+      if (quiz.dataset.visit !== visit) {
+        quiz.dataset.visit = visit;
+        quiz.open = !answered;
+      }
+    } else delete $('#daily-quiz').dataset.visit;
   }
   let offlinePreview = false;
   function guestQuiz() {
@@ -466,7 +472,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview }) 
       const rows = form.elements.roster.value
         .trim()
         .split(/\n+/)
-        .map((line) => line.split('/').map((s) => s.trim()));
+        .map((line) => line.split(/[/|]/).map((s) => s.trim()));
       if (rows.some((r) => r.length !== 3 || r[0].length < 2 || r[0].length > 48 || !r[1]))
         throw Error('Format : Groupe / Capitaine / Membres');
       const existing = new Map(adminGroups.map((g) => [g.name, g.code]));
