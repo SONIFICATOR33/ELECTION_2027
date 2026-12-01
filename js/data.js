@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 30/11/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 01/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -100,28 +100,31 @@ export const PEOPLE_GROUPS = [
 export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture', 'Culture'];
 
 /* ---------- Sondages (repris à la main chaque semaine) ---------- */
-export const POLL_UPDATE_DATE = new Date('2026-11-30T12:00:00Z');
-export const LAST_POLL_DATE = new Date('2026-11-30T12:00:00Z'); // date de publication de la notice
-export const PODIUM_DATE = new Date('2026-11-26T12:00:00Z');
-export const POLL_DATE = 'Moyenne Sondax · 11 sondages';
-export const POD = [['lepen', 32.1], ['melenchon', 17.3], ['lisnard', 9.9], ['glucksmann', 9.9], ['philippe', 9.4]]; // https://sondax.fr/data/derived/series-t1.json, agrégation du 26/11/2026 ; ordre des valeurs non arrondies
+export const POLL_UPDATE_DATE = new Date('2026-12-01T12:00:00Z');
+export const LAST_POLL_DATE = new Date('2026-12-01T12:00:00Z'); // date de publication de la notice
+export const PODIUM_DATE = new Date('2026-11-30T12:00:00Z');
+export const POLL_DATE = 'Moyenne Sondax · 12 sondages';
+export const POD = [['lepen', 32.2], ['melenchon', 17.6], ['lisnard', 12.2], ['glucksmann', 9.0], ['philippe', 8.3]]; // https://sondax.fr/data/derived/series-t1.json, agrégation du 30/11/2026 ; ordre des valeurs non arrondies
 // Moyennes dans la configuration de référence, à 28 jours exactement.
 export const FOUR_WEEK_TREND = {
-  "start": "2026-10-29",
-  "end": "2026-11-26",
+  "start": "2026-11-02",
+  "end": "2026-11-30",
   "series": {
-    "lepen": [34.16, 32.10],
+    "lepen": [
+      34.17,
+      32.19
+    ],
     "melenchon": [
-      17.06,
-      17.26
+      17.07,
+      17.56
     ],
     "glucksmann": [
-      11.65,
-      9.93
+      11.66,
+      8.97
     ],
     "philippe": [
-      12.15,
-      9.45
+      12.14,
+      8.34
     ]
   }
 }; // https://sondax.fr/data/derived/series-t1.json
@@ -137,20 +140,21 @@ const ELABE_14 = 'https://www.commission-des-sondages.fr/notices/files/notices/2
 const OPINIONWAY_26 = 'https://www.commission-des-sondages.fr/notices/files/notices/2026/novembre/10400-pres-iv-vague-5-opinionway-26-novembre.pdf';
 const OPINIONWAY_LABEL = 'OpinionWay pour CNews';
 const CLUSTER17_30 = 'https://www.commission-des-sondages.fr/notices/files/notices/2026/novembre/10404-pres-iv-cluster17-politico-30-novembre.pdf';
-export const LAST_SRC = 'Cluster17 pour Politico · publié le 30 nov. 2026 · terrain du 24 au 26 nov. · hypothèse 1 à 16 candidats · 1 534 inscrits, 1 441 intentions exprimées, effectif utile 1 092 · marge maximale ±3 points';
-export const LAST_QUESTION = 'Si le 1er tour de l’élection présidentielle avait lieu dimanche prochain, pour quelle candidature voteriez-vous ? (Hypothèse 1)';
-export const LAST_LINK = CLUSTER17_30 + '#page=15';
+const IFOP_01 = 'https://www.commission-des-sondages.fr/notices/files/notices/2026/decembre/10405-pres-iv-ifop-1er-decembre.pdf';
+export const LAST_SRC = 'Ifop-Fiducial pour LCI, Le Figaro et Sud Radio · publié le 1er déc. 2026 · terrain du 27 au 30 nov. · hypothèse offre élargie · 1 694 inscrits, dont 1 089 certains de voter exprimant un choix · marge ±1,3 à 2,7 points';
+export const LAST_QUESTION = 'Si dimanche prochain se déroulait le premier tour de l’élection présidentielle, pour lequel des candidats suivants y aurait-il le plus de chances que vous votiez ? (Hypothèse offre élargie)';
+export const LAST_LINK = IFOP_01 + '#page=9';
 export const LAST = [
-  ['lepen', 28.5], ['melenchon', 20], ['lisnard', 10], ['glucksmann', 9], ['philippe', 8],
-  ['retailleau', 5], ['villepin', 3], ['attal', 2.5], ['roussel', 2], ['tondelier', 2],
-  ['polony', 2], ['riner', 2], ['nda', 2], ['zemmour', 2], ['asselineau', 1.5], ['arthaud', 0.5]
-];
+  ['lepen', 34], ['melenchon', 17], ['lisnard', 15], ['glucksmann', 8], ['philippe', 8],
+  ['attal', 3], ['retailleau', 3], ['tondelier', 2], ['villepin', 2], ['zemmour', 2],
+  ['roussel', 1.5], ['nda', 1.5], ['riner', 1.5], ['polony', 1], ['arthaud', 0.5]
+]; // Bouamrane : tiret dans la notice, aucun score numérique ajouté.
 export const DUEL_QUESTION = 'Si le second tour de l’élection présidentielle avait lieu dimanche prochain, pour lequel des candidats suivants y aurait-il le plus de chances que vous votiez ?';
 
 export const SER = ['lepen', 'melenchon', 'philippe', 'glucksmann', 'lisnard', 'retailleau'];
 export const CV = { lepen: '--c-lp', melenchon: '--c-jlm', philippe: '--c-ep', glucksmann: '--c-rg', lisnard: '--c-dl', retailleau: '--c-br' };
 /* [fin de terrain, institut, Le Pen, Mélenchon, Philippe, Glucksmann, Lisnard, Retailleau]
-   Un seul scénario cohérent par enquête ; les scénarios de novembre sont précisés dans NOV. */
+   Un seul scénario cohérent par enquête ; les scénarios sont précisés dans NOV. */
 export const P = [
   ['07-08', 'Harris', 35, 16, 14, 10, null, 7], ['07-08', 'Ifop', 36, 15, null, 12, null, 10], ['07-09', 'OpinionWay', 35, 13, 18, 9, null, 8], ['07-10', 'Elabe', 35, 16, 16.5, 10.5, null, 8], ['07-10', 'Verian', 37, 15, 17, 11, null, 7], ['07-24', 'Cluster17', 30, 18, 18, 10, null, 8],
   ['08-19', 'Harris', 35, 16, 14, 10, null, 6], ['08-25', 'Ifop', 33, 16, 14.5, 11, null, 6], ['08-28', 'Elabe', 34, 14, 17, 11.5, null, 6.5],
@@ -162,11 +166,13 @@ export const P = [
   ['11-13', 'Elabe', 31, 17, 9.5, 10.5, 8, 4],
   ['11-16', 'Ifop', 32, 17, 10, 8, 8, 4], ['11-17', 'YouGov', 32, 19, 8, 9, 9, 6], ['11-19', 'Harris', 31, 18, 9, 11, 11, 4],
   ['11-26', 'OpinionWay', 33, 16, 8, 10, 12, 4],
-  ['11-26', 'Cluster17 · hypothèse 1', 28.5, 20, 8, 9, 10, 5]
+  ['11-26', 'Cluster17 · hypothèse 1', 28.5, 20, 8, 9, 10, 5],
+  ['11-30', 'Ifop · offre élargie', 34, 17, 8, 8, 15, 3]
 ];
 export const MO = ['07', '08', '09', '10', '11'], ML = ['juil.', 'août', 'sept.', 'oct.', 'nov.'];
 export const NOV = [
-  ['Cluster17 pour Politico', 'publié le 30 nov., terrain du 24 au 26 nov.', 'Hypothèse 1 à 16 candidats : Le Pen 28,5, Mélenchon 20, Lisnard 10, Glucksmann 9, Philippe 8, Retailleau 5 · marge maximale ±3 points', LAST_LINK],
+  ['Ifop-Fiducial pour LCI, Le Figaro et Sud Radio', 'publié le 1er déc., terrain du 27 au 30 nov.', 'Offre élargie : Le Pen 34, Mélenchon 17, Lisnard 15, Glucksmann et Philippe 8, Attal et Retailleau 3 · marge ±1,3 à 2,7 points', LAST_LINK],
+  ['Cluster17 pour Politico', 'publié le 30 nov., terrain du 24 au 26 nov.', 'Hypothèse 1 à 16 candidats : Le Pen 28,5, Mélenchon 20, Lisnard 10, Glucksmann 9, Philippe 8, Retailleau 5 · marge maximale ±3 points', CLUSTER17_30 + '#page=15'],
   [OPINIONWAY_LABEL, 'notice du 26 nov., terrain du 25 au 26 nov.', 'Le Pen 33, Mélenchon 16, Lisnard 12, Glucksmann 10, Philippe 8, Attal et Retailleau 4', OPINIONWAY_26 + '#page=12'],
   ['Toluna Harris Interactive pour M6, RTL et L’Express', 'publié le 23 nov., terrain du 18 au 19 nov.', 'Scénario Attal et Philippe : Le Pen 31, Mélenchon 18, Glucksmann et Lisnard 11, Philippe 9, Attal, Retailleau et Riner 4', HARRIS_23 + '#page=38'],
   ['Ifop-Fiducial pour Sud Radio', 'publié le 20 nov., terrain du 2 au 4 nov.', 'Scénario Philippe seul à droite et au centre : Le Pen 37, Philippe 19, Mélenchon 18, Glucksmann 13', IFOP_20 + '#page=8'],
@@ -178,14 +184,16 @@ export const NOV = [
   ['Cluster17', 'terrain du 9 au 10 nov.', 'Riner 2 (score partiel relevé)'],
   ['Toluna Harris Interactive pour M6 et RTL', 'publié le 9 nov., terrain du 3 au 5 nov.', 'Le Pen 36, Mélenchon 18, Glucksmann 11, Philippe 11, Retailleau 7, Attal 6, Zemmour 4', HARRIS_9]
 ];
-const OPINIONWAY_DUEL = OPINIONWAY_LABEL + ', notice du 26 nov. 2026';
+const IFOP_DUEL = 'Ifop-Fiducial pour LCI, Le Figaro et Sud Radio · publié le 1er déc. 2026 · terrain du 27 au 30 nov.';
 export const DUELS = [
-  ['lepen', 59, 'philippe', OPINIONWAY_DUEL, OPINIONWAY_26 + '#page=13'],
-  ['lepen', 69, 'melenchon', OPINIONWAY_DUEL, OPINIONWAY_26 + '#page=14'],
-  ['lepen', 58, 'glucksmann', OPINIONWAY_DUEL, OPINIONWAY_26 + '#page=15'],
-  ['lepen', 55, 'lisnard', OPINIONWAY_DUEL, OPINIONWAY_26 + '#page=16'],
-  ['lepen', 55, 'attal', 'YouGov, 17 nov.'], ['philippe', 61, 'melenchon', 'YouGov, 17 nov.'],
-  ['lepen', 59, 'hollande', 'Ifop, 19 oct.'], ['lepen', 58, 'retailleau', 'Ifop, 25 août']
+  ['lepen', 57, 'philippe', IFOP_DUEL + ' · marge ±3 points', IFOP_01 + '#page=20'],
+  ['lepen', 68, 'melenchon', IFOP_DUEL + ' · marge ±3 points', IFOP_01 + '#page=17'],
+  ['lepen', 59, 'glucksmann', IFOP_DUEL + ' · marge ±3 points', IFOP_01 + '#page=18'],
+  ['lepen', 53, 'lisnard', IFOP_DUEL + ' · marge ±3,3 points', IFOP_01 + '#page=22'],
+  ['lepen', 60, 'attal', IFOP_DUEL + ' · marge ±3 points', IFOP_01 + '#page=19'],
+  ['philippe', 61, 'melenchon', 'YouGov, 17 nov.'],
+  ['lepen', 59, 'hollande', 'Ifop, 19 oct.'],
+  ['lepen', 61, 'retailleau', IFOP_DUEL + ' · marge ±3,2 points', IFOP_01 + '#page=21']
 ];
 
 /* ---------- Résultats officiels (null tant qu'ils ne sont pas connus) ----------
