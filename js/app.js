@@ -1035,7 +1035,7 @@ const account = accountView({
   onAccountsChange() { players.pause(); players.resume(currentView === 'classement'); },
   getParticipation,
   notify: toast,
-  async onJoin(player, registered) {
+  async onJoin(player) {
     playEntrySound();
     players.pause();
     if (ME?.pid !== player.pid) { clearSession(); savedScores = { points: null, thumbs: null }; }
@@ -1045,7 +1045,7 @@ const account = accountView({
     renderAll();
     go('accueil', { replace: true });
     syncExistingTeam();
-    welcomeNews(registered);
+    welcomeNews();
   },
   onLogout() {
     connection.cancel();
@@ -1062,10 +1062,8 @@ const account = accountView({
   }
 });
 
-function welcomeNews(registered = false) {
-  const created = ME.createdAt || ALL.players[ME.pid]?.createdAt || 0;
-  const newer = registered || created >= Date.parse('2026-11-28T00:00:00+01:00');
-  if (!newer) news.show(ME.pid);
+function welcomeNews() {
+  if (Date.now() < Date.parse('2026-12-06T00:00:00+01:00')) news.show(ME.pid);
 }
 const news = castingNews($('#casting-news'));
 
@@ -1147,6 +1145,7 @@ document.addEventListener('visibilitychange', () => {
     ALL = await store.loadAll();
     loadDraft(); renderAll();
     go('accueil', { replace: true });
+    welcomeNews();
   } else {
     renderSession(); account.ready(); showAccessPortrait();
   }
