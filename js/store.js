@@ -348,8 +348,13 @@ export class FirebaseStore {
       if (own.exists()) {
         pronos[pid] = own.data();
         if (this.secureLaunch) {
-          const answers = await F.getDocFromServer(F.doc(this.db, 'quizPrivate', pid));
+          const [answers, draft] = await Promise.all([
+            F.getDocFromServer(F.doc(this.db, 'quizPrivate', pid)),
+            F.getDocFromServer(F.doc(this.db, 'pronoDrafts', pid))
+          ]);
+          pronos[pid].draft = draft.data();
           pronos[pid].daily = answers.data()?.answers || {};
+          pronos[pid].quizResult = {status:answers.data()?.status || {}, playedAt:answers.data()?.playedAt || {}};
         }
         if (pronos[pid].teamOpen === false) {
           pronos[pid].team = (await F.getDocFromServer(F.doc(this.db, 'protectedTeams', pid))).data()?.value || null;
@@ -374,11 +379,20 @@ export class FirebaseStore {
       if (Object.hasOwn(current.answers || {}, day)) return;
       const points = (current.points || 0) + Number(questions[day].correct === answer);
       const playedAt = {...current.playedAt,[day]:F.serverTimestamp()};
-      tx.set(ref, {answers:{...current.answers,[day]:answer}, points, day, playedAt});
+      const status = {...current.status,[day]:questions[day].correct === answer};
+      tx.set(ref, {answers:{...current.answers,[day]:answer}, points, day, playedAt,status});
       tx.set(F.doc(this.db,'quizActivity',pid),{playedAt});
+      tx.set(F.doc(this.db,'quizResults',pid),{playedAt,status});
       tx.update(F.doc(this.db,'pronos',pid), {quizPoints:points, updatedAt:F.serverTimestamp()});
     });
     this.cache = null;
+  }
+  async savePronoDraft(value, base, pid = this._me?.pid) {
+    if (!pid || this._me?.pid !== pid || !this.secureLaunch) throw new Error('Reconnecte-toi.');
+    const ref=this.F.doc(this.db,'pronoDrafts',pid);
+    if (!value) return this.F.deleteDoc(ref);
+    await this.F.setDoc(ref,{value,base:base || 'null',updatedAt:this.F.serverTimestamp()});
+    this.cache=null;
   }
   async saveWeekly(week, picks) {
     if (!this._me) throw new Error('Reconnecte-toi pour jouer.');

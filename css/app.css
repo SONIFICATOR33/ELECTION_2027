@@ -1507,6 +1507,8 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-paris[data-guide]:not([data-guide=""]) #prono-rules,
 #v-paris[data-guide="president"] #st2,
 #v-paris[data-guide="president"] #st3,
+#v-paris[data-guide="opponent"] #st2,
+#v-paris[data-guide="opponent"] #st3,
 #v-paris[data-guide="top"] #st2,
 #v-paris[data-guide="signatures"] #st3,
 #v-paris[data-guide]:not([data-guide=""]) #grand-prono-title,

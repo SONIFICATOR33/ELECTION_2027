@@ -1,4 +1,5 @@
 import { launchGroups } from './launch-groups.js';
+import { anonymousGouves } from './anonymous-gouves.js';
 import { LOCK1, LOCK2, LOCKGP } from './data.js';
 import { monthKey } from './history.js';
 import { normalizeTeam, hasTeam, sameTeam, sameLeaders } from './team-state.js';
@@ -51,14 +52,21 @@ export function groupsStore(store) {
   }
 
   const launch = launchGroups(store);
+  const anonymous = anonymousGouves(store);
+  const votes = teamVotesStore({ F, db, me: () => store.me(), secured:()=>Boolean(store.secureLaunch) });
   let commonEnrollment;
   return {
     ...launch,
-    ...teamVotesStore({ F, db, me: () => store.me(), secured:()=>Boolean(store.secureLaunch) }),
+    ...anonymous,
+    ...votes,
+    watchGame: (update,fail) => anonymous.watchAnonymousGame(update,fail),
+    setTeamVote: (...args) => store.secureLaunch ? anonymous.setAnonymousVote(...args) : votes.setTeamVote(...args),
+    removeTeamVote: (...args) => store.secureLaunch ? anonymous.removeAnonymousVote(...args) : votes.removeTeamVote(...args),
+    receivedThumbs: (...args) => store.secureLaunch ? anonymous.anonymousThumbs(...args) : votes.receivedThumbs(...args),
     ensureCommonGroup() {
       commonEnrollment ||= join(COMMON_GROUP, 'Tous les joueurs', true)
         .then(async () => {
-          if (store.secureLaunch) return this.publishPronos(COMMON_GROUP);
+          if (store.secureLaunch) { await anonymous.ensureGouveIdentity(); return this.publishPronos(COMMON_GROUP); }
           const groups = await this.list();
           await Promise.all(groups.map(group => this.publishPronos(group.code)));
         })
@@ -103,6 +111,7 @@ export function groupsStore(store) {
       });
     },
     async syncSharedTeam(team, onlyMissing, expected) {
+      if (store.secureLaunch) return anonymous.saveAnonymousTeam(team,onlyMissing,expected);
       const player = pid();
       const prefs = doc('players', player, 'settings', 'groups');
       const canonical = doc('pronos', player);

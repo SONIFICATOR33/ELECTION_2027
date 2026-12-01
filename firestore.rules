@@ -158,7 +158,12 @@ service cloud.firestore {
     match /gameConfig/launch {
       allow get: if request.auth != null;
       allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['open','secure'])
-        && request.resource.data.secure == true && request.resource.data.open is bool;
+        && request.resource.data.secure == true && request.resource.data.open is bool
+        && get(/databases/$(db)/documents/gameConfig/anonymousReady).data.ready == true;
+    }
+    match /gameConfig/anonymousReady {
+      allow get: if isAdmin();
+      allow create,update: if isAdmin() && request.resource.data == {'ready':true};
     }
     function accountGame(pid) { return /databases/$(db)/documents/pronos/$(pid); }
     function protectedTeam(pid) { return /databases/$(db)/documents/protectedTeams/$(pid); }
@@ -169,7 +174,68 @@ service cloud.firestore {
     }
     function teamVisible(pid) {
       let game=get(accountGame(pid));
-      return game == null || game.data.get('teamOpen',true) || playerId()==pid || groupCodes(playerId()).hasAny(groupCodes(pid));
+      return namedGouve(pid) || (!protectedLaunch() && (game == null || game.data.get('teamOpen',true)));
+    }
+    function namedGouve(pid) {
+      return owner(pid) || isAdmin() || (registered() && groupCodes(playerId()).hasAny(groupCodes(pid)));
+    }
+    function gouveLink(pid) { return /databases/$(db)/documents/gouveLinks/$(pid); }
+    function cardRef(key) { return /databases/$(db)/documents/gouveCards/$(key); }
+    function gouveOwner(key) { return get(/databases/$(db)/documents/gouveOwners/$(key)).data.pid; }
+    function ownsGouve(key) { return owner(gouveOwner(key)); }
+    match /gouveCounter/next {
+      allow get: if registered();
+      allow create,update: if registered() && request.resource.data.keys().hasOnly(['number'])
+        && request.resource.data.number == (resource == null ? 1 : resource.data.number+1);
+    }
+    match /gouveLinks/{pid} {
+      allow get: if namedGouve(pid);
+      allow list: if isAdmin();
+      allow create: if (owner(pid) || isAdmin()) && active(pid)
+        && request.resource.data.keys().hasOnly(['key','number']) && validCode(request.resource.data.key)
+        && request.resource.data.number == getAfter(/databases/$(db)/documents/gouveCounter/next).data.number
+        && request.resource.data.number == (exists(/databases/$(db)/documents/gouveCounter/next)
+          ? get(/databases/$(db)/documents/gouveCounter/next).data.number+1 : 1)
+        && getAfter(/databases/$(db)/documents/gouveOwners/$(request.resource.data.key)).data.pid == pid;
+      allow delete: if adminDeleting(pid);
+    }
+    match /gouveOwners/{key} {
+      allow get: if isAdmin() || (resource != null && owner(resource.data.pid));
+      allow create: if request.resource.data.keys().hasOnly(['pid'])
+        && (owner(request.resource.data.pid) || isAdmin()) && active(request.resource.data.pid)
+        && getAfter(gouveLink(request.resource.data.pid)).data.key == key;
+      allow delete: if adminDeleting(resource.data.pid);
+    }
+    match /gouveCards/{key} {
+      function validCard() {
+        let v = request.resource.data;
+        let pid = getAfter(/databases/$(db)/documents/gouveOwners/$(key)).data.pid;
+        let old = resource == null ? null : resource.data.value;
+        let changed = old is map && (!(v.value is map) || old.coeur != v.value.coeur || old.pm != v.value.pm);
+        return (owner(pid) || isAdmin()) && active(pid)
+          && v.keys().hasOnly(['number','value','epoch','updatedAt'])
+          && v.number == getAfter(gouveLink(pid)).data.number
+          && (v.value == null || validTeam(v.value)) && v.value == getAfter(protectedTeam(pid)).data.value
+          && v.epoch == (resource == null ? 0 : resource.data.epoch + (changed ? 1 : 0))
+          && (resource == null ? v.updatedAt == null : v.updatedAt == request.time);
+      }
+      allow read: if registered();
+      allow create,update: if validCard();
+      allow delete: if adminDeleting(gouveOwner(key));
+    }
+    match /gouveVotes/{key} {
+      function validAnonymousVote() {
+        let v = request.resource.data;
+        let card = get(cardRef(v.team)).data;
+        return v.keys().hasOnly(['team','voter','rating','epoch']) && validCode(v.team) && validCode(v.voter)
+          && v.team != v.voter && key == v.team+'~'+v.voter
+          && (ownsGouve(v.voter) || isAdmin()) && active(gouveOwner(v.voter)) && active(gouveOwner(v.team))
+          && v.rating is int && v.rating >= 0 && v.rating <= 3 && v.epoch == card.epoch
+          && validTeam(card.value) && (isAdmin() || roleCount(card.value) >= 10);
+      }
+      allow read: if registered();
+      allow create,update: if validAnonymousVote();
+      allow delete: if ownsGouve(resource.data.voter) || adminDeleting(gouveOwner(resource.data.voter)) || adminDeleting(gouveOwner(resource.data.team));
     }
     match /groupNames/{key} {
       allow get: if isAdmin();
@@ -193,15 +259,17 @@ service cloud.firestore {
       allow delete: if adminDeleting(pid);
     }
     match /protectedTeams/{pid} {
-      allow get: if owner(pid) || (registered() && teamVisible(pid)
+      allow list: if isAdmin();
+      allow get: if isAdmin() || owner(pid) || (registered() && teamVisible(pid)
         && exists(accountGame(pid)) && !get(accountGame(pid)).data.get('teamOpen', true));
-      allow create, update: if owner(pid) && request.resource.data.keys().hasOnly(['value'])
+      allow create, update: if (owner(pid) || isAdmin()) && request.resource.data.keys().hasOnly(['value'])
         && (request.resource.data.value == null || validTeam(request.resource.data.value))
-        && (!exists(accountGame(pid)) || get(accountGame(pid)).data.get('teamOpen', true)
+        && (existsAfter(gouveLink(pid)) ? request.resource.data.value == getAfter(cardRef(getAfter(gouveLink(pid)).data.key)).data.value
+          : (!exists(accountGame(pid)) || get(accountGame(pid)).data.get('teamOpen', true)
           || resource == null || resource.data.value == null || request.resource.data.value == resource.data.value
           || (request.resource.data.value is map && resource.data.value.coeur == request.resource.data.value.coeur
               && resource.data.value.pm == request.resource.data.value.pm)
-          || getAfter(accountGame(pid)).data.teamResetAt == request.time);
+          || getAfter(accountGame(pid)).data.teamResetAt == request.time));
       allow delete: if adminDeleting(pid);
     }
     match /launchStats/{day} {
@@ -223,6 +291,28 @@ service cloud.firestore {
         && request.resource.data.playedAt == getAfter(/databases/$(db)/documents/quizPrivate/$(pid)).data.playedAt;
       allow delete: if adminDeleting(pid);
     }
+    match /quizResults/{pid} {
+      allow get: if namedGouve(pid);
+      allow create,update: if owner(pid)
+        && request.resource.data.keys().hasOnly(['status','playedAt'])
+        && request.resource.data.status == getAfter(/databases/$(db)/documents/quizPrivate/$(pid)).data.status
+        && request.resource.data.playedAt == getAfter(/databases/$(db)/documents/quizPrivate/$(pid)).data.playedAt;
+      allow delete: if adminDeleting(pid);
+    }
+    match /pronoDrafts/{pid} {
+      function validDraft() {
+        let d=request.resource.data; let v=d.value; let t=v.top;
+        return d.keys().hasOnly(['value','base','updatedAt']) && d.base is string && d.base.size() <= 4000
+          && v.keys().hasOnly(['pres','top','win']) && v.pres in candidates()
+          && v.win is number && v.win >= 50 && v.win <= 80 && t is list && t.size()==5
+          && slot(t[0]) && slot(t[1]) && slot(t[2]) && slot(t[3]) && slot(t[4])
+          && [t[0].id,t[1].id,t[2].id,t[3].id,t[4].id].hasOnly(candidates().concat(['']))
+          && d.updatedAt == request.time && nowMs() < LOCKGP();
+      }
+      allow get: if owner(pid);
+      allow create,update: if owner(pid) && validDraft();
+      allow delete: if owner(pid) || adminDeleting(pid);
+    }
     match /quizPrivate/{pid} {
       function validAnswer() {
         let v = request.resource.data;
@@ -232,12 +322,16 @@ service cloud.firestore {
         let last = previous.get('answers', {});
         let today = int((request.time.toMillis() - 1796425200000 + (request.time.toMillis() >= 1806195600000 ? 3600000 : 0)) / 86400000);
         let keys = [3,2,2,2,4,3,1,1,0,2,4,2,2,2,3,0,0,3,0,4,2];
-        return v.keys().hasOnly(['answers','points','day','playedAt']) && request.time.toMillis() >= 1796425200000
+        return v.keys().hasOnly(['answers','points','day','playedAt','status']) && request.time.toMillis() >= 1796425200000
           && day is int && day >= 0 && day < keys.size() && day <= today && day >= today-7
           && !(k in last) && v.answers.diff(last).affectedKeys().hasOnly([k])
           && v.answers[k] is int && v.answers[k] >= 0 && v.answers[k] < 5
           && v.playedAt.diff(previous.get('playedAt', {})).affectedKeys().hasOnly([k]) && v.playedAt[k] == request.time
           && v.points == previous.get('points', 0) + (v.answers[k] == keys[day] ? 1 : 0)
+          && v.status.diff(previous.get('status', {})).affectedKeys().hasOnly([k])
+          && v.status[k] == (v.answers[k] == keys[day])
+          && getAfter(/databases/$(db)/documents/quizResults/$(pid)).data.status == v.status
+          && getAfter(/databases/$(db)/documents/quizResults/$(pid)).data.playedAt == v.playedAt
           && getAfter(accountGame(pid)).data.quizPoints == v.points
           && getAfter(/databases/$(db)/documents/quizActivity/$(pid)).data.playedAt == v.playedAt;
       }
@@ -260,6 +354,16 @@ service cloud.firestore {
         && v.teamOpen is bool && v.teamOpen != resource.data.get('teamOpen', true)
         && (v.teamOpen ? v.team == get(protectedTeam(pid)).data.value
           : v.team == null && (resource.data.get('team', null) == null || getAfter(protectedTeam(pid)).data.value == resource.data.team));
+    }
+    function anonymize(pid) {
+      let v=request.resource.data;
+      let old=resource.data;
+      let private=getAfter(protectedTeam(pid)).data.value;
+      return existsAfter(gouveLink(pid)) && v.team == null && v.teamOpen == false
+        && v.diff(old).affectedKeys().hasOnly(['team','teamOpen','teamComplete','updatedAt'])
+        && v.teamComplete == fullProtectedAfter(pid)
+        && (!old.get('teamOpen',true) ? private == get(protectedTeam(pid)).data.value
+          : !('team' in old) || private == old.team);
     }
     // Only this player's current weekly pick can be edited, through Sunday 23:59 Paris.
       function weeklyPickOk() {
@@ -311,7 +415,7 @@ service cloud.firestore {
                 && validGrand(request.resource.data.weeks[weekNow()])))
           && (!ch.hasAny(['l2']) || validList(request.resource.data.l2));
       }
-      allow read: if registered();
+      allow read: if registered() && (!protectedLaunch() || owner(pid) || isAdmin() || resource.data.team == null);
       allow create: if ownerAfter(pid)
         && request.resource.data.keys().hasOnly(['weeks', 'updatedAt'])
         && request.resource.data.weeks.size() == 0
@@ -321,14 +425,15 @@ service cloud.firestore {
         return ch.hasAny(['weeks','history','l2','l2at']) ? changesOk()
           : ch.hasAny(['weekly']) ? ch.hasOnly(['weekly','updatedAt']) && weeklyPickOk()
           : ch.hasAny(['quizPoints']) ? quizTotalOk(pid)
-          : ch.hasAny(['teamOpen']) ? visibilityChange(pid)
+          : ch.hasAny(['teamOpen']) ? !exists(gouveLink(pid)) && visibilityChange(pid)
           : !resource.data.get('teamOpen',true) && ch.hasAny(['teamResetAt','teamComplete']) ?
               ch.hasOnly(['teamResetAt','teamComplete','updatedAt'])
               && request.resource.data.teamComplete == fullProtectedAfter(pid)
               && (!ch.hasAny(['teamResetAt']) || request.resource.data.teamResetAt == request.time)
           : changesOk();
       }
-      allow update: if owner(pid) && request.resource.data.updatedAt == request.time && validUpdate(pid);
+      allow update: if request.resource.data.updatedAt == request.time
+        && ((owner(pid) && (anonymize(pid) || validUpdate(pid))) || (isAdmin() && anonymize(pid)));
       allow delete: if adminDeleting(pid);
 
     }
@@ -381,7 +486,7 @@ service cloud.firestore {
           && v.epoch==game.get('teamResetAt',null) && ballot.composition.coeur==current.coeur
           && (v.epoch==null || (ballot.createdAt>=v.epoch && ballot.composition.pm==current.pm));
       }
-      allow read: if registered();
+      allow read: if registered() && (!protectedLaunch() || teamVisible(resource.data.team));
       allow create,update: if validReceipt();
       allow delete: if (resource == null && registered()) || (owner(resource.data.voter)
         && !existsAfter(/databases/$(db)/documents/teamVotes/$(key))) || adminDeleting(resource.data.team) || adminDeleting(resource.data.voter);
@@ -400,7 +505,7 @@ service cloud.firestore {
       }
       allow get, list: if registered() && (!protectedLaunch() || teamVisible(resource.data.team)
         || (isAdmin() && (adminDeleting(resource.data.team) || adminDeleting(resource.data.voter))));
-      allow create, update: if validVote() && teamVisible(request.resource.data.team)
+      allow create, update: if !protectedLaunch() && validVote() && teamVisible(request.resource.data.team)
         && (!protectedLaunch() || getAfter(/databases/$(db)/documents/voteReceipts/$(ballot)).data.rating == request.resource.data.rating);
       allow delete: if (owner(resource.data.voter) && (!protectedLaunch() || !existsAfter(/databases/$(db)/documents/voteReceipts/$(ballot))))
         || adminDeleting(resource.data.voter) || adminDeleting(resource.data.team);
@@ -479,11 +584,11 @@ service cloud.firestore {
             && (!copy.keys().hasAny(['history']) || copy.history == canonical.get('history', {}).get(stage, null))
             && (!copy.keys().hasAny(['at']) || copy.at == canonical.get(stage + 'at', null));
         }
-        allow read: if (isAdmin() && !protectedLaunch() && (stage == 'teams' || isProno())) || (stage == 'teams' && (owner(pid) || (canReadGroup(code) && (!protectedLaunch() || teamVisible(pid)))))
+        allow read: if (isAdmin() && (stage == 'teams' || isProno())) || (stage == 'teams' && (owner(pid) || (canReadGroup(code) && (!protectedLaunch() || teamVisible(pid)))))
           || (canReadGroup(code) && isProno());
         allow create, update: if stage != 'l1' && owner(pid) && inside(code)
           && ((isProno() && matchingProno()) || (stage == 'teams'
-              && getAfter(accountGame(pid)).data.get('teamOpen', true) && request.resource.data.keys().hasOnly(['value']) && validTeam(request.resource.data.value)));
+              && !protectedLaunch() && getAfter(accountGame(pid)).data.get('teamOpen', true) && request.resource.data.keys().hasOnly(['value']) && validTeam(request.resource.data.value)));
         allow delete: if (stage != 'l1' && owner(pid) && inside(code) && (isProno() || stage == 'teams'))
           || ((isProno() || stage == 'teams') && adminDeleting(pid));
       }

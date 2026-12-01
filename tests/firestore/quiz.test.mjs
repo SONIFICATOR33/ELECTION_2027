@@ -44,6 +44,16 @@ test('le point du jour se conserve une fois et le choix reste lisible par son au
     assert.equal(shared.quizPoints, 1);
     assert.equal(shared.daily, undefined);
     await assertFails(F.getDoc(F.doc(bob, 'quizPrivate/alice')));
+    await assertFails(F.getDoc(F.doc(bob,'quizResults/alice')));
+    await env.withSecurityRulesDisabled(async context=>{
+      for(const pid of ['alice','bob'])await F.setDoc(F.doc(context.firestore(),'groupAccess',pid),{codes:['aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'],changed:'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'});
+    });
+    const result=(await F.getDoc(F.doc(bob,'quizResults/alice'))).data();
+    assert.deepEqual(result.status,{'0':true});
+    assert.equal(result.answers,undefined);
+    await assertFails(F.getDoc(F.doc(bob,'quizPrivate/alice')));
+    await assertFails(F.updateDoc(F.doc(alice,'quizResults/alice'),{'status.0':false}));
+
     await assertFails(
       F.updateDoc(F.doc(alice, 'pronos/alice'), { quizPoints: 5, updatedAt: F.serverTimestamp() }),
     );

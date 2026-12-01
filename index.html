@@ -26,22 +26,24 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120105">
+<link rel="stylesheet" href="css/app.css?v=2026120106">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
     "./js/admin-access.js": "./js/admin-access.js?v=1",
-    "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026120502",
+    "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026120106",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=2026120104",
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120502",
-    "./js/first-round.js": "./js/first-round.js?v=2026120105",
-    "./js/first-pronos.js": "./js/first-pronos.js?v=2026120104",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120104",
+    "./js/first-round.js": "./js/first-round.js?v=2026120106",
+    "./js/first-pronos.js": "./js/first-pronos.js?v=2026120106",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120106",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120502",
     "./js/invitation.js": "./js/invitation.js?v=2026120104",
-    "./js/app.js": "./js/app.js?v=2026120105",
+    "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120106",
+    "./js/quiz-week.js": "./js/quiz-week.js?v=2026120106",
+    "./js/app.js": "./js/app.js?v=2026120106",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -50,7 +52,7 @@
     "./js/config.js": "./js/config.js?v=147",
     "./js/data.js": "./js/data.js?v=20261130",
     "./js/fiches.js": "./js/fiches.js?v=148",
-    "./js/groups.js": "./js/groups.js?v=2026120502",
+    "./js/groups.js": "./js/groups.js?v=2026120106",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
     "./js/home-dashboard.js": "./js/home-dashboard.js?v=1",
@@ -58,7 +60,7 @@
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=2026120502",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=2026120502",
+    "./js/players-view.js": "./js/players-view.js?v=2026120106",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -66,12 +68,12 @@
     "./js/scoring.js": "./js/scoring.js?v=2026120502",
     "./js/sound.js": "./js/sound.js?v=147",
     "./js/startup-session.js": "./js/startup-session.js?v=200",
-    "./js/store.js": "./js/store.js?v=2026120502",
+    "./js/store.js": "./js/store.js?v=2026120106",
     "./js/team-comments.js": "./js/team-comments.js?v=157",
     "./js/team-gauge.js": "./js/team-gauge.js?v=183",
     "./js/team-poster.js": "./js/team-poster.js?v=186",
     "./js/team-state.js": "./js/team-state.js?v=151",
-    "./js/team-votes.js": "./js/team-votes.js?v=2026120502",
+    "./js/team-votes.js": "./js/team-votes.js?v=2026120106",
     "./js/voting-order.js": "./js/voting-order.js?v=147",
     "./js/weekly.js": "./js/weekly.js?v=147"
   }
@@ -108,10 +110,10 @@
     <article class="card access-card">
       <h1 id="access-title">Prône ton Président</h1>
       <section id="guest-question" class="launch-guest" hidden>
-        <p data-group-name></p><h2>Qui sera président ?</h2>
-        <form><label for="guest-president" class="visually-hidden">Ton pronostic du vainqueur</label><select id="guest-president" name="president" required></select><button class="big">Continuer</button></form>
+        <p data-group-name></p><h2>La question du jour</h2>
+        <form><fieldset aria-label="Choisir ma réponse"></fieldset><button class="big">Valider ma réponse</button></form>
         <button type="button" class="linkbtn" data-access="login" data-guest-login>J’ai déjà un compte</button>
-        <p role="status"></p><button class="linkbtn" type="button" data-change-president hidden>Changer mon choix</button>
+        <p role="status"></p><a data-source hidden target="_blank" rel="noopener noreferrer">Voir la source</a>
       </section>
       <p id="access-intro">Devine qui va gagner la présidentielle. Propose ton gouvernement idéal et reçois des pouces. Vote pour les gouvernements des autres joueurs.</p>
       <p id="access-loading" class="access-loading" role="status"><span class="access-spinner" aria-hidden="true"></span>Ouverture du jeu…</p>
@@ -205,6 +207,7 @@
       </div>
       <p id="home-prono-progress" class="home-own-status fine"></p>
       <ol class="thumbs-leaders home-point-leaders" data-home-prono-leaders aria-label="Les trois premiers en points"></ol>
+      <p class="fine" data-quiz-champion hidden></p>
       <a id="home-pronos-action" class="game-action" href="#paris" data-go="paris">Voir mes pronos</a>
     </article>
     <article id="gouve-accueil" class="home-panel home-gouve" aria-labelledby="gouve-title">
@@ -450,7 +453,6 @@
       <button type="button" class="big" id="team-validate">Valider mon gouve</button>
       <button type="button" class="ghost" id="teamShare" disabled>Voir / partager l’affiche</button>
     </div>
-    <label class="launch-visibility" hidden><input type="checkbox" id="team-open" checked> Montrer aussi mon gouve en dehors de mes groupes</label>
     <p class="fine" id="pubHelp" tabindex="-1"></p>
     <p id="team-save-status" class="fine" role="status"></p>
     <article class="card team-gauge" id="team-gauge" aria-labelledby="team-gauge-title">
@@ -592,8 +594,8 @@
       <small>Ton Grand Prono est enregistré chaque lundi.</small><a class="game-action" data-first-prono href="#paris">Faire mes pronos</a></article>
     <div id="players-view">
       <div class="ranking-tabs" role="tablist" aria-label="Jeu">
-        <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="true">GOUVES <span id="ranking-remaining" hidden></span></button>
-        <button type="button" role="tab" id="tab-pronos" aria-controls="ranking-pronos" aria-selected="false" tabindex="-1">PRONOS</button>
+        <button type="button" role="tab" id="tab-pronos" aria-controls="ranking-pronos" aria-selected="true">PRONOS</button>
+        <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="false" tabindex="-1">GOUVES <span id="ranking-remaining" hidden></span></button>
       </div>
       <aside class="ranking-title-card" aria-labelledby="my-title-heading">
         <div class="level-heading">
@@ -629,8 +631,9 @@
         <p class="fine" id="players-sync" hidden>Synchronisation en attente. <button class="linkbtn" id="players-resync">Réessayer</button></p>
       </section>
       <section id="ranking-pronos" class="ranking-panel" role="tabpanel" aria-labelledby="tab-pronos" hidden>
+        <p class="fine" data-quiz-champion hidden></p>
         <div class="ranking-toolbar prono-controls">
-          <div class="ranking-sort"><label>Trier les pronos<select><option value="updated">Dernier modifié</option><option value="points">Points de pronos</option><option value="name">Ordre alphabétique</option></select></label></div>
+          <div class="ranking-sort"><label>Trier les pronos<select><option value="points">Points de pronos</option><option value="updated">Dernier modifié</option><option value="name">Ordre alphabétique</option></select></label></div>
           <label class="ranking-photo-label">Podium du Top 5<select id="ranking-community-period" disabled><option value="live">Aujourd’hui</option></select></label>
         </div>
         <div class="ranking-results" hidden>

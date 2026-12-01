@@ -11,8 +11,9 @@ const saved = { weeks: { 0: { pres:president, top:[], win:52 } } };
 test('le premier passage part du président et reprend son choix au premier tour', () => {
   assert.equal(firstPronoStep({}, null, now), 'president');
   assert.equal(firstPronoStep({}, 'candidat-inconnu', now), 'president');
-  assert.equal(firstPronoStep({}, president, now), 'top');
-  assert.equal(firstPronoStep({l2:[president]}, president, now), 'top');
+  assert.equal(firstPronoStep({}, president, now), 'opponent');
+  assert.equal(firstPronoStep({}, president, now, C[1].id), 'top');
+  assert.equal(firstPronoStep({l2:[president]}, president, now), 'opponent');
 });
 
 test('un prono déjà enregistré mène aux signatures et un parcours rempli est terminé', () => {
@@ -22,7 +23,7 @@ test('un prono déjà enregistré mène aux signatures et un parcours rempli est
 
 test('le parcours ignore les pronos dont la date de clôture est passée', () => {
   assert.equal(firstPronoStep(saved, president, +LOCK2), '');
-  assert.equal(firstPronoStep({}, president, +LOCK2), 'top');
+  assert.equal(firstPronoStep({}, president, +LOCK2), 'opponent');
   assert.equal(firstPronoStep({}, president, +LOCKGP), '');
 });
 

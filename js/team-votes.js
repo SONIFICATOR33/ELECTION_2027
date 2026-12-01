@@ -65,6 +65,15 @@ export function teamVoteScores(teams, votes, viewer, pronos = {}) {
     // Les premiers likes, s'il y en a, conservent leur point.
     const rating = Object.hasOwn(vote, 'rating') ? vote.rating : 1;
     const key = vote.team + '~' + vote.voter;
+    if (vote.anonymous) {
+      if (!Number.isInteger(rating) || rating < 0 || rating > 3 || vote.team === vote.voter
+        || seen.has(key) || !hasTeam(teams[vote.team]) || vote.epoch !== pronos[vote.team]?.teamEpoch) continue;
+      seen.add(key);
+      const score = scores[vote.team] ||= {points:0,voters:0,rating:null};
+      score.points += rating; score.voters++;
+      if (vote.voter === viewer) score.rating = rating;
+      continue;
+    }
     if (!Number.isInteger(rating) || rating < 0 || rating > 3
       || vote.team === vote.voter || seen.has(key) || !hasTeam(teams[vote.team])
       || normalizeTeam(teams[vote.team]).coeur !== normalizeTeam(vote.composition).coeur) continue;

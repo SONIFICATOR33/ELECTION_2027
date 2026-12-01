@@ -2,6 +2,7 @@ import { COMMON_GROUP } from './groups.js';
 import { currentDay, canAnswer, questions } from './daily-questions.js';
 import { by, LOCK2, LOCKGP } from './data.js';
 import { presidentOptions } from './first-pronos.js';
+import { quizShare } from './quiz-week.js';
 import {
   invitationCode,
   captureInvitation,
@@ -54,7 +55,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       .catch(() => {});
   function setGroup(code) {
     group = groups.find((g) => g.code === code) || common;
-    if (player) keep(prefs(player), group.code);
+    if (player && group.code !== COMMON_GROUP) keep(prefs(player), group.code);
     labels();
     updated();
   }
@@ -76,6 +77,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
         option(common.name, COMMON_GROUP),
       );
       select.value = group.code;
+      select.hidden = groups.length === 0;
       select.onchange = () => setGroup(select.value);
       const button = bar.querySelector('[data-invite]');
       button.hidden = group.code === COMMON_GROUP;
@@ -105,19 +107,28 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
       const tours = !Object.keys(own.weeks || {}).length && Date.now() < +LOCKGP;
       card.hidden = !active || (!signatures && !tours);
+      if (card.closest('#v-accueil')) card.hidden = true;
       card.querySelector('[data-signatures-date]').textContent =
         dayLabel(LOCK2) + ' · 23 h 59 (provisoire)';
       card.querySelector('[data-tours-date]').textContent = dayLabel(LOCKGP) + ' · 23 h 59';
       card.querySelector('a').dataset.go = 'paris';
     }
-    $('#team-open').closest('label').hidden = !active;
-    $('#team-open').checked = own.teamOpen !== false;
+    const continueLink=$('#home-pronos-action');
+    const unfinished=active && ((!own.l2?.length && Date.now()<+LOCK2) || (!Object.keys(own.weeks || {}).length && Date.now()<+LOCKGP));
+    continueLink.toggleAttribute('data-first-prono',unfinished);
+    continueLink.textContent=unfinished ? 'Continuer mes pronos' : 'Voir mes pronos';
     if (active) {
       const quiz = $('#daily-quiz');
       const bar = $('[data-group-bar]');
       if (bar.nextElementSibling !== quiz) bar.after(quiz);
       const actions = $('#daily-result-actions');
       if (quiz.nextElementSibling !== actions) quiz.after(actions);
+      const ranking = $('#pronos-accueil');
+      if (actions.nextElementSibling !== ranking) actions.after(ranking);
+      $('#home-pronos-title').textContent = 'Mes pronos';
+      $('#players-title').textContent = group.code === COMMON_GROUP ? 'Classement général' : 'Classement · ' + group.name;
+      const intro = $('#v-classement [data-prono-intro]');
+      $('#players-view').after(intro);
       const visit = player + ':' + today;
       if (quiz.dataset.visit !== visit) {
         quiz.dataset.visit = visit;
@@ -127,43 +138,70 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   }
   let offlinePreview = false;
   function guestEntry() {
-    const access = $('#access-options');
-    const registration = access.querySelector('[data-access=register]');
+    const access = $('#access-options'),
+      registration = access.querySelector('[data-access=register]');
     const show = !player && Boolean(invitation && (offlinePreview || (visible() && invitedName)));
-    guest.hidden = !show || Date.now() >= +LOCKGP;
+    guest.hidden = !show;
     if (!visible() && !offlinePreview) return;
-    registration.textContent = 'Créer mon compte';
-    access.querySelector('[data-access=login]').textContent = 'J’ai déjà un compte';
+    if (!player) {
+      registration.textContent = 'Créer mon compte';
+      access.querySelector('[data-access=login]').textContent = 'J’ai déjà un compte';
+    }
     registration.hidden = !show;
-    if (!show) {
-      if (!player && !invitation) $('#access-intro').textContent = 'Pour jouer, demande le lien d’un groupe à un ami.';
+    const date = currentDay(),
+      day = date < 0 && preview ? 0 : date;
+    const q = questions[day];
+    if (!show || !q) {
+      if (!q) guest.hidden = true;
+      if (!player && !invitation) {
+        $('#access-intro').textContent = 'Pour jouer, demande le lien d’un groupe à un ami.';
+      }
       return;
     }
     $('#access-intro').hidden = true;
     $('#access-loading').hidden = true;
-    const saved = guestPresident(invitation);
-    const chosen = saved && by[saved.candidate];
-    access.hidden = offlinePreview || (!chosen && Date.now() < +LOCKGP) || !$('#access-form').hidden;
+    const saved = guestAnswer(),
+      answered = saved?.day === day && saved?.code === invitation && Number.isInteger(saved.answer);
+    access.hidden = offlinePreview || !answered || !$('#access-form').hidden;
     guest.querySelector('[data-group-name]').textContent = invitedName;
+    guest.querySelector('h2').textContent = q.question;
     const form = guest.querySelector('form');
-    const select = form.elements.president;
-    if (!select.options.length) presidentOptions(select);
-    if (chosen) select.value = chosen.id;
-    form.hidden = Boolean(chosen);
-    guest.querySelector('[data-guest-login]').hidden = Boolean(chosen);
-    guest.querySelector('[role=status]').textContent = chosen ? 'Ton pronostic · ' + chosen.p + ' ' + chosen.n : '';
-    guest.querySelector('[data-change-president]').hidden = !chosen;
-    guest.querySelector('[data-change-president]').onclick = () => {
-      saveGuestPresident(null);
+    form.hidden = answered;
+    if (!answered && form.dataset.question !== String(day)) {
+      form.dataset.question = String(day);
+      form.querySelector('fieldset').replaceChildren(
+        ...q.options.map((text, i) => {
+          const label = document.createElement('label'),
+            input = document.createElement('input');
+          input.type = 'radio';
+          input.name = 'answer';
+          input.required = true;
+          input.value = String(i);
+          label.append(input, text);
+          return label;
+        }),
+      );
+    }
+    guest.querySelector('[role=status]').textContent = answered
+      ? (saved.answer === q.correct ? 'Bonne réponse ! ' : 'Réponse : ' + q.options[q.correct] + '. ') +
+        q.explanation
+      : '';
+    const source = guest.querySelector('[data-source]');
+    source.hidden = !answered;
+    source.href = q.source;
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const answer = Number(new FormData(form).get('answer'));
+      if (!Number.isInteger(answer) || answer < 0 || answer >= q.options.length) return;
+      saveGuest({
+        day,
+        answer,
+        code: invitation,
+        preview: date < 0,
+        counted: !offlinePreview && date >= 0,
+      });
+      if (!offlinePreview && date >= 0) stats('guestAnswers');
       guestEntry();
-      select.focus();
-    };
-    form.onsubmit = (event) => {
-      event.preventDefault();
-      if (!by[select.value]) return;
-      saveGuestPresident({candidate:select.value, code:invitation, until:Date.now() + 7 * 864e5});
-      guestEntry();
-      if (!access.hidden) registration.focus();
     };
   }
   async function refreshGroups() {
@@ -175,7 +213,8 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     groups = found
       .filter((g) => g.code !== COMMON_GROUP)
       .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-    setGroup(readSaved(prefs(pid)) || groups[0]?.code);
+    const saved=readSaved(prefs(pid));
+    setGroup(groups.some(g=>g.code===saved) ? saved : groups[0]?.code);
   }
   async function accept(code, confirm) {
     const store = getStore(),
@@ -281,20 +320,6 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       notify(error.message);
     }
   };
-  $('#team-open').onchange = async (e) => {
-    const button = e.target,
-      open = button.checked;
-    button.disabled = true;
-    try {
-      await getStore().groups.setVisibility(open);
-      await updated(true);
-    } catch {
-      button.checked = !open;
-      notify('Visibilité non enregistrée.');
-    } finally {
-      button.disabled = false;
-    }
-  };
   $('#share-quiz').onclick = async () => {
     const day = currentDay(),
       answer = getGame().daily?.[day],
@@ -302,8 +327,8 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     if (!q || !Number.isInteger(answer)) return;
     try {
       const channel = await share(
-        'Prône ton Président #' + (day + 1) + ' · ' + (answer === q.correct ? '✅' : '⬜'),
-        shareUrl(),
+        quizShare(getGame().quizResult),
+        shareUrl(group.code === COMMON_GROUP ? groups[0]?.code : group.code),
       );
       if (channel) stats(channel);
       if (channel === 'copies') notify('Résultat copié.');
@@ -380,6 +405,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       )
     )
       return;
+    if (!store.secureLaunch) await store.groups.prepareAnonymousGouves((i,total)=>notify('Conservation des gouves · '+i+'/'+total));
     await store.F.setDoc(store.F.doc(store.db, 'gameConfig', 'launch'), { secure: true, open });
     location.reload();
   }
@@ -403,7 +429,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
         } while (cursor);
         return result;
       }
-      const [players, pronos, votes, groups, portraits] = await Promise.all([
+      const [players, pronos, votes, groups, portraits, protectedTeams] = await Promise.all([
         collection('players'),
         collection('pronos'),
         collection('teamVotes'),
@@ -414,6 +440,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
             (await F.getDocFromServer(F.doc(s.db, 'portraits', id))).data() || null,
           ]),
         ),
+        collection('protectedTeams'),
       ]);
       for (const code of Object.keys(groups)) {
         const sections = ['members', 'teams', 'l1', 'l2', 'weeks'];
@@ -429,6 +456,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
         votes,
         groups,
         portraits: Object.fromEntries(portraits),
+        protectedTeams,
       };
       const link = document.createElement('a'),
         url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
