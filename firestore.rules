@@ -30,14 +30,15 @@ service cloud.firestore {
         && value.hasOnly(candidates()) && value.toSet().size() == value.size();
     }
     function slot(v) {
-      return v is map && v.keys().hasOnly(['id', 'pct']) && v.id in candidates()
+      return v is map && v.keys().hasOnly(['id', 'pct'])
         && v.pct is number && v.pct >= 0 && v.pct <= 60;
     }
     function validGrand(v) {
       let t = v.top;
+      let ids = [t[0].id, t[1].id, t[2].id, t[3].id, t[4].id];
       return v is map && v.keys().hasOnly(['pres', 'top', 'win']) && t is list && t.size() == 5
         && slot(t[0]) && slot(t[1]) && slot(t[2]) && slot(t[3]) && slot(t[4])
-        && [t[0].id, t[1].id, t[2].id, t[3].id, t[4].id].toSet().size() == 5
+        && ids.hasOnly(candidates()) && ids.toSet().size() == 5
         && t[0].pct >= t[1].pct && t[1].pct >= t[2].pct && t[2].pct >= t[3].pct && t[3].pct >= t[4].pct
         && t[0].pct + t[1].pct + t[2].pct + t[3].pct + t[4].pct <= 100
         && v.pres in [t[0].id, t[1].id] && v.win is number && v.win >= 50 && v.win <= 80;
@@ -162,13 +163,7 @@ service cloud.firestore {
           && answers.diff(previous).affectedKeys().hasOnly([key])
           && answers[key] is int && answers[key] >= 0 && answers[key] < 5;
       }
-      allow update: if owner(pid) && request.resource.data.updatedAt == request.time
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['daily','dailyDay','updatedAt'])
-        && dailyAnswerOk();
-    }
-
-    // Only this player's current weekly pick can be edited, through Sunday 23:59 Paris.
-    match /pronos/{pid} {
+      // Only this player's current weekly pick can be edited, through Sunday 23:59 Paris.
       function weeklyPickOk() {
         let ms = request.time.toMillis();
         let summer = ms >= 1806195600000 ? 3600000 : 0;
@@ -181,12 +176,6 @@ service cloud.firestore {
           && pick.up is string && pick.down is string && pick.up != pick.down
           && pick.up.matches('^[a-z0-9-]{1,80}$') && pick.down.matches('^[a-z0-9-]{1,80}$');
       }
-      allow update: if owner(pid) && request.resource.data.updatedAt == request.time
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['weekly','updatedAt'])
-        && weeklyPickOk();
-    }
-
-    match /pronos/{pid} {
       function historyStage(stage, history, previous, value) {
         let next = history.get(stage, {});
         return next is map
@@ -207,8 +196,7 @@ service cloud.firestore {
         let team = record.get('team', null);
         return team is map ? team.get(role, '') : '';
       }
-      function changesOk() {
-        let ch = request.resource.data.diff(resource.data).affectedKeys();
+      function changesOk(ch) {
         return ch.hasOnly(['l2', 'l2at', 'weeks', 'team', 'teamResetAt', 'updatedAt', 'history'])
           && (!ch.hasAny(['teamResetAt']) || (ch.hasAny(['team']) && request.resource.data.get('teamResetAt', null) == request.time))
           && (!ch.hasAny(['team']) || !(resource.data.get('team', null) is map)
@@ -223,6 +211,16 @@ service cloud.firestore {
                 && validGrand(request.resource.data.weeks[weekNow()])))
           && (!ch.hasAny(['l2']) || validList(request.resource.data.l2));
       }
+      // Authorize once, then evaluate only the relevant kind of update.
+      // Mixed quiz/weekly/campaign writes remain forbidden.
+      function pronoUpdateOk() {
+        let ch = request.resource.data.diff(resource.data).affectedKeys();
+        return ch.hasAny(['daily', 'dailyDay'])
+          ? ch.hasOnly(['daily', 'dailyDay', 'updatedAt']) && dailyAnswerOk()
+          : ch.hasAny(['weekly'])
+            ? ch.hasOnly(['weekly', 'updatedAt']) && weeklyPickOk()
+            : changesOk(ch);
+      }
       allow read: if registered();
       allow create: if ownerAfter(pid)
         && request.resource.data.keys().hasOnly(['weeks', 'updatedAt'])
@@ -230,7 +228,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow update: if owner(pid)
         && request.resource.data.updatedAt == request.time
-        && changesOk();
+        && pronoUpdateOk();
       allow delete: if adminDeleting(pid);
 
     }
