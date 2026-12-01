@@ -95,7 +95,7 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
     options.hidden = Boolean(mode);
     accessTitle.textContent = registration ? 'Créer mon compte' : 'Retrouver mon compte';
     accessHelp.textContent = registration
-      ? 'Choisis ton pseudo et ton code à quatre chiffres.'
+      ? ($('#guest-question').hidden ? 'Choisis ton pseudo et ton code à quatre chiffres.' : 'Garde ton choix avec un pseudo et un code à quatre chiffres.')
       : 'Entre le pseudo et le code de ton compte pour retrouver tes pronos et ton gouvernement.';
     codeField.autocomplete = registration ? 'new-password' : 'current-password';
     accessSubmit.textContent = registration ? 'S’inscrire' : 'Se reconnecter';

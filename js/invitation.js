@@ -2,6 +2,7 @@ import { COMMON_GROUP, GROUP_CODE } from './groups.js';
 
 const inviteKey = 'pdm-group-invitation-v1';
 const guestKey = 'pdm-group-answer-v1';
+const presidentKey = 'pdm-guest-president-v1';
 export function readSaved(key) {
   try {
     return JSON.parse(localStorage.getItem(key));
@@ -50,6 +51,13 @@ export function guestAnswer() {
 }
 export function saveGuest(value) {
   keep(guestKey, value);
+}
+export function guestPresident(code) {
+  const saved = readSaved(presidentKey);
+  return saved?.code === code && saved.until > Date.now() ? saved : null;
+}
+export function saveGuestPresident(value) {
+  keep(presidentKey, value);
 }
 export function shareUrl(code) {
   const url = new URL(location.pathname, location.origin);

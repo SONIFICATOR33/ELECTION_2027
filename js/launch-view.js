@@ -1,6 +1,7 @@
 import { COMMON_GROUP } from './groups.js';
 import { currentDay, canAnswer, questions } from './daily-questions.js';
-import { LOCK2, LOCKGP } from './data.js';
+import { by, LOCK2, LOCKGP } from './data.js';
+import { presidentOptions } from './first-pronos.js';
 import {
   invitationCode,
   captureInvitation,
@@ -8,6 +9,8 @@ import {
   forgetInvitation,
   guestAnswer,
   saveGuest,
+  guestPresident,
+  saveGuestPresident,
   shareUrl,
   share,
   keep,
@@ -29,7 +32,7 @@ function action(label, click) {
   return button;
 }
 
-export function launchView({ getStore, getGame, updated, go, notify, preview }) {
+export function launchView({ getStore, getGame, updated, go, notify, preview, guide }) {
   captureInvitation();
   const guest = $('#guest-question'),
     admin = $('#launch-admin');
@@ -105,7 +108,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview }) 
       card.querySelector('[data-signatures-date]').textContent =
         dayLabel(LOCK2) + ' · 23 h 59 (provisoire)';
       card.querySelector('[data-tours-date]').textContent = dayLabel(LOCKGP) + ' · 23 h 59';
-      card.querySelector('a').dataset.go = 'paris#' + (signatures ? 'st2' : 'st3');
+      card.querySelector('a').dataset.go = 'paris';
     }
     $('#team-open').closest('label').hidden = !active;
     $('#team-open').checked = own.teamOpen !== false;
@@ -123,71 +126,44 @@ export function launchView({ getStore, getGame, updated, go, notify, preview }) 
     } else delete $('#daily-quiz').dataset.visit;
   }
   let offlinePreview = false;
-  function guestQuiz() {
-    const access = $('#access-options'),
-      registration = access.querySelector('[data-access=register]');
+  function guestEntry() {
+    const access = $('#access-options');
+    const registration = access.querySelector('[data-access=register]');
     const show = !player && Boolean(invitation && (offlinePreview || (visible() && invitedName)));
-    guest.hidden = !show;
+    guest.hidden = !show || Date.now() >= +LOCKGP;
     if (!visible() && !offlinePreview) return;
-    if (!player) {
-      registration.textContent = 'Créer mon compte';
-      access.querySelector('[data-access=login]').textContent = 'J’ai déjà un compte';
-    }
+    registration.textContent = 'Créer mon compte';
+    access.querySelector('[data-access=login]').textContent = 'J’ai déjà un compte';
     registration.hidden = !show;
-    const date = currentDay(),
-      day = date < 0 && preview ? 0 : date;
-    const q = questions[day];
-    if (!show || !q) {
-      if (!q) guest.hidden = true;
-      if (!player && !invitation) {
-        $('#access-intro').textContent = 'Pour jouer, demande le lien d’un groupe à un ami.';
-      }
+    if (!show) {
+      if (!player && !invitation) $('#access-intro').textContent = 'Pour jouer, demande le lien d’un groupe à un ami.';
       return;
     }
     $('#access-intro').hidden = true;
     $('#access-loading').hidden = true;
-    const saved = guestAnswer(),
-      answered = saved?.day === day && saved?.code === invitation && Number.isInteger(saved.answer);
-    access.hidden = offlinePreview || !answered || !$('#access-form').hidden;
+    const saved = guestPresident(invitation);
+    const chosen = saved && by[saved.candidate];
+    access.hidden = offlinePreview || (!chosen && Date.now() < +LOCKGP) || !$('#access-form').hidden;
     guest.querySelector('[data-group-name]').textContent = invitedName;
-    guest.querySelector('h2').textContent = q.question;
     const form = guest.querySelector('form');
-    form.hidden = answered;
-    if (!answered && form.dataset.question !== String(day)) {
-      form.dataset.question = String(day);
-      form.querySelector('fieldset').replaceChildren(
-        ...q.options.map((text, i) => {
-          const label = document.createElement('label'),
-            input = document.createElement('input');
-          input.type = 'radio';
-          input.name = 'answer';
-          input.required = true;
-          input.value = String(i);
-          label.append(input, text);
-          return label;
-        }),
-      );
-    }
-    guest.querySelector('[role=status]').textContent = answered
-      ? (saved.answer === q.correct ? 'Bonne réponse ! ' : 'Réponse : ' + q.options[q.correct] + '. ') +
-        q.explanation
-      : '';
-    const source = guest.querySelector('[data-source]');
-    source.hidden = !answered;
-    source.href = q.source;
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      const answer = Number(new FormData(form).get('answer'));
-      if (!Number.isInteger(answer) || answer < 0 || answer >= q.options.length) return;
-      saveGuest({
-        day,
-        answer,
-        code: invitation,
-        preview: date < 0,
-        counted: !offlinePreview && date >= 0,
-      });
-      if (!offlinePreview && date >= 0) stats('guestAnswers');
-      guestQuiz();
+    const select = form.elements.president;
+    if (!select.options.length) presidentOptions(select);
+    if (chosen) select.value = chosen.id;
+    form.hidden = Boolean(chosen);
+    guest.querySelector('[data-guest-login]').hidden = Boolean(chosen);
+    guest.querySelector('[role=status]').textContent = chosen ? 'Ton pronostic · ' + chosen.p + ' ' + chosen.n : '';
+    guest.querySelector('[data-change-president]').hidden = !chosen;
+    guest.querySelector('[data-change-president]').onclick = () => {
+      saveGuestPresident(null);
+      guestEntry();
+      select.focus();
+    };
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      if (!by[select.value]) return;
+      saveGuestPresident({candidate:select.value, code:invitation, until:Date.now() + 7 * 864e5});
+      guestEntry();
+      if (!access.hidden) registration.focus();
     };
   }
   async function refreshGroups() {
@@ -261,7 +237,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview }) 
         saveGuest({ ...first, counted: true });
         stats('guestAnswers');
       }
-      guestQuiz();
+      guestEntry();
       return;
     }
     guest.hidden = true;
@@ -280,7 +256,13 @@ export function launchView({ getStore, getGame, updated, go, notify, preview }) 
       }
       saveGuest(null);
     }
+    const choice = guestPresident(invitation);
+    const claim = fromForm && choice && by[choice.candidate] && (!choice.claimant || choice.claimant === pid);
+    if (claim) saveGuestPresident({...choice, claimant:pid});
     if (invitation) await accept(invitation, !fromForm);
+    if (seq !== context || store.me()?.pid !== pid) return;
+    guide(claim ? choice.candidate : null);
+    if (claim) saveGuestPresident(null);
     labels();
   }
   $('#profile-groups form').onsubmit = async (e) => {
@@ -596,7 +578,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview }) 
     )
       return;
     offlinePreview = true;
-    guestQuiz();
+    guestEntry();
   }
   return {
     connected,
@@ -609,8 +591,9 @@ export function launchView({ getStore, getGame, updated, go, notify, preview }) 
       groups = [];
       group = common;
       saveGuest(null);
+      saveGuestPresident(null);
       labels();
-      guestQuiz();
+      guestEntry();
     },
   };
 }

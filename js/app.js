@@ -1,3 +1,5 @@
+import { firstPronoStep, presidentOptions } from './first-pronos.js';
+import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
 import { dailyView } from './daily-questions.js';
 import { weeklyIndex, weeklyProgress } from './weekly.js';
@@ -61,6 +63,7 @@ const teamNeedsSync = () => {
 let teamRevision = 0;
 let draft = { l1: [], l2: [], gp: { pres: null, top: [], win: 52 }, team: blankTeam() };
 const dirty = { l1: false, l2: false, gp: false, team: false };
+let guidedStep = '';
 
 const mine = () => ME ? (ALL.pronos[ME.pid] || {}) : {};
 const isOpen = k => k !== 'l1' && now() < { l1: +D.LOCK1, l2: +D.LOCK2, gp: +D.LOCKGP }[k];
@@ -386,7 +389,7 @@ $('#tiles2').addEventListener('click', e => {
   dirty.l2 = true;
   b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
   renderParrainageCount();
-  $('#save2').textContent = 'Enregistrer';
+  $('#save2').textContent = guidedStep === 'signatures' ? 'Enregistrer et rejoindre mon groupe' : 'Enregistrer';
   if (i < 0) snd.pick(AXIS(id)); else snd.unpick(AXIS(id));
   try {
     localStorage.setItem('pdm-l2-draft-' + ME.pid, JSON.stringify({base:JSON.stringify(mine().l2 || []), value:draft.l2}));
@@ -405,8 +408,88 @@ $('#save2').onclick = () => withMe(async () => {
     dirty.l2 = false;
     try { localStorage.removeItem('pdm-l2-draft-' + player); } catch {}
     await refresh(true); renderAll(); snd.vote(); toast('500 parrainages · Prono enregistré');
+    advanceFirstPronos();
   } finally { body.inert = false; }
 });
+
+/* ---- Premier passage dans les pronos ---- */
+const guideKey = () => 'pdm-first-pronos-' + ME?.pid;
+function renderPronoGuide() {
+  const panel = $('#first-pronos');
+  panel.hidden = !guidedStep;
+  $('#v-paris').dataset.guide = guidedStep;
+  if (!guidedStep) return;
+  const titles = {president:'Qui sera président ?', top:'Ton top 5 au premier tour', signatures:'Qui aura ses 500 signatures ?'};
+  $('#first-pronos-title').textContent = titles[guidedStep];
+  $('#first-pronos-steps').textContent = {president:'Président · 1/3', top:'Premier tour · 2/3', signatures:'500 signatures · 3/3'}[guidedStep];
+  $('#first-president-form').hidden = guidedStep !== 'president';
+  $('#first-pronos-back').hidden = guidedStep !== 'top';
+  const chosen = by[draft.gp.pres];
+  const note = $('#first-pronos-choice');
+  note.hidden = guidedStep === 'president';
+  note.textContent = guidedStep === 'signatures' ? 'Les signatures d’élus nécessaires pour se présenter.' :
+    chosen ? 'Ton président · ' + chosen.p + ' ' + chosen.n : '';
+  const field = $('#first-president');
+  if (!field.options.length) presidentOptions(field);
+  field.value = draft.gp.pres || '';
+}
+function setPronoStep(step) {
+  guidedStep = step;
+  renderPronoGuide();
+  renderGPBtn();
+  $('#save2').textContent = step === 'signatures' ? 'Enregistrer et rejoindre mon groupe' : done('l2') && !dirty.l2 ? 'Enregistré ✓' : 'Enregistrer';
+  if (!step) return;
+  go('paris');
+  window.scrollTo(0, 0);
+  $('#first-pronos-title').tabIndex = -1;
+  $('#first-pronos-title').focus({preventScroll:true});
+}
+function startFirstPronos(candidate, automatic = true) {
+  if (!ME || !store.launchOpen || store.readOnly) return;
+  if (candidate && by[candidate] && !S.current(mine()) && !draft.gp.pres && isOpen('gp')) {
+    draft.gp.pres = candidate;
+    dirty.gp = true;
+    persistPronoDraft();
+  }
+  const step = firstPronoStep(mine(), draft.gp.pres);
+  if (!step) { keep(guideKey(), 'done'); return; }
+  if (automatic && !candidate && ['paused','done'].includes(readSaved(guideKey()))) return;
+  keep(guideKey(), 'active');
+  setPronoStep(step);
+  renderPick(); renderDuel();
+}
+function pauseFirstPronos() {
+  if (!guidedStep) return;
+  keep(guideKey(), 'paused');
+  setPronoStep('');
+}
+function advanceFirstPronos() {
+  if (!guidedStep) return;
+  const next = firstPronoStep(mine(), draft.gp.pres);
+  if (next) setPronoStep(next);
+  else {
+    keep(guideKey(), 'done');
+    setPronoStep('');
+    go('classement');
+    $('#tab-pronos').click();
+    toast('Tes pronos sont enregistrés.');
+  }
+}
+$('#first-president-form').onsubmit = event => {
+  event.preventDefault();
+  const id = event.target.elements.president.value;
+  if (!ME || store.readOnly || !isOpen('gp') || !by[id]) return;
+  draft.gp.pres = id;
+  dirty.gp = true;
+  renderPick(); renderDuel();
+  setPronoStep('top');
+};
+$('#first-pronos-back').onclick = () => setPronoStep('president');
+$('#first-pronos-later').onclick = () => {
+  pauseFirstPronos();
+  go('classement');
+  $('#tab-pronos').click();
+};
 
 /* ---- Grand Prono ---- */
 const gp = () => draft.gp;
@@ -456,7 +539,7 @@ $('#pick').addEventListener('change', event => {
   const duplicate = id ? gp().top.findIndex(choice => choice.id === id) : -1;
   if (duplicate >= 0 && duplicate !== index) { select.value = gp().top[index].id; toast('Ce candidat occupe déjà un autre rang.'); return; }
   gp().top[index].id = id;
-  if (!finalists().some(choice => choice.id === gp().pres)) gp().pres = null;
+  if (guidedStep !== 'top' && !finalists().some(choice => choice.id === gp().pres)) gp().pres = null;
   dirty.gp = true;
   renderPick(); renderDuel(); renderGPBtn();
   $('#pick select[data-rank="' + index + '"]').focus({ preventScroll: true });
@@ -464,6 +547,10 @@ $('#pick').addEventListener('change', event => {
 function renderDuel() {
   const el = $('#duel'), g = gp();
   const pair = finalists();
+  if (guidedStep === 'top' && by[g.pres] && !pair.some(t => t.id === g.pres)) {
+    el.innerHTML = '<p class="help">Place ' + esc(by[g.pres].p + ' ' + by[g.pres].n) + ' parmi tes deux finalistes, ou change ton président.</p>';
+    renderCoh(); return;
+  }
   if (pair.length < 2) { el.innerHTML = '<p class="help">Choisis tes deux premiers candidats pour voir ta finale.</p>'; renderCoh(); return; }
   const [a, b] = pair.map(t => t.id), inF = g.pres === a || g.pres === b;
   const w = inF ? g.pres : null;
@@ -477,7 +564,7 @@ function renderDuel() {
     return `<div class="finalist-card${winner ? ' is-winner' : ''}"><button type="button" class="fin${winner ? ' win' : ''}" data-id="${t.id}" aria-label="Choisir ${esc(fullName)} comme gagnant" aria-pressed="${winner}" ${isOpen('gp') ? '' : 'disabled'}>${w ? '<span class="finalist-role">' + (winner ? 'Gagnant' : 'Perdant') + '</span>' : ''}${av(by[t.id], winner ? 112 : 68)}<b>${esc(fullName)}</b></button>${score}</div>`;
   };
   el.innerHTML = `<div class="duel${w ? ' has-winner' : ''}">${ordered.map(fin).join('')}</div>` +
-    (w ? '' : '<p class="help">Touche ton vainqueur pour saisir son score.</p>');
+    (w ? `<label class="duel-slider" for="win-range"><span>Score de ${esc(by[w].p + ' ' + by[w].n)}</span><input type="range" id="win-range" min="50" max="80" step="0.1" value="${Number.isFinite(g.win) ? g.win : 52}" ${isOpen('gp') ? '' : 'disabled'}></label>` : '<p class="help">Touche ton vainqueur pour saisir son score.</p>');
   renderCoh();
 }
 function renderCoh() {
@@ -492,12 +579,15 @@ $('#duel').addEventListener('click', e => {
   gp().pres = button.dataset.id;
   dirty.gp = true;
   snd.pick(AXIS(gp().pres), true);
+  renderPronoGuide();
   renderDuel(); renderGPBtn();
   $('#win')?.focus({ preventScroll: true });
 });
 $('#duel').addEventListener('input', e => {
-  if (e.target.id !== 'win' || !isOpen('gp')) return;
+  if (!['win','win-range'].includes(e.target.id) || !isOpen('gp')) return;
   gp().win = e.target.valueAsNumber;
+  if (e.target.id === 'win-range') $('#win').value = gp().win;
+  else if (Number.isFinite(gp().win)) $('#win-range').value = gp().win;
   $('#losing-score').textContent = Number.isFinite(gp().win) ? fmt(100 - gp().win) : '—';
   dirty.gp = true;
   renderGPBtn();
@@ -515,7 +605,7 @@ window.addEventListener('pagehide', persistPronoDraft);
 function renderGPBtn() {
   persistPronoDraft();
   const b = $('#saveGP'); b.hidden = !isOpen('gp');
-  b.textContent = done('gp') && !dirty.gp ? 'Enregistré ✓' : 'Enregistrer mes pronos';
+  b.textContent = guidedStep === 'top' ? (isOpen('l2') && !done('l2') ? 'Enregistrer et passer aux 500 signatures' : 'Enregistrer et rejoindre mon groupe') : done('gp') && !dirty.gp ? 'Enregistré ✓' : 'Enregistrer mes pronos';
 }
 $('#saveGP').onclick = () => withMe(async () => {
   const g = gp(), er = [];
@@ -527,9 +617,18 @@ $('#saveGP').onclick = () => withMe(async () => {
   const E = $('#errs');
   if (er.length) { snd.error(); E.innerHTML = er.map(esc).join('<br>'); E.classList.add('on'); E.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   E.classList.remove('on');
-  const savedDraft = JSON.stringify(g);
-  await store.save({}, { pres: g.pres, top: g.top.map(t => ({ id: t.id, pct: 0 })), win: g.win });
-  snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft; await refresh(true); renderAll(); toast('Prono enregistré');
+  const savedDraft = JSON.stringify(g), source = store, pid = ME.pid;
+  const prediction = { pres:g.pres, top:g.top.map(t => ({id:t.id, pct:0})), win:g.win };
+  $('#sb3').inert = $('#first-pronos').inert = true;
+  try {
+    await source.save({}, prediction);
+    if (source !== store || ME?.pid !== pid) return;
+    const record = (ALL.pronos[pid] ||= {weeks:{}});
+    (record.weeks ||= {})[S.clampWeek(S.weekOf(now()))] = prediction;
+    snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft;
+    await refresh(true); renderAll(); toast('Prono enregistré');
+    advanceFirstPronos();
+  } finally { $('#sb3').inert = $('#first-pronos').inert = false; }
 });
 /* ===================== TEAM DE RÊVE ===================== */
 const excludedFromTeam = new Set(['Delphine Batho', 'Karim Bouamrane', 'Olivier Becht']);
@@ -895,6 +994,7 @@ function show() {
   const view = ME ? (VIEWS.includes(hash) && hash !== 'acces' ? hash : 'accueil') : 'acces';
   if (view === currentView) return;
   if (currentView === 'profil') account.closeProfile();
+  if (currentView === 'paris' && view !== 'paris') pauseFirstPronos();
   currentView = view;
   VIEWS.forEach(name => $('#v-' + name).classList.toggle('on', name === view));
   $('.tabs').hidden = !ME;
@@ -951,6 +1051,10 @@ document.addEventListener('click', event => {
   const link = event.target.closest('[data-go]');
   if (!link) return;
   event.preventDefault();
+  if (link.hasAttribute('data-first-prono') && store.launchOpen) {
+    startFirstPronos(null, false);
+    return;
+  }
   const [view, anchor] = link.dataset.go.split('#');
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
@@ -1029,6 +1133,7 @@ function getParticipation() {
 }
 
 const launch = launchView({
+  guide:startFirstPronos,
   getStore:()=>store, getGame:()=>ME ? mine() : {}, preview:new URLSearchParams(location.search).get('beta')==='1',
   go:route=>{const [view,anchor]=route.split('#');go(view);if(anchor==='tab-pronos') $('#tab-pronos').click();},
   updated:async reload=>{if(reload){await refresh(true);launch.labels();}players.refresh();},notify:toast
@@ -1064,6 +1169,7 @@ const account = accountView({
     players.pause();
     clearSession(undefined, true);
     savedScores = { points: null, thumbs: null };
+    guidedStep = ''; renderPronoGuide();
     ME = null;
     launch.reset();
     portrait.render();
