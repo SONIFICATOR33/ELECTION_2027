@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { otherCandidates, roundBounds, roundRowReady, validRoundScores } from '../js/first-round.js';
+import { suggestedRoundScore, otherCandidates, roundBounds, roundRowReady, validRoundScores } from '../js/first-round.js';
 import { orderedTop, scoreTour1 } from '../js/scoring.js';
 
 const empty = () => Array.from({length:5}, () => ({id:'', pct:0}));
@@ -54,4 +54,24 @@ test('un nouveau top 5 reste dans les limites même avec tous les curseurs au ma
   for (let i=0; i<5; i++) top[i] = {id:'c' + i, pct:roundBounds(top,i).max};
   assert.equal(validRoundScores(top), true);
   assert.equal(otherCandidates(top), 0);
+});
+
+
+test('un candidat absent du sondage ou à zéro débloque la cinquième ligne', () => {
+  for (const poll of [undefined, 0, NaN]) {
+    const top = empty();
+    for (let i=0; i<5; i++) {
+      assert.equal(roundRowReady(top,i),true);
+      top[i].id='c'+i;
+      top[i].pct=suggestedRoundScore(top,i,i<3 ? 30-i*5 : poll);
+    }
+    assert.equal(validRoundScores(top),true);
+    assert.equal(top[4].pct,.5);
+  }
+});
+test('les scores proposés respectent le rang et la place disponible', () => {
+  const top = grid([60,38.5,0,0,0]);
+  for (let i=2;i<5;i++) top[i].pct=suggestedRoundScore(top,i,30);
+  assert.equal(validRoundScores(top),true);
+  assert.equal(otherCandidates(top),0);
 });

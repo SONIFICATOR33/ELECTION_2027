@@ -1,5 +1,5 @@
 import { firstPronoStep, presidentOptions } from './first-pronos.js';
-import { ROUND_STEP, otherCandidates, roundBounds, roundRowReady, validRoundScores } from './first-round.js';
+import { ROUND_STEP, suggestedRoundScore, otherCandidates, roundBounds, roundRowReady, validRoundScores } from './first-round.js';
 import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
 import { dailyView } from './daily-questions.js';
@@ -420,18 +420,20 @@ const guideKey = () => 'pdm-first-pronos-' + ME?.pid;
 function renderPronoGuide() {
   const panel = $('#first-pronos');
   panel.hidden = !guidedStep;
+  $('#guide-exit').hidden = !guidedStep;
   $('#v-paris').dataset.guide = guidedStep;
   if (!guidedStep) return;
-  const titles = {president:'Qui sera président ?', opponent:'Contre qui au 2ᵉ tour ?', top:'Ton top 5 au premier tour', signatures:'Qui aura ses 500 signatures ?'};
+  const titles = {president:'Qui sera président ?', opponent:'Contre qui au 2ᵉ tour ?', top:'Premier tour : ton Top 5', signatures:'Qui aura ses 500 signatures ?'};
   $('#first-pronos-title').textContent = titles[guidedStep];
   $('#first-pronos-steps').textContent = 'Mes pronos';
   $('#first-president-form').hidden = !['president','opponent'].includes(guidedStep);
   $('#first-pronos-back').hidden = !['top','opponent'].includes(guidedStep);
   const chosen = by[draft.gp.pres];
   const note = $('#first-pronos-choice');
-  note.hidden = guidedStep === 'president';
-  note.textContent = guidedStep === 'signatures' ? 'Les signatures d’élus nécessaires pour se présenter.' :
-    chosen ? 'Ton président · ' + chosen.p + ' ' + chosen.n : '';
+  const opponent = by[firstOpponent()];
+  note.hidden = !chosen;
+  note.innerHTML = chosen ? `<span>${av(chosen,32)}<span><small>Président</small>${esc(chosen.p+' '+chosen.n)}</span></span>` +
+    (opponent && guidedStep !== 'president' ? `<span>${av(opponent,32)}<span><small>Adversaire</small>${esc(opponent.p+' '+opponent.n)}</span></span>` : '') : '';
   const field = $('#first-president');
   if (!field.options.length) presidentOptions(field);
   for (const option of field.options) option.disabled = guidedStep === 'opponent' && option.value === draft.gp.pres;
@@ -443,9 +445,15 @@ function renderPronoGuide() {
 function firstOpponent() { return draft.gp.top.slice(0,2).find(t=>t.id && t.id!==draft.gp.pres)?.id; }
 function setPronoStep(step) {
   guidedStep = step;
+  if (step === 'top') draft.gp.top.forEach((choice,index) => {
+    if (choice.id && choice.pct === 0 && roundRowReady(draft.gp.top,index)) {
+      choice.pct = suggestedRoundScore(draft.gp.top,index,D.LAST.find(row=>row[0]===choice.id)?.[1]);
+      dirty.gp = true;
+    }
+  });
   renderPronoGuide();
   renderGPBtn();
-  $('#save2').textContent = step === 'signatures' ? 'Enregistrer et rejoindre mon groupe' : done('l2') && !dirty.l2 ? 'Enregistré ✓' : 'Enregistrer';
+  $('#save2').textContent = step === 'signatures' ? 'Valider mes choix' : done('l2') && !dirty.l2 ? 'Enregistré ✓' : 'Enregistrer';
   if (!step) return;
   go('paris');
   window.scrollTo(0, 0);
@@ -507,10 +515,9 @@ $('#first-president-form').onsubmit = async event => {
 };
 $('#first-president').onchange = () => $('#first-president-form').requestSubmit();
 $('#first-pronos-back').onclick = () => setPronoStep('president');
-$('#first-pronos-later').onclick = () => {
+$('#guide-exit').onclick = $('#first-pronos-later').onclick = () => {
   pauseFirstPronos();
-  go('classement');
-  $('#tab-pronos').click();
+  go('accueil');
 };
 
 /* ---- Grand Prono ---- */
@@ -573,7 +580,7 @@ $('#pick').addEventListener('input', event => {
   const slider = event.target.closest('input[data-round-score]');
   if (!slider || !isOpen('gp') || store.readOnly) return;
   const index = Number(slider.dataset.roundScore), {min, max} = roundBounds(gp().top, index);
-  gp().top[index].pct = Math.max(min, Math.min(max, slider.valueAsNumber));
+  gp().top[index].pct = Math.max(Math.max(min, ROUND_STEP), Math.min(max, slider.valueAsNumber));
   slider.value = gp().top[index].pct;
   $('#pick output[data-round-value="' + index + '"]').textContent = fmt(gp().top[index].pct) + ' %';
   dirty.gp = true;
@@ -596,12 +603,8 @@ $('#pick').addEventListener('change', event => {
   const duplicate = id ? gp().top.findIndex(choice => choice.id === id) : -1;
   if (!by[id] || (duplicate >= 0 && duplicate !== index)) { select.value = gp().top[index].id; return; }
   gp().top[index].id = id;
-  if (guidedStep === 'top' && gp().top[index].pct === 0) {
-    const proposed = D.LAST.find(row=>row[0]===id)?.[1];
-    if (Number.isFinite(proposed)) {
-      const {min,max}=roundBounds(gp().top,index);
-      gp().top[index].pct=Math.max(min,Math.min(max,proposed));
-    }
+  if (gp().top[index].pct === 0) {
+    gp().top[index].pct = suggestedRoundScore(gp().top,index,D.LAST.find(row=>row[0]===id)?.[1]);
   }
   if (guidedStep !== 'top' && !finalists().some(choice => choice.id === gp().pres)) gp().pres = null;
   dirty.gp = true;
@@ -698,7 +701,7 @@ window.addEventListener('pagehide', persistPronoDraft);
 function renderGPBtn() {
   persistPronoDraft();
   const b = $('#saveGP'); b.hidden = !isOpen('gp');
-  b.textContent = guidedStep === 'top' ? (isOpen('l2') && !done('l2') ? 'Enregistrer et passer aux 500 signatures' : 'Enregistrer et rejoindre mon groupe') : done('gp') && !dirty.gp ? 'Enregistré ✓' : 'Enregistrer mes pronos';
+  b.textContent = guidedStep === 'top' ? 'Valider mon Top 5' : done('gp') && !dirty.gp ? 'Enregistré ✓' : 'Enregistrer mes pronos';
 }
 $('#saveGP').onclick = () => withMe(async () => {
   const g = gp(), er = [];

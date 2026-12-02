@@ -26,24 +26,25 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=20261201-fiches">
+<link rel="stylesheet" href="css/app.css?v=2026120201">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
+    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120201",
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026120106",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=2026120104",
-    "./js/daily-questions.js": "./js/daily-questions.js?v=2026120502",
-    "./js/first-round.js": "./js/first-round.js?v=2026120106",
+    "./js/daily-questions.js": "./js/daily-questions.js?v=2026120201",
+    "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120106",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120106",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120201",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120502",
     "./js/invitation.js": "./js/invitation.js?v=2026120104",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120106",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120106",
+    "./js/app.js": "./js/app.js?v=2026120201",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/casting-news.js": "./js/casting-news.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
@@ -349,12 +350,13 @@
       <h1 class="page-title" id="pronos-title">Mes pronos</h1>
     </header>
     <section class="card first-pronos" id="first-pronos" hidden aria-labelledby="first-pronos-title">
-      <div class="first-pronos-toolbar"><p id="first-pronos-steps"></p><button type="button" class="linkbtn" id="first-pronos-later">Plus tard</button></div>
+      <div class="first-pronos-toolbar"><p id="first-pronos-steps"></p><button type="button" class="linkbtn" id="first-pronos-later">Faire plus tard</button></div>
+      <div id="first-pronos-choice" hidden></div>
       <h2 id="first-pronos-title">Qui sera président ?</h2>
-      <p class="fine" id="first-pronos-choice" hidden></p>
       <form id="first-president-form"><label class="visually-hidden" for="first-president">Ton pronostic du vainqueur</label><select id="first-president" name="president" required></select><button class="big">Passer au premier tour</button></form>
       <button type="button" class="linkbtn" id="first-pronos-back" hidden>Changer mon président</button>
     </section>
+    <button type="button" class="linkbtn" id="guide-exit" hidden>Faire plus tard</button>
     <nav class="pronos-nav" aria-label="Accès rapides aux pronos">
       <a href="#weekly-pronos" data-go="paris#weekly-pronos" data-prono-anchor="weekly-pronos" aria-current="location">Jeu de la semaine</a>
       <a href="#st2" data-go="paris#st2" data-prono-anchor="st2">500 parrainages</a>

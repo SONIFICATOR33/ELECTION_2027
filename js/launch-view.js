@@ -1,3 +1,4 @@
+import { showBonus, closeBonus, dismissBonus } from './bonus-dialog.js';
 import { COMMON_GROUP } from './groups.js';
 import { currentDay, canAnswer, questions } from './daily-questions.js';
 import { by, LOCK2, LOCKGP } from './data.js';
@@ -135,74 +136,47 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
         quiz.open = !answered;
       }
     } else delete $('#daily-quiz').dataset.visit;
+    playerBonus();
   }
-  let offlinePreview = false;
+  let offlinePreview = false, connectedReady = false;
   function guestEntry() {
-    const access = $('#access-options'),
-      registration = access.querySelector('[data-access=register]');
+    const access = $('#access-options'), registration = access.querySelector('[data-access=register]');
     const show = !player && Boolean(invitation && (offlinePreview || (visible() && invitedName)));
-    guest.hidden = !show;
+    guest.hidden = true;
     if (!visible() && !offlinePreview) return;
     if (!player) {
       registration.textContent = 'Créer mon compte';
       access.querySelector('[data-access=login]').textContent = 'J’ai déjà un compte';
     }
     registration.hidden = !show;
-    const date = currentDay(),
-      day = date < 0 && preview ? 0 : date;
-    const q = questions[day];
-    if (!show || !q) {
-      if (!q) guest.hidden = true;
-      if (!player && !invitation) {
-        $('#access-intro').textContent = 'Pour jouer, demande le lien d’un groupe à un ami.';
-      }
+    if (!show) {
+      if (!player && !invitation) $('#access-intro').textContent = 'Pour jouer, demande le lien d’un groupe à un ami.';
       return;
     }
     $('#access-intro').hidden = true;
     $('#access-loading').hidden = true;
-    const saved = guestAnswer(),
-      answered = saved?.day === day && saved?.code === invitation && Number.isInteger(saved.answer);
-    access.hidden = offlinePreview || !answered || !$('#access-form').hidden;
-    guest.querySelector('[data-group-name]').textContent = invitedName;
-    guest.querySelector('h2').textContent = q.question;
-    const form = guest.querySelector('form');
-    form.hidden = answered;
-    if (!answered && form.dataset.question !== String(day)) {
-      form.dataset.question = String(day);
-      form.querySelector('fieldset').replaceChildren(
-        ...q.options.map((text, i) => {
-          const label = document.createElement('label'),
-            input = document.createElement('input');
-          input.type = 'radio';
-          input.name = 'answer';
-          input.required = true;
-          input.value = String(i);
-          label.append(input, text);
-          return label;
-        }),
-      );
-    }
-    guest.querySelector('[role=status]').textContent = answered
-      ? (saved.answer === q.correct ? 'Bonne réponse ! ' : 'Réponse : ' + q.options[q.correct] + '. ') +
-        q.explanation
-      : '';
-    const source = guest.querySelector('[data-source]');
-    source.hidden = !answered;
-    source.href = q.source;
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      const answer = Number(new FormData(form).get('answer'));
-      if (!Number.isInteger(answer) || answer < 0 || answer >= q.options.length) return;
-      saveGuest({
-        day,
-        answer,
-        code: invitation,
-        preview: date < 0,
-        counted: !offlinePreview && date >= 0,
-      });
-      if (!offlinePreview && date >= 0) stats('guestAnswers');
-      guestEntry();
-    };
+    access.hidden = !$('#access-form').hidden;
+    const date = currentDay(), day = date < 0 && preview ? 0 : date;
+    const saved = guestAnswer();
+    showBonus({key:'guest:'+invitation+':'+day, day, question:questions[day],
+      answer:saved?.day === day && saved?.code === invitation ? saved.answer : undefined,
+      save:async answer => {
+        saveGuest({day,answer,code:invitation,preview:date<0,counted:!offlinePreview && date>=0});
+        if (!offlinePreview && date>=0) stats('guestAnswers');
+      },
+      next:() => { access.hidden=false; registration.click(); }
+    });
+  }
+  function playerBonus() {
+    if (!connectedReady || !player || !visible() || getStore().readOnly) return;
+    const day = currentDay(), pid = player, source = getStore();
+    showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],
+      save:async answer => {
+        if (source !== getStore() || source.me()?.pid !== pid || !canAnswer(day)) throw Error('Session expirée');
+        await source.saveDaily(day,answer);
+        await updated(true);
+      }
+    });
   }
   async function refreshGroups() {
     const store = getStore(),
@@ -241,6 +215,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     go('classement#tab-pronos');
   }
   async function connected(fromForm = false) {
+    connectedReady = false;
     const store = getStore(),
       seq = ++context;
     const pid = store.me()?.pid || '';
@@ -292,14 +267,18 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       saveGuest({ ...saved, claimant: pid });
       if (!saved.preview && canAnswer(saved.day) && !Number.isInteger(getGame().daily?.[saved.day])) {
         await store.saveDaily(saved.day, saved.answer);
+        await updated(true);
       }
       saveGuest(null);
     }
     const choice = guestPresident(invitation);
     const claim = fromForm && choice && by[choice.candidate] && (!choice.claimant || choice.claimant === pid);
     if (claim) saveGuestPresident({...choice, claimant:pid});
+    const arrivedFromQuiz = fromForm && Boolean(invitation);
     if (invitation) await accept(invitation, !fromForm);
     if (seq !== context || store.me()?.pid !== pid) return;
+    if (arrivedFromQuiz) dismissBonus(pid+':'+currentDay());
+    connectedReady = true;
     guide(claim ? choice.candidate : null);
     if (claim) saveGuestPresident(null);
     labels();
@@ -615,6 +594,8 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     firstPaint,
     reset() {
       ++context;
+      connectedReady = false;
+      closeBonus();
       player = '';
       groups = [];
       group = common;

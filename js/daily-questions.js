@@ -1,3 +1,4 @@
+import { quizPraise } from './bonus-dialog.js';
 export const questions = [
   {
     "day": 0,
@@ -387,7 +388,7 @@ export function dailyView({root, player, answers, save, locked}) {
     next.disabled = pending || day >= latest;
     source.hidden = !valid && open;
     if (!source.hidden) {
-      note.textContent = (valid ? (response === q.correct ? 'Bonne réponse · +1 point. ' : '0 point. ') : 'Manche terminée. ') + q.explanation;
+      note.textContent = (valid ? (response === q.correct ? quizPraise(day) + ' +1 point. ' : '0 point. ') : 'Manche terminée. ') + q.explanation;
       source.href = q.source;
     }
   }

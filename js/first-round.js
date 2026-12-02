@@ -26,3 +26,10 @@ export function validRoundScores(top) {
     (!index || top[index - 1].pct >= choice.pct)) &&
     top.reduce((sum, choice) => sum + choice.pct, 0) <= 100;
 }
+
+// A newly chosen candidate must never leave the next row locked at zero.
+export function suggestedRoundScore(top, index, poll) {
+  const {min, max} = roundBounds(top, index);
+  const proposal = Number.isFinite(poll) && poll > 0 ? Math.round(poll / ROUND_STEP) * ROUND_STEP : ROUND_STEP;
+  return Math.max(min, Math.min(max, proposal));
+}
