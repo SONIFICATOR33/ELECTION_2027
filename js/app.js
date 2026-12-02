@@ -5,7 +5,6 @@ import { launchView } from './launch-view.js';
 import { dailyView } from './daily-questions.js';
 import { weeklyIndex, weeklyProgress } from './weekly.js';
 import { homeDashboard } from './home-dashboard.js';
-import { castingNews } from './casting-news.js';
 import { potentialRemaining } from './prono-progress.js';
 import { candidatePodium } from './candidate-podium.js';
 import { personKey, personPortrait, hydratePersonPortraits } from './people-portraits.js';
@@ -1262,7 +1261,6 @@ const account = accountView({
     syncExistingTeam();
     await launch.connected(true);
     await refresh(true);launch.labels();
-    welcomeNews();
   },
   onLogout() {
     connection.cancel();
@@ -1280,11 +1278,6 @@ const account = accountView({
     if (store.readOnly) connect();
   }
 });
-
-function welcomeNews() {
-  if (!store?.launchOpen && (!store.readOnly || Date.now()<Date.parse('2026-12-05T00:00:00+01:00')) && Date.now() < Date.parse('2026-12-06T00:00:00+01:00')) news.show(ME.pid);
-}
-const news = castingNews($('#casting-news'));
 
 function renderAll() {
   renderSession(); renderSnd();
@@ -1326,7 +1319,6 @@ const connection = sessionConnection({
         if (currentView === 'profil') account.openProfile(ME, Boolean(store.isAdmin?.()));
       }
       syncExistingTeam();
-      welcomeNews();
     } else {
       account.ready(true);
       go('acces', { replace: true });
@@ -1371,7 +1363,6 @@ document.addEventListener('visibilitychange', async () => {
     ALL = await store.loadAll();
     loadDraft(); renderAll();
     go('accueil', { replace: true });
-    welcomeNews();
   } else {
     renderSession(); account.ready(); showAccessPortrait();launch.firstPaint();
   }

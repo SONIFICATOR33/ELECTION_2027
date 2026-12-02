@@ -1108,22 +1108,6 @@ body:has(#v-accueil.on) { background:#000; }
 .top-position select:focus-visible { outline:2px solid var(--or); outline-offset:3px; }
 #community-podium .home-poll-row { grid-template-columns:18px 32px minmax(0,1fr); }
 
-/* Annonce des nouveaux noms, courte et acquittable à l'ouverture. */
-#casting-news { font-size:var(--fs-m); width:min(92vw,460px); max-height:85dvh; overflow:auto; padding:22px; border:1px solid var(--or); border-radius:20px; color:var(--ink); background:var(--bg); }
-#casting-news::backdrop { background:rgb(0 0 0 / .76); }
-#casting-news .dialog-toolbar { float:right; margin:-8px -8px 0 8px; }
-#casting-news .dialog-close { width:52px; height:52px; border:2px solid var(--orC); background:var(--orC); color:var(--bg); }
-#casting-news .dialog-close svg { width:28px; height:28px; stroke-width:2.5; }
-#casting-news .casting-news-kicker { margin:0 0 10px; color:var(--orC); font-size:var(--fs-s); }
-#casting-news h2 { margin:0 0 12px; font:700 var(--fs-xl)/1.2 "Bodoni Moda",Georgia,serif; color:var(--orC); }
-#casting-news p { line-height:1.5; }
-#casting-news h3 { margin:20px 0 10px; font-size:var(--fs-m); }
-.casting-news-names { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:0 0 18px; }
-.casting-news-names li { padding:5px 12px; border:1px solid var(--line); border-radius:20px; color:var(--vert); font-weight:600; }
-#casting-news summary { cursor:pointer; min-height:44px; padding:10px 0; color:var(--mut); font-size:var(--fs-s); }
-#casting-news details p { margin:6px 0 14px; font-size:var(--fs-s); }
-.casting-news-pronos { color:var(--orC); font-size:var(--fs-s); }
-
 /* Échelle compacte : les champs restent à 16 px, sinon l'iPhone zoome au toucher. */
 input, select, textarea { font-size: var(--fs-input) !important; }
 
