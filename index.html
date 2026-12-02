@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120202">
+<link rel="stylesheet" href="css/app.css?v=2026120203">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -39,7 +39,7 @@
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120201",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120106",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120202",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120203",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120502",
     "./js/invitation.js": "./js/invitation.js?v=2026120104",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120106",
@@ -158,10 +158,51 @@
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
     </header>
+    <section class="home-panel home-group" id="home-group" aria-labelledby="home-group-title">
+      <h2 class="visually-hidden" id="home-group-title">Mon groupe et mon classement</h2>
     <div class="launch-group-bar" data-group-bar hidden>
       <select aria-label="Mon groupe" data-group-choice></select>
       <button type="button" class="ghost" data-invite hidden>Inviter</button>
     </div>
+      <div class="home-own-score">
+        <strong data-player-points><span class="score-number">…</span><span class="score-unit">pts</span></strong>
+        <span id="home-prono-rank" class="fine">Classement en cours…</span>
+      </div>
+      <ol class="thumbs-leaders home-point-leaders" data-home-prono-leaders aria-label="Les trois premiers en points"></ol>
+      <p class="fine" data-quiz-champion hidden></p>
+      <a class="home-text-link" href="#classement" data-go="classement#tab-pronos">Tout le classement</a>
+    </section>
+    <section class="home-panel home-daily" id="home-daily" aria-labelledby="home-daily-title" hidden>
+      <h2 id="home-daily-title">Question bonus du jour</h2>
+      <p id="home-daily-result" role="status" hidden></p>
+    <details id="daily-quiz" hidden>
+      <summary>Jouer</summary>
+      <p class="fine" data-label></p>
+      <form><label for="daily-answer"></label><select name="answer" id="daily-answer"></select>
+        <button type="submit" class="game-action">Valider ma réponse</button></form>
+      <p role="status"></p><a data-source hidden target="_blank" rel="noopener noreferrer">Voir la source ↗</a>
+      <p><button type="button" class="ghost" data-prev>‹ Jour précédent</button>
+        <button type="button" class="ghost" data-next>Jour suivant ›</button></p>
+    </details>
+    <div class="launch-result" id="daily-result-actions" hidden>
+      <button class="ghost" type="button" id="share-quiz">Défier un ami</button>
+    </div>
+    </section>
+    <article id="pronos-accueil" class="home-panel" aria-labelledby="home-pronos-title">
+      <h2 id="home-pronos-title">Mes pronos</h2>
+      <p id="home-prono-progress" class="home-own-status fine"></p>
+      <a id="home-pronos-action" class="game-action" href="#paris" data-go="paris">Voir mes pronos</a>
+    </article>
+    <article id="gouve-accueil" class="home-panel home-gouve" aria-labelledby="gouve-title">
+      <div class="home-section-heading"><h2 id="gouve-title">Mon gouve</h2><a href="#classement" data-go="classement#tab-gouves">Classement</a></div>
+      <div class="home-own-score">
+        <strong data-player-thumbs><span class="score-number">…</span><span class="score-unit">👍</span></strong>
+        <span id="home-gouve-rank" class="fine">Classement en cours…</span>
+      </div>
+      <p id="home-team-progress" class="home-own-status fine"></p>
+      <ol class="thumbs-leaders" data-home-gouve-leaders aria-label="Les trois premiers en pouces reçus"></ol>
+      <a class="game-action" href="#team" data-go="team" id="home-team-action">Voir mon gouve</a>
+    </article>
     <article class="home-panel launch-pronos" data-prono-intro hidden><h2>Mes pronos pour 2027</h2>
       <p>500 signatures d’élus <span data-signatures-date></span></p><p>Top 5 et vainqueur <span data-tours-date></span></p>
       <small>Ton Grand Prono est enregistré chaque lundi.</small><a class="game-action" data-first-prono href="#paris">Faire mes pronos</a></article>
@@ -171,19 +212,6 @@
       </select>
       <div id="home-programme-result" aria-live="polite"></div>
       <button type="button" class="linkbtn" id="home-programme-retry" hidden>Réessayer</button>
-    </div>
-    <details class="home-panel" id="daily-quiz" hidden>
-      <summary>La question du jour</summary>
-      <p class="fine" data-label></p>
-      <form><label for="daily-answer"></label><select name="answer" id="daily-answer"></select>
-        <button type="submit" class="game-action">Valider ma réponse</button></form>
-      <p role="status"></p><a data-source hidden target="_blank" rel="noopener noreferrer">Voir la source ↗</a>
-      <p><button type="button" class="ghost" data-prev>‹ Jour précédent</button>
-        <button type="button" class="ghost" data-next>Jour suivant ›</button></p>
-    </details>
-    <div class="launch-result home-panel" id="daily-result-actions" hidden>
-      <a data-go="classement#tab-pronos" href="#classement" id="launch-rank">Voir le classement</a>
-      <button class="ghost" type="button" id="share-quiz">Défier un ami</button>
     </div>
     <section class="home-panel home-bonus" aria-labelledby="home-bonus-title">
       <h2 id="home-bonus-title">Jeu de la semaine</h2>
@@ -199,27 +227,6 @@
       <p id="home-bonus-status" class="fine" hidden></p>
       <a id="home-bonus-action" class="game-action" href="#paris" data-go="paris#weekly-pronos">Voir le jeu de la semaine</a>
     </section>
-    <article id="pronos-accueil" class="home-panel" aria-labelledby="home-pronos-title">
-      <div class="home-section-heading"><h2 id="home-pronos-title">Mes pronos</h2><a href="#classement" data-go="classement#tab-pronos">Classement</a></div>
-      <div class="home-own-score">
-        <strong data-player-points><span class="score-number">…</span><span class="score-unit">pts</span></strong>
-        <span id="home-prono-rank" class="fine">Classement en cours…</span>
-      </div>
-      <p id="home-prono-progress" class="home-own-status fine"></p>
-      <ol class="thumbs-leaders home-point-leaders" data-home-prono-leaders aria-label="Les trois premiers en points"></ol>
-      <p class="fine" data-quiz-champion hidden></p>
-      <a id="home-pronos-action" class="game-action" href="#paris" data-go="paris">Voir mes pronos</a>
-    </article>
-    <article id="gouve-accueil" class="home-panel home-gouve" aria-labelledby="gouve-title">
-      <div class="home-section-heading"><h2 id="gouve-title">Mon gouve</h2><a href="#classement" data-go="classement#tab-gouves">Classement</a></div>
-      <div class="home-own-score">
-        <strong data-player-thumbs><span class="score-number">…</span><span class="score-unit">👍</span></strong>
-        <span id="home-gouve-rank" class="fine">Classement en cours…</span>
-      </div>
-      <p id="home-team-progress" class="home-own-status fine"></p>
-      <ol class="thumbs-leaders" data-home-gouve-leaders aria-label="Les trois premiers en pouces reçus"></ol>
-      <a class="game-action" href="#team" data-go="team" id="home-team-action">Voir mon gouve</a>
-    </article>
     <details class="shortcut-guide" id="shortcut-guide" open>
       <summary>
         <img src="img/raccourci-jeu.jpg" width="280" height="327" alt="Icône tricolore du jeu avec l’urne 2027">

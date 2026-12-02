@@ -1,4 +1,4 @@
-import { showBonus, closeBonus, dismissBonus } from './bonus-dialog.js';
+import { showBonus, closeBonus, dismissBonus, quizPraise } from './bonus-dialog.js';
 import { COMMON_GROUP } from './groups.js';
 import { currentDay, canAnswer, questions } from './daily-questions.js';
 import { by, LOCK2, LOCKGP } from './data.js';
@@ -105,6 +105,11 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     const today = currentDay(),
       answered = Number.isInteger(own.daily?.[today]);
     $('#daily-result-actions').hidden = !active || !answered;
+    $('#home-daily').hidden = !active || !questions[today];
+    const result = $('#home-daily-result');
+    result.hidden = !answered;
+    result.textContent = answered ? (own.daily[today] === questions[today]?.correct ? quizPraise(today)+' · +1 point' : 'Bien tenté !') : '';
+    $('#daily-quiz summary').textContent = answered ? 'Voir la correction' : 'Jouer';
     for (const card of each('[data-prono-intro]')) {
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
       const tours = !Object.keys(own.weeks || {}).length && Date.now() < +LOCKGP;
@@ -121,12 +126,6 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     continueLink.textContent=unfinished ? 'Continuer mes pronos' : 'Voir mes pronos';
     if (active) {
       const quiz = $('#daily-quiz');
-      const bar = $('[data-group-bar]');
-      if (bar.nextElementSibling !== quiz) bar.after(quiz);
-      const actions = $('#daily-result-actions');
-      if (quiz.nextElementSibling !== actions) quiz.after(actions);
-      const ranking = $('#pronos-accueil');
-      if (actions.nextElementSibling !== ranking) actions.after(ranking);
       $('#home-pronos-title').textContent = 'Mes pronos';
       $('#players-title').textContent = group.code === COMMON_GROUP ? 'Classement général' : 'Classement · ' + group.name;
       const intro = $('#v-classement [data-prono-intro]');
@@ -134,7 +133,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       const visit = player + ':' + today;
       if (quiz.dataset.visit !== visit) {
         quiz.dataset.visit = visit;
-        quiz.open = !answered;
+        quiz.open = false;
       }
     } else delete $('#daily-quiz').dataset.visit;
     playerBonus();
