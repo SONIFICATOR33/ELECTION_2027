@@ -1552,3 +1552,21 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 .bonus-screen [data-source] { color:#d5b97c; }
 .bonus-screen [data-error]:empty { display:none; }
 @media (max-height:750px) { .bonus-marianne { width:70px; margin:12px auto 6px; } .bonus-screen label { padding:12px; } }
+
+
+/* Accueil : le doré indique une action, les informations restent blanches. */
+#v-accueil .home-panel { border:0; box-shadow:none; }
+#v-accueil :is(#daily-quiz,#daily-result-actions) { background:none; border:0; border-radius:0; padding:0 4px; }
+#v-accueil #daily-quiz > summary { color:var(--orC); min-height:44px; align-content:center; cursor:pointer; font-size:1rem; }
+#v-accueil #daily-result-actions { gap:8px 24px; justify-content:space-between; margin-top:-12px; }
+.launch-group-bar [data-invite], #v-accueil #share-quiz { border:0; border-radius:0; background:none; box-shadow:none; color:var(--orC); min-height:44px; padding:8px 4px; font-size:.875rem; font-weight:500; }
+.launch-group-bar select { min-width:0; border:0; border-radius:0; background-color:transparent; color:var(--ink); padding-left:4px; }
+#v-accueil #launch-rank { display:inline-flex; align-items:center; min-height:44px; font-size:.875rem; text-decoration:none; }
+#v-accueil :is(#launch-rank,#share-quiz,[data-invite]):hover { text-decoration:underline; }
+#v-accueil .home-panel > a.game-action { background:none; color:var(--orC); justify-content:flex-start; padding-left:0; font-weight:500; }
+#v-accueil .home-panel :is(h2,h3,p,.fine,.home-own-status,.thumbs-rank,.score-number) { color:var(--ink); }
+#v-accueil .home-panel :is(a,a strong,summary) { color:var(--orC); }
+#v-accueil #daily-quiz :is([data-prev],[data-next]) { border:0; background:none; color:var(--orC); font-size:.875rem; padding:8px 4px; }
+#v-accueil #daily-quiz :is([data-prev],[data-next]):disabled { color:var(--ink); opacity:.4; }
+
+#v-accueil .cover-count strong { color:var(--ink); }

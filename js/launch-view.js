@@ -82,7 +82,8 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       select.onchange = () => setGroup(select.value);
       const button = bar.querySelector('[data-invite]');
       button.hidden = group.code === COMMON_GROUP;
-      button.textContent = 'Inviter dans ' + group.name;
+      button.textContent = 'Inviter';
+      button.setAttribute('aria-label', 'Inviter dans ' + group.name);
       button.onclick = () => invite(group);
     }
     const box = $('#profile-groups');
