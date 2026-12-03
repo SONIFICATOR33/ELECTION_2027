@@ -1,6 +1,6 @@
 # Les fiches des candidats
 
-25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 30 novembre 2026.
+25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 3 décembre 2026.
 
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
@@ -11,9 +11,9 @@
 | [Marine Tondelier](tondelier.md) | Les Écologistes | 40 ans | Le 30 novembre 2026, Marine Tondelier annonce un projet d’accord de coalition avec LFI, prévoyant le soutien à Jean-Luc Mélenchon. Il reste soumis au vote des adhérents écologistes du 10 au 13 décembre : la candidature est conservée dans le jeu en attendant cette décision. |
 | [Delphine Batho](batho.md) | Génération écologie | 54 ans | Candidature annoncée le 25 novembre 2025, investie par Génération écologie le 6 juin 2026 |
 | [François Hollande](hollande.md) | PS | 72 ans | Candidature non déclarée. À Verdun, le 28 novembre 2026, il indique qu’une décision sera prise en janvier ou février 2027. |
-| [Karim Bouamrane](bouamrane.md) | PS, hors primaire | 54 ans | Candidature annoncée le 9 juin 2026, hors primaire du PS |
+| [Karim Bouamrane](bouamrane.md) | PS · candidature retirée | 54 ans | Retrait annoncé le 3 décembre 2026 sur BFMTV/RMC ; soutien à Raphaël Glucksmann. Candidature initialement annoncée le 9 juin 2026, hors primaire du PS. |
 | [Bernard Cazeneuve](cazeneuve.md) | La Convention | 63 ans | « Lettre aux Français » le 16 juillet 2026, refuse la primaire du PS |
-| [Raphaël Glucksmann](glucksmann.md) | Place publique | 47 ans | Candidature annoncée le 23 août 2026, vainqueur de la primaire PS-Place publique en octobre. Son équipe vise 2 500 parrainages, selon Le Monde du 27 novembre 2026. |
+| [Raphaël Glucksmann](glucksmann.md) | Place publique | 47 ans | Candidature annoncée le 23 août 2026, vainqueur de la primaire PS-Place publique en octobre. Son équipe vise 2 500 parrainages, selon Le Monde du 27 novembre 2026. Karim Bouamrane lui apporte son soutien le 3 décembre 2026 après avoir retiré sa candidature. |
 | [Natacha Polony](polony.md) | Nous sommes la France | 52 ans | Candidature annoncée le 14 octobre 2026 |
 | [Gabriel Attal](attal.md) | Renaissance | 38 ans | Candidature annoncée le 22 mai 2026. Il confirme à Verdun le 28 novembre 2026 qu’il maintient sa candidature. |
 | [Olivier Becht](becht.md) | Apparenté Ensemble pour la République | 50 ans | Candidature annoncée le 24 septembre 2026 |
