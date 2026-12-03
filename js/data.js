@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 02/12/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 03/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -48,7 +48,7 @@ export const C = [
   { id: 'tondelier', p: 'Marine', n: 'Tondelier', party: 'Les Écologistes', col: '#2E9E4F', main: 1, poll: 2.5, note: 'Projet d’accord avec LFI le 30 nov. · vote du 10 au 13 déc.' },
   { id: 'batho', p: 'Delphine', n: 'Batho', party: 'Génération écologie', col: '#5E9A2E' },
   { id: 'hollande', p: 'François', n: 'Hollande', party: 'PS', col: '#C24F86', main: 1, poll: 7, und: 1, note: 'Décision en janvier ou février' },
-  { id: 'bouamrane', p: 'Karim', n: 'Bouamrane', party: 'PS, hors primaire', col: '#C7608F' },
+  { id: 'bouamrane', p: 'Karim', n: 'Bouamrane', party: 'PS · candidature retirée', col: '#C7608F', note: 'Retrait le 3 déc. 2026 · soutien à Raphaël Glucksmann' },
   { id: 'cazeneuve', p: 'Bernard', n: 'Cazeneuve', party: 'La Convention', col: '#A85C80' },
   { id: 'glucksmann', p: 'Raphaël', n: 'Glucksmann', party: 'Place publique', col: 'var(--c-rg)', main: 1, poll: 9.8 },
   { id: 'polony', p: 'Natacha', n: 'Polony', party: 'Nous sommes la France', col: 'var(--c-rg)' },
@@ -79,7 +79,9 @@ export const U2 = [...U1, 'branco'];
 // Retrait annoncé par François Ruffin le 21 novembre, communiqué relayé par LCP.
 // https://lcp.fr/actualites/francois-ruffin-se-retire-de-la-presidentielle-2027-sans-soutenir-aucun-des-candidats-de
 export const RETIRES = [
-  { nom: 'François Ruffin', quand: '21 nov. 2026' }
+  { nom: 'François Ruffin', quand: '21 nov. 2026' },
+  // https://lcp.fr/actualites/presidentielle-2027-karim-bouamrane-le-maire-ps-de-saint-ouen-retire-sa-candidature-et
+  { nom: 'Karim Bouamrane', quand: '3 déc. 2026' }
 ];
 
 /* ---------- Personnalités pour Matignon et les ministères (menus déroulants) ----------

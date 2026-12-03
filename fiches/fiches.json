@@ -380,7 +380,7 @@
     },
     "glucksmann": {
       "naissance": "1979-10-15",
-      "statut": "Candidature annoncée le 23 août 2026, vainqueur de la primaire PS-Place publique en octobre. Son équipe vise 2 500 parrainages, selon Le Monde du 27 novembre 2026.",
+      "statut": "Candidature annoncée le 23 août 2026, vainqueur de la primaire PS-Place publique en octobre. Son équipe vise 2 500 parrainages, selon Le Monde du 27 novembre 2026. Karim Bouamrane lui apporte son soutien le 3 décembre 2026 après avoir retiré sa candidature.",
       "aujourdhui": "Cofondateur de Place publique et député européen depuis 2019, il siège au groupe des Socialistes et Démocrates (S&D).",
       "parcours": [
         [
@@ -423,6 +423,10 @@
         [
           "Le Monde, 27 nov. 2026",
           "https://www.lemonde.fr/politique/article/2026/11/27/presidentielle-2027-raphael-glucksmann-cherche-a-tisser-un-reseau-d-elus-locaux_6815814_823448.html"
+        ],
+        [
+          "LCP, 3 décembre 2026 · soutien de Karim Bouamrane",
+          "https://lcp.fr/actualites/presidentielle-2027-karim-bouamrane-le-maire-ps-de-saint-ouen-retire-sa-candidature-et"
         ]
       ],
       "portrait": {
@@ -439,7 +443,7 @@
         "detail": "Écologie · les 100 premiers jours",
         "checkedAt": "2026-11-25"
       },
-      "maj": "2026-11-27"
+      "maj": "2026-12-03"
     },
     "hollande": {
       "naissance": "1954-08-12",
@@ -502,7 +506,7 @@
     },
     "bouamrane": {
       "naissance": "1973-02-21",
-      "statut": "Candidature annoncée le 9 juin 2026, hors primaire du PS",
+      "statut": "Retrait annoncé le 3 décembre 2026 sur BFMTV/RMC ; soutien à Raphaël Glucksmann. Candidature initialement annoncée le 9 juin 2026, hors primaire du PS.",
       "aujourdhui": "Maire de Saint-Ouen-sur-Seine depuis 2020, réélu en 2026",
       "parcours": [
         [
@@ -537,6 +541,10 @@
         [
           "LCP, 9 juin 2026",
           "https://lcp.fr/actualites/presidentielle-2027-qui-est-karim-bouamrane-le-maire-socialiste-de-saint-ouen-et-nouveau"
+        ],
+        [
+          "LCP, 3 décembre 2026 · retrait et soutien à Raphaël Glucksmann",
+          "https://lcp.fr/actualites/presidentielle-2027-karim-bouamrane-le-maire-ps-de-saint-ouen-retire-sa-candidature-et"
         ]
       ],
       "portrait": {
@@ -550,9 +558,10 @@
       "programme": {
         "url": "https://www.karimbouamrane2027.org/manifeste.html",
         "label": "Manifeste",
-        "detail": "Manifeste de candidature",
+        "detail": "Manifeste de candidature conservé comme archive · candidature retirée le 3 décembre 2026",
         "checkedAt": "2026-11-25"
-      }
+      },
+      "maj": "2026-12-03"
     },
     "cazeneuve": {
       "naissance": "1963-06-02",
