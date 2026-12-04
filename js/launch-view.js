@@ -451,7 +451,10 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     }
   };
   admin.querySelector('[data-prepare-release]').onclick = () =>
-    release(false).catch(() => notify('Publie d’abord les règles Firestore du lancement.'));
+    release(false).catch((e) => {
+      console.error('Préparation du lancement interrompue', e);
+      notify('Préparation interrompue (' + (e.code || 'connexion') + '). Tu peux la reprendre sans doublon.');
+    });
   admin.querySelector('[data-open-release]').onclick = () => release(true).catch((e) => notify(e.message));
   admin.querySelector('[data-roster] form').onsubmit = (e) => {
     e.preventDefault();

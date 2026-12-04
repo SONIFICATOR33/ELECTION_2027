@@ -89,7 +89,9 @@ export function anonymousGouves(store) {
         const current = compositions[team];
         if (!teamVoteScores({[vote.team]:current.value}, [vote], '', games)[vote.team]) continue;
         batch.set(doc('gouveVotes',team+'~'+voter), {team,voter,rating:vote.rating ?? 1,epoch:current.epoch});
-        if (++count === 100) { await batch.commit(); batch = F.writeBatch(db); count = 0; }
+        // Each ballot checks both owners and accounts plus its card. Keep well
+        // below Firestore's 20 document-access calls per atomic batch.
+        if (++count === 2) { await batch.commit(); batch = F.writeBatch(db); count = 0; }
       }
       if (count) await batch.commit();
       await F.setDoc(doc('gameConfig','anonymousReady'),{ready:true});

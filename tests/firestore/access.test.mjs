@@ -249,6 +249,27 @@ test('an interrupted cleanup can resume and a stale selection cannot delete a re
   assert.equal((await getDoc(doc(store.db, 'players/alice'))).data().deleting, undefined);
 });
 
+test('migration preserves many historical votes within the Firestore batch access limit', async () => {
+  const admin = adminStore();
+  const ids = Array.from({length: 12}, (_, i) => 'membre' + i);
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    for (const [i, id] of ids.entries()) {
+      await setDoc(doc(db, 'players', id), {pseudo: id});
+      await setDoc(doc(db, 'pronos', id), {weeks: {}, team});
+      await setDoc(doc(db, 'teamVotes', id + '~' + ids[(i+1)%ids.length]), {
+        team: id, voter: ids[(i+1)%ids.length], rating: 1,
+        composition: team, createdAt: serverTimestamp()
+      });
+    }
+  });
+  admin.groups = groupsStore(admin);
+  await admin.groups.prepareAnonymousGouves();
+  await admin.groups.prepareAnonymousGouves();
+  assert.equal((await getDocs(collection(admin.db, 'gouveVotes'))).size, ids.length);
+  await assertSucceeds(setDoc(doc(admin.db, 'gameConfig/launch'), {secure: true, open: false}));
+});
+
 test('les gouves publics gardent un numéro stable sans révéler leur propriétaire, et conservent leurs votes', async()=>{
   const admin=adminStore(), db=admin.db, alice=client('alice-device'), stranger=client('bob-device');
   const full={...team,min:Object.fromEntries(POSTES.map(role=>[role,'Ministre test']))};
