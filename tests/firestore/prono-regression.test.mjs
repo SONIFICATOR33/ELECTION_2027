@@ -137,3 +137,11 @@ test('game deadlines remain enforced and daily quiz stays independent of the Gra
   await assertFails(update({ 'weeks.20': grid }));
   await assertSucceeds(update({ 'daily.133': 0, dailyDay: 133 }));
 });
+
+
+test('legacy public quiz writes stop when secure launch is enabled', async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await F.setDoc(F.doc(context.firestore(), 'gameConfig/launch'), {secure:true, open:false});
+  });
+  await assertFails(update(daily));
+});

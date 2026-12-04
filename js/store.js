@@ -1,5 +1,6 @@
+import { pendingInvitation } from './invitation.js';
 import { validPortrait, storedPortrait } from './player-portrait.js';
-import { canAnswer } from './daily-questions.js';
+import { canAnswer, questions } from './daily-questions.js';
 import { weeklyCanPick, validWeeklyPick } from './weekly.js';
 /* =====================================================================
    STOCKAGE — même interface en mode essai (localStorage) et en mode partagé (Firebase)
@@ -161,6 +162,14 @@ export class FirebaseStore {
     this.db = fs.getFirestore(this.app);
     const user = await new Promise(res => { const u = auth.onAuthStateChanged(this.auth, x => { u(); res(x); }); });
     this.user = user || (await auth.signInAnonymously(this.auth)).user;
+    const release = await fs.getDocFromServer(fs.doc(this.db, 'gameConfig', 'launch')).catch(error => {
+      if (error.code !== 'permission-denied') throw error;
+      return null;
+    });
+    this.secureLaunch = release?.data()?.secure === true;
+    const beta = new URLSearchParams(location.search).get('beta') === '1';
+    this.releaseOpen = release?.data()?.open === true;
+    this.launchOpen = this.secureLaunch && (this.releaseOpen || beta);
     this.groups = groupsStore(this);
     if (signedOut()) return null;
     if (await this.verifyAdmin()) return this.restoreAdmin();
@@ -232,7 +241,7 @@ export class FirebaseStore {
       } else {
         const b = F.writeBatch(this.db), ps = pseudo.trim().slice(0, 24);
         b.set(F.doc(this.db, 'players', pid), { pseudo: ps, createdAt: F.serverTimestamp() });
-        b.set(F.doc(this.db, 'secrets', pid), { pin: h });
+        b.set(F.doc(this.db, 'secrets', pid), this.launchOpen ? { pin:h, invitation:pendingInvitation() } : {pin:h});
         b.set(F.doc(this.db, 'devices', uid), { pid, pin: h });
         b.set(F.doc(this.db, 'pronos', pid), { weeks: {}, updatedAt: F.serverTimestamp() });
         await b.commit();
@@ -257,6 +266,16 @@ export class FirebaseStore {
     clearSession(undefined, true);
     this.groups.resetEnrollment();
     this._me = null; this._admin = false; this.user = null; this.cache = null;
+  }
+  async releaseHasChanged() {
+    try {
+      const current=await this.F.getDocFromServer(this.F.doc(this.db,'gameConfig','launch'));
+      return Boolean(current.data()?.secure)!==this.secureLaunch || Boolean(current.data()?.open)!==this.releaseOpen;
+    } catch { return false; }
+  }
+  async countLaunch(field) {
+    const day = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'}).format(new Date());
+    await this.F.setDoc(this.F.doc(this.db,'launchStats',day),{[field]:this.F.increment(1)},{merge:true});
   }
   async registeredPlayers() {
     const { F } = this;
@@ -328,7 +347,18 @@ export class FirebaseStore {
       players[pid] = { pseudo };
       if (own.exists()) {
         pronos[pid] = own.data();
-        if (!Object.hasOwn(pronos[pid], 'team')) {
+        if (this.secureLaunch) {
+          const [answers, draft] = await Promise.all([
+            F.getDocFromServer(F.doc(this.db, 'quizPrivate', pid)),
+            F.getDocFromServer(F.doc(this.db, 'pronoDrafts', pid))
+          ]);
+          pronos[pid].draft = draft.data();
+          pronos[pid].daily = answers.data()?.answers || {};
+          pronos[pid].quizResult = {status:answers.data()?.status || {}, playedAt:answers.data()?.playedAt || {}};
+        }
+        if (pronos[pid].teamOpen === false) {
+          pronos[pid].team = (await F.getDocFromServer(F.doc(this.db, 'protectedTeams', pid))).data()?.value || null;
+        } else if (!Object.hasOwn(pronos[pid], 'team')) {
           const legacy = await F.getDoc(F.doc(this.db, 'groups', COMMON_GROUP, 'teams', pid)).catch(() => null);
           if (legacy?.exists()) pronos[pid].team = legacy.data().value;
         }
@@ -341,9 +371,28 @@ export class FirebaseStore {
     if (!this._me || !canAnswer(day) || !Number.isInteger(answer) || answer < 0 || answer > 4)
       throw new Error('Réponse indisponible.');
     const { F } = this;
-    const ref = F.doc(this.db, 'pronos', this._me.pid);
-    await F.updateDoc(ref, { ['daily.' + day]: answer, dailyDay: day, updatedAt: F.serverTimestamp() });
+    if (!this.secureLaunch) throw new Error('Le quiz ouvrira avec les invitations.');
+    const pid = this._me.pid;
+    const ref = F.doc(this.db, 'quizPrivate', pid);
+    await F.runTransaction(this.db, async tx => {
+      const current = (await tx.get(ref)).data() || {};
+      if (Object.hasOwn(current.answers || {}, day)) return;
+      const points = (current.points || 0) + Number(questions[day].correct === answer);
+      const playedAt = {...current.playedAt,[day]:F.serverTimestamp()};
+      const status = {...current.status,[day]:questions[day].correct === answer};
+      tx.set(ref, {answers:{...current.answers,[day]:answer}, points, day, playedAt,status});
+      tx.set(F.doc(this.db,'quizActivity',pid),{playedAt});
+      tx.set(F.doc(this.db,'quizResults',pid),{playedAt,status});
+      tx.update(F.doc(this.db,'pronos',pid), {quizPoints:points, updatedAt:F.serverTimestamp()});
+    });
     this.cache = null;
+  }
+  async savePronoDraft(value, base, pid = this._me?.pid) {
+    if (!pid || this._me?.pid !== pid || !this.secureLaunch) throw new Error('Reconnecte-toi.');
+    const ref=this.F.doc(this.db,'pronoDrafts',pid);
+    if (!value) return this.F.deleteDoc(ref);
+    await this.F.setDoc(ref,{value,base:base || 'null',updatedAt:this.F.serverTimestamp()});
+    this.cache=null;
   }
   async saveWeekly(week, picks) {
     if (!this._me) throw new Error('Reconnecte-toi pour jouer.');

@@ -27,6 +27,10 @@ export async function listAccounts(store) {
     F.getDocsFromServer(F.collection(db, 'privateProfiles'))
   ]);
   const predictions = Object.fromEntries(pronos.docs.map(d => [d.id, d.data()]));
+  if (store.secureLaunch) {
+    const teams=await F.getDocsFromServer(F.collection(db,'protectedTeams'));
+    for (const d of teams.docs) if(predictions[d.id]) predictions[d.id].team=d.data().value;
+  }
   const names = Object.fromEntries(profiles.docs.map(d => [d.id, d.data().realName]));
   const accounts = [];
   for await (const docs of pages(F, F.collection(db, 'players'), 500)) {
@@ -50,6 +54,7 @@ export async function deleteAccount(store, account) {
   }
   const { F, db } = store;
   const playerRef = F.doc(db, 'players', pid);
+  const anonymous = store.secureLaunch ? (await F.getDocFromServer(F.doc(db,'gouveLinks',pid))).data() : null;
   const checkPlayer = snapshot => {
     if (!snapshot.exists()) return false;
     if (identity(snapshot.data()) !== account.identity || snapshot.data().pseudo !== account.pseudo) {
@@ -78,7 +83,11 @@ export async function deleteAccount(store, account) {
   }
 
   // Queries use single-collection indexes. Pagination supports more than 500 votes/devices.
-  for (const [collection, field] of [['teamVotes', 'voter'], ['teamVotes', 'team'], ['devices', 'pid']]) {
+  if (anonymous) for (const field of ['team','voter']) {
+    const query=F.query(F.collection(db,'gouveVotes'),F.where(field,'==',anonymous.key));
+    for await (const docs of pages(F,query)) await remove(docs.map(doc=>doc.ref));
+  }
+  for (const [collection, field] of [['teamVotes', 'voter'], ['teamVotes', 'team'], ...(store.secureLaunch ? [['voteReceipts','voter'],['voteReceipts','team']]:[]), ['devices', 'pid']]) {
     const query = F.query(F.collection(db, collection), F.where(field, '==', pid));
     for await (const docs of pages(F, query)) await remove(docs.map(doc => doc.ref));
   }
@@ -98,7 +107,8 @@ export async function deleteAccount(store, account) {
   }
   // The account and credential disappear together, after all references are cleaned.
   await remove([
-    ...['portraits', 'privateProfiles', 'secrets', 'pronos'].map(name => F.doc(db, name, pid)),
+    ...['portraits', 'privateProfiles', 'secrets', 'pronos', ...(store.secureLaunch ? ['quizPrivate','quizActivity','quizResults','pronoDrafts','protectedTeams','groupAccess','gouveLinks']:[])].map(name => F.doc(db, name, pid)),
+    ...(anonymous ? ['gouveCards','gouveOwners'].map(name=>F.doc(db,name,anonymous.key)):[]),
     F.doc(db, 'players', pid, 'settings', 'groups'), playerRef
   ]);
   store.cache = null;

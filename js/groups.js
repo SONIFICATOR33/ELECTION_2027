@@ -1,3 +1,5 @@
+import { launchGroups } from './launch-groups.js';
+import { anonymousGouves } from './anonymous-gouves.js';
 import { LOCK1, LOCK2, LOCKGP } from './data.js';
 import { monthKey } from './history.js';
 import { normalizeTeam, hasTeam, sameTeam, sameLeaders } from './team-state.js';
@@ -37,7 +39,7 @@ export function groupsStore(store) {
         const membership = await tx.get(member(code));
         return !membership.data()?.shared;
       }
-      if (Object.keys(list).length >= 5) throw new Error('Tu as déjà rejoint cinq groupes.');
+      if (Object.keys(list).length >= 10) throw new Error('Tu as déjà rejoint dix groupes.');
       if (name && !(common && g.exists())) {
         if (g.exists()) throw new Error('Impossible de créer le groupe. Réessaie.');
         tx.set(group(code), { name, creator: pid() });
@@ -49,12 +51,22 @@ export function groupsStore(store) {
     return joined;
   }
 
+  const launch = launchGroups(store);
+  const anonymous = anonymousGouves(store);
+  const votes = teamVotesStore({ F, db, me: () => store.me(), secured:()=>Boolean(store.secureLaunch) });
   let commonEnrollment;
   return {
-    ...teamVotesStore({ F, db, me: () => store.me() }),
+    ...launch,
+    ...anonymous,
+    ...votes,
+    watchGame: (update,fail) => anonymous.watchAnonymousGame(update,fail),
+    setTeamVote: (...args) => store.secureLaunch ? anonymous.setAnonymousVote(...args) : votes.setTeamVote(...args),
+    removeTeamVote: (...args) => store.secureLaunch ? anonymous.removeAnonymousVote(...args) : votes.removeTeamVote(...args),
+    receivedThumbs: (...args) => store.secureLaunch ? anonymous.anonymousThumbs(...args) : votes.receivedThumbs(...args),
     ensureCommonGroup() {
       commonEnrollment ||= join(COMMON_GROUP, 'Tous les joueurs', true)
         .then(async () => {
+          if (store.secureLaunch) { await anonymous.ensureGouveIdentity(); return this.publishPronos(COMMON_GROUP); }
           const groups = await this.list();
           await Promise.all(groups.map(group => this.publishPronos(group.code)));
         })
@@ -72,6 +84,7 @@ export function groupsStore(store) {
       return code;
     },
     async join(code) {
+      if (store.secureLaunch) { await launch.addMember(code, pid()); return code; }
       await join(code);
       await this.publishPronos(code);
       return code;
@@ -98,12 +111,15 @@ export function groupsStore(store) {
       });
     },
     async syncSharedTeam(team, onlyMissing, expected) {
+      if (store.secureLaunch) return anonymous.saveAnonymousTeam(team,onlyMissing,expected);
       const player = pid();
       const prefs = doc('players', player, 'settings', 'groups');
       const canonical = doc('pronos', player);
       return F.runTransaction(db, async tx => {
         const [settingsSnapshot, saved] = await Promise.all([tx.get(prefs), tx.get(canonical)]);
-        const groups = Object.keys(settingsSnapshot.data()?.groups || {});
+        if (saved.data()?.teamOpen === false) return launch.saveRestricted(tx, canonical, team, onlyMissing, expected);
+        const allCodes=Object.keys(settingsSnapshot.data()?.groups || {});
+        const groups=store.secureLaunch && Object.hasOwn(saved.data() || {},'team') ? allCodes.filter(code => code===COMMON_GROUP) : allCodes;
         const refs = groups.map(code => doc('groups', code, 'teams', player));
         const snapshots = await Promise.all(refs.map(ref => tx.get(ref)));
         const hasSaved = Object.hasOwn(saved.data() || {}, 'team');
@@ -126,6 +142,7 @@ export function groupsStore(store) {
           tx.update(canonical, patch);
         }
         refs.forEach((ref, index) => {
+          if(store.secureLaunch && groups[index]!==COMMON_GROUP) return;
           const snapshot = snapshots[index];
           if (value && (!snapshot.exists() || !sameTeam(snapshot.data().value, value))) tx.set(ref, { value });
           else if (!value && snapshot.exists()) tx.delete(ref);
@@ -210,6 +227,7 @@ export function groupsStore(store) {
         tx.update(ref, change);
         const next = { ...data, ...change, [stage]: value };
         for (const code of Object.keys(s.data()?.groups || {})) {
+          if (store.secureLaunch && code !== COMMON_GROUP) continue;
           tx.set(entry(code, stage), sharedStage(next, stage));
           tx.update(member(code), { shared: true, submitted: submitted(next) });
         }

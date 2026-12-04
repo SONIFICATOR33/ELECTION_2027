@@ -14,7 +14,7 @@ function completedGrids(prono, team) {
   });
   const president = ballots.some(ballot => typeof ballot?.pres === 'string' && ballot.pres.length > 0
     && Number.isFinite(ballot.win) && ballot.win >= 50 && ballot.win <= 80);
-  return [parrainages, topFive, president, completeTeam(team)].filter(Boolean).length;
+  return [parrainages, topFive, president, (prono.teamOpen === false && !team ? prono.teamComplete === true : completeTeam(team))].filter(Boolean).length;
 }
 
 export function titleForPlayer(row, portrait, prono = {}, team = prono.team) {

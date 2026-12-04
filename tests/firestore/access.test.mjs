@@ -106,6 +106,21 @@ test('ordinary accounts can still save a full presidential grid and cast a valid
   assert.equal((await getDoc(doc(alice, 'teamVotes/vince~alice'))).data().rating, 2);
 });
 
+test('les scores des curseurs sont conservés et les grilles incohérentes refusées', async () => {
+  const db = client('alice-device'), ref = doc(db, 'pronos/alice');
+  const store = {F:firestore, db, secureLaunch:true, me:()=>({pid:'alice', pseudo:'alice'})};
+  const groups = groupsStore(store), week = weekOf(Date.now());
+  const ids = ['lepen','glucksmann','philippe','melenchon','attal'];
+  const grid = {pres:'glucksmann', win:52.5, top:[32.5,27.5,22.5,12.5,5].map((pct,i)=>({id:ids[i],pct}))};
+  await assertSucceeds(groups.writeProno(ref, {}, grid, week));
+  assert.deepEqual((await getDoc(ref)).data().weeks[week], grid);
+  for (const pct of [40,20]) {
+    const invalid = {...grid, top:grid.top.map((choice,i)=>i === 0 ? {...choice,pct} : choice)};
+    await assertFails(groups.writeProno(ref, {}, invalid, week));
+  }
+  assert.deepEqual((await getDoc(ref)).data().weeks[week], grid);
+});
+
 test('January and its history are readable and immutable, including deletion and mixed writes', async () => {
   const db = client('alice-device'), ref = doc(db, 'pronos/alice');
   const before = (await assertSucceeds(getDoc(ref))).data();
@@ -232,4 +247,89 @@ test('an interrupted cleanup can resume and a stale selection cannot delete a re
   }));
   await assert.rejects(store.deleteAccount(account), /a changé/);
   assert.equal((await getDoc(doc(store.db, 'players/alice'))).data().deleting, undefined);
+});
+
+test('les gouves publics gardent un numéro stable sans révéler leur propriétaire, et conservent leurs votes', async()=>{
+  const admin=adminStore(), db=admin.db, alice=client('alice-device'), stranger=client('bob-device');
+  const full={...team,min:Object.fromEntries(POSTES.map(role=>[role,'Ministre test']))};
+  await env.withSecurityRulesDisabled(async c=>{
+    const db=c.firestore(); await Promise.all([
+      setDoc(doc(db,'players/bob'),{pseudo:'Bob'}),setDoc(doc(db,'devices/bob-device'),{pid:'bob',pin}),
+      setDoc(doc(db,'pronos/bob'),{weeks:{}}),
+      updateDoc(doc(db,'pronos/vince'),{team:full}),
+      setDoc(doc(db,'teamVotes/vince~alice'),{team:'vince',voter:'alice',rating:3,composition:full,createdAt:serverTimestamp()})
+    ]);
+  });
+  admin.groups=groupsStore(admin);
+  await admin.groups.prepareAnonymousGouves();
+  await admin.groups.prepareAnonymousGouves();
+  await setDoc(doc(db,'gameConfig/launch'),{open:false,secure:true});
+  admin.secureLaunch=true;
+  const forPlayer=(db,pid)=>groupsStore({F:firestore,db,secureLaunch:true,isAdmin:()=>false,me:()=>({pid,pseudo:pid})});
+  const member=forPlayer(alice,'alice'), outside=forPlayer(stranger,'bob');
+  const v=(await getDoc(doc(db,'gouveLinks/vince'))).data(), a=(await getDoc(doc(alice,'gouveLinks/alice'))).data();
+  const group=await admin.groups.createGroup('Les amis');
+  const second=await admin.groups.createGroup('Les autres amis');
+  for(const code of [group,second]) {await admin.groups.addMember(code,'vince');await member.join(code);}
+  assert.equal((await getDoc(doc(stranger,'pronos/vince'))).data().team,null);
+  for(const path of ['protectedTeams/vince','gouveLinks/vince','gouveOwners/'+v.key,'teamVotes/vince~alice',`groups/${common}/teams/vince`])
+    await assertFails(getDoc(doc(stranger,path)));
+  await assertFails(getDocs(collection(stranger,'gouveLinks')));
+  const card=(await getDoc(doc(stranger,'gouveCards',v.key))).data();
+  assert.deepEqual(card.value,full);
+  assert.equal(card.updatedAt,null);
+  assert.deepEqual(Object.keys(card).sort(),['epoch','number','updatedAt','value']);
+  assert.equal((await getDoc(doc(stranger,'gouveVotes',v.key+'~'+a.key))).data().rating,3);
+  assert.equal(await outside.anonymousThumbs(v.key),3);
+  assert.deepEqual((await getDoc(doc(alice,'gouveLinks/vince'))).data(),v);
+  await outside.setTeamVote(v.key,full,2);
+  await outside.setTeamVote(v.key,full,1);
+  assert.equal(await outside.anonymousThumbs(v.key),4);
+  await member.setTeamVote('vince',full,2);
+  assert.equal(await outside.anonymousThumbs(v.key),3);
+  await admin.groups.removeMember(group,'alice');
+  await assertSucceeds(getDoc(doc(alice,'gouveLinks/vince')));
+  await admin.groups.removeMember(second,'alice');
+  await assertFails(getDoc(doc(alice,'gouveLinks/vince')));
+  await assertFails(getDoc(doc(alice,'protectedTeams/vince')));
+  await assertFails(member.setTeamVote('vince',full,3));
+  await member.setTeamVote(v.key,full,3);
+  const changed={...full,jn:'Nouveau joker'};
+  await admin.groups.syncSharedTeam(changed,false,full);
+  assert.equal(await outside.anonymousThumbs(v.key),4);
+  const executive={...changed,pm:'Autre Premier ministre'};
+  await admin.groups.syncSharedTeam(executive,false,changed);
+  assert.equal(await outside.anonymousThumbs(v.key),0);
+  await admin.groups.syncSharedTeam(full,false,executive);
+  assert.equal(await outside.anonymousThumbs(v.key),0);
+  assert.deepEqual((await getDoc(doc(db,'gouveLinks/vince'))).data(),v);
+  await assertFails(updateDoc(doc(alice,'gouveLinks/alice'),{key:v.key}));
+  await assert.rejects(outside.setTeamVote(v.key,changed,3), /a changé/);
+  await assertFails(updateDoc(doc(stranger,'gouveCards',v.key),{number:12}));
+  const outsideStore={F:firestore,db:stranger,secureLaunch:true,me:()=>({pid:'bob'}),registeredPlayers:()=>admin.registeredPlayers()};
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{stop();reject(Error('Flux anonyme non chargé'));},6000);
+    const stop=groupsStore(outsideStore).watchGame(data=>{
+      if(!data.votesReady || !data.cards[v.key])return;
+      clearTimeout(timer);stop();
+      try{assert.equal(data.links.vince,undefined);assert.equal(data.cards[v.key].number,v.number);resolve();}catch(e){reject(e);}
+    },e=>{clearTimeout(timer);stop();reject(e);});
+  });
+  const toDelete=(await admin.listAccounts()).find(p=>p.pid==='alice');
+  await admin.deleteAccount(toDelete);
+  assert.equal((await getDoc(doc(db,'gouveCards',a.key))).exists(),false);
+  assert.equal((await getDoc(doc(db,'gouveLinks/alice'))).exists(),false);
+  assert.equal((await getDoc(doc(db,'gouveCards',v.key))).exists(),true);
+
+});
+
+test('le premier choix est sauvegardé seul et reste privé sans créer un prono complet',async()=>{
+  const alice=client('alice-device'), ref=doc(alice,'pronoDrafts/alice');
+  const value={pres:'glucksmann',win:52,top:Array.from({length:5},()=>({id:'',pct:0}))};
+  const store=new FirebaseStore({});Object.assign(store,{_me:{pid:'alice'},F:firestore,db:alice,secureLaunch:true});
+  await store.savePronoDraft(value,'null');
+  assert.deepEqual((await getDoc(ref)).data().value,value);
+  assert.deepEqual((await getDoc(doc(alice,'pronos/alice'))).data().weeks,{});
+  await assertFails(getDoc(doc(client(adminUid,google),'pronoDrafts/alice')));
+  await assertFails(setDoc(ref,{value:{...value,pres:'invented'},base:'null',updatedAt:serverTimestamp()}));
 });

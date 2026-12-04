@@ -1,0 +1,189 @@
+import { COMMON_GROUP } from './groups.js';
+import { normalizeTeam, sameTeam, sameLeaders, hasTeam, completeTeam, canReceiveVotes } from './team-state.js';
+import { teamVoteScores } from './team-votes.js';
+
+const opaque = /^[a-f0-9]{32}$/;
+export const gouveName = number => 'Vieux bouc n°' + number;
+
+// Only the owner and shared group members receive the identity-to-card mapping.
+// Public cards and ballots contain random keys, never player IDs or portraits.
+export function projectGouves(data, code, viewer) {
+  if (!data.cards) return data;
+  const members = code === COMMON_GROUP ? {} : data.members.get(code) || {};
+  const names = new Map();
+  for (const [pid, link] of Object.entries(data.links))
+    if (link && (pid === viewer || Object.hasOwn(members, pid))) names.set(link.key, pid);
+  const players = { ...data.players }, pronos = { ...data.pronos }, teams = {};
+  for (const [key, card] of Object.entries(data.cards)) {
+    const id = names.get(key) || key;
+    if (!names.has(key)) players[id] = { pseudo: gouveName(card.number), anonymous: true };
+    pronos[id] = { ...pronos[id], teamEpoch: card.epoch, updatedAt: card.updatedAt };
+    if (hasTeam(card.value)) teams[id] = card.value;
+  }
+  const votes = data.ballots.map(v => ({ ...v, anonymous: true,
+    team: names.get(v.team) || v.team, voter: names.get(v.voter) || v.voter }));
+  return { ...data, rankingPlayers: data.players, players, pronos, teams, votes };
+}
+
+export function anonymousGouves(store) {
+  const { F, db } = store;
+  const doc = (...p) => F.doc(db, ...p);
+  const own = () => store.me().pid;
+  const linkRef = pid => doc('gouveLinks', pid);
+  async function identity(pid = own()) {
+    const key = crypto.randomUUID().replaceAll('-', '');
+    return F.runTransaction(db, async tx => {
+      const link = await tx.get(linkRef(pid));
+      if (link.exists()) return link.data();
+      const [counter, saved, privateTeam, legacy] = await Promise.all([
+        tx.get(doc('gouveCounter', 'next')), tx.get(doc('pronos', pid)),
+        tx.get(doc('protectedTeams', pid)), tx.get(doc('groups', COMMON_GROUP, 'teams', pid))
+      ]);
+      const game = saved.data() || {};
+      const source = game.teamOpen === false ? privateTeam.data()?.value
+        : Object.hasOwn(game, 'team') ? game.team : legacy.data()?.value;
+      const value = hasTeam(source) ? normalizeTeam(source) : null;
+      const number = (counter.data()?.number || 0) + 1;
+      tx.set(doc('gouveCounter', 'next'), { number });
+      tx.set(linkRef(pid), { key, number });
+      tx.set(doc('gouveOwners', key), { pid });
+      tx.set(doc('protectedTeams', pid), { value });
+      // No creation timestamp that can be joined to the named account's migration time.
+      tx.set(doc('gouveCards', key), { number, value, epoch: 0, updatedAt: null });
+      tx.update(doc('pronos', pid), { team: null, teamOpen: false, teamComplete: completeTeam(value), updatedAt: F.serverTimestamp() });
+      return { key, number };
+    });
+  }
+  async function keyFor(id) {
+    if (opaque.test(id)) return id;
+    const link = await F.getDocFromServer(linkRef(id));
+    if (!link.exists()) throw Error('Gouve indisponible.');
+    return link.data().key;
+  }
+  return {
+    ensureGouveIdentity: identity,
+    async prepareAnonymousGouves(progress = () => {}) {
+      if (!store.isAdmin()) throw Error('Accès réservé à Vince.');
+      const players = await store.registeredPlayers();
+      // Do not assign numbers in the alphabetic order of public player names.
+      const ids = Object.keys(players).map(pid => ({pid, order: crypto.randomUUID()}))
+        .sort((a,b) => a.order.localeCompare(b.order)).map(row => row.pid);
+      const links = {};
+      for (const [i, pid] of ids.entries()) {
+        links[pid] = await identity(pid);
+        progress(i + 1, ids.length);
+      }
+      const [legacy, cards, accounts, existing] = await Promise.all([
+        F.getDocsFromServer(F.collection(db, 'teamVotes')),
+        F.getDocsFromServer(F.collection(db, 'gouveCards')),
+        F.getDocsFromServer(F.collection(db, 'pronos')),
+        F.getDocsFromServer(F.collection(db, 'gouveVotes'))
+      ]);
+      const compositions = Object.fromEntries(cards.docs.map(d => [d.id,d.data()]));
+      const games = Object.fromEntries(accounts.docs.map(d => [d.id,d.data()]));
+      const done = new Set(existing.docs.map(d => d.id));
+      let batch = F.writeBatch(db), count = 0;
+      for (const row of legacy.docs) {
+        const vote = row.data(), team = links[vote.team]?.key, voter = links[vote.voter]?.key;
+        if (!team || !voter || team === voter || done.has(team+'~'+voter)) continue;
+        const current = compositions[team];
+        if (!teamVoteScores({[vote.team]:current.value}, [vote], '', games)[vote.team]) continue;
+        batch.set(doc('gouveVotes',team+'~'+voter), {team,voter,rating:vote.rating ?? 1,epoch:current.epoch});
+        if (++count === 100) { await batch.commit(); batch = F.writeBatch(db); count = 0; }
+      }
+      if (count) await batch.commit();
+      await F.setDoc(doc('gameConfig','anonymousReady'),{ready:true});
+    },
+    async saveAnonymousTeam(team, onlyMissing, expected) {
+      const {key} = await identity();
+      return F.runTransaction(db, async tx => {
+        const ref = doc('gouveCards',key), saved = (await tx.get(ref)).data();
+        const previous = saved.value;
+        if (onlyMissing) return previous;
+        if (expected !== undefined && !sameTeam(previous, expected))
+          throw Error('Ton gouve a changé sur un autre appareil. Rouvre-le avant de le modifier.');
+        const value = hasTeam(team) ? normalizeTeam(team) : null;
+        if (sameTeam(value,previous)) return value;
+        const epoch = saved.epoch + Number(hasTeam(previous) && !sameLeaders(previous,value));
+        tx.set(doc('protectedTeams',own()),{value});
+        tx.set(ref,{number:saved.number,value,epoch,updatedAt:F.serverTimestamp()});
+        return value;
+      });
+    },
+    async setAnonymousVote(id, composition, rating) {
+      if (!Number.isInteger(rating) || rating < 0 || rating > 3) throw Error('Choisis de 0 à 3 pouces.');
+      const [team, link] = await Promise.all([keyFor(id),identity()]);
+      const voter = link.key;
+      if (team === voter) throw Error('Tu peux noter les gouves des autres joueurs.');
+      return F.runTransaction(db,async tx => {
+        const card = (await tx.get(doc('gouveCards',team))).data();
+        if (!card || !hasTeam(card.value) || !sameTeam(card.value,composition))
+          throw Error('Ce gouve a changé. Rouvre-le avant de voter.');
+        if (!canReceiveVotes(card.value)) throw Error('Les votes ouvrent à partir de 10 postes pourvus.');
+        const ballot = {team,voter,rating,epoch:card.epoch};
+        tx.set(doc('gouveVotes',team+'~'+voter),ballot);
+        return {...ballot, team:id, voter:own(), anonymous:true};
+      });
+    },
+    async removeAnonymousVote(id) {
+      const [team,link] = await Promise.all([keyFor(id),identity()]);
+      await F.deleteDoc(doc('gouveVotes',team+'~'+link.key));
+    },
+    async anonymousThumbs(id) {
+      const key = await keyFor(id);
+      const [card, ballots] = await Promise.all([
+        F.getDocFromServer(doc('gouveCards',key)),
+        F.getDocsFromServer(F.query(F.collection(db,'gouveVotes'),F.where('team','==',key)))
+      ]);
+      return ballots.docs.filter(d=>d.data().epoch===card.data()?.epoch).reduce((sum,d)=>sum+d.data().rating,0);
+    },
+    watchAnonymousGame(update, fail) {
+      let cancelled = false, accounts = {}, players = {}, cards = {}, ballots = [], sequence = 0;
+      let readyAccounts = false, readyVotes = false, readyCards = false, readyGroups = false;
+      const members = new Map(), links = {}, quiz = {}, groups = new Map(), people = new Map(), stops = [];
+      function emit() {
+        if (!cancelled && readyAccounts && readyCards && readyGroups)
+          update({players,pronos:accounts,cards,ballots,links:{...links},quiz:{...quiz},members:new Map(members),votesReady:readyVotes,unavailable:[]});
+      }
+      function listen(ref, apply, denied) {
+        return F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+          if (!cancelled && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites) apply(snap);
+        },error=>{if(!cancelled) {if(error.code==='permission-denied' && denied) denied();else fail(error);}});
+      }
+      function reconcile() {
+        const eligible = new Set([own(),...[...members.values()].flatMap(m=>Object.keys(m))]);
+        for (const [pid,stop] of people) if(!eligible.has(pid)) {
+          stop(); people.delete(pid); delete links[pid]; delete quiz[pid];
+        }
+        for (const pid of eligible) if(!people.has(pid)) {
+          const clear = () => {delete links[pid];delete quiz[pid];emit();};
+          const a = listen(linkRef(pid),s=>{links[pid]=s.data();emit();},clear);
+          const b = listen(doc('quizResults',pid),s=>{quiz[pid]=s.data() || {};emit();},clear);
+          people.set(pid,()=>{a();b();});
+        }
+        emit();
+      }
+      stops.push(listen(doc('groupAccess',own()),s=>{
+        const codes = s.data()?.codes || []; readyGroups=true;
+        for (const [code,stop] of groups) if(!codes.includes(code)) {stop();groups.delete(code);members.delete(code);}
+        for (const code of codes) if(!groups.has(code)) groups.set(code,
+          listen(F.collection(db,'groups',code,'members'),s=>{
+            members.set(code,Object.fromEntries(s.docs.map(d=>[d.id,d.data().pseudo])));reconcile();
+          },()=>{members.delete(code);reconcile();}));
+        reconcile();
+      }));
+      stops.push(listen(F.query(F.collection(db,'pronos'),F.where('team','==',null)),async s=>{
+        const turn=++sequence;
+        try {
+          const registered=await store.registeredPlayers();
+          if(cancelled || turn!==sequence)return;
+          players=registered; accounts=Object.fromEntries(s.docs.filter(d=>Object.hasOwn(players,d.id)).map(d=>[d.id,d.data()]));
+          readyAccounts=true;emit();
+        } catch(e){if(!cancelled)fail(e);}
+      }));
+      stops.push(listen(F.collection(db,'gouveCards'),s=>{cards=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));readyCards=true;emit();}));
+      stops.push(listen(F.collection(db,'gouveVotes'),s=>{ballots=s.docs.map(d=>d.data());readyVotes=true;emit();}));
+      return ()=>{cancelled=true;stops.forEach(s=>s());groups.forEach(s=>s());people.forEach(s=>s());};
+    }
+  };
+}
