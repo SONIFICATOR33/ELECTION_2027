@@ -304,6 +304,19 @@ des anciens accès PIN de Vince, l’UID Google, l’interdiction d’auto-attri
 droits et la conservation immuable de l’archive janvier. GitHub Actions exécute
 ces contrôles sur les PR et les modifications pertinentes de `main`.
 
+Correction du 2 décembre 2026 : les écritures de `/pronos/{pid}` vérifient une seule
+fois le propriétaire et l'horodatage, puis sélectionnent le contrôle adapté
+(question du jour, bonus hebdomadaire ou pronos de campagne). Les cinq identifiants
+du Top 5 sont comparés ensemble à la même liste de candidats. Cela évite de dépasser
+la [limite de 1 000 expressions par requête](https://firebase.google.com/docs/firestore/security/rules-structure#security_rule_limits)
+sans retirer de protection ni changer les dates ou le barème.
+Les 17 tests de règles couvrent aussi la sauvegarde dans cinq groupes, les grilles
+invalides, les anciennes semaines et photos mensuelles, les écritures mixtes et
+les échéances. Les scénarios calendaires utilisent une horloge figée uniquement
+dans l'émulateur ; les règles publiées utilisent toujours l'heure du serveur.
+Publier `firestore.rules` dans Firebase est nécessaire : GitHub Pages ne déploie
+pas les règles de la base.
+
 « Mon profil » propose « Gérer les comptes » à Vince connecté avec Google.
 La recherche affiche pseudo, nom privé, inscription et participation. La suppression
 demande de recopier le pseudo et retire profil, pronos et historique, gouvernement,

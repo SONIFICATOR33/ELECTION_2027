@@ -379,6 +379,20 @@ service cloud.firestore {
           && pick.up.matches('^[a-z0-9-]{1,80}$') && pick.down.matches('^[a-z0-9-]{1,80}$');
       }
     match /pronos/{pid} {
+      function dailyAnswerOk() {
+        let ms = request.time.toMillis();
+        let today = int((ms - 1796425200000 + (ms >= 1806195600000 ? 3600000 : 0)) / 86400000);
+        let day = request.resource.data.dailyDay;
+        let key = string(day);
+        let previous = resource.data.get('daily', {});
+        let answers = request.resource.data.daily;
+        return !protectedLaunch() && ms >= 1796425200000 && today <= 148 && day is int
+          && day >= 0 && day <= today && day >= today - 7
+          && answers is map && !(key in previous)
+          && answers.diff(previous).affectedKeys().hasOnly([key])
+          && answers[key] is int && answers[key] >= 0 && answers[key] < 5;
+      }
+
       function historyStage(stage, history, previous, value) {
         let next = history.get(stage, {});
         return next is map
@@ -422,7 +436,8 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       function validUpdate(pid) {
         let ch = request.resource.data.diff(resource.data).affectedKeys();
-        return ch.hasAny(['weeks','history','l2','l2at']) ? changesOk()
+        return ch.hasAny(['daily','dailyDay']) ? ch.hasOnly(['daily','dailyDay','updatedAt']) && dailyAnswerOk()
+          : ch.hasAny(['weeks','history','l2','l2at']) ? changesOk()
           : ch.hasAny(['weekly']) ? ch.hasOnly(['weekly','updatedAt']) && weeklyPickOk()
           : ch.hasAny(['quizPoints']) ? quizTotalOk(pid)
           : ch.hasAny(['teamOpen']) ? !exists(gouveLink(pid)) && visibilityChange(pid)
