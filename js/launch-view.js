@@ -5,7 +5,6 @@ import { by, LOCK2, LOCKGP } from './data.js';
 import { presidentOptions } from './first-pronos.js';
 import { quizShare } from './quiz-week.js';
 import {
-  invitationCode,
   captureInvitation,
   pendingInvitation,
   forgetInvitation,
@@ -87,9 +86,12 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       button.onclick = () => invite(group);
     }
     const box = $('#profile-groups');
-    box.hidden = !active;
+    const managed = groups.filter(g => g.captain === player);
+    const manager = Boolean(player) && (getStore().isAdmin?.() || (active && managed.length > 0));
+    $('#profile-group-management').hidden = !manager;
+    box.hidden = !manager || !managed.length;
     box.querySelector('ul').replaceChildren(
-      ...groups.map((g) => {
+      ...managed.map((g) => {
         const li = document.createElement('li');
         li.append(
           action(g.name, () => {
@@ -97,6 +99,17 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
             go('classement#tab-pronos');
           }),
           action('Inviter', () => invite(g)),
+          action('Voir les membres', async () => {
+            try {
+              if (getStore().me()?.pid !== player || g.captain !== player) return;
+              const members = await getStore().groups.members(g.code);
+              const list = document.createElement('p');
+              list.className = 'fine group-members';
+              list.textContent = Object.values(members).sort((a,b)=>a.localeCompare(b,'fr')).join(' · ') || 'Aucun membre';
+              li.querySelector('.group-members')?.remove();
+              li.append(list);
+            } catch { notify('Liste des membres indisponible.'); }
+          }),
         );
         return li;
       }),
@@ -168,7 +181,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     });
   }
   function playerBonus() {
-    if (!connectedReady || !player || !visible() || getStore().readOnly) return;
+    if (!$('#v-accueil').classList.contains('on') || !connectedReady || !player || !visible() || getStore().readOnly) return;
     const day = currentDay(), pid = player, source = getStore();
     showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],
       save:async answer => {
@@ -283,22 +296,6 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     if (claim) saveGuestPresident(null);
     labels();
   }
-  $('#profile-groups form').onsubmit = async (e) => {
-    e.preventDefault();
-    const code = invitationCode(e.target.elements.invitation.value, location.href);
-    if (!code) {
-      notify('Lien invalide.');
-      return;
-    }
-    try {
-      invitedName = await getStore().groups.groupName(code);
-      if (!invitedName) throw Error('Groupe introuvable.');
-      await accept(code, true);
-      e.target.reset();
-    } catch (error) {
-      notify(error.message);
-    }
-  };
   $('#share-quiz').onclick = async () => {
     const day = currentDay(),
       answer = getGame().daily?.[day],

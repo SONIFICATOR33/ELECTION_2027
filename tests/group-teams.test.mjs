@@ -221,3 +221,13 @@ test('a removed account cannot reappear through a stale government copy or canon
   assert.equal(visible.teams.removed, undefined);
   assert.equal(visible.pronos.removed, undefined);
 });
+
+test('group list returns the recorded captain without granting the creator that role', async () => {
+  const { groups, data } = setup();
+  data.set(`groups/${PRIVATE}`, { name: 'Amis', creator: 'vince', captain: 'antoine' });
+  const listed = await groups.list();
+  assert.equal(listed.find(g => g.code === PRIVATE).captain, 'antoine');
+  assert.equal(listed.find(g => g.code === COMMON_GROUP).captain, '');
+  data.set(`groups/${PRIVATE}`, { name: 'Amis', creator: 'vince' });
+  assert.equal((await groups.list()).find(g => g.code === PRIVATE).captain, '');
+});

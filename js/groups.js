@@ -93,7 +93,7 @@ export function groupsStore(store) {
       const snap = await F.getDoc(settings());
       return Promise.all(Object.entries(snap.data()?.groups || {}).map(async ([code, shared]) => {
         const g = await F.getDoc(group(code));
-        return { code, name: g.data()?.name || 'Groupe', shared };
+        return { code, name: g.data()?.name || 'Groupe', captain: g.data()?.captain || '', shared };
       }));
     },
     async publishPronos(code) {

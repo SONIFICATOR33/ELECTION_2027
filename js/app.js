@@ -512,6 +512,7 @@ $('#first-president-form').onsubmit = async event => {
   renderPick();
   await saving;
 };
+$('#choose-finalists').onclick = () => { if (isOpen('gp') && !store.readOnly) setPronoStep('president'); };
 $('#first-president').onchange = () => $('#first-president-form').requestSubmit();
 $('#first-pronos-back').onclick = () => setPronoStep('president');
 $('#guide-exit').onclick = $('#first-pronos-later').onclick = () => {
@@ -618,11 +619,13 @@ $('#pick').addEventListener('click',event=>{
 function renderDuel() {
   const el = $('#duel'), g = gp();
   const pair = finalists();
+  $('#choose-finalists').hidden = !isOpen('gp');
+  $('#choose-finalists').textContent = pair.length === 2 ? 'Changer mes finalistes' : 'Choisir mes finalistes';
   if (guidedStep === 'top' && by[g.pres] && !pair.some(t => t.id === g.pres)) {
     el.innerHTML = '<p class="help">Place ' + esc(by[g.pres].p + ' ' + by[g.pres].n) + ' parmi tes deux finalistes, ou change ton président.</p>';
     renderCoh(); return;
   }
-  if (pair.length < 2) { el.innerHTML = '<p class="help">Choisis tes deux premiers candidats pour voir ta finale.</p>'; renderCoh(); return; }
+  if (pair.length < 2) { el.innerHTML = '<p class="help">Choisis ton président puis son adversaire.</p>'; renderCoh(); return; }
   const [a, b] = pair.map(t => t.id), inF = g.pres === a || g.pres === b;
   const w = inF ? g.pres : null;
   // Display the chosen winner first without reordering the saved first-round top five.
@@ -1107,7 +1110,7 @@ function show() {
   const heading = $('#v-' + view).querySelector('h1, h2');
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
-  if (view === 'accueil') renderHomeCalendar();
+  if (view === 'accueil') { renderHomeCalendar(); launch.labels(); }
   if (view === 'classement') renderPhoto();
   if (view === 'sondages') {
     renderPollsOverview();
@@ -1154,7 +1157,8 @@ document.addEventListener('click', event => {
     startFirstPronos(null, false);
     return;
   }
-  const [view, anchor] = link.dataset.go.split('#');
+  let [view, anchor] = link.dataset.go.split('#');
+  if (anchor === 'weekly-pronos') view = 'accueil';
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
   if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
@@ -1163,7 +1167,11 @@ document.addEventListener('click', event => {
     highlightPollAnchor(anchor);
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block:'start' }));
   }
-  if (view === 'paris' && ['weekly-pronos', 'st2', 'st3', 'finale-title', 'prono-rules'].includes(anchor)) {
+  if (view === 'accueil' && anchor === 'weekly-pronos') {
+    $('#weekly-pronos').open = true;
+    requestAnimationFrame(() => $('#weekly-pronos').scrollIntoView({block:'start'}));
+  }
+  if (view === 'paris' && ['st2', 'st3', 'top-five-title', 'finale-title', 'prono-rules'].includes(anchor)) {
     if (anchor === 'prono-rules') $('#prono-rules').open = true;
     highlightPronoAnchor(anchor === 'finale-title' ? 'st3' : anchor);
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block:'start' }));
@@ -1181,7 +1189,7 @@ const pronoSections = new IntersectionObserver(entries => {
   const section = entries.filter(entry => entry.isIntersecting).sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
   if (section) highlightPronoAnchor(section.target.id);
 }, { rootMargin:'-70px 0px -65% 0px', threshold:0 });
-for (const id of ['weekly-pronos','st2','st3']) pronoSections.observe(document.getElementById(id));
+for (const id of ['st3','top-five-title','st2']) pronoSections.observe(document.getElementById(id));
 
 function highlightPollAnchor(id) {
   for (const link of $$('[data-poll-anchor]')) {
