@@ -1560,3 +1560,9 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil #daily-quiz :is([data-prev],[data-next]):disabled { color:var(--ink); opacity:.4; }
 #v-accueil .cover-count strong { color:var(--ink); }
 #v-accueil :is(.home-text-link,#share-quiz,[data-invite]):hover { text-decoration:underline; }
+
+/* Pronostics et gestion des groupes : présentation du 6 décembre. */
+#top-five-title { margin-top:1.75rem; scroll-margin-top:76px; }
+#profile-groups li { flex-wrap:wrap; }
+#profile-groups .group-members { flex-basis:100%; margin:0; }
+#v-paris[data-guide="top"] :is(#finale-title,#choose-finalists,#duel) { display:none; }
