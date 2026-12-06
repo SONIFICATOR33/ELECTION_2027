@@ -1714,3 +1714,15 @@ input, select, textarea { font-size: var(--fs-input) !important; }
   padding:8px 16px; min-height:44px; width:fit-content; max-width:100%;
   border-radius:10px; background:var(--orC); color:var(--bg); font-weight:700;
 }
+
+#v-team .team-executive {
+  background-image:linear-gradient(to right,#365fc2 0 33.333%,#fff 33.333% 66.667%,#df4751 66.667% 100%);
+  background-repeat:no-repeat;
+  background-size:100% 3px;
+}
+#v-paris .round-position { grid-template-columns:38px minmax(0,1fr) auto; }
+#pick .round-rank { position:relative; display:grid; place-items:center; grid-row:1; }
+#pick .av + .rank-label {
+  position:absolute; right:0; bottom:-3px; padding:1px 3px; border-radius:5px;
+  background:var(--card); color:var(--ink); font-size:.65rem; line-height:1.15;
+}
