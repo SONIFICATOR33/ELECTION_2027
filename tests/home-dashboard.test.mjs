@@ -67,3 +67,28 @@ test('home leaders use actual scores, honor ties and do not crown zero-point pla
   assert.equal(homeStandings(rows,row=>row.pid==='d'?9:0)[0].pid,'d');
   assert.equal(rows[0].pid,'c');
 });
+
+test('home points include players at zero without changing scores or tie ranks', () => {
+  const rows = [
+    {pid:'vince',pseudo:'Vince',total:2},
+    {pid:'bruno',pseudo:'Bruno',total:0},
+    {pid:'alice',pseudo:'Alice',total:0},
+    {pid:'claire',pseudo:'Claire',total:0}
+  ];
+  const before = structuredClone(rows);
+  const leaders = homeStandings(rows, row=>row.total, 3, {includeZero:true});
+  assert.deepEqual(leaders.map(row=>[row.pid,row.value,row.rank,row.tied]), [
+    ['vince',2,1,false],['alice',0,2,true],['bruno',0,2,true]
+  ]);
+  assert.deepEqual(rows,before);
+  // Government previews keep their existing rule: only votes already received.
+  assert.deepEqual(homeStandings(rows,()=>0),[]);
+});
+
+test('a starting group shows all players tied, while unavailable scores stay excluded', () => {
+  const rows=[{pid:'a',pseudo:'Alice',total:0},{pid:'b',pseudo:'Bruno',total:0},{pid:'c',pseudo:'Claire',total:NaN}];
+  assert.deepEqual(homeStandings(rows,row=>row.total,3,{includeZero:true}).map(row=>[row.pid,row.rank,row.tied]),[
+    ['a',1,true],['b',1,true]
+  ]);
+  assert.deepEqual(homeStandings([],row=>row.total,3,{includeZero:true}),[]);
+});

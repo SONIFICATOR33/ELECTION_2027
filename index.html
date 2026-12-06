@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120602">
+<link rel="stylesheet" href="css/app.css?v=2026120603">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -39,7 +39,7 @@
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120201",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120602",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120602",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120603",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120502",
     "./js/invitation.js": "./js/invitation.js?v=2026120104",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
@@ -55,12 +55,12 @@
     "./js/groups.js": "./js/groups.js?v=2026120601",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
-    "./js/home-dashboard.js": "./js/home-dashboard.js?v=1",
+    "./js/home-dashboard.js": "./js/home-dashboard.js?v=2026120603",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=2026120502",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=2026120106",
+    "./js/players-view.js": "./js/players-view.js?v=2026120603",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -158,18 +158,19 @@
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
     </header>
     <section class="home-panel home-group" id="home-group" aria-labelledby="home-group-title">
-      <h2 class="visually-hidden" id="home-group-title">Mon groupe et mon classement</h2>
-    <div class="launch-group-bar" data-group-bar hidden>
-      <select aria-label="Mon groupe" data-group-choice></select>
-      <button type="button" class="ghost" data-invite hidden>Inviter</button>
-    </div>
+      <h2 id="home-group-title">Le jeu en ce moment</h2>
       <div class="home-own-score">
+        <span class="fine">Tes points · pronos et bonus</span>
         <strong data-player-points><span class="score-number">…</span><span class="score-unit">pts</span></strong>
-        <span id="home-prono-rank" class="fine">Classement en cours…</span>
       </div>
-      <ol class="thumbs-leaders home-point-leaders" data-home-prono-leaders aria-label="Les trois premiers en points"></ol>
-      <p class="fine" data-quiz-champion hidden></p>
-      <a class="home-text-link" href="#classement" data-go="classement#tab-pronos">Tout le classement</a>
+      <div class="launch-group-bar" data-group-bar hidden>
+        <label class="home-group-choice" for="home-group-choice"><span id="home-group-label">Mon groupe</span><select id="home-group-choice" aria-label="Périmètre du classement" data-group-choice></select></label>
+        <button type="button" class="ghost" data-invite hidden>Inviter</button>
+      </div>
+      <p id="home-prono-rank" class="fine">Classement en cours…</p>
+      <h3 id="home-leaders-title">En tête aux points</h3>
+      <ol class="thumbs-leaders home-point-leaders" data-home-prono-leaders aria-labelledby="home-leaders-title"></ol>
+      <a id="home-ranking-link" class="home-text-link" href="#classement" data-go="classement#tab-pronos">Voir le classement</a>
     </section>
     <section class="home-panel home-daily" id="home-daily" aria-labelledby="home-daily-title" hidden>
       <h2 id="home-daily-title">Question bonus du jour</h2>

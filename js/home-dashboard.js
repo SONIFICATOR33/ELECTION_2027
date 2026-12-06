@@ -31,9 +31,9 @@ export function homeDashboard({ prono = {}, rounds = {}, dirty = {}, team = {}, 
   return { tasks, remaining, nextDeadline, nextPoints, latest:weekly.latest, teamSummary, teamDraft, teamCount };
 }
 
-export function homeStandings(rows, value = row => row.total, limit = 3) {
+export function homeStandings(rows, value = row => row.total, limit = 3, { includeZero = false } = {}) {
   const sorted = rows.map(row => ({ ...row, value:value(row) }))
-    .filter(row => Number.isFinite(row.value) && row.value > 0)
+    .filter(row => Number.isFinite(row.value) && (row.value > 0 || (includeZero && row.value === 0)))
     .sort((a,b) => b.value - a.value || a.pseudo.localeCompare(b.pseudo, 'fr') || a.pid.localeCompare(b.pid));
   return sorted.slice(0, limit).map(row => ({ ...row,
     rank:1 + sorted.filter(other => other.value > row.value).length,
