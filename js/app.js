@@ -3,7 +3,7 @@ import { latestSaver, orderedBallot, completePrediction } from './prono-autosave
 import { firstPronoStep, presidentOptions, candidateOptionLabel, candidateAlphabetical, canChooseCandidate, presidentialDraftNotice } from './first-pronos.js';
 import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
-import { dailyView, currentDay, questions } from './daily-questions.js';
+import { dailyView } from './daily-questions.js';
 import { homeDashboard } from './home-dashboard.js';
 import { potentialRemaining } from './prono-progress.js';
 import { candidatePodium } from './candidate-podium.js';
@@ -230,20 +230,6 @@ function renderHomeDashboard() {
   $('#home-team-progress').classList.toggle('is-saved', !state.teamDraft && state.teamCount > 0);
   $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié ✓' : 'À composer')
     + ` · ${state.teamCount}/${TEAM_ROLE_COUNT} postes`;
-  const next = $('#home-next-action');
-  const today=currentDay(), own=mine();
-  const unfinished = isOpen('gp') && (!done('gp') || dirty.gp);
-  const action = store?.launchOpen && questions[today] && !Number.isInteger(own.daily?.[today])
-    ? {label:'Jouer la question du jour',route:'accueil#daily-quiz'}
-    : unfinished ? {label:by[draft.gp.pres] ? 'Compléter mon Top 5' : 'Choisir mon président',route:'paris',guide:true}
-    : state.teamCount < TEAM_ROLE_COUNT || state.teamDraft ? {label:'Compléter mon gouve',route:'team'}
-    : isOpen('l2') && !done('l2') ? {label:'Choisir mes 500 parrainages',route:'paris#st2'}
-    : null;
-  next.hidden = !action;
-  if (action) {
-    next.textContent=action.label+' ›'; next.dataset.go=action.route; next.href='#'+action.route.split('#')[0];
-    next.toggleAttribute('data-first-prono',Boolean(action.guide));
-  }
   const upcoming=$('#home-next-points'), event=state.nextPoints;
   upcoming.hidden=!event;
   if(event) upcoming.textContent=event.waiting ? event.label+' · résultat en attente'

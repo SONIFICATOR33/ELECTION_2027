@@ -1096,7 +1096,7 @@ body:has(#v-accueil.on) { background:#000; }
 .cover-scores div + div dt { color:var(--mint); }
 .cover-scores div + div dd { color:var(--ink); }
 #v-accueil [data-player-points],#v-accueil [data-player-thumbs] { display:inline-flex; align-items:baseline; flex:none; gap:5px; max-width:100%; }
-#v-accueil .score-number { display:inline-block; font-family:Arial,Helvetica,sans-serif; font-weight:700; font-variant-numeric:lining-nums tabular-nums; line-height:1.2; color:inherit; }
+#v-accueil .score-number { display:inline-block; font-family:var(--sans); font-weight:700; font-variant-numeric:lining-nums tabular-nums; line-height:1.2; color:inherit; }
 #v-accueil .score-unit { display:inline-block; font:600 var(--fs-s)/1.2 var(--sans); color:inherit; }
 
 .top-order { display:grid; gap:12px; margin:16px 0 24px; }
@@ -1212,7 +1212,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
   #v-accueil .cover-player img { width:64px; }
   #v-accueil .profile-pill { grid-column:1/3; }
 }
-#v-accueil .cover-count strong { font:400 clamp(3.5rem,16vw,5rem)/1 Georgia,serif; }
+#v-accueil .cover-count strong { font:500 clamp(3.5rem,16vw,5rem)/1 var(--sans); }
 #v-accueil .home-panel { padding:16px; border-radius:16px; }
 #v-accueil :is(#pronos-accueil,#gouve-accueil) { border-color:var(--gold); }
 #v-accueil .home-panel h2,#v-accueil #gouve-title { margin:0; font:700 1.125rem/1.3 var(--sans); color:var(--ink); }
@@ -1231,7 +1231,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil .thumbs-leaders a { text-decoration:none; min-height:44px; display:flex; align-items:center; }
 #v-accueil .thumbs-leaders .thumbs-rank { font-size:.875rem; }
 #v-accueil .game-action { display:flex; justify-content:center; align-items:center; min-height:46px; width:100%; margin-top:14px; border-radius:10px; text-decoration:none; font-weight:700; }
-#v-accueil :is(#home-bonus-title,#home-pronos-title,#gouve-title) { color:var(--ink); text-transform:uppercase; }
+#v-accueil :is(#home-bonus-title,#home-pronos-title,#gouve-title) { color:var(--ink); text-transform:none; }
 #v-accueil #gouve-accueil .thumbs-leaders li { padding-block:3px; }
 .home-bonus-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; }
 .home-bonus-heading h3 { margin:0; color:var(--ink); font:700 1.5rem/1.2 var(--sans); }
@@ -1602,15 +1602,13 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 .home-bonus #weekly-game { padding-top:1rem; }
 
 /* Un contexte explicite pour les points personnels et le classement partagé. */
-#v-accueil #home-group-title { text-transform:uppercase; }
+#v-accueil #home-group-title { text-transform:none; }
 #v-accueil .home-group-choice { display:block; min-width:0; flex:1; margin:0; }
 #v-accueil #home-group-label { display:block; font-size:.875rem; font-weight:400; }
 #v-accueil #home-group-choice { width:100%; min-height:44px; margin:0; }
 #v-accueil #home-leaders-title { margin:0; font-size:.875rem; font-weight:600; }
 
 /* Alléger les commandes, en conservant le grand compte à rebours et Marianne. */
-#v-accueil #home-next-action { display:flex; background:var(--orC); color:#111; padding:12px 16px; margin-top:14px; justify-content:center; font-weight:700; }
-#v-accueil #home-next-action[hidden] { display:none; }
 #home-next-points { margin:12px 0 0; font-size:.875rem; }
 #v-accueil .home-programmes h2 { margin-bottom:12px; }
 #v-paris .rank-moves { display:flex; gap:4px; justify-content:flex-end; }
@@ -1654,3 +1652,17 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #players-view .ranking-title-card { padding:12px 16px; gap:4px; }
 #players-view .ranking-title-card .title-details { margin-top:4px; }
 #players-view .ranking-fold .ranking-toolbar { margin-top:12px; }
+
+/* Accueil : une seule police, titres de même niveau et actions sans doublon. */
+#v-accueil { font-family:var(--sans); font-size:1rem; }
+#v-accueil :is(button,input,select,textarea,option) { font-family:var(--sans); }
+#v-accueil .home-panel :is(h2,#gouve-title) { font-size:1.125rem; line-height:1.3; text-transform:none; margin:0 0 12px; }
+#v-accueil .home-panel :is(button,select,a,summary) { font-size:1rem; }
+#v-accueil .home-panel :is(.fine,.home-own-status,.thumbs-rank,#home-group-label,#home-leaders-title,.score-unit) { font-size:.875rem; }
+#v-accueil #home-daily-result { font-size:1rem; }
+#v-accueil .daily-history :is(b,.linkbtn,span) { font-size:.875rem; }
+#v-accueil #home-group-choice { font-size:1rem; }
+#v-accueil #home-ranking-link[hidden] { display:none; }
+#v-accueil #home-daily-open.game-action { background:var(--orC); color:#111; font-weight:700; }
+#v-accueil #home-daily-open.linkbtn { font-size:1rem; }
+#v-accueil #home-next-points { margin:8px 0; }
