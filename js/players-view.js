@@ -42,12 +42,6 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
   const syncStatus = find('#players-sync');
   const forecastPeriod = document.querySelector('#community-period');
   forecastPeriod.addEventListener('change', renderCommunityForecast);
-  const rankingPeriod = find('#ranking-community-period');
-  rankingPeriod.addEventListener('change', () => {
-    renderCommunityForecast();
-    find('#ranking-podium-details').open = true;
-    find('#ranking-podium-details').scrollIntoView({block:'start'});
-  });
   const scoringDetails = find('#ranking-scoring');
   scoringDetails.addEventListener('toggle', () => {
     if (!scoringDetails.open) return;
@@ -153,7 +147,6 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     const remaining = ready ? discoveryQueue().length : 0;
     const available = remaining > 0;
     startVote.hidden = !available;
-    startVote.textContent = remaining + (remaining > 1 ? ' gouves à noter' : ' gouve à noter');
     remainingBadge.hidden = !available;
     remainingBadge.textContent = available ? String(remaining) : '';
     find('#tab-gouves').setAttribute('aria-label', available ? `Gouves, ${remaining} à noter` : 'Gouves');
@@ -219,16 +212,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     const own = rows.find(row => row.pid === getStore().me()?.pid);
     const title = display && own ? playerTitle(own) : null;
     const titles = title?.titles || TITRES;
-    find('#my-title-current').textContent = title?.label || '';
-    const hint = find('#my-title-hint');
-    hint.hidden = Boolean(title);
-    if (!title) hint.textContent = getStore().readOnly ? 'Connexion nécessaire pour voir ton niveau.'
-      : retry.hidden && !display ? 'Chargement…' : 'Niveau indisponible.';
-    find('#ranking-title-ladder').innerHTML = titles.map((label, index) => {
-      const current = title?.index === index;
-      const name = current ? `<strong>${label} <span aria-hidden="true">🇫🇷</span></strong>` : `<span>${label}</span>`;
-      return `<li${current ? ' aria-current="step"' : ''}><span class="title-step" aria-hidden="true">${index + 1}</span>${name}</li>`;
-    }).join('');
+    find('#my-title-current').textContent = title?.label || (!display && retry.hidden ? 'Chargement…' : 'Indisponible');
 
     const rule = (label, condition) => `<div><dt>${label}</dt><dd>${condition}</dd></div>`;
     const { pointsPerGrid, requiredGrids, spokesperson, minister } = LEVEL_RULES;
@@ -258,11 +242,6 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       note.textContent = '';
       summary.textContent = status.textContent || 'Chargement des pronostics…';
       pollsSummary.textContent = getStore().readOnly ? 'Connexion nécessaire pour le podium des joueurs.' : summary.textContent;
-      rankingPeriod.disabled = true;
-      rankingPeriod.value = 'live';
-      find('#ranking-community-podium').replaceChildren();
-      find('#ranking-community-status').textContent = pollsSummary.textContent;
-      find('#ranking-community-note').textContent = '';
       return;
     }
     const live = firstRoundForecast(display.pronos, by);
@@ -278,23 +257,18 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     });
     const options = '<option value="live">Aujourd’hui</option>' + photos.map(({ week, date }) =>
       `<option value="${week}">Photo du ${dateLabel(date)}</option>`).join('');
-    for (const [period, target, label, help] of [
-      [forecastPeriod, podium, summary, note],
-      [rankingPeriod, find('#ranking-community-podium'), find('#ranking-community-status'), find('#ranking-community-note')]
-    ]) {
-      const selected = period.value;
-      if (period.innerHTML !== options) period.innerHTML = options;
-      const archived = photos.find(({ week }) => String(week) === selected);
-      period.value = archived ? selected : 'live';
-      period.disabled = false;
-      help.textContent = archived ? 'Photo du ' + dateLabel(archived.date) + '.'
-        : photos.length ? 'Une photo chaque lundi.' : 'Première photo le ' + dateLabel(forecastPhotoDate(0)) + '.';
-      const { participants, rows: forecast } = archived ? firstRoundForecast(display.pronos, by, archived.week) : live;
-      label.textContent = participants
-        ? `${archived ? 'Photo hebdo' : '1er tour'} · ${participants} prono${participants > 1 ? 's' : ''}`
-        : archived ? 'Aucun top 5 enregistré à cette date.' : 'Le podium apparaîtra dès le premier top 5 enregistré.';
-      target.innerHTML = candidatePodium(forecast.map(({id,total}) => ({id, value: total})));
-    }
+    const selected = forecastPeriod.value;
+    if (forecastPeriod.innerHTML !== options) forecastPeriod.innerHTML = options;
+    const archived = photos.find(({ week }) => String(week) === selected);
+    forecastPeriod.value = archived ? selected : 'live';
+    forecastPeriod.disabled = false;
+    note.textContent = archived ? 'Photo du ' + dateLabel(archived.date) + '.'
+      : photos.length ? 'Une photo chaque lundi.' : 'Première photo le ' + dateLabel(forecastPhotoDate(0)) + '.';
+    const { participants, rows: forecast } = archived ? firstRoundForecast(display.pronos, by, archived.week) : live;
+    summary.textContent = participants
+      ? `${archived ? 'Photo hebdo' : '1er tour'} · ${participants} prono${participants > 1 ? 's' : ''}`
+      : archived ? 'Aucun top 5 enregistré à cette date.' : 'Le podium apparaîtra dès le premier top 5 enregistré.';
+    podium.innerHTML = candidatePodium(forecast.map(({id,total}) => ({id, value: total})));
   }
 
   function clearDialog() {
