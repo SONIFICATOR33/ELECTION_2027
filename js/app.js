@@ -443,7 +443,7 @@ function renderPick() {
     const band = selected ? politicalBand(selected.p + ' ' + selected.n) : null;
     const color = selected?.id === 'lepen' ? selected.col : band == null ? 'var(--line)' : politicalBands[band][1];
     return `<div class="top-position round-position">
-      <span class="round-rank">${rank}</span>
+      <span class="round-rank">${av(selected, 34)}<span class="rank-label">${rank}</span></span>
       <select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked ? 'disabled' : ''}><option value="" ${choice.id ? 'disabled' : ''}>Choisir un candidat</option>${options}</select>
       <div class="rank-moves"><button type="button" class="linkbtn" data-move-rank="${index}" data-step="-1" aria-label="Monter le candidat du rang ${index+1}" ${locked || index === 0 || !choice.id ? 'disabled' : ''}>↑</button><button type="button" class="linkbtn" data-move-rank="${index}" data-step="1" aria-label="Descendre le candidat du rang ${index+1}" ${locked || index === 4 || !choice.id ? 'disabled' : ''}>↓</button></div>
     </div>`;
