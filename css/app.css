@@ -1314,12 +1314,12 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 .executive-row + .executive-row { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
 .executive-row h3 { display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:.875rem; color:var(--mut); }
 .presidential-flag { display:inline-block; flex:none; width:27px; height:18px; border-radius:1px; background:linear-gradient(to right,#0055a4 0 33.333%,#fff 33.333% 66.667%,#ef4135 66.667%); box-shadow:0 0 0 1px rgb(255 255 255 / .2); }
-#v-team .sel { grid-template-columns:auto minmax(0,1fr) auto; gap:6px; }
+#v-team .sel { grid-template-columns:minmax(0,1fr) auto; gap:6px; }
 #v-team .team-avatar { --s:30px; font-size:12px; }
-#v-team .team-executive .sel { grid-template-columns:auto minmax(0,1fr) auto; gap:10px; }
+#v-team .team-executive .sel { gap:10px; }
 #v-team .team-executive .team-avatar { --s:72px; font-size:24px; }
 #v-team #t-coeur .team-avatar { --s:84px; font-size:28px; }
-#v-team .pick-person { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:5px 0; border:0; border-radius:6px; font-size:.875rem; line-height:1.35; }
+#v-team .pick-person { display:flex; align-items:center; justify-content:flex-start; gap:8px; min-height:44px; padding:5px 0; border:0; border-radius:6px; font-size:.875rem; line-height:1.35; }
 #v-team .person-name { color:var(--ink); overflow-wrap:anywhere; }
 #v-team #t-coeur .person-name { font-size:1rem; }
 #v-team .is-empty .person-name { color:var(--orC); }
@@ -1352,7 +1352,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 @media (max-width:360px) {
   #v-team .team-ministries { padding:12px; }
   #v-team .minrow { grid-template-columns:80px minmax(0,1fr); gap:6px; }
-  #v-team .minrow .team-selection-portrait { display:none; }
   #v-team .minrow .sel { grid-template-columns:minmax(0,1fr) auto; }
 }
 
@@ -1725,4 +1724,10 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #pick .av + .rank-label {
   position:absolute; right:0; bottom:-3px; padding:1px 3px; border-radius:5px;
   background:var(--card); color:var(--ink); font-size:.65rem; line-height:1.15;
+}
+
+#v-team .vacant-seat {
+  box-sizing:border-box; width:var(--s); height:var(--s); display:grid; place-items:center;
+  border:2px dashed currentColor; border-radius:50%; color:var(--orC);
+  font-size:clamp(16px,calc(var(--s) * .44),30px); line-height:1;
 }

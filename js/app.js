@@ -631,7 +631,7 @@ const OPTS = '<option value="">Choisir…</option>' + GROUPS_HTML + '<option val
 const OPTS_PM = '<option value="">Choisir…</option>' + GROUPS_HTML;
 const OPTS_COEUR = '<option value="">Choisir…</option>' + [['De gauche à droite', teamCandidates.filter(c => !c.off)], ['Hors axe gauche-droite', teamCandidates.filter(c => c.off)]]
   .map(([g, l]) => `<optgroup label="${g}">${l.map(c => `<option>${esc(c.p + ' ' + c.n)}</option>`).join('')}</optgroup>`).join('');
-const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><span class="team-selection-portrait">${personPortrait('', 'team-avatar')}</span><div class="team-selection-fields"><button class="pick-person" type="button" aria-haspopup="dialog" aria-label="${esc(label)}"><span class="person-name">+ Choisir</span></button><select hidden aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div><span class="team-saved" role="img" aria-label="Poste enregistré" title="Enregistré" hidden>✓</span></div>`;
+const selHTML = (k, label, opts = OPTS) => `<div class="sel" data-k="${esc(k)}"><div class="team-selection-fields"><button class="pick-person" type="button" aria-haspopup="dialog" aria-label="${esc(label)}"><span class="team-selection-portrait" aria-hidden="true"></span><span class="person-name">Choisir</span></button><select hidden aria-label="${esc(label)}">${opts}</select><input type="text" placeholder="Tape le nom" maxlength="40" autocomplete="off" aria-label="${esc(label)}, autre nom"></div><span class="team-saved" role="img" aria-label="Poste enregistré" title="Enregistré" hidden>✓</span></div>`;
 $('#t-pm').innerHTML = selHTML('pm', 'Premier ministre', OPTS_PM);
 $('#t-coeur').innerHTML = selHTML('coeur', 'Président', OPTS_COEUR);
 $('#mins').innerHTML = D.POSTES.map(p => `<div class="minrow"><span>${esc(p)}</span>${selHTML('min:' + p, p)}</div>`).join('');
@@ -759,7 +759,7 @@ function renderPublish() {
 function renderSelectionControl(field) {
   const key = field.dataset.k, name = getT(key), button = field.querySelector('.pick-person');
   const savedName = ['coeur', 'pm', 'jn'].includes(key) ? publishedTeam[key] : publishedTeam.min?.[key.slice(4)];
-  button.querySelector('.person-name').textContent = field.classList.contains('other') ? 'Choisir dans la liste' : name || '+ Choisir';
+  button.querySelector('.person-name').textContent = field.classList.contains('other') ? 'Choisir dans la liste' : name || 'Choisir';
   button.classList.toggle('is-empty', !name);
   button.setAttribute('aria-label', field.querySelector('select').getAttribute('aria-label') + ' · ' + (name ? name + ' · Changer' : 'Choisir'));
   field.querySelector('.team-saved').hidden = !name || name !== savedName || (key === 'jn' && draft.team.jl !== publishedTeam.jl);
@@ -771,7 +771,7 @@ function renderTeamPortraits() {
     renderSelectionControl(field);
     if (preview.dataset.name !== name) {
       preview.dataset.name = name;
-      preview.innerHTML = personPortrait(name, 'team-avatar');
+      preview.innerHTML = name ? personPortrait(name, 'team-avatar') : '<span class="team-avatar vacant-seat">+</span>';
     }
   }
   if ($('#v-team').classList.contains('on')) hydratePersonPortraits($('#v-team'));
