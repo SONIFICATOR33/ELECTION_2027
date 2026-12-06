@@ -735,6 +735,12 @@ function renderTeamGauge() {
   canvas.setAttribute('aria-label', 'Polarité politique : ' + position.label);
   drawTeamGauge(canvas.getContext('2d'), 0, 0, canvas.width, position);
 }
+function canValidateDraft() {
+  return Boolean(draft.team.coeur?.trim() && draft.team.pm?.trim());
+}
+function removingPublishedTeam() {
+  return hasTeam(publishedTeam) && !hasTeam(draft.team);
+}
 function renderPublish() {
   renderTeamGauge();
   renderTeamPortraits();
@@ -747,14 +753,14 @@ function renderPublish() {
   b.textContent = 'Voir / partager l’affiche';
   const validate = $('#team-validate');
   validate.hidden = !edited && hasTeam(publishedTeam);
-  validate.disabled = teamBusy || store?.readOnly || (!edited && !hasTeam(draft.team));
-  validate.textContent = teamBusy ? 'Validation…' : edited || !hasTeam(publishedTeam) ? 'Publier mon gouve' : 'Gouve publié ✓';
+  validate.disabled = teamBusy || store?.readOnly || (!canValidateDraft() && !removingPublishedTeam());
+  validate.textContent = teamBusy ? 'Validation…' : removingPublishedTeam() ? 'Retirer mon gouve' : 'Valider mon gouve';
   $('#team-state').textContent = n + '/' + TEAM_ROLE_COUNT + ' postes';
   const state = $('#team-publication-state');
   state.textContent = teamBusy ? 'Publication…' : dirty.team ? 'À sauvegarder' : edited || !hasTeam(publishedTeam) ? 'Pas encore publié' : 'Publié';
   $('.team-executive-warning').hidden = !hasTeam(publishedTeam) || sameLeaders(draft.team, publishedTeam);
   state.dataset.state = edited || !hasTeam(publishedTeam) ? 'draft' : 'published';
-  $('#pubHelp').textContent = edited ? (ok ? 'Valide tes changements pour voir l’affiche.' : 'Affiche disponible après validation des 13 postes.') : ok ? 'Votes ouverts' : 'Votes dès 10 postes validés · affiche à 13/13.';
+  $('#pubHelp').textContent = !canValidateDraft() && !removingPublishedTeam() ? 'Choisis ton président et ton Premier ministre pour valider.' : edited ? (ok ? 'Valide tes changements pour voir l’affiche.' : 'Affiche disponible après validation des 13 postes.') : ok ? 'Votes ouverts' : 'Votes dès 10 postes validés · affiche à 13/13.';
 }
 function renderSelectionControl(field) {
   const key = field.dataset.k, name = getT(key), button = field.querySelector('.pick-person');
@@ -799,7 +805,7 @@ function saveTeam() {
     $('#team-save-status').textContent = 'Stockage local indisponible. Valide avant de quitter.';
   }
 }
-const validationMessage = 'Gouve publié ✓';
+const validationMessage = 'Gouve validé ✓';
 const confirmTeam = $('#team-confirm');
 let pendingConfirmation;
 function confirmReset(points) {
@@ -814,7 +820,7 @@ confirmTeam.addEventListener('close', () => {
   pendingConfirmation = null;
 });
 $('#team-validate').onclick = () => withMe(async () => {
-  if (teamBusy) return;
+  if (teamBusy || store?.readOnly || (!canValidateDraft() && !removingPublishedTeam())) return;
   teamBusy = true;
   const pid = ME.pid, key = teamKey(), revision = teamRevision;
   const value = normalizeTeam(draft.team), base = normalizeTeam(publishedTeam), source = store;
