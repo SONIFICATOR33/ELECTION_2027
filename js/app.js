@@ -934,7 +934,7 @@ function initPolls() {
   svg.addEventListener('pointerleave', () => { tip.hidden = true; const cr = $('#cross'); if (cr) { cr.setAttribute('x1', -9); cr.setAttribute('x2', -9); } });
   $('#curves-period').textContent=PERIODS.length ? 'Moyennes par quinzaine depuis septembre · dernière période : '+periodLabel(PERIODS.at(-1)) : 'Aucune enquête disponible depuis le 1er septembre 2026.';
   $('#tbl').innerHTML='<thead><tr><th scope="col">Candidat</th>'+PERIODS.map(p=>`<th scope="col">${periodLabel(p)}</th>`).join('')+'</tr></thead><tbody>'+D.SER.map(id=>`<tr><th scope="row">${by[id].n}</th>${PERIODS.map(p=>`<td>${p.counts[id] ? fmt(p.values[id])+' %<br><small>'+p.counts[id]+' enqu.</small>' : 'Non testé'}</td>`).join('')}</tr>`).join('')+`<tr><th scope="row">Enquêtes retenues</th>${PERIODS.map(p=>`<td>${p.count}</td>`).join('')}</tr></tbody>`;
-  const notice = url => url ? ` · <a href="${esc(url)}">Notice</a>` : '';
+  const notice = url => url ? ` · <a href="${esc(url)}">Source</a>` : '';
   $('#novlist').innerHTML = D.NOV.map(([a, b, c, url]) => `<div class="poll"><b>${esc(a)}</b>, ${esc(b)}<p>${esc(c)} (en %)${notice(url)}</p></div>`).join('');
   $('#duel-select').innerHTML = D.DUELS.map(([a,,b], index) => `<option value="${index}">${esc(by[a].n + ' / ' + by[b].n)}</option>`).join('');
   $('#duel-select').onchange = renderPollDuel;
@@ -946,7 +946,7 @@ function renderPollDuel() {
   if (!row) { $('#duels').replaceChildren(); return; }
   const [a, value, b, source, url] = row;
   const person = (id, score) => `<button type="button" class="duel-person" data-fiche="${esc(id)}">${av(by[id], 36)}<span>${esc(by[id].p + ' ' + by[id].n)}</span><strong>${fmt(score)} %</strong></button>`;
-  $('#duels').innerHTML = `<div class="db"><div class="poll-duel-people">${person(a,value)}${person(b,100-value)}</div><div class="sp" aria-hidden="true"><i style="width:${value}%;--c:${by[a].col}"></i><i style="width:${100-value}%;--c:${by[b].col}"></i></div><p class="fine">${esc(source)}${url ? ` · <a href="${esc(url)}">Notice</a>` : ''}</p></div>`;
+  $('#duels').innerHTML = `<div class="db"><div class="poll-duel-people">${person(a,value)}${person(b,100-value)}</div><div class="sp" aria-hidden="true"><i style="width:${value}%;--c:${by[a].col}"></i><i style="width:${100-value}%;--c:${by[b].col}"></i></div><p class="fine">${esc(source)}${url ? ` · <a href="${esc(url)}">Source</a>` : ''}</p></div>`;
 }
 let pollBoundaryTimer;
 function schedulePollBoundary() {
