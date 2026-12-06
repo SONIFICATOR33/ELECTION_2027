@@ -23,12 +23,14 @@ test('empty periods stay empty; incomplete last periods do not extrapolate to mo
  assert.deepEqual(measuredSegments([null,null]),[]);
  assert.deepEqual(fortnightSeries([],['a']),[]);
 });
-test('published surveys give six periods since September without changing original data',()=>{
+test('published surveys give seven periods since September without changing original data',()=>{
  const before=JSON.stringify(P), bins=fortnightSeries(P,SER);
- assert.equal(bins.length,6);
- assert.deepEqual(bins.map(b=>b.count),[7,4,6,1,4,7]);
+ assert.equal(bins.length,7);
+ assert.deepEqual(bins.map(b=>b.count),[7,4,6,1,4,7,1]);
  assert.equal(bins[1].values.lisnard,null);
  assert.equal(bins[3].values.lisnard,null);
  assert.equal(bins[5].partial,false);
+ assert.equal(bins[6].partial,true);
+ assert.equal(bins[6].values.lisnard,16);
  assert.equal(JSON.stringify(P),before);
 });
