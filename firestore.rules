@@ -321,7 +321,7 @@ service cloud.firestore {
         let k = string(day);
         let last = previous.get('answers', {});
         let today = int((request.time.toMillis() - 1796425200000 + (request.time.toMillis() >= 1806195600000 ? 3600000 : 0)) / 86400000);
-        let keys = [3,2,2,2,4,3,1,1,0,2,4,2,2,2,3,0,0,3,0,4,2];
+        let keys = [3,2,2,2,4,3,1,1,0,2,4,2,2,2,3,0,0,3,0,4,2,1,3,0,4,2,1,3];
         return v.keys().hasOnly(['answers','points','day','playedAt','status']) && request.time.toMillis() >= 1796425200000
           && day is int && day >= 0 && day < keys.size() && day <= today && day >= today-7
           && !(k in last) && v.answers.diff(last).affectedKeys().hasOnly([k])
