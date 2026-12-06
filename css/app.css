@@ -1540,12 +1540,12 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 /* Accueil : deux repères clairs, un seul contour par bloc. */
 #v-accueil .home-panel { border:1px solid rgb(198 161 91 / .38); border-radius:14px; padding:18px; background:rgb(8 8 8 / .96); box-shadow:none; }
 #v-accueil :is(#pronos-accueil,#gouve-accueil) { border-color:rgb(198 161 91 / .38); }
-#v-accueil .home-group .launch-group-bar { margin:0 0 16px; flex-wrap:nowrap; gap:16px; }
+#v-accueil .home-group .launch-group-bar { margin:14px 0 6px; flex-wrap:nowrap; align-items:flex-end; gap:16px; }
 .launch-group-bar [data-invite], #v-accueil #share-quiz { border:0; border-radius:0; background:none; box-shadow:none; color:var(--orC); min-height:44px; padding:8px 0; font-size:.875rem; font-weight:500; }
 .launch-group-bar select { min-width:0; border:0; border-radius:0; background-color:transparent; color:var(--ink); padding-left:0; }
 #v-accueil .home-group select { font-size:1.125rem; font-weight:600; }
-#v-accueil .home-group .home-own-score { margin:0 0 12px; justify-content:space-between; }
-#v-accueil .home-group #home-prono-rank { order:-1; color:var(--ink); font-size:1.125rem; font-weight:600; }
+#v-accueil .home-group .home-own-score { margin:14px 0; justify-content:space-between; }
+#v-accueil .home-group #home-prono-rank { margin:6px 0 18px; font-size:.875rem; }
 #v-accueil .home-group .score-number { font-size:1.5rem; }
 #v-accueil .home-text-link { display:inline-flex; align-items:center; min-height:44px; margin-top:4px; color:var(--orC); text-decoration:none; font-size:.875rem; }
 #v-accueil #daily-quiz { padding:0; margin:4px 0 0; border:0; border-radius:0; background:none; }
@@ -1569,3 +1569,10 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 .home-bonus #weekly-pronos { margin:0; padding:0; border:0; background:none; }
 .home-bonus #home-bonus-action { color:var(--orC); cursor:pointer; }
 .home-bonus #weekly-game { padding-top:1rem; }
+
+/* Un contexte explicite pour les points personnels et le classement partagé. */
+#v-accueil #home-group-title { text-transform:uppercase; }
+#v-accueil .home-group-choice { display:block; min-width:0; flex:1; margin:0; }
+#v-accueil #home-group-label { display:block; font-size:.875rem; font-weight:400; }
+#v-accueil #home-group-choice { width:100%; min-height:44px; margin:0; }
+#v-accueil #home-leaders-title { margin:0; font-size:.875rem; font-weight:600; }

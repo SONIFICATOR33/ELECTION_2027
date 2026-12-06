@@ -192,12 +192,20 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       return (rank === 1 ? '1er' : rank + 'e') + (ranked.filter(row => score(row) === value).length > 1 ? ' ex æquo' : '');
     };
     ownRank.textContent = !votesReady || !display ? 'Classement indisponible' : ownThumbs ? rankLabel(ownThumbs, row => scores[row.pid]?.points || 0, teamRows) : 'Tes premiers pouces t’attendent';
-    document.querySelector('#home-prono-rank').textContent = !display ? 'Classement indisponible' : own?.total > 0 ? rankLabel(own.total, row => row.total) : rows.some(row => row.total > 0) ? 'À toi de marquer' : 'Départ à égalité';
+    const inGroup = getStore().launchOpen && getGroup() !== COMMON_GROUP;
+    document.querySelector('#home-prono-rank').textContent = !display ? 'Classement indisponible'
+      : inGroup && rows.length === 1 && own ? 'Tu es seul dans ce groupe pour le moment.'
+      : own ? `Ta place : ${rankLabel(own.total, row => row.total)} sur ${rows.length} joueur${rows.length > 1 ? 's' : ''}`
+      : 'Classement en cours…';
+    document.querySelector('#home-leaders-title').textContent = display && rows.length && !rows.some(row => row.total > 0)
+      ? 'Premiers points à gagner' : 'En tête aux points';
+    const rankingLink = document.querySelector('#home-ranking-link');
+    rankingLink.textContent = display && rows.length > 1 ? `Voir les ${rows.length} joueurs` : 'Voir le classement';
     const leaderRows = (leaders, kind, unit, empty) => leaders.length ? leaders.map(row =>
       `<li><span class="thumbs-rank"${row.tied ? ' title="Ex æquo"' : ''}>${row.rank === 1 ? '1er' : row.rank + 'e'}${row.tied ? ' =' : ''}</span>${avatar(row.pid)}<a class="player-name-link" href="#classement" data-go="classement#tab-${kind}">${escape(row.pseudo)}</a><strong>${fmt(row.value)} ${unit}</strong></li>`
     ).join('') : `<li class="fine">${empty}</li>`;
     const unavailable = getStore().readOnly || !navigator.onLine;
-    document.querySelector('[data-home-prono-leaders]').innerHTML = leaderRows(display ? homeStandings(rows) : [], 'pronos', 'pts',
+    document.querySelector('[data-home-prono-leaders]').innerHTML = leaderRows(display ? homeStandings(rows, row => row.total, 3, { includeZero:true }) : [], 'pronos', 'pts',
       unavailable ? 'Classement indisponible hors connexion.' : !display ? (retry.hidden ? 'Chargement…' : 'Classement indisponible.') : 'Premiers points à venir');
     document.querySelector('[data-home-gouve-leaders]').innerHTML = leaderRows(display && votesReady ? homeStandings(teamRows, row => scores[row.pid]?.points || 0) : [], 'gouves', '👍',
       unavailable || getStore().mode === 'local' ? 'Classement indisponible hors connexion.' : voteError ? 'Classement indisponible.' : votesReady && display ? 'Les premiers pouces feront le classement.' : 'Chargement…');
