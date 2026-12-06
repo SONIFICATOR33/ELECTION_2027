@@ -1,6 +1,6 @@
 import { pendingInvitation } from './invitation.js';
 import { validPortrait, storedPortrait } from './player-portrait.js';
-import { canAnswer, questions } from './daily-questions.js';
+import { canAnswer, questions, dailyPoints } from './daily-questions.js';
 import { weeklyCanPick, validWeeklyPick } from './weekly.js';
 /* =====================================================================
    STOCKAGE — même interface en mode essai (localStorage) et en mode partagé (Firebase)
@@ -123,7 +123,8 @@ class LocalStore {
     const own = this.db.pronos[pid];
     if (!Object.hasOwn(daily, day)) {
       daily[day] = answer;
-      own.quizPoints = (own.quizPoints || 0) + Number(questions[day].correct === answer);
+      own.quizPoints = Number.isFinite(own.quizPoints)
+        ? own.quizPoints + Number(questions[day].correct === answer) : dailyPoints(daily);
       const result = own.quizResult ||= {status:{}, playedAt:{}};
       result.status[day] = questions[day].correct === answer;
       result.playedAt[day] = Date.now();
