@@ -1156,6 +1156,7 @@ const launch = launchView({
   updated:async reload=>{if(reload)await refresh(true);renderHomeDashboard();players.refresh();},notify:toast
 });
 $('#home-daily-open').onclick=()=>launch.openDaily();
+$('#daily-quiz').querySelector('summary').addEventListener('click',()=>{ if(!$('#daily-quiz').open) launch.openPrevious(); });
 const players = playersView($('#players-view'), {
   getGroup:launch.codeNow, getSavedScores: () => savedScores,
   onScores: values => { savedScores = { ...savedScores, ...values }; saveStartup(); },
