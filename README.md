@@ -13,6 +13,12 @@ Un pronostic complet et valide s’enregistre automatiquement après une courte 
 
 L’accueil conserve Marianne, le grand **J−XXX**, les couleurs, la photo, le profil et les cinq onglets. « Le jeu en ce moment » distingue les points personnels, le périmètre du classement et les joueurs en tête, avec une action prioritaire et la prochaine échéance de points. Les titres actuels et suivants sont visibles dans Classements ; l’échelle complète, les règles, l’installation et les détails du dernier sondage restent accessibles dans des blocs repliables. La polarité du gouve reste ouverte et sa validation reste sous le joker. Les règles, compositions et calculs de points ne changent pas.
 
+### Courbes des sondages
+
+Depuis le 6 décembre, les courbes du premier tour sont affichées directement à la place de « Ça bouge » ; les trois raccourcis du haut ont été retirés. Les bascules Sondages / Joueurs restent dans le podium. Le dernier sondage et les notices restent dans un bloc repliable distinct.
+
+`js/poll-periods.js` regroupe les enquêtes de `P` depuis le **1er septembre 2026**, en deux quinzaines par mois (1–15, puis 16–fin de mois). Chaque candidat est moyenné uniquement sur les enquêtes qui le testent ; une absence n’est pas un zéro. Les points sont placés à la fin de leur période. Une période sans valeur coupe la ligne ; la période finale s’arrête au dernier terrain disponible et est marquée provisoire si elle est incomplète. Les info-bulles et le tableau donnent les effectifs d’enquêtes par candidat. Les scénarios demeurent variables : il s’agit d’un résumé des enquêtes déjà retenues, pas d’une nouvelle série d’un institut ni d’un historique exhaustif. Les données sources, le podium et le calcul des points des joueurs ne sont pas modifiés.
+
 ### Doublons de groupes
 
 Le contrôle administratif du 6 décembre a confirmé que tous les membres de « Les membrés » étaient déjà dans **LesMembrés**, et ceux de « Madrague » dans **LaMadrague**. `js/group-aliases.js` retire les deux anciens groupes des listes et redirige leurs invitations vers les groupes conservés. Une tentative de recréation de ces noms réutilise le groupe conservé. Les anciens documents de groupes sont gardés comme archives techniques ; aucune règle Firebase, aucun pronostic ni vote n’est modifié par cette redirection.

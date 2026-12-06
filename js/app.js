@@ -1,3 +1,4 @@
+import { fortnightSeries, measuredSegments } from './poll-periods.js';
 import { latestSaver, orderedBallot, completePrediction } from './prono-autosave.js';
 import { firstPronoStep, presidentOptions, candidateOptionLabel } from './first-pronos.js';
 import { keep, readSaved } from './invitation.js';
@@ -187,16 +188,6 @@ function renderPollsOverview() {
   $('#podium').innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent: true });
   const gap = D.POD.length > 1 ? D.POD[0][1] - D.POD[1][1] : null;
   $('#polls-podium-gap').textContent = gap === null ? '' : gap === 0 ? 'En tête à égalité.' : 'Écart en tête : ' + fmt(gap) + ' points.';
-  const trend = D.FOUR_WEEK_TREND;
-  $('#movesDate').textContent = 'Sondax · ' + dateFr(trend.start, {day:'numeric', month:'short'}) + ' au ' + dateFr(trend.end, {day:'numeric',month:'short'});
-  $('#movesDate').dateTime = trend.end;
-  $('#moves').innerHTML = D.POD.map(([id]) => {
-    const range = trend.series[id];
-    const valid = trend.end === D.PODIUM_DATE.toISOString().slice(0, 10) && range?.every(Number.isFinite);
-    const delta = valid ? Math.round((range[1] - range[0]) * 10) / 10 : null;
-    const label = valid ? (delta > 0 ? '+' : '') + fmt(delta) + ' pt' + (Math.abs(delta) > 1 ? 's' : '') : 'Comparaison indisponible';
-    return '<div class="mv">' + av(by[id], 32) + '<b>' + esc(by[id].n) + '</b><span>' + label + '</span></div>';
-  }).join('');
   $('#lastSrc').textContent = D.LAST_SRC.split(' · ').slice(0, 2).join(' · ');
   $('#lastDetail').textContent = D.LAST_SRC;
   $('#lastLink').href = D.LAST_LINK;
@@ -1029,7 +1020,8 @@ function drawTeam(t = draft.team, pseudo = ME?.pseudo || '') {
 }
 
 /* ===================== SONDAGES ===================== */
-const AVG = {}; D.SER.forEach((id, k) => AVG[id] = D.MO.map(m => { const v = D.P.filter(p => p[0].startsWith(m) && p[k + 2] != null).map(p => p[k + 2]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }));
+const PERIODS = fortnightSeries(D.P, D.SER);
+const periodLabel = p => `${new Date(p.from).getUTCDate()}–${dateFr(p.to,{day:'numeric',month:'short'})}${p.partial ? ' (provisoire)' : ''}`;
 const onS = new Set(D.SER);
 let svg, tip, G = null;
 function initPolls() {
@@ -1042,13 +1034,16 @@ function initPolls() {
   });
   svg.addEventListener('pointermove', e => {
     if (!G) return; const r = svg.getBoundingClientRect(), px = e.clientX - r.left;
-    const i = Math.max(0, Math.min(4, Math.round((px - G.m.l) / G.stepX))), cx = G.x(i), cr = $('#cross'); cr.setAttribute('x1', cx); cr.setAttribute('x2', cx);
-    const rows = D.SER.filter(id => onS.has(id) && AVG[id][i] != null).sort((a, b) => AVG[b][i] - AVG[a][i]);
-    tip.innerHTML = `<b>${['Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre (provisoire)'][i]}</b>` + rows.map(id => `<div><span>${by[id].n}</span><span>${fmt(AVG[id][i])} %</span></div>`).join('');
+    const i = PERIODS.reduce((best,p,index)=>Math.abs(G.x(index)-px)<Math.abs(G.x(best)-px)?index:best,0);
+    const period=PERIODS[i], cx=G.x(i), cr=$('#cross');
+    cr.setAttribute('x1',cx); cr.setAttribute('x2',cx);
+    const rows=D.SER.filter(id=>onS.has(id)).sort((a,b)=>(period.values[b]??-1)-(period.values[a]??-1));
+    tip.innerHTML=`<b>${periodLabel(period)}</b>`+rows.map(id=>`<div><span>${by[id].n}</span><span>${period.counts[id] ? fmt(period.values[id])+' % · '+period.counts[id]+' enqu.' : 'Non testé'}</span></div>`).join('');
     tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = Math.min(G.W - tw - 4, Math.max(4, cx + (cx > G.W / 2 ? -tw - 12 : 12))) + 'px';
   });
   svg.addEventListener('pointerleave', () => { tip.hidden = true; const cr = $('#cross'); if (cr) { cr.setAttribute('x1', -9); cr.setAttribute('x2', -9); } });
-  $('#tbl').innerHTML = '<tr><th>Candidat</th>' + D.ML.map(l => `<th>${l}</th>`).join('') + '</tr>' + D.SER.map(id => `<tr><td>${by[id].n}</td>${AVG[id].map(v => `<td>${v == null ? '–' : fmt(Math.round(v * 10) / 10)}</td>`).join('')}</tr>`).join('') + `<tr><td>Nb de sondages</td>${D.MO.map(m => `<td>${D.P.filter(p => p[0].startsWith(m)).length}</td>`).join('')}</tr>`;
+  $('#curves-period').textContent=PERIODS.length ? 'Depuis le 1er septembre 2026 · 2 points par mois · données jusqu’au '+dateFr(PERIODS.at(-1).to,{day:'numeric',month:'long'}) : 'Aucune enquête disponible depuis le 1er septembre 2026.';
+  $('#tbl').innerHTML='<thead><tr><th scope="col">Candidat</th>'+PERIODS.map(p=>`<th scope="col">${periodLabel(p)}</th>`).join('')+'</tr></thead><tbody>'+D.SER.map(id=>`<tr><th scope="row">${by[id].n}</th>${PERIODS.map(p=>`<td>${p.counts[id] ? fmt(p.values[id])+' %<br><small>'+p.counts[id]+' enqu.</small>' : 'Non testé'}</td>`).join('')}</tr>`).join('')+`<tr><th scope="row">Enquêtes retenues</th>${PERIODS.map(p=>`<td>${p.count}</td>`).join('')}</tr></tbody>`;
   const notice = url => url ? ` · <a href="${esc(url)}">Notice</a>` : '';
   $('#novlist').innerHTML = D.NOV.map(([a, b, c, url]) => `<div class="poll"><b>${esc(a)}</b>, ${esc(b)}<p>${esc(c)} (en %)${notice(url)}</p></div>`).join('');
   $('#duel-select').innerHTML = D.DUELS.map(([a,,b], index) => `<option value="${index}">${esc(by[a].n + ' / ' + by[b].n)}</option>`).join('');
@@ -1075,27 +1070,38 @@ function schedulePollBoundary() {
 }
 function requestPollDraw() { requestAnimationFrame(draw); }
 function draw() {
-  if (!svg || inBlackout()) return; const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
-  const nar = W < 420, m = { l: 30, r: nar ? 124 : 150, t: 14, b: 28 }, stepX = (W - m.l - m.r) / (D.MO.length - 1);
-  const x = i => m.l + i * stepX, y = v => m.t + (1 - v / 40) * (H - m.t - m.b);
-  let g = ''; [0, 10, 20, 30, 40].forEach(t => g += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`);
-  D.ML.forEach((l, i) => g += `<text class="tick" x="${x(i)}" y="${H - 8}" text-anchor="middle">${l}</text>`);
-  g += `<line id="cross" class="cross" x1="-9" x2="-9" y1="${m.t}" y2="${H - m.b}"/>`;
-  const labs = [];
-  D.SER.filter(id => onS.has(id)).forEach(id => {
-    const st = `stroke:var(${D.CV[id]})`, pts = AVG[id].map((v, i) => v == null ? null : [x(i), y(v)]);
-    let dd = '', f = true; for (let i = 0; i < 4; i++) { const p = pts[i]; if (!p) continue; dd += (f ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); f = false; }
-    if (dd) g += `<path class="ln" d="${dd}" style="${st}"/>`;
-    const pv = [3, 2, 1, 0].map(i => pts[i]).find(Boolean);
-    if (pts[4] && pv) g += `<path class="ln dash" d="M${pv[0].toFixed(1)} ${pv[1].toFixed(1)}L${pts[4][0].toFixed(1)} ${pts[4][1].toFixed(1)}" style="${st}"/>`;
-    pts.forEach(p => { if (p) g += `<circle class="dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" style="fill:var(${D.CV[id]})"/>`; });
-    labs.push({ id, y: pts[4] ? pts[4][1] : pv[1], v: AVG[id][4] });
+  if (!svg || inBlackout()) return;
+  const W=svg.clientWidth, H=svg.clientHeight;
+  if (!W || !PERIODS.length) { G=null; return; }
+  const nar=W<420, m={l:30,r:nar?112:145,t:14,b:32};
+  const start=PERIODS[0].from, end=PERIODS.at(-1).to;
+  const tx=date=>m.l+(date-start)/Math.max(1,end-start)*(W-m.l-m.r);
+  const x=i=>tx(PERIODS[i].to), y=v=>m.t+(1-v/40)*(H-m.t-m.b);
+  let g='';
+  [0,10,20,30,40].forEach(t=>g+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`);
+  const months=PERIODS.filter(p=>new Date(p.from).getUTCDate()===1);
+  months.forEach(p=>g+=`<text class="tick" x="${tx(p.from)}" y="${H-8}" text-anchor="middle">${dateFr(p.from,{month:'short'})}</text>`);
+  g+=`<line id="cross" class="cross" x1="-9" x2="-9" y1="${m.t}" y2="${H-m.b}"/>`;
+  const labs=[];
+  D.SER.filter(id=>onS.has(id)).forEach(id=>{
+    const values=PERIODS.map(p=>p.values[id]), st=`stroke:var(${D.CV[id]})`;
+    for(const segment of measuredSegments(values)) {
+      for(let j=1;j<segment.length;j++) {
+        const [i0,v0]=segment[j-1], [i,v]=segment[j];
+        g+=`<path class="ln${PERIODS[i].partial?' dash':''}" d="M${x(i0).toFixed(1)} ${y(v0).toFixed(1)}L${x(i).toFixed(1)} ${y(v).toFixed(1)}" style="${st}"/>`;
+      }
+    }
+    values.forEach((v,i)=>{if(v!=null)g+=`<circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" style="fill:var(${D.CV[id]})"><title>${esc(by[id].n)} · ${periodLabel(PERIODS[i])} : ${fmt(v)} %, ${PERIODS[i].counts[id]} enquête(s)</title></circle>`;});
+    const last=values.at(-1);
+    if(last!=null)labs.push({id,y:y(last),v:last});
   });
   labs.sort((a,b)=>b.v-a.v); labs.splice(3);
-  labs.sort((a, b) => a.y - b.y); for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 16) labs[i].y = labs[i - 1].y + 16;
-  const over = labs.length ? labs[labs.length - 1].y - (H - m.b) : 0; if (over > 0) labs.forEach(L => L.y -= over);
-  labs.forEach(L => { const nm = nar ? by[L.id].n.replace('Glucksmann', 'Glucks.').replace('Retailleau', 'Retail.').replace('Mélenchon', 'Mélench.') : by[L.id].n; g += `<text class="lab" x="${W - m.r + 10}" y="${(L.y + 4).toFixed(1)}">${nm} ${fmt(L.v)}</text>`; });
-  svg.innerHTML = g; G = { x, stepX, m, W };
+  labs.sort((a,b)=>a.y-b.y);
+  for(let i=1;i<labs.length;i++) if(labs[i].y-labs[i-1].y<18)labs[i].y=labs[i-1].y+18;
+  const over=labs.length?labs.at(-1).y-(H-m.b):0;
+  if(over>0)labs.forEach(l=>l.y-=over);
+  labs.forEach(l=>{const nm=nar?by[l.id].n.replace('Glucksmann','Glucks.').replace('Retailleau','Retail.').replace('Mélenchon','Mélench.'):by[l.id].n;g+=`<text class="lab" x="${W-m.r+8}" y="${(l.y+4).toFixed(1)}">${nm} ${fmt(l.v)}</text>`;});
+  svg.innerHTML=g; G={x,m,W};
 }
 
 /* ===================== NAVIGATION ===================== */
@@ -1178,7 +1184,6 @@ document.addEventListener('click', event => {
   if (view === 'sondages' && ['polls-podiums','pollsBody','polls-duels','polls-player-history'].includes(anchor)) {
     if (anchor === 'pollsBody') $('#pollsBody').open = true;
     if (anchor === 'polls-player-history') $('#polls-player-history').open = true;
-    highlightPollAnchor(anchor);
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block:'start' }));
   }
   if (view === 'accueil' && anchor === 'daily-quiz') {
@@ -1208,21 +1213,6 @@ const pronoSections = new IntersectionObserver(entries => {
   if (section) highlightPronoAnchor(section.target.id);
 }, { rootMargin:'-70px 0px -65% 0px', threshold:0 });
 for (const id of ['st3','top-five-title','st2']) pronoSections.observe(document.getElementById(id));
-
-function highlightPollAnchor(id) {
-  for (const link of $$('[data-poll-anchor]')) {
-    if (link.dataset.pollAnchor === id) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  }
-}
-const pollSectionIds = ['polls-podiums','pollsBody','polls-duels'];
-const pollSections = new IntersectionObserver(() => {
-  if (currentView !== 'sondages') return;
-  const sections = pollSectionIds.map(id => document.getElementById(id)).filter(section => !section.hidden);
-  const section = sections.filter(section => section.getBoundingClientRect().top <= window.innerHeight * .6).at(-1) || sections[0];
-  if (section) highlightPollAnchor(section.id);
-}, {rootMargin:'-70px 0px -40% 0px', threshold:0});
-for (const id of pollSectionIds) pollSections.observe(document.getElementById(id));
 
 window.addEventListener('hashchange', show);
 window.addEventListener('beforeunload', event => {
