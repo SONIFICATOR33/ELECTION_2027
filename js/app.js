@@ -183,7 +183,7 @@ function renderPollsOverview() {
   $('#polls-blackout').hidden = !blocked;
   $('#polls-blackout').textContent = blocked ? 'Sondages masqués la veille et le jour du vote.' : '';
   if (blocked) return;
-  $('#podDate').textContent = D.POLL_DATE + ' · ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
+  $('#podDate').textContent = D.POLL_DATE + ' · au ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
   $('#podium').innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent: true });
   const gap = D.POD.length > 1 ? D.POD[0][1] - D.POD[1][1] : null;
   $('#polls-podium-gap').textContent = gap === null ? '' : gap === 0 ? 'En tête à égalité.' : 'Écart en tête : ' + fmt(gap) + ' points.';
@@ -230,6 +230,11 @@ function renderHomeDashboard() {
   $('#home-team-progress').classList.toggle('is-saved', !state.teamDraft && state.teamCount > 0);
   $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié ✓' : 'À composer')
     + ` · ${state.teamCount}/${TEAM_ROLE_COUNT} postes`;
+  const teamLink = $('#home-team-action');
+  const published = hasTeam(publishedTeam) && sameTeam(draft.team, publishedTeam);
+  teamLink.textContent = published ? 'Voir mon gouve' : state.teamCount ? 'Compléter mon gouve' : 'Composer mon gouve';
+  teamLink.toggleAttribute('data-todo', !published && !store.readOnly);
+  $('#home-pronos-action').toggleAttribute('data-todo', state.remaining > 0 && !store.readOnly);
   const upcoming=$('#home-next-points'), event=state.nextPoints;
   upcoming.hidden=!event;
   if(event) upcoming.textContent=event.waiting ? event.label+' · résultat en attente'
@@ -737,9 +742,11 @@ function renderPublish() {
   b.disabled = !ok; b.classList.toggle('off', !ok);
   for (const field of $$('#v-team .sel, #t-jl')) field.inert = teamBusy || Boolean(store?.readOnly);
   const edited = !sameTeam(draft.team, publishedTeam);
-  b.disabled = !ok || edited || teamBusy;
+  b.hidden = !ok || edited;
+  b.disabled = b.hidden || teamBusy;
   b.textContent = 'Voir / partager l’affiche';
   const validate = $('#team-validate');
+  validate.hidden = !edited && hasTeam(publishedTeam);
   validate.disabled = teamBusy || store?.readOnly || (!edited && !hasTeam(draft.team));
   validate.textContent = teamBusy ? 'Validation…' : edited || !hasTeam(publishedTeam) ? 'Publier mon gouve' : 'Gouve publié ✓';
   $('#team-state').textContent = n + '/' + TEAM_ROLE_COUNT + ' postes';
@@ -925,7 +932,7 @@ function initPolls() {
     tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = Math.min(G.W - tw - 4, Math.max(4, cx + (cx > G.W / 2 ? -tw - 12 : 12))) + 'px';
   });
   svg.addEventListener('pointerleave', () => { tip.hidden = true; const cr = $('#cross'); if (cr) { cr.setAttribute('x1', -9); cr.setAttribute('x2', -9); } });
-  $('#curves-period').textContent=PERIODS.length ? 'Depuis le 1er septembre 2026 · 2 points par mois · données jusqu’au '+dateFr(PERIODS.at(-1).to,{day:'numeric',month:'long'}) : 'Aucune enquête disponible depuis le 1er septembre 2026.';
+  $('#curves-period').textContent=PERIODS.length ? 'Moyennes par quinzaine depuis septembre · dernière période : '+periodLabel(PERIODS.at(-1)) : 'Aucune enquête disponible depuis le 1er septembre 2026.';
   $('#tbl').innerHTML='<thead><tr><th scope="col">Candidat</th>'+PERIODS.map(p=>`<th scope="col">${periodLabel(p)}</th>`).join('')+'</tr></thead><tbody>'+D.SER.map(id=>`<tr><th scope="row">${by[id].n}</th>${PERIODS.map(p=>`<td>${p.counts[id] ? fmt(p.values[id])+' %<br><small>'+p.counts[id]+' enqu.</small>' : 'Non testé'}</td>`).join('')}</tr>`).join('')+`<tr><th scope="row">Enquêtes retenues</th>${PERIODS.map(p=>`<td>${p.count}</td>`).join('')}</tr></tbody>`;
   const notice = url => url ? ` · <a href="${esc(url)}">Notice</a>` : '';
   $('#novlist').innerHTML = D.NOV.map(([a, b, c, url]) => `<div class="poll"><b>${esc(a)}</b>, ${esc(b)}<p>${esc(c)} (en %)${notice(url)}</p></div>`).join('');
@@ -1064,6 +1071,11 @@ document.addEventListener('click', event => {
   if (link.dataset.t && view !== currentView) playEntrySound();
   go(view);
   if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
+  if (view === 'sondages' && anchor === 'polls-players') {
+    $('#podium-tab-players').click();
+    $('#podium-tab-players').focus();
+    $('#polls-podiums').scrollIntoView({block:'start'});
+  }
   if (view === 'sondages' && ['polls-podiums','pollsBody','polls-duels','polls-player-history'].includes(anchor)) {
     if (anchor === 'pollsBody') $('#pollsBody').open = true;
     if (anchor === 'polls-player-history') $('#polls-player-history').open = true;
@@ -1124,7 +1136,7 @@ function pronoSummary(separator = ' · ') {
 function getParticipation() {
   const team = draft.team;
   return {
-    pronoSummary:pronoSummary(),
+    pronoSummary:pronoSummary('\n'),
     team: countTeamRoles(team),
     startedTeam: hasTeam(team),
     totalTeam: TEAM_ROLE_COUNT

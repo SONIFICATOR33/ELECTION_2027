@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120615">
+<link rel="stylesheet" href="css/app.css?v=2026120616">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -42,12 +42,12 @@
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120613",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120607",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120614",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120616",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120614",
+    "./js/app.js": "./js/app.js?v=2026120616",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
@@ -63,7 +63,7 @@
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=2026120502",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=2026120614",
+    "./js/players-view.js": "./js/players-view.js?v=2026120616",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -112,7 +112,7 @@
     <img class="access-portrait" data-src="img/marianne-marbre-a-vote-2027.jpg" width="1200" height="1200" alt="Le jeu des présidentielles 2027" fetchpriority="high">
     <article class="card access-card">
       <h1 id="access-title">Prône ton Président</h1>
-      <div class="game-intro"><p><b>Mes Prones</b> · Qui va gagner les présidentielles, même si ça me fait mal aux genoux ?</p><p><b>Mon Gouve</b> · Qui j’aimerais voir gagner, même si ses sondages sont bas ?</p></div>
+      <div class="game-intro"><p><b>Mes pronos</b> · Qui va gagner les présidentielles, même si ça me fait mal aux genoux ?</p><p><b>Mon Gouve</b> · Qui j’aimerais voir gagner, même si ses sondages sont bas ?</p></div>
       <section id="guest-question" class="launch-guest" hidden>
         <p data-group-name></p><h2>La question du jour</h2>
         <form><fieldset aria-label="Choisir ma réponse"></fieldset><button class="big">Valider ma réponse</button></form>
@@ -164,7 +164,7 @@
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
     </header>
-    <details class="home-guide"><summary>Comment jouer ?</summary><div class="game-intro"><p><b>Mes Prones</b> · Qui va gagner les présidentielles, même si ça me fait mal aux genoux ?</p><p><b>Mon Gouve</b> · Qui j’aimerais voir gagner, même si ses sondages sont bas ?</p></div></details>
+    <details class="home-guide"><summary>Comment jouer ?</summary><div class="game-intro"><p><b>Mes pronos</b> · Qui va gagner les présidentielles, même si ça me fait mal aux genoux ?</p><p><b>Mon Gouve</b> · Qui j’aimerais voir gagner, même si ses sondages sont bas ?</p></div></details>
     <section class="home-panel home-daily" id="home-daily" aria-labelledby="home-daily-title" hidden>
       <header class="quiz-card-heading"><h2 id="home-daily-title">Question du jour</h2><span id="quiz-date"></span></header>
       <p id="quiz-prompt"></p>
@@ -362,7 +362,11 @@
         <button type="button" class="linkbtn" id="choose-finalists">Choisir les finalistes</button>
         <div id="duel"></div>
         <p class="fine finale-rule">Bon président : 10 à 30 pts · score du second tour à 2 points près : +3 pts.</p>
-        <h3 id="top-five-title">Mon Top 5 du 1er tour</h3>
+        </div>
+    </article>
+    <article class="card stage" id="top-five-card" aria-labelledby="top-five-title">
+      <div class="sbody">
+        <h2 id="top-five-title">Top 5 du 1er tour</h2>
         <p class="fine">Bon rang : +3 pts · dans le Top 5 : +1 pt · finaliste trouvé : +5 pts.</p>
         <div class="top-order" id="pick"></div>
         <p class="warn" id="coh" hidden></p>
@@ -409,7 +413,7 @@
 <section class="view" id="v-team" aria-labelledby="team-title">
   <div class="wrap stack">
     <header class="team-header">
-      <h1 class="page-title" id="team-title">MON GOUVE</h1>
+      <h1 class="page-title" id="team-title">Mon gouve</h1>
       <div class="team-badges"><span id="team-state"></span><span id="team-publication-state" role="status">Pas encore publié</span></div>
     </header>
     <p class="fine" id="team-visibility">Ton gouve publié porte ton pseudo dans tes groupes ; il est anonyme pour les autres joueurs.</p>
@@ -508,7 +512,7 @@
     </details>
     <article class="card" id="polls-duels" aria-labelledby="polls-duels-title">
       <h2 id="polls-duels-title">Seconds tours testés</h2>
-      <label for="duel-select">Choisir une affiche</label>
+      <label for="duel-select">Choisir un duel</label>
       <select id="duel-select"></select>
       <div id="duels" aria-live="polite"></div>
       <details class="podium-method"><summary>La question posée</summary><p id="duelQuestion"></p></details>
@@ -565,26 +569,18 @@
       <small>Ton Grand Prono est enregistré chaque lundi.</small><a class="game-action" data-first-prono href="#paris">Faire mes pronos</a></article>
     <div id="players-view">
       <div class="ranking-tabs" role="tablist" aria-label="Jeu">
-        <button type="button" role="tab" id="tab-pronos" aria-controls="ranking-pronos" aria-selected="true">PRONOS</button>
-        <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="false" tabindex="-1">GOUVES <span id="ranking-remaining" hidden></span></button>
+        <button type="button" role="tab" id="tab-pronos" aria-controls="ranking-pronos" aria-selected="true">Pronos</button>
+        <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="false" tabindex="-1">Gouves <span id="ranking-remaining" hidden></span></button>
       </div>
-      <aside class="ranking-title-card" aria-labelledby="my-title-heading">
-        <div class="level-heading">
-          <h2 id="my-title-heading">Ton niveau</h2>
-          <button type="button" class="level-info" id="discover-titles" aria-label="Comment progresser ?" aria-haspopup="dialog" aria-controls="level-dialog"><span aria-hidden="true">i</span></button>
-        </div>
-        <p id="my-title-current" class="my-title-current"></p>
-        <details class="title-details"><summary>Tous les titres à gagner</summary><ol class="title-ladder" id="ranking-title-ladder" role="list"></ol></details>
-        <p id="my-title-hint" class="fine" role="status">Chargement…</p>
-      </aside>
+      <button type="button" class="linkbtn" id="discover-titles" aria-haspopup="dialog" aria-controls="level-dialog">Ton niveau · <span id="my-title-current">Chargement…</span> ›</button>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
+        <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter un gouve</button>
         <div class="ranking-results" hidden>
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
         </div>
-        <details class="card campaign-fold ranking-fold"><summary>Trier et noter les gouves</summary>
+        <details class="card campaign-fold ranking-fold"><summary>Trier les gouves</summary>
         <div class="ranking-toolbar">
-          <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
           <div class="ranking-sort"><label>Trier les gouves<select><option value="updated">Dernier modifié</option><option value="thumbs">Nombre de 👍</option><option value="politics">Couleur politique · Gauche → Droite</option></select></label></div>
         </div>
         <div class="vote-progress" role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
@@ -613,15 +609,7 @@
           <div class="ranking-sort"><label>Trier les pronos<select><option value="points">Points de pronos</option><option value="updated">Dernier modifié</option><option value="name">Ordre alphabétique</option></select></label></div>
         </div>
         </details>
-        <details class="card campaign-fold ranking-fold" id="ranking-podium-details"><summary>Podium du Top 5 &amp; historique des lundis</summary>
-          <label class="ranking-photo-label">Podium du Top 5<select id="ranking-community-period" disabled><option value="live">Aujourd’hui</option></select></label>
-
-          <p class="fine" id="ranking-community-status" role="status">Chargement des pronostics…</p>
-          <div class="step-podium" role="group" id="ranking-community-podium" aria-label="Candidats en tête des pronostics à la date choisie"></div>
-          <p class="fine" id="ranking-community-note"></p>
-          <p class="fine">5 points pour le premier du Top 5, puis 4, 3, 2 et 1. Chaque joueur compte une fois. Ce podium classe les candidats ; il ne change pas les points des joueurs.</p>
-          <p class="fine">Photo le lundi à minuit, heure de Paris, à partir des semaines conservées. Une modification ultérieure ne change pas une ancienne photo.</p>
-        </details>
+        <a class="linkbtn" href="#sondages" data-go="sondages#polls-players">Voir le podium des joueurs dans Sondages ›</a>
         <details class="card campaign-fold ranking-fold" id="ranking-scoring"><summary>Calcul des points de pronos</summary>
           <h3>Comment gagner des points</h3>
           <div id="ranking-points"></div>

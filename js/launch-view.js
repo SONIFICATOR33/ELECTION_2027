@@ -129,6 +129,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       ? (success ? '✓ Réussi · +1 point' : 'Joué · 0 point')
       : 'À jouer · 1 point à gagner';
     $('#home-daily-open').textContent = answered ? 'Voir la réponse ›' : 'Répondre ›';
+    $('#home-daily-open').toggleAttribute('data-todo', !answered && active && Boolean(question));
     $('#home-daily-open').disabled = !connectedReady || getStore().readOnly;
     for (const card of each('[data-prono-intro]')) {
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
