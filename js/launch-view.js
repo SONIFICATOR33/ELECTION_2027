@@ -1,5 +1,5 @@
 import { activeGroupCode } from './group-aliases.js';
-import { showBonus, closeBonus, dismissBonus, quizPraise } from './bonus-dialog.js';
+import { showBonus, closeBonus, dismissBonus } from './bonus-dialog.js';
 import { COMMON_GROUP } from './groups.js';
 import { currentDay, canAnswer, questions, questionDate } from './daily-questions.js';
 import { by, LOCK2, LOCKGP } from './data.js';
@@ -120,16 +120,16 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     const own = getGame() || {};
     const today = currentDay(),
       answered = Number.isInteger(own.daily?.[today]);
-    $('#daily-result-actions').hidden = !active || !answered;
-    $('#home-daily').hidden = !active || !questions[today];
-    const result = $('#home-daily-result');
-    result.hidden = !answered;
-    result.textContent = answered ? (own.daily[today] === questions[today]?.correct ? quizPraise(today)+' · +1 point' : 'Bien tenté !') : '';
-    $('#home-daily-open').textContent=answered ? 'Voir la correction' : 'Jouer la question du jour';
-    $('#home-daily-open').classList.toggle('game-action', !answered);
-    $('#home-daily-open').classList.toggle('linkbtn', answered);
-    $('#home-daily-open').disabled=!connectedReady || getStore().readOnly;
-    $('#daily-quiz summary').textContent='Questions précédentes';
+    const question = questions[today];
+    $('#home-daily').hidden = !active || !question;
+    $('#quiz-date').textContent = question ? questionDate(today) : '';
+    $('#quiz-prompt').textContent = question?.question || '';
+    const success = answered && own.daily[today] === question?.correct;
+    $('#home-daily-result').textContent = answered
+      ? (success ? '✓ Réussi · +1 point' : 'Joué · 0 point')
+      : 'À jouer · 1 point à gagner';
+    $('#home-daily-open').textContent = answered ? 'Voir la réponse ›' : 'Répondre ›';
+    $('#home-daily-open').disabled = !connectedReady || getStore().readOnly;
     for (const card of each('[data-prono-intro]')) {
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
       const tours = !Object.keys(own.weeks || {}).length && Date.now() < +LOCKGP;
@@ -334,14 +334,14 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     const day = currentDay(),
       answer = getGame().daily?.[day],
       q = questions[day];
-    if (!q || !Number.isInteger(answer)) return;
+    if (!q) return;
     try {
       const channel = await share(
-        quizShare(getGame().quizResult),
+        Number.isInteger(answer) ? quizShare(getGame().quizResult) : 'Je te défie sur la question du jour de Prône ton Président !',
         shareUrl(group.code === COMMON_GROUP ? groups[0]?.code : group.code),
       );
       if (channel) stats(channel);
-      if (channel === 'copies') notify('Résultat copié.');
+      if (channel === 'copies') notify('Défi copié.');
     } catch {
       notify('Partage indisponible.');
     }
