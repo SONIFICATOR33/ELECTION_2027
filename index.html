@@ -105,6 +105,10 @@
 [data-theme="light"] #v-paris .stage > .home-corner-icon { color:#245fa7; }
 #v-paris .stage :is(#finale-title,#top-five-title,#parrainages-title) { padding-inline-end:46px; min-height:36px; }
 #v-paris #st3 #photo { padding-inline-end:46px; }
+#v-team :is(.team-executive,.team-ministries,.team-joker,.team-gauge) { position:relative; }
+#v-team .card > .home-corner-icon { color:#f79bb6; }
+[data-theme="light"] #v-team .card > .home-corner-icon { color:#a33a5b; }
+#v-team :is(#executive-title,#ministries-title,#joker-title,#team-gauge-title) { padding-inline-end:46px; min-height:36px; }
 </style>
 </head>
 <body>
@@ -435,16 +439,19 @@
     </header>
     <p class="fine" id="team-visibility">Ton gouve publié porte ton pseudo dans tes groupes ; il est anonyme pour les autres joueurs.</p>
     <article class="card team-executive" aria-labelledby="executive-title">
+      <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m2 8 10-5 10 5H2Zm2 13h16M6 17v-6m6 6v-6m6 6v-6M4 18.5h16"/></svg>
       <h2 id="executive-title">L’exécutif</h2>
       <div class="executive-row"><h3><span class="presidential-flag" aria-hidden="true"></span>Président</h3><div id="t-coeur"></div></div>
       <div class="executive-row"><h3>Premier ministre</h3><div id="t-pm"></div></div>
       <p class="fine team-executive-warning" hidden>Changer le Président ou le Premier ministre remet les votes et les 👍 à zéro.</p>
     </article>
     <article class="card team-ministries" aria-labelledby="ministries-title">
+      <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m2 8 10-5 10 5H2Zm2 13h16M6 17v-6m6 6v-6m6 6v-6M4 18.5h16"/></svg>
       <h2 id="ministries-title">Les 11 ministères clés</h2>
       <div id="mins"></div>
     </article>
     <article class="card team-joker" aria-labelledby="joker-title">
+      <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m2 8 10-5 10 5H2Zm2 13h16M6 17v-6m6 6v-6m6 6v-6M4 18.5h16"/></svg>
       <h2 id="joker-title">Le joker</h2>
       <div class="jk"><label for="t-jl">Ministère libre<input type="text" id="t-jl" placeholder="Ministère de la Nuit…" autocomplete="off" maxlength="60"></label><div><span class="joker-person-label">Personnalité</span><div id="t-jn"></div></div></div>
     </article>
@@ -455,6 +462,7 @@
     <p class="fine" id="pubHelp" tabindex="-1"></p>
     <p id="team-save-status" class="fine" role="status"></p>
     <article class="card team-gauge" id="team-gauge" aria-labelledby="team-gauge-title">
+      <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m2 8 10-5 10 5H2Zm2 13h16M6 17v-6m6 6v-6m6 6v-6M4 18.5h16"/></svg>
       <h2 id="team-gauge-title">Polarité de mon gouve</h2>
       <p class="fine" id="team-gauge-empty">Choisis tes personnalités pour voir la polarité.</p>
       <canvas id="team-gauge-canvas" width="640" height="250" role="img" aria-label="Polarité politique"></canvas>
