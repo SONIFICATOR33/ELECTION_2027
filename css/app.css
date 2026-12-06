@@ -1564,7 +1564,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #top-five-title { margin-top:1.75rem; scroll-margin-top:76px; }
 #profile-groups li { flex-wrap:wrap; }
 #profile-groups .group-members { flex-basis:100%; margin:0; }
-#v-paris[data-guide="top"] :is(#finale-title,#choose-finalists,#duel) { display:none; }
+#v-paris[data-guide="top"] :is(#finale-title,#choose-finalists,#duel,.finale-rule) { display:none; }
 
 .home-bonus #weekly-pronos { margin:0; padding:0; border:0; background:none; }
 .home-bonus #home-bonus-action { color:var(--orC); cursor:pointer; }
@@ -1576,3 +1576,24 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil #home-group-label { display:block; font-size:.875rem; font-weight:400; }
 #v-accueil #home-group-choice { width:100%; min-height:44px; margin:0; }
 #v-accueil #home-leaders-title { margin:0; font-size:.875rem; font-weight:600; }
+
+/* Alléger les commandes, en conservant le grand compte à rebours et Marianne. */
+#v-accueil #home-next-action { display:flex; background:var(--orC); color:#111; padding:12px 16px; margin-top:14px; justify-content:center; font-weight:700; }
+#v-accueil #home-next-action[hidden] { display:none; }
+#home-next-points { margin:12px 0 0; font-size:.875rem; }
+#v-accueil .home-programmes h2 { margin-bottom:12px; }
+#v-paris .rank-moves { display:flex; gap:4px; justify-content:flex-end; }
+#v-paris .rank-moves button { width:44px; height:44px; padding:0; font-size:1.5rem; border:1px solid var(--line); border-radius:8px; }
+#v-paris .rank-moves button:disabled { opacity:.3; }
+#v-paris .round-position { grid-template-columns:2em minmax(0,1fr); align-items:center; }
+#v-paris .rank-moves { grid-column:2; }
+.my-title-current { font-size:1.25rem; font-weight:700; margin:10px 0 4px; }
+.title-details > summary { color:var(--orC); min-height:44px; align-content:center; cursor:pointer; }
+.title-details .title-ladder { margin-top:12px; }
+#lchips .lchip, .polls-nav a, .pronos-nav a { min-height:44px; }
+#pollsBody summary { color:var(--orC); }
+#pollsBody a { display:inline-block; min-height:44px; align-content:center; }
+#sndBtn[role="switch"]::after { content:''; width:38px; height:22px; border-radius:16px; border:1px solid var(--orC); background:radial-gradient(circle at 11px 50%,var(--ink) 7px,transparent 8px); }
+#sndBtn[aria-checked="true"]::after { background:radial-gradient(circle at 27px 50%,#111 7px,transparent 8px),var(--orC); }
+#sound-action { display:none; }
+@media (min-width:560px) { #v-paris .round-position { grid-template-columns:2em minmax(0,1fr) auto; } #v-paris .rank-moves { grid-column:3; } }

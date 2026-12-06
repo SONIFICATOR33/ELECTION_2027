@@ -38,7 +38,11 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
   }
   const lunchKey = pid => 'pdm-lunch:' + pid;
   const shareLunch = $('#profile-lunch-share');
-  const lunchLabel = () => { shareLunch.textContent = lunch.value ? 'Partager mon choix' : 'Retirer mon choix public'; };
+  let publishedLunch = '';
+  const lunchLabel = () => {
+    shareLunch.hidden = !lunch.value && !publishedLunch;
+    shareLunch.textContent = lunch.value ? 'Partager mon choix' : 'Retirer mon choix public';
+  };
   lunch.addEventListener('change', () => {
     lunchLabel();
     lunchStatus.textContent = 'Valide pour mettre à jour ta fiche joueur.';
@@ -50,6 +54,7 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
     lunch.disabled = shareLunch.disabled = true;
     try {
       await store.setLunch(choice);
+      if (request === profileRequest) { publishedLunch = choice; lunchLabel(); }
       try { localStorage.removeItem(lunchKey(pid)); } catch {}
       if (request === profileRequest) lunchStatus.textContent = choice ? 'Choix enregistré sur ta fiche joueur.' : 'Choix retiré de ta fiche joueur.';
     } catch {
@@ -63,6 +68,7 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
     const store = getStore();
     lunch.disabled = shareLunch.disabled = true;
     lunch.value = '';
+    publishedLunch = '';
     lunchLabel();
     if (store.readOnly) { lunchStatus.textContent = 'Connexion nécessaire.'; return; }
     lunchStatus.textContent = 'Chargement…';
@@ -71,6 +77,7 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
       if (request !== profileRequest) return;
       let previous = '';
       try { previous = localStorage.getItem(lunchKey(player.pid)) || ''; } catch {}
+      publishedLunch = saved || '';
       lunch.value = saved || previous;
       if (lunch.selectedIndex < 0) lunch.selectedIndex = 0;
       lunchLabel();
@@ -87,7 +94,7 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
     $('#access-intro').hidden = Boolean(mode);
     const registration = mode === 'register';
     accessForm.reset();
-    $('#register-avatars').hidden = !registration;
+    $('#register-avatars').hidden = true;
     accessError.hidden = accessPending.hidden = true;
     googleError.hidden = true;
     googleButton.hidden = getStore().mode !== 'firebase';
@@ -95,7 +102,7 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
     options.hidden = Boolean(mode);
     accessTitle.textContent = registration ? 'Créer mon compte' : 'Retrouver mon compte';
     accessHelp.textContent = registration
-      ? ($('#guest-question').hidden ? 'Choisis ton pseudo et ton code à quatre chiffres.' : 'Garde ton choix avec un pseudo et un code à quatre chiffres.')
+      ? ($('#guest-question').hidden ? 'Choisis ton pseudo et un code à quatre chiffres. Garde ce code pour te reconnecter, même sur un autre téléphone.' : 'Garde ton choix avec un pseudo et un code à quatre chiffres. Ce code te servira à te reconnecter.')
       : 'Entre le pseudo et le code de ton compte pour retrouver tes pronos et ton gouvernement.';
     codeField.autocomplete = registration ? 'new-password' : 'current-password';
     accessSubmit.textContent = registration ? 'S’inscrire' : 'Se reconnecter';

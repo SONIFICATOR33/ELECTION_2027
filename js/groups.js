@@ -1,3 +1,4 @@
+import { activeGroupCode, activeGroups } from './group-aliases.js';
 import { launchGroups } from './launch-groups.js';
 import { anonymousGouves } from './anonymous-gouves.js';
 import { LOCK1, LOCK2, LOCKGP } from './data.js';
@@ -84,6 +85,7 @@ export function groupsStore(store) {
       return code;
     },
     async join(code) {
+      code = activeGroupCode(code);
       if (store.secureLaunch) { await launch.addMember(code, pid()); return code; }
       await join(code);
       await this.publishPronos(code);
@@ -91,10 +93,10 @@ export function groupsStore(store) {
     },
     async list() {
       const snap = await F.getDoc(settings());
-      return Promise.all(Object.entries(snap.data()?.groups || {}).map(async ([code, shared]) => {
+      return activeGroups(await Promise.all(Object.entries(snap.data()?.groups || {}).map(async ([code, shared]) => {
         const g = await F.getDoc(group(code));
         return { code, name: g.data()?.name || 'Groupe', captain: g.data()?.captain || '', shared };
-      }));
+      })));
     },
     async publishPronos(code) {
       await F.runTransaction(db, async tx => {

@@ -153,6 +153,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     const remaining = ready ? discoveryQueue().length : 0;
     const available = remaining > 0;
     startVote.hidden = !available;
+    startVote.textContent = remaining + (remaining > 1 ? ' gouves à noter' : ' gouve à noter');
     remainingBadge.hidden = !available;
     remainingBadge.textContent = available ? String(remaining) : '';
     find('#tab-gouves').setAttribute('aria-label', available ? `Gouves, ${remaining} à noter` : 'Gouves');
@@ -221,6 +222,13 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     const own = rows.find(row => row.pid === getStore().me()?.pid);
     const title = display && own ? playerTitle(own) : null;
     const titles = title?.titles || TITRES;
+    find('#my-title-current').textContent = title?.label || '';
+    const nextTitle = title && titles[title.index+1];
+    find('#my-title-next').textContent = !nextTitle ? '' : title.index === 0
+      ? `Encore ${Math.max(0,LEVEL_RULES.requiredGrids-title.grids)} grille(s) pour ${nextTitle}`
+      : title.index < 3 ? `Prochain titre : ${nextTitle} · ${Math.max(0,(title.index===1 ? LEVEL_RULES.spokesperson : LEVEL_RULES.minister)-title.levelPoints)} pts de niveau à gagner`
+      : `Prochain titre : ${nextTitle} · vise la ${title.index===3 ? '2e' : '1re'} place`;
+
     const hint = find('#my-title-hint');
     hint.hidden = Boolean(title);
     if (!title) hint.textContent = getStore().readOnly ? 'Connexion nécessaire pour voir ton niveau.'

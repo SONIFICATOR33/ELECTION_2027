@@ -1,3 +1,4 @@
+import { activeGroupCode } from './group-aliases.js';
 import { COMMON_GROUP, GROUP_CODE } from './groups.js';
 
 const inviteKey = 'pdm-group-invitation-v1';
@@ -29,7 +30,7 @@ export function invitationCode(input, base) {
       return '';
     }
   }
-  return GROUP_CODE.test(value) && value !== COMMON_GROUP ? value : '';
+  return GROUP_CODE.test(value) && value !== COMMON_GROUP ? activeGroupCode(value) : '';
 }
 export function captureInvitation() {
   const url = new URL(location.href);
@@ -41,27 +42,28 @@ export function captureInvitation() {
 }
 export function pendingInvitation() {
   const invite = readSaved(inviteKey);
-  return invite?.until > Date.now() ? invite.code : '';
+  return invite?.until > Date.now() ? activeGroupCode(invite.code) : '';
 }
 export function forgetInvitation() {
   keep(inviteKey, null);
 }
 export function guestAnswer() {
-  return readSaved(guestKey);
+  const value = readSaved(guestKey);
+  return value ? {...value, code:activeGroupCode(value.code)} : null;
 }
 export function saveGuest(value) {
   keep(guestKey, value);
 }
 export function guestPresident(code) {
   const saved = readSaved(presidentKey);
-  return saved?.code === code && saved.until > Date.now() ? saved : null;
+  return saved && activeGroupCode(saved.code) === activeGroupCode(code) && saved.until > Date.now() ? saved : null;
 }
 export function saveGuestPresident(value) {
   keep(presidentKey, value);
 }
 export function shareUrl(code) {
   const url = new URL(location.pathname, location.origin);
-  if (code && code !== COMMON_GROUP) url.searchParams.set('g', code);
+  if (code && code !== COMMON_GROUP) url.searchParams.set('g', activeGroupCode(code));
   return url.href;
 }
 export async function share(text, url) {

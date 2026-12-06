@@ -26,25 +26,27 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120603">
+<link rel="stylesheet" href="css/app.css?v=2026120604">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
-    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120602",
+    "./js/group-aliases.js": "./js/group-aliases.js?v=2026120604",
+    "./js/prono-autosave.js": "./js/prono-autosave.js?v=2026120604",
+    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120604",
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026120106",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
-    "./js/account-view.js": "./js/account-view.js?v=2026120104",
+    "./js/account-view.js": "./js/account-view.js?v=2026120604",
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120201",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120602",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120603",
-    "./js/launch-groups.js": "./js/launch-groups.js?v=2026120502",
-    "./js/invitation.js": "./js/invitation.js?v=2026120104",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120604",
+    "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
+    "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120602",
+    "./js/app.js": "./js/app.js?v=2026120604",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
@@ -52,7 +54,7 @@
     "./js/config.js": "./js/config.js?v=147",
     "./js/data.js": "./js/data.js?v=20261203",
     "./js/fiches.js": "./js/fiches.js?v=20261201",
-    "./js/groups.js": "./js/groups.js?v=2026120601",
+    "./js/groups.js": "./js/groups.js?v=2026120604",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
     "./js/home-dashboard.js": "./js/home-dashboard.js?v=2026120603",
@@ -60,7 +62,7 @@
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=2026120502",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=2026120603",
+    "./js/players-view.js": "./js/players-view.js?v=2026120604",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -142,6 +144,7 @@
       </div>
     </article>
   </div>
+  <button type="button" class="linkbtn" id="request-invite" hidden>Demander le lien à un ami</button>
   <button class="access-admin" id="access-google" type="button" title="Connexion administrateur avec Google" hidden>Admin</button>
 </section>
 
@@ -163,6 +166,8 @@
         <span class="fine">Tes points · pronos et bonus</span>
         <strong data-player-points><span class="score-number">…</span><span class="score-unit">pts</span></strong>
       </div>
+      <a id="home-next-action" class="game-action home-primary" href="#paris" data-go="paris" hidden></a>
+      <p id="home-next-points" class="fine" hidden></p>
       <div class="launch-group-bar" data-group-bar hidden>
         <label class="home-group-choice" for="home-group-choice"><span id="home-group-label">Mon groupe</span><select id="home-group-choice" aria-label="Périmètre du classement" data-group-choice></select></label>
         <button type="button" class="ghost" data-invite hidden>Inviter</button>
@@ -207,6 +212,7 @@
       <p>500 signatures d’élus <span data-signatures-date></span></p><p>Top 5 et vainqueur <span data-tours-date></span></p>
       <small>Ton Grand Prono est enregistré chaque lundi.</small><a class="game-action" data-first-prono href="#paris">Faire mes pronos</a></article>
     <div class="home-panel home-programmes">
+      <h2>Les candidats et leurs programmes</h2>
       <select id="home-programme-choice" aria-label="Fiche et programme, choisir un candidat" disabled>
         <option value="">Fiche et programme</option>
       </select>
@@ -244,10 +250,10 @@
       </section>
       </details>
     </section>
-    <details class="shortcut-guide" id="shortcut-guide" open>
+    <details class="shortcut-guide" id="shortcut-guide">
       <summary>
         <img src="img/raccourci-jeu.jpg" width="280" height="327" alt="Icône tricolore du jeu avec l’urne 2027">
-        <span><strong>Mettre le jeu en raccourci</strong></span>
+        <span><strong>Installer le jeu</strong></span>
       </summary>
       <div class="shortcut-steps" data-shortcut-platform="ios">
         <strong>iPhone · Safari</strong>
@@ -349,7 +355,7 @@
       <p class="fine" id="vince-names-status" role="status"></p>
     </details>
     <section class="card stack"><h2>Réglages</h2>
-    <button type="button" class="profile-sound" id="sndBtn" aria-label="Son du jeu" aria-pressed="true">
+    <button type="button" class="profile-sound" id="sndBtn" role="switch" aria-label="Son du jeu" aria-checked="true">
       <span id="sound-state">Son activé</span>
       <span class="sound-action" id="sound-action" aria-hidden="true">Couper le son</span>
     </button>
@@ -390,14 +396,16 @@
       <a href="#st2" data-go="paris#st2" data-prono-anchor="st2">500 parrainages</a>
     </nav>
     <article class="card stage" id="st3" aria-labelledby="grand-prono-title">
-      <h2 id="grand-prono-title">Mon président</h2>
+      <h2 id="grand-prono-title">Mes pronos pour la présidentielle</h2>
       <div class="shead"><span class="dl" id="dl3"></span></div>
       <div id="photo"></div>
       <div class="sbody" id="sb3">
         <h3 id="finale-title">Mon pronostic du 2nd tour</h3>
         <button type="button" class="linkbtn" id="choose-finalists">Choisir mes finalistes</button>
         <div id="duel"></div>
+        <p class="fine finale-rule">Bon président : 10 à 30 pts · score du second tour à 2 points près : +3 pts.</p>
         <h3 id="top-five-title">Mon Top 5 du 1er tour</h3>
+        <p class="fine">Bon rang : +3 pts · dans le Top 5 : +1 pt · finaliste trouvé : +5 pts.</p>
         <div class="top-order" id="pick"></div>
         <p class="warn" id="coh" hidden></p>
         <div class="prono-save-bar">
@@ -433,7 +441,7 @@
             <li><b>10 à 30</b><span>pour le bon président : 10 si tout le monde l'avait choisi, jusqu'à 30 si tu étais presque seul. +3 si son score au 2nd tour est à 2 points près.</span></li>
           </ul>
           <p class="help" data-scoring-rule><b>Les photos du lundi :</b> <span id="rules-photo-explanation"></span></p>
-          <p class="help" data-scoring-rule>La 1re photo compte ×2, la dernière ×1. Ton score est la moyenne de toutes les photos du jeu : une semaine sans prono compte zéro.</p>
+          <p class="help" data-scoring-rule>La 1re photo compte ×2, la dernière ×1. Ton dernier prono enregistré est reconduit chaque semaine. Seules les semaines avant ton premier prono comptent zéro. Le score est la moyenne de toutes les photos du jeu.</p>
           <p class="help">Tu commences comme militant ou militante. Deux grilles validées te font passer au niveau suivant. Ensuite, tes points de participation et de pronos déterminent ton niveau. <a href="#classement" data-go="classement">Voir les six niveaux</a></p>
         </details>
   </div>
@@ -444,13 +452,13 @@
   <div class="wrap stack">
     <header class="team-header">
       <h1 class="page-title" id="team-title">MON GOUVE</h1>
-      <div class="team-badges"><span id="team-state"></span><span id="team-publication-state" role="status">Brouillon local</span></div>
+      <div class="team-badges"><span id="team-state"></span><span id="team-publication-state" role="status">Pas encore publié</span></div>
     </header>
     <article class="card team-executive" aria-labelledby="executive-title">
       <h2 id="executive-title">L’exécutif</h2>
       <div class="executive-row"><h3><span class="presidential-flag" aria-hidden="true"></span>Président</h3><div id="t-coeur"></div></div>
       <div class="executive-row"><h3>Premier ministre</h3><div id="t-pm"></div></div>
-      <p class="fine team-executive-warning">Changer le Président ou le Premier ministre remet les votes et les 👍 à zéro.</p>
+      <p class="fine team-executive-warning" hidden>Changer le Président ou le Premier ministre remet les votes et les 👍 à zéro.</p>
     </article>
     <article class="card team-ministries" aria-labelledby="ministries-title">
       <h2 id="ministries-title">Les 11 ministères clés</h2>
@@ -516,7 +524,7 @@
         <div class="moves" id="moves"></div>
       </article>
       <details class="card campaign-fold" id="polls-player-history">
-        <summary>Le classement des joueurs</summary>
+        <summary>Historique du podium des candidats</summary>
         <label for="community-period">Date de la photo</label>
         <select id="community-period" disabled><option value="live">Aujourd’hui</option></select>
         <p class="fine" id="community-podium-status" role="status">Chargement des pronostics…</p>
@@ -525,8 +533,8 @@
         <p class="fine">Chaque lundi à minuit, heure de Paris, la photo reprend la semaine précédente. Les changements suivants ne modifient pas les anciennes photos.</p>
       </details>
     </section>
-    <article class="card" id="pollsBody" aria-labelledby="polls-curves-title">
-      <h2 id="polls-curves-title">Dernier sondage &amp; évolution</h2>
+    <details class="card campaign-fold" id="pollsBody">
+      <summary id="polls-curves-title">Dernier sondage et courbes du 1er tour</summary>
       <p class="src" id="lastSrc"></p>
       <p class="fine"><a id="lastLink">Notice de la Commission des sondages</a></p>
       <div id="last"></div>
@@ -545,7 +553,7 @@
         <div class="scroll"><table id="tbl"></table></div>
         <h3>Les derniers sondages</h3><div id="novlist"></div>
       </details>
-    </article>
+    </details>
     <article class="card" id="polls-duels" aria-labelledby="polls-duels-title">
       <h2 id="polls-duels-title">Seconds tours testés</h2>
       <label for="duel-select">Choisir une affiche</label>
@@ -613,7 +621,9 @@
           <h2 id="my-title-heading">Ton niveau</h2>
           <button type="button" class="level-info" id="discover-titles" aria-label="Comment progresser ?" aria-haspopup="dialog" aria-controls="level-dialog"><span aria-hidden="true">i</span></button>
         </div>
-        <ol class="title-ladder" id="ranking-title-ladder" role="list"></ol>
+        <p id="my-title-current" class="my-title-current"></p>
+        <p id="my-title-next" class="fine"></p>
+        <details class="title-details"><summary>Tous les titres à gagner</summary><ol class="title-ladder" id="ranking-title-ladder" role="list"></ol></details>
         <p id="my-title-hint" class="fine" role="status">Chargement…</p>
       </aside>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
@@ -648,7 +658,7 @@
           <label class="ranking-photo-label">Podium du Top 5<select id="ranking-community-period" disabled><option value="live">Aujourd’hui</option></select></label>
         </div>
         <div class="ranking-results" hidden>
-          <p class="ranking-help">Touche un pseudo pour voir ses pronos.</p>
+          <p class="ranking-help">Touche un pseudo pour voir ses points et ses titres.</p>
           <ul class="players-list" aria-label="Classement des pronos"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
         </div>

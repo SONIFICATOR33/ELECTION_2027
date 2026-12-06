@@ -25,7 +25,7 @@ export function dismissBonus(key) {
 }
 let dialog;
 export function closeBonus() { if (dialog?.open) dialog.close(); }
-export function showBonus({key, day, question, answer, save, next = () => {}}) {
+export function showBonus({key, day, question, answer, save, next = () => {}, practice = false}) {
   if (dialog?.open || !bonusEligible(question, answer, dismissed(key))) return false;
   dismissBonus(key);
   dialog?.remove();
@@ -66,7 +66,7 @@ export function showBonus({key, day, question, answer, save, next = () => {}}) {
       form.hidden = true;
       box.querySelector('[data-result]').hidden = false;
       box.querySelector('[role=status]').textContent = value === question.correct ? quizPraise(day) : 'Bien tenté !';
-      box.querySelector('[data-correct]').textContent = (value === question.correct ? '+1 point · ' : '') + question.options[question.correct];
+      box.querySelector('[data-correct]').textContent = (value === question.correct && !practice ? '+1 point · ' : '') + question.options[question.correct];
       box.querySelector('[data-explanation]').textContent = question.explanation;
       box.querySelector('[data-source]').href = question.source;
       box.querySelector('[data-skip]').hidden = true;
