@@ -186,16 +186,17 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     }
     if (display || votesReady) onScores({ ...(display ? { points } : {}), ...(votesReady ? { thumbs } : {}) });
     document.querySelector('#gouve-accueil').classList.toggle('offline', Boolean(getStore().readOnly || !navigator.onLine || voteError));
-    const ownThumbs = scores[pid]?.points || 0;
-    const ownRank = document.querySelector('#home-gouve-rank');
     const rankLabel = (value, score, ranked=rows) => {
       const rank = 1 + ranked.filter(row => score(row) > value).length;
       return (rank === 1 ? '1er' : rank + 'e') + (ranked.filter(row => score(row) === value).length > 1 ? ' ex æquo' : '');
     };
-    ownRank.textContent = !votesReady || !display ? 'Classement indisponible' : ownThumbs ? rankLabel(ownThumbs, row => scores[row.pid]?.points || 0, teamRows) : 'Tes premiers pouces t’attendent';
     const inGroup = getStore().launchOpen && getGroup() !== COMMON_GROUP;
+    const alone = Boolean(display && rows.length === 1 && own);
+    document.querySelector('#home-leaders-title').hidden = alone;
+    document.querySelector('[data-home-prono-leaders]').hidden = alone;
+    document.querySelector('#home-ranking-link').hidden = alone;
     document.querySelector('#home-prono-rank').textContent = !display ? 'Classement indisponible'
-      : inGroup && rows.length === 1 && own ? 'Tu es seul dans ce groupe pour le moment.'
+      : alone ? (inGroup ? 'Invite un ami pour commencer le classement.' : 'Tu es le premier joueur pour le moment.')
       : own ? `Ta place : ${rankLabel(own.total, row => row.total)} sur ${rows.length} joueur${rows.length > 1 ? 's' : ''}`
       : 'Classement en cours…';
     document.querySelector('#home-leaders-title').textContent = display && rows.length && !rows.some(row => row.total > 0)
@@ -208,8 +209,6 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     const unavailable = getStore().readOnly || !navigator.onLine;
     document.querySelector('[data-home-prono-leaders]').innerHTML = leaderRows(display ? homeStandings(rows, row => row.total, 3, { includeZero:true }) : [], 'pronos', 'pts',
       unavailable ? 'Classement indisponible hors connexion.' : !display ? (retry.hidden ? 'Chargement…' : 'Classement indisponible.') : 'Premiers points à venir');
-    document.querySelector('[data-home-gouve-leaders]').innerHTML = leaderRows(display && votesReady ? homeStandings(teamRows, row => scores[row.pid]?.points || 0) : [], 'gouves', '👍',
-      unavailable || getStore().mode === 'local' ? 'Classement indisponible hors connexion.' : voteError ? 'Classement indisponible.' : votesReady && display ? 'Les premiers pouces feront le classement.' : 'Chargement…');
     loadVisiblePortraits();
   }
 
