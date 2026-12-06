@@ -1599,6 +1599,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #team-validate:disabled { background:var(--line); color:var(--mut); opacity:.5; cursor:not-allowed; box-shadow:none; }
 #first-pronos .first-pronos-toolbar { justify-content:flex-end; }
 #home-daily-open { width:100%; }
+#home-daily-open.linkbtn { width:auto; min-height:44px; margin:4px 0 0; padding:8px 0; border:0; background:none; color:var(--orC); font-weight:500; text-align:left; }
 #bonus-dialog [data-invitation] { color:var(--ink); font-weight:600; }
 
 /* Classements : un groupe explicite, puis le niveau et immédiatement les joueurs. */
