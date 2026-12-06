@@ -125,7 +125,6 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       answered = Number.isInteger(own.daily?.[today]);
     const question = questions[today];
     $('#home-daily').hidden = !active || !question;
-    $('#quiz-date').textContent = question ? questionDate(today) : '';
     $('#quiz-prompt').textContent = question?.question || '';
     const success = answered && own.daily[today] === question?.correct;
     $('#home-daily-result').textContent = answered
