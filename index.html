@@ -26,25 +26,25 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120601">
+<link rel="stylesheet" href="css/app.css?v=2026120602">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
-    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120201",
+    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120602",
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026120106",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=2026120104",
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120201",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
-    "./js/first-pronos.js": "./js/first-pronos.js?v=2026120106",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120601",
+    "./js/first-pronos.js": "./js/first-pronos.js?v=2026120602",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120602",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120502",
     "./js/invitation.js": "./js/invitation.js?v=2026120104",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120601-retrait-annonce",
+    "./js/app.js": "./js/app.js?v=2026120602",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
@@ -224,13 +224,9 @@
       <p id="home-bonus-deadline" class="fine"></p>
       <p id="home-bonus-gain">5 points à gagner chaque semaine</p>
       <p id="home-bonus-status" class="fine" hidden></p>
-      <a id="home-bonus-action" class="game-action" href="#accueil" data-go="accueil#weekly-pronos">Voir le jeu de la semaine</a>
-    </section>
-    <details class="card" id="weekly-pronos"><summary>Jouer cette semaine</summary>
-      <section id="weekly-game" aria-labelledby="weekly-title">
-        <h2 id="weekly-title">Jeu de la semaine</h2>
-        <h3 class="weekly-question">Qui monte, qui descend ?</h3>
-        <p id="weekly-target" class="fine"></p>
+      <details id="weekly-pronos"><summary id="home-bonus-action" class="game-action">Voir le jeu de la semaine</summary>
+      <section id="weekly-game" aria-labelledby="home-bonus-title">
+        <p id="weekly-target" class="fine" hidden></p>
         <p id="weekly-gain" hidden></p>
         <form id="weekly-form">
           <label class="weekly-choice weekly-up"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Qui monte le plus ?<select name="up" required></select></label>
@@ -245,7 +241,8 @@
           <div id="weekly-in-flight-picks"></div>
         </aside>
       </section>
-    </details>
+      </details>
+    </section>
     <details class="shortcut-guide" id="shortcut-guide" open>
       <summary>
         <img src="img/raccourci-jeu.jpg" width="280" height="327" alt="Icône tricolore du jeu avec l’urne 2027">
@@ -386,7 +383,6 @@
       <form id="first-president-form"><label class="visually-hidden" for="first-president">Ton pronostic du vainqueur</label><select id="first-president" name="president" required></select><button class="big">Passer au premier tour</button></form>
       <button type="button" class="linkbtn" id="first-pronos-back" hidden>Changer mon président</button>
     </section>
-    <button type="button" class="linkbtn" id="guide-exit" hidden>Faire plus tard</button>
     <nav class="pronos-nav" aria-label="Accès rapides aux pronos">
       <a href="#st3" data-go="paris#st3" data-prono-anchor="st3" aria-current="location">Président</a>
       <a href="#top-five-title" data-go="paris#top-five-title" data-prono-anchor="top-five-title">Top 5</a>
