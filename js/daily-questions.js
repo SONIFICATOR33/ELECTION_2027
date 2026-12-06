@@ -343,6 +343,118 @@ export const questions = [
     "correct": 2,
     "explanation": "Nicolas Dupont-Aignan · Le Parisien, meeting de Yerres du 8 mars 2025.",
     "source": "https://www.leparisien.fr/politique/redonner-son-independance-a-la-france-nicolas-dupont-aignan-annonce-sa-candidature-a-la-presidentielle-2027-08-03-2025-ZLMGUGRHCZARXIX2G36LOK42RY.php"
+  },
+  {
+    "day": 21,
+    "id": 200,
+    "category": "CV",
+    "question": "Quel candidat a passé son bac au lycée français de Bonn, en Allemagne ?",
+    "options": [
+      "Gabriel Attal",
+      "Édouard Philippe",
+      "François Hollande",
+      "Bernard Cazeneuve",
+      "Bruno Retailleau"
+    ],
+    "correct": 1,
+    "explanation": "Édouard Philippe y a obtenu son bac en 1988.",
+    "source": "https://www.info.gouv.fr/actualite/edouard-philippe-est-nomme-premier-ministre"
+  },
+  {
+    "day": 22,
+    "id": 201,
+    "category": "CV",
+    "question": "Qui est devenu ministre délégué à l’enseignement professionnel en mars 2000 ?",
+    "options": [
+      "David Lisnard",
+      "Dominique de Villepin",
+      "Fabien Roussel",
+      "Jean-Luc Mélenchon",
+      "François Hollande"
+    ],
+    "correct": 3,
+    "explanation": "Jean-Luc Mélenchon a rejoint à ce poste le gouvernement de Lionel Jospin.",
+    "source": "https://www.senat.fr/table-nominative-archives/melenchon_jean_luc86039k/5R/2000.html"
+  },
+  {
+    "day": 23,
+    "id": 202,
+    "category": "CV",
+    "question": "Quel maire a été élu à la tête de l’Association des maires de France en novembre 2021 ?",
+    "options": [
+      "David Lisnard",
+      "Édouard Philippe",
+      "Nicolas Dupont-Aignan",
+      "François Hollande",
+      "Bernard Cazeneuve"
+    ],
+    "correct": 0,
+    "explanation": "Les maires ont élu David Lisnard, alors maire de Cannes.",
+    "source": "https://www.amf.asso.fr/documents-david-lisnard-elu-la-presidence-amf/40989"
+  },
+  {
+    "day": 24,
+    "id": 203,
+    "category": "CV",
+    "question": "Quelle ville François Hollande a-t-il dirigée de 2001 à 2008 ?",
+    "options": [
+      "Brive-la-Gaillarde",
+      "Limoges",
+      "Ussel",
+      "Rouen",
+      "Tulle"
+    ],
+    "correct": 4,
+    "explanation": "Il a été maire de Tulle avant de présider le conseil général de la Corrèze.",
+    "source": "https://www.elysee.fr/francois-hollande"
+  },
+  {
+    "day": 25,
+    "id": 204,
+    "category": "CV",
+    "question": "Qui a été secrétaire général de l’Élysée avant de devenir Premier ministre de Jacques Chirac ?",
+    "options": [
+      "Bernard Cazeneuve",
+      "Gabriel Attal",
+      "Dominique de Villepin",
+      "Édouard Philippe",
+      "François Hollande"
+    ],
+    "correct": 2,
+    "explanation": "Dominique de Villepin est devenu Premier ministre en mai 2005.",
+    "source": "https://www.info.gouv.fr/les-anciens-premiers-et-premieres-ministres-de-la-ve-republique/dominique-de-villepin"
+  },
+  {
+    "day": 26,
+    "id": 205,
+    "category": "CV",
+    "question": "Dans quel département Marine Le Pen a-t-elle été élue députée en 2017 ?",
+    "options": [
+      "Le Nord",
+      "Le Pas-de-Calais",
+      "La Somme",
+      "L’Aisne",
+      "L’Oise"
+    ],
+    "correct": 1,
+    "explanation": "Elle a été élue dans la 11e circonscription du Pas-de-Calais.",
+    "source": "https://www2.assemblee-nationale.fr/static/tribun/trombinoscope/trombinoscope_departement.pdf#page=126"
+  },
+  {
+    "day": 27,
+    "id": 206,
+    "category": "CV",
+    "question": "Quel ministère Bernard Cazeneuve dirigeait-il juste avant son arrivée à Matignon en 2016 ?",
+    "options": [
+      "La Justice",
+      "La Défense",
+      "Les Affaires étrangères",
+      "L’Intérieur",
+      "L’Économie"
+    ],
+    "correct": 3,
+    "explanation": "Bruno Le Roux lui a succédé à l’Intérieur en décembre 2016.",
+    "source": "https://www.info.gouv.fr/actualite/le-gouvernement-de-bernard-cazeneuve"
   }
 ];
 
