@@ -130,9 +130,14 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     $('#home-daily-result').textContent = answered
       ? (success ? '✓ Réussi · +1 point' : 'Joué · 0 point')
       : 'À jouer · 1 point à gagner';
-    $('#home-daily-open').textContent = answered ? 'Voir la réponse ›' : 'Répondre ›';
+    $('#home-daily-open').hidden = answered;
+    $('#home-daily-open').textContent = 'Répondre ›';
+    $('#home-daily-correction').hidden = !answered;
+    $('#home-daily-correction').textContent = answered && question ? 'Bonne réponse : ' + question.options[question.correct] + ' · ' + question.explanation : '';
+    $('#home-daily-source').hidden = !answered;
+    if (answered && question) $('#home-daily-source').href = question.source;
     $('#home-daily-open').toggleAttribute('data-todo', !answered && active && Boolean(question));
-    $('#home-daily-open').disabled = !connectedReady || getStore().readOnly;
+    $('#home-daily-open').disabled = false;
     for (const card of each('[data-prono-intro]')) {
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
       const tours = !Object.keys(own.weeks || {}).length && Date.now() < +LOCKGP;
@@ -206,8 +211,10 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     el.textContent=invitedName ? invitedName+' t’invite. '+(answered?'Crée ton compte pour garder ta réponse et rejoindre le groupe.':'Crée ton compte pour rejoindre le groupe et jouer.') : '';
   }
   function playerBonus(manual=false, day=currentDay()) {
-    if (!$('#v-accueil').classList.contains('on') || !connectedReady || !player || !visible() || getStore().readOnly) return;
-    const pid = player, source = getStore();
+    const source = getStore(), pid = source?.me()?.pid;
+    if (!$('#v-accueil').classList.contains('on') || !pid || !visible()) { if(manual) notify('Reconnecte-toi pour jouer.'); return; }
+    if (!manual && !connectedReady) return;
+    if (source.readOnly && !Number.isInteger(getGame().daily?.[day]) && canAnswer(day)) { if(manual) notify('Connexion nécessaire pour enregistrer ta réponse.'); return; }
     return showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],reopen:manual, expired:!canAnswer(day),
       title:day === currentDay() ? 'Question bonus du jour' : 'Question du ' + questionDate(day),
       save:async answer => {
@@ -627,6 +634,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   return {
     connected,
     openDaily:day=>playerBonus(true,day),
+    openPrevious:()=>{const today=currentDay(), answers=getGame().daily || {}; const q=questions.slice().reverse().find(q=>q.day<today && canAnswer(q.day,today) && !Number.isInteger(answers[q.day])); if(q) playerBonus(true,q.day);},
     labels,
     codeNow,
     firstPaint,
