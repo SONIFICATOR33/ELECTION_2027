@@ -117,7 +117,6 @@ h3{margin:12px 0 4px;font:600 var(--text-ui)/1.2 var(--cond);color:var(--mut)}
 .is-winner .finalist-role{color:var(--vert);font-weight:700}
 .final-score{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 8px 14px;font-size:1.25rem;font-weight:700}
 .winner-score{--fs-input:1.5rem;font-size:var(--fs-input)}
-.winner-score input{width:5rem;max-width:calc(100% - 28px);min-height:50px;border:1px solid var(--vert);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;text-align:center;padding:4px}
 .vs{font:600 var(--text-ui)/1 var(--cond);color:var(--mut)}
 .range{margin-top:14px}.range input{width:100%;accent-color:var(--vert);height:32px}
 .score{display:flex;justify-content:space-between;font:600 var(--text-ui)/1.2 var(--cond)}
@@ -1492,7 +1491,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-paris[data-guide="opponent"] #st3,
 #v-paris[data-guide="top"] #st2,
 #v-paris[data-guide="signatures"] #st3,
-#v-paris[data-guide]:not([data-guide=""]) #grand-prono-title,
 #v-paris[data-guide]:not([data-guide=""]) #parrainages-title { display:none; }
 
 .duel-slider { display:grid; gap:.3rem; margin-top:1rem; font-size:.875rem; }

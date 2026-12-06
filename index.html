@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120607">
+<link rel="stylesheet" href="css/app.css?v=2026120608">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -47,7 +47,7 @@
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120607",
+    "./js/app.js": "./js/app.js?v=2026120608",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
@@ -363,19 +363,16 @@
       <form id="first-president-form"><label class="visually-hidden" for="first-president">Ton pronostic du vainqueur</label><select id="first-president" name="president" required></select><button class="big">Passer au premier tour</button></form>
       <button type="button" class="linkbtn" id="first-pronos-back" hidden>Changer mon président</button>
     </section>
-    <p class="fine" id="pronos-visibility">Tes pronostics enregistrés et tes points sont accessibles aux joueurs inscrits.</p>
     <nav class="pronos-nav" aria-label="Accès rapides aux pronos">
       <a href="#st3" data-go="paris#st3" data-prono-anchor="st3" aria-current="location">Président</a>
       <a href="#top-five-title" data-go="paris#top-five-title" data-prono-anchor="top-five-title">Top 5</a>
       <a href="#st2" data-go="paris#st2" data-prono-anchor="st2">500 parrainages</a>
     </nav>
-    <article class="card stage" id="st3" aria-labelledby="grand-prono-title">
-      <h2 id="grand-prono-title">Mes pronos pour la présidentielle</h2>
-      <div class="shead"><span class="dl" id="dl3"></span></div>
+    <article class="card stage" id="st3" aria-labelledby="finale-title">
       <div id="photo"></div>
       <div class="sbody" id="sb3">
-        <h3 id="finale-title">Mon pronostic du 2nd tour</h3>
-        <button type="button" class="linkbtn" id="choose-finalists">Choisir mes finalistes</button>
+        <h2 id="finale-title">Pronostic du 2nd tour</h2>
+        <button type="button" class="linkbtn" id="choose-finalists">Choisir les finalistes</button>
         <div id="duel"></div>
         <p class="fine finale-rule">Bon président : 10 à 30 pts · score du second tour à 2 points près : +3 pts.</p>
         <h3 id="top-five-title">Mon Top 5 du 1er tour</h3>
