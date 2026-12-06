@@ -87,7 +87,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       button.setAttribute('aria-label', 'Inviter dans ' + group.name);
       button.onclick = () => invite(group);
     }
-    $('#home-group-label').textContent = group.code === COMMON_GROUP ? (groups.length ? 'Dans le jeu' : 'Tous les joueurs') : 'Mon groupe';
+    $('#home-group-title').textContent = groups.length ? 'Mon groupe' : 'Tous les joueurs';
     const box = $('#profile-groups');
     const managed = groups.filter(g => g.captain === player);
     const manager = Boolean(player) && (getStore().isAdmin?.() || (active && managed.length > 0));

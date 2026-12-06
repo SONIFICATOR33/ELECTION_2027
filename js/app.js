@@ -225,7 +225,7 @@ function renderHomeDashboard() {
   renderDaily();
   if(store?.launchOpen) launch.labels();
   const state = homeDashboard({ prono:mine(), rounds:weeklyRounds, dirty:{ ...dirty, team:dirty.team || teamNeedsSync() }, team:draft.team, results:D.RESULTS });
-  $('#home-prono-progress').textContent=pronoSummary();
+  $('#home-prono-progress').textContent=pronoSummary('\n');
   $('#home-prono-progress').classList.toggle('is-saved',done('gp') && done('l2') && !dirty.gp && !dirty.l2);
   $('#home-team-progress').classList.toggle('is-saved', !state.teamDraft && state.teamCount > 0);
   $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié ✓' : 'À composer')
@@ -1114,12 +1114,12 @@ $('#sndBtn').onclick = () => {
   renderSnd();
 };
 
-function pronoSummary() {
+function pronoSummary(separator = ' · ') {
   const missing=5-new Set(draft.gp.top.filter(t=>by[t.id]).map(t=>t.id)).size;
   const presidential=done('gp') && !dirty.gp ? 'enregistrés' : !isOpen('gp') ? 'clos, non joué' : completePrediction(draft.gp,by) ? 'enregistrement…'
     : by[draft.gp.pres] ? (missing ? 'brouillon, encore '+missing+' nom'+(missing>1?'s':'')+' pour que ton prono compte' : 'finale à compléter') : 'à choisir';
   const signatures=done('l2') && !dirty.l2 ? 'enregistrés' : !isOpen('l2') ? 'clos, non joués' : 'à choisir';
-  return 'Président + Top 5 : '+presidential+' · 500 parrainages : '+signatures;
+  return 'Président + Top 5 : '+presidential+separator+'500 parrainages : '+signatures;
 }
 function getParticipation() {
   const team = draft.team;
