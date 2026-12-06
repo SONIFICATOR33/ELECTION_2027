@@ -477,7 +477,8 @@ export function questionHistory(answers = {}, today = currentDay()) {
     const answered = Number.isInteger(answers[q.day]), open = canAnswer(q.day, today);
     return { day:q.day, label:questionDate(q.day), category:q.category,
       state:answered ? (answers[q.day] === q.correct ? 'Réussi' : 'Joué') : open ? 'À jouer · +1 point' : 'Terminé',
-      action:answered || !open ? 'Voir la réponse' : 'Jouer' };
+      question:q.question, correction:answered || !open ? q.options[q.correct] + ' · ' + q.explanation : '', source:q.source,
+      action:answered || !open ? '' : 'Jouer' };
   });
 }
 export function dailyView({root, answers, open, locked}) {
@@ -489,10 +490,18 @@ export function dailyView({root, answers, open, locked}) {
       const li = document.createElement('li'), info = document.createElement('div'), title = document.createElement('b'), state = document.createElement('span'), button = document.createElement('button');
       title.textContent = item.label + ' · ' + item.category;
       state.textContent = item.state;
-      info.append(title, state);
+      const prompt = document.createElement('p'); prompt.textContent = item.question;
+      info.append(title, prompt, state);
+      if (item.correction) {
+        const correction = document.createElement('p'), source = document.createElement('a');
+        correction.textContent = 'Bonne réponse : ' + item.correction;
+        source.href = item.source; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Source';
+        info.append(correction, source);
+        li.append(info); return li;
+      }
       button.type = 'button'; button.className = 'linkbtn'; button.textContent = item.action + ' ›';
       button.setAttribute('aria-label', item.action + ' du ' + item.label);
-      button.disabled = locked(); button.onclick = () => open(item.day);
+      button.onclick = () => open(item.day);
       li.append(info, button); return li;
     }));
   };
