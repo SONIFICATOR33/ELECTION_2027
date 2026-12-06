@@ -23,9 +23,17 @@ export function dismissBonus(key) {
   seen.add(key);
   try { sessionStorage.setItem(storageKey(key), '1'); } catch {}
 }
+const saves = new Map();
+// Reopening a pending question reuses the same request; no second vote is sent.
+export function saveBonusOnce(key, save) {
+  if (saves.has(key)) return saves.get(key);
+  const request = Promise.resolve().then(save).finally(() => saves.delete(key));
+  saves.set(key, request);
+  return request;
+}
 let dialog;
 export function closeBonus() { if (dialog?.open) dialog.close(); }
-export function showBonus({key, day, question, answer, save, next = () => {}, practice = false, reopen = false, groupName = '', guest = false}) {
+export function showBonus({key, day, question, answer, save, next = () => {}, practice = false, reopen = false, groupName = '', guest = false, expired = false, title = 'Question bonus du jour'}) {
   if (dialog?.open || !bonusEligible(question,answer,dismissed(key),reopen)) return false;
   dismissBonus(key);
   dialog?.remove();
@@ -33,11 +41,12 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
   dialog = box;
   box.id = 'bonus-dialog';
   box.setAttribute('aria-labelledby', 'bonus-question');
-  box.innerHTML = `<div class="bonus-screen"><header><p>Question bonus du jour</p><button type="button" class="linkbtn" data-skip>Faire plus tard</button></header>
+  box.innerHTML = `<div class="bonus-screen"><header><p data-title></p><button type="button" class="linkbtn" data-skip>Faire plus tard</button></header>
     <img class="bonus-marianne" src="img/marianne-filaire-v4.webp" width="480" height="643" alt="">
-    <p data-invitation hidden></p><h1 id="bonus-question"></h1><form><fieldset aria-labelledby="bonus-question"></fieldset><button class="big" disabled>Valider</button></form>
-    <section data-result hidden><h2 role="status"></h2><p data-correct></p><details><summary>Pourquoi ?</summary><p data-explanation></p></details><a data-source target="_blank" rel="noopener noreferrer">Source</a><p data-join-note hidden></p><button type="button" class="big" data-next>Continuer</button></section>
-    <p data-error role="alert"></p></div>`;
+    <p data-invitation hidden></p><h1 id="bonus-question"></h1><form><fieldset aria-labelledby="bonus-question"></fieldset><p data-status role="status" aria-live="polite"></p><p data-error role="alert" tabindex="-1"></p><button type="submit" class="big" disabled>Valider</button></form>
+    <section data-result hidden><h2 tabindex="-1"></h2><p data-correct></p><details><summary>Pourquoi ?</summary><p data-explanation></p></details><a data-source target="_blank" rel="noopener noreferrer">Source</a><p data-join-note hidden></p><button type="button" class="big" data-next>Continuer</button></section>
+    </div>`;
+  box.querySelector('[data-title]').textContent = title;
   box.querySelector('h1').textContent = question.question;
   if (guest) box.querySelector('[data-skip]').textContent='Passer';
   if (groupName) { const intro=box.querySelector('[data-invitation]'); intro.hidden=false; intro.textContent=groupName+' t’invite'; const note=box.querySelector('[data-join-note]'); note.hidden=false; note.textContent='Crée ton compte pour garder ta réponse et rejoindre '+groupName+'.'; }
@@ -51,15 +60,17 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
   function showResult(value) {
       form.hidden = true;
       box.querySelector('[data-result]').hidden = false;
-      box.querySelector('[role=status]').textContent = value === question.correct ? quizPraise(day) : 'Bien tenté !';
+      const heading = box.querySelector('[data-result] h2');
+      heading.textContent = !Number.isInteger(value) ? 'Question terminée' : value === question.correct ? quizPraise(day) : 'Bien tenté !';
       box.querySelector('[data-correct]').textContent = (value === question.correct && !practice ? '+1 point · ' : '') + 'Bonne réponse : ' + question.options[question.correct];
       box.querySelector('[data-explanation]').textContent = question.explanation;
       box.querySelector('[data-source]').href = question.source;
       box.querySelector('[data-skip]').hidden = true;
-      box.querySelector('[data-next]').focus();
+      box.querySelector('[data-next]').textContent = guest || practice ? 'Continuer' : 'Retour à l’accueil';
+      heading.focus();
   }
   let pending = false, blocked = false;
-  const finish = () => { if (!pending) { box.close(); next(); } };
+  const finish = () => { box.close(); next(); };
   box.querySelector('[data-skip]').onclick = finish;
   box.querySelector('[data-next]').onclick = finish;
   box.addEventListener('cancel', event => { event.preventDefault(); finish(); });
@@ -69,23 +80,30 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
     const input = form.querySelector('input:checked');
     if (!input || pending || blocked) return;
     pending = true; button.disabled = true; form.querySelector('fieldset').disabled = true;
-    box.querySelector('[data-skip]').disabled = true;
+    button.textContent = 'Enregistrement…';
+    box.querySelector('[data-skip]').textContent = 'Fermer';
+    form.setAttribute('aria-busy','true');
+    const status = box.querySelector('[data-status]');
+    status.textContent = 'Enregistrement de ta réponse…';
+    const slow = setTimeout(() => { if (pending) status.textContent = 'La connexion prend du temps. Ta réponse est en cours d’enregistrement ; tu peux fermer cette fenêtre.'; }, 8000);
     box.querySelector('[data-error]').textContent = '';
     try {
       const value = Number(input.value);
-      await save(value);
+      const result = await saveBonusOnce(key, () => save(value));
       if (!box.open) return;
-      showResult(value);
+      showResult(Number.isInteger(result?.answer) ? result.answer : value);
     } catch (error) {
       if (!box.open) return;
       const failure = bonusSaveError(error);
       blocked = !failure.retry;
-      box.querySelector('[data-error]').textContent = failure.message;
+      const errorNote = box.querySelector('[data-error]');
+      errorNote.textContent = failure.message;
+      errorNote.focus();
       form.querySelector('fieldset').disabled = button.disabled = blocked;
-      if (blocked) box.querySelector('[data-skip]').textContent = 'Fermer';
-    } finally { pending = false; box.querySelector('[data-skip]').disabled = false; }
+      button.textContent = blocked ? 'Enregistrement impossible' : 'Réessayer';
+    } finally { clearTimeout(slow); pending = false; form.removeAttribute('aria-busy'); status.textContent = ''; }
   };
   document.body.append(box); box.showModal();
-  if (Number.isInteger(answer)) showResult(answer);
+  if (Number.isInteger(answer) || expired) showResult(answer);
   return true;
 }

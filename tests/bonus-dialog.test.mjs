@@ -40,3 +40,20 @@ test('la réouverture explicite autorise la correction et une question passée, 
  assert.equal(bonusEligible({},0,true,true),true);
  assert.equal(bonusEligible(undefined,undefined,false,true),false);
 });
+
+test('deux validations simultanées réutilisent la même sauvegarde et la réponse confirmée', async () => {
+  const { saveBonusOnce } = await import('../js/bonus-dialog.js');
+  let finish, calls = 0;
+  const first = saveBonusOnce('alice:1', () => { calls++; return new Promise(resolve => { finish = resolve; }); });
+  const second = saveBonusOnce('alice:1', () => { throw Error('Ne doit pas créer un deuxième enregistrement'); });
+  await Promise.resolve();
+  assert.equal(first, second); assert.equal(calls, 1);
+  finish({answer:2, points:1});
+  assert.deepEqual(await second, {answer:2, points:1});
+});
+test('une erreur de sauvegarde autorise un nouvel essai sans bloquer une autre question', async () => {
+  const { saveBonusOnce } = await import('../js/bonus-dialog.js');
+  await assert.rejects(saveBonusOnce('bob:0', () => Promise.reject(Error('hors connexion'))));
+  assert.equal(await saveBonusOnce('bob:0', () => 3), 3);
+  assert.equal(await saveBonusOnce('bob:1', () => 2), 2);
+});

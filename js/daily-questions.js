@@ -1,4 +1,3 @@
-import { quizPraise } from './bonus-dialog.js';
 export const questions = [
   {
     "day": 0,
@@ -358,51 +357,31 @@ export function canAnswer(day, today = currentDay()) {
 export function dailyPoints(answers = {}) {
   return questions.reduce((sum, q) => sum + Number(answers[q.day] === q.correct), 0);
 }
-export function dailyView({root, player, answers, save, locked, historyOnly=false}) {
-  let day, owner, lastToday, pending = false;
-  const form = root.querySelector('form'), field = form.elements.answer;
-  const prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
-  const note = root.querySelector('[role=status]'), source = root.querySelector('[data-source]');
-  const button = form.querySelector('button');
-  function render() {
-    const today = currentDay(), latest = Math.min(today-(historyOnly?1:0), questions.length - 1);
-    if (owner !== player() || today !== lastToday) { day = latest; owner = player(); lastToday = today; }
-    root.hidden = latest < 0;
-    if (latest < 0) return;
-    const q = questions[day], response = answers()[day];
-    const valid = Number.isInteger(response), open = canAnswer(day,today);
-    root.querySelector('[data-label]').textContent = new Date(start + day * 86400000).toLocaleDateString('fr-FR',{timeZone:'UTC',day:'numeric',month:'long'}) + ' · ' + q.category;
-    const missed = questions.filter(item => item.day < today && canAnswer(item.day,today) && !Number.isInteger(answers()[item.day])).length;
-    if (missed) root.querySelector('[data-label]').textContent += ' · '+missed+' à rattraper';
-    root.querySelector('label').textContent = q.question;
-    if (field.dataset.key !== owner + ':' + day) {
-      field.replaceChildren(new Option('Choisis ta réponse', ''), ...q.options.map((x,i) => new Option(x,String(i))));
-      field.dataset.key = owner + ':' + day;
-      note.textContent = '';
-    }
-    if (valid) field.value = String(response);
-    field.disabled = pending || valid || !open || locked();
-    button.hidden = valid || !open;
-    button.disabled = field.disabled || field.value === '';
-    prev.disabled = pending || day === 0;
-    next.disabled = pending || day >= latest;
-    source.hidden = !valid && open;
-    if (!source.hidden) {
-      note.textContent = (valid ? (response === q.correct ? quizPraise(day) + ' +1 point. ' : '0 point. ') : 'Manche terminée. ') + 'Bonne réponse : '+q.options[q.correct]+'. '+q.explanation;
-      source.href = q.source;
-    }
-  }
-  prev.onclick = () => { day--; render(); };
-  next.onclick = () => { day++; render(); };
-  field.onchange = render;
-  form.onsubmit = async event => {
-    event.preventDefault();
-    if (button.disabled || !canAnswer(day)) return;
-    const value = Number(field.value);
-    pending = true; render();
-    try { await save(day,value); }
-    catch { note.textContent = 'Réponse non enregistrée. Vérifie ta connexion puis réessaie.'; }
-    finally { pending = false; render(); }
+export function questionDate(day) {
+  return new Date(start + day * 86400000).toLocaleDateString('fr-FR', {timeZone:'UTC', day:'numeric', month:'long'});
+}
+export function questionHistory(answers = {}, today = currentDay()) {
+  return questions.filter(q => q.day < today).slice().reverse().map(q => {
+    const answered = Number.isInteger(answers[q.day]), open = canAnswer(q.day, today);
+    return { day:q.day, label:questionDate(q.day), category:q.category,
+      state:answered ? (answers[q.day] === q.correct ? 'Réussi' : 'Joué') : open ? 'À jouer · +1 point' : 'Terminé',
+      action:answered || !open ? 'Voir la correction' : 'Jouer' };
+  });
+}
+export function dailyView({root, answers, open, locked}) {
+  const list = root.querySelector('[data-history]');
+  return () => {
+    const entries = questionHistory(answers());
+    root.hidden = !entries.length;
+    list.replaceChildren(...entries.map(item => {
+      const li = document.createElement('li'), info = document.createElement('div'), title = document.createElement('b'), state = document.createElement('span'), button = document.createElement('button');
+      title.textContent = item.label + ' · ' + item.category;
+      state.textContent = item.state;
+      info.append(title, state);
+      button.type = 'button'; button.className = 'linkbtn'; button.textContent = item.action + ' ›';
+      button.setAttribute('aria-label', item.action + ' du ' + item.label);
+      button.disabled = locked(); button.onclick = () => open(item.day);
+      li.append(info, button); return li;
+    }));
   };
-  return render;
 }

@@ -33,8 +33,12 @@ test('le point du jour se conserve une fois et le choix reste lisible par son au
     Date.now = () => launch;
     const day = currentDay();
     assert.equal(day, 0);
-    await store.saveDaily(day, questions[day].correct);
-    await store.saveDaily(day, 0);
+    const first = await store.saveDaily(day, questions[day].correct);
+    assert.equal(first.answer, questions[day].correct);
+    assert.equal(first.points, 1);
+    const duplicate = await store.saveDaily(day, 0);
+    assert.equal(duplicate.answer, first.answer);
+    assert.equal(duplicate.points, 1);
     Date.now = original;
     assert.equal(
       (await F.getDoc(F.doc(alice, 'quizPrivate/alice'))).data().answers['0'],

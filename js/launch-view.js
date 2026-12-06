@@ -1,7 +1,7 @@
 import { activeGroupCode } from './group-aliases.js';
 import { showBonus, closeBonus, dismissBonus, quizPraise } from './bonus-dialog.js';
 import { COMMON_GROUP } from './groups.js';
-import { currentDay, canAnswer, questions } from './daily-questions.js';
+import { currentDay, canAnswer, questions, questionDate } from './daily-questions.js';
 import { by, LOCK2, LOCKGP } from './data.js';
 import { presidentOptions } from './first-pronos.js';
 import { quizShare } from './quiz-week.js';
@@ -34,7 +34,7 @@ function action(label, click) {
   return button;
 }
 
-export function launchView({ getStore, getGame, updated, go, notify, preview, guide }) {
+export function launchView({ getStore, getGame, updated, go, notify, preview, guide, dailySaved }) {
   captureInvitation();
   const guest = $('#guest-question'),
     admin = $('#launch-admin');
@@ -202,17 +202,21 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     const answered=saved?.code===invitation && Number.isInteger(saved?.answer);
     el.textContent=invitedName ? invitedName+' t’invite. '+(answered?'Crée ton compte pour garder ta réponse et rejoindre le groupe.':'Crée ton compte pour rejoindre le groupe et jouer.') : '';
   }
-  function playerBonus(manual=false) {
+  function playerBonus(manual=false, day=currentDay()) {
     if (!$('#v-accueil').classList.contains('on') || !connectedReady || !player || !visible() || getStore().readOnly) return;
-    const day = currentDay(), pid = player, source = getStore();
-    return showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],reopen:manual,
+    const pid = player, source = getStore();
+    return showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],reopen:manual, expired:!canAnswer(day),
+      title:day === currentDay() ? 'Question bonus du jour' : 'Question du ' + questionDate(day),
       save:async answer => {
         if (source !== getStore() || source.me()?.pid !== pid)
           throw Object.assign(new Error('Session expirée'), {code:'bonus/session-expired'});
         if (!canAnswer(day))
           throw Object.assign(new Error('Question terminée'), {code:'bonus/closed'});
-        await source.saveDaily(day,answer);
-        await updated(true);
+        const result = await source.saveDaily(day,answer);
+        if (source !== getStore() || source.me()?.pid !== pid)
+          throw Object.assign(new Error('Session expirée'), {code:'bonus/session-expired'});
+        dailySaved(day, result);
+        return result;
       }
     });
   }
@@ -619,7 +623,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   }
   return {
     connected,
-    openDaily:()=>playerBonus(true),
+    openDaily:day=>playerBonus(true,day),
     labels,
     codeNow,
     firstPaint,

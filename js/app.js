@@ -209,21 +209,17 @@ function renderHomeCalendar() {
 }
 
 const renderDaily = dailyView({
-  root: $('#daily-quiz'), historyOnly:true, player: () => ME?.pid, answers: () => mine().daily || {},
+  root: $('#daily-quiz'), answers: () => mine().daily || {},
   locked: () => !ME || !store || store.readOnly,
-  save: async (day, answer) => {
-    const pid = ME.pid;
-    await store.saveDaily(day, answer);
-    if (ME?.pid !== pid) return;
-    const own = ALL.pronos[pid] ||= {};
-    if (store.secureLaunch) {
-      await refresh(true);
-    } else { (own.daily ||= {})[day] = answer; }
-    renderHomeDashboard();
-    saveStartup();
-    players.refresh();
-  }
+  open: day => launch.openDaily(day)
 });
+function recordDaily(day, result) {
+  const own = ALL.pronos[ME.pid] ||= {};
+  (own.daily ||= {})[day] = result.answer;
+  if (Number.isFinite(result.points)) own.quizPoints = result.points;
+  own.quizResult = { status:result.status, playedAt:result.playedAt };
+  renderHomeDashboard(); saveStartup(); players.refresh();
+}
 function renderHomeDashboard() {
   if (!ME) return;
   renderDaily();
@@ -1150,7 +1146,7 @@ function getParticipation() {
 }
 
 const launch = launchView({
-  guide:startFirstPronos,
+  guide:startFirstPronos, dailySaved:recordDaily,
   getStore:()=>store, getGame:()=>ME ? mine() : {}, preview:new URLSearchParams(location.search).get('beta')==='1',
   go:route=>{const [view,anchor]=route.split('#');go(view);if(anchor==='tab-pronos') $('#tab-pronos').click();},
   updated:async reload=>{if(reload)await refresh(true);renderHomeDashboard();players.refresh();},notify:toast

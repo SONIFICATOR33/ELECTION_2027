@@ -120,9 +120,16 @@ class LocalStore {
     if (!pid || this.db.me !== pid || this.fallback || !canAnswer(day) || !Number.isInteger(answer) || answer < 0 || answer > 4)
       throw new Error('Réponse indisponible.');
     const daily = this.db.pronos[pid].daily ||= {};
-    if (Object.hasOwn(daily, day)) throw new Error('Déjà joué.');
-    daily[day] = answer;
-    this.write();
+    const own = this.db.pronos[pid];
+    if (!Object.hasOwn(daily, day)) {
+      daily[day] = answer;
+      own.quizPoints = (own.quizPoints || 0) + Number(questions[day].correct === answer);
+      const result = own.quizResult ||= {status:{}, playedAt:{}};
+      result.status[day] = questions[day].correct === answer;
+      result.playedAt[day] = Date.now();
+      this.write();
+    }
+    return {answer:daily[day], points:own.quizPoints, status:own.quizResult?.status || {}, playedAt:own.quizResult?.playedAt || {}};
   }
   async saveWeekly(week, picks) {
     if (!this.me() || this.fallback) throw new Error('Reconnecte-toi pour jouer.');
@@ -374,9 +381,10 @@ export class FirebaseStore {
     if (!this.secureLaunch) throw new Error('Le quiz ouvrira avec les invitations.');
     const pid = this._me.pid;
     const ref = F.doc(this.db, 'quizPrivate', pid);
-    await F.runTransaction(this.db, async tx => {
+    const result = await F.runTransaction(this.db, async tx => {
       const current = (await tx.get(ref)).data() || {};
-      if (Object.hasOwn(current.answers || {}, day)) return;
+      if (Object.hasOwn(current.answers || {}, day))
+        return {answer:current.answers[day], points:current.points, status:current.status || {}, playedAt:current.playedAt || {}};
       const points = (current.points || 0) + Number(questions[day].correct === answer);
       const playedAt = {...current.playedAt,[day]:F.serverTimestamp()};
       const status = {...current.status,[day]:questions[day].correct === answer};
@@ -384,8 +392,10 @@ export class FirebaseStore {
       tx.set(F.doc(this.db,'quizActivity',pid),{playedAt});
       tx.set(F.doc(this.db,'quizResults',pid),{playedAt,status});
       tx.update(F.doc(this.db,'pronos',pid), {quizPoints:points, updatedAt:F.serverTimestamp()});
+      return {answer, points, status, playedAt:{...current.playedAt,[day]:Date.now()}};
     });
     this.cache = null;
+    return result;
   }
   async savePronoDraft(value, base, pid = this._me?.pid) {
     if (!pid || this._me?.pid !== pid || !this.secureLaunch) throw new Error('Reconnecte-toi.');
