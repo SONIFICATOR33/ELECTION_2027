@@ -26,11 +26,12 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120604">
+<link rel="stylesheet" href="css/app.css?v=2026120605">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
   "imports": {
+    "./js/poll-periods.js": "./js/poll-periods.js?v=2026120605",
     "./js/group-aliases.js": "./js/group-aliases.js?v=2026120604",
     "./js/prono-autosave.js": "./js/prono-autosave.js?v=2026120604",
     "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120604",
@@ -46,7 +47,7 @@
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120604",
+    "./js/app.js": "./js/app.js?v=2026120605",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
@@ -490,11 +491,6 @@
       <h1 class="page-title" id="polls-title">Sondages &amp; tendances</h1>
       <a href="#paris" data-go="paris">Faire mes pronos</a>
     </header>
-    <nav class="polls-nav" aria-label="Accès rapides aux sondages">
-      <a href="#polls-podiums" data-go="sondages#polls-podiums" data-poll-anchor="polls-podiums" aria-current="location">Podiums</a>
-      <a href="#pollsBody" data-go="sondages#pollsBody" data-poll-anchor="pollsBody" data-poll-restricted>Courbes 1er tour</a>
-      <a href="#polls-duels" data-go="sondages#polls-duels" data-poll-anchor="polls-duels" data-poll-restricted>Duels 2nd tour</a>
-    </nav>
     <p class="blackout" id="polls-blackout" hidden></p>
     <article class="card" id="polls-podiums" aria-labelledby="polls-podium-title">
       <h2 id="polls-podium-title">Les podiums du 1er tour</h2>
@@ -518,10 +514,16 @@
       </section>
     </article>
     <section id="polls-moves" class="stack" aria-labelledby="polls-moves-title">
-      <h2 id="polls-moves-title">Ça bouge</h2>
-      <article class="card" id="polls-trends">
-        <div class="poll-heading"><h3>Sur quatre semaines</h3><time id="movesDate" class="poll-date"></time></div>
-        <div class="moves" id="moves"></div>
+      <article class="card" id="polls-trends" aria-labelledby="polls-moves-title">
+        <h2 id="polls-moves-title">Courbes du 1er tour</h2>
+        <p class="src" id="curves-period"></p>
+        <div class="chips" id="lchips"></div>
+        <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Intentions de vote au premier tour, moyennes par quinzaine depuis le 1er septembre 2026"></svg><div class="tip" id="tip" hidden></div></div>
+        <p class="fine">Moyennes des enquêtes retenues par quinzaine · scénarios variables. Sans mesure, la courbe s’interrompt.</p>
+        <details class="poll-figures"><summary>Voir les chiffres et la méthode</summary>
+          <p class="fine">Deux périodes par mois : du 1er au 15, puis du 16 à la fin du mois. Chaque enquête compte une fois, selon sa date de fin de terrain. Le point est placé en fin de période ; les absences ne valent pas zéro. Une période incomplète est signalée comme provisoire. Ces courbes ne servent pas à noter les joueurs.</p>
+          <div class="scroll"><table id="tbl"></table></div>
+        </details>
       </article>
       <details class="card campaign-fold" id="polls-player-history">
         <summary>Historique du podium des candidats</summary>
@@ -534,23 +536,15 @@
       </details>
     </section>
     <details class="card campaign-fold" id="pollsBody">
-      <summary id="polls-curves-title">Dernier sondage et courbes du 1er tour</summary>
+      <summary id="polls-curves-title">Dernier sondage</summary>
       <p class="src" id="lastSrc"></p>
       <p class="fine"><a id="lastLink">Notice de la Commission des sondages</a></p>
       <div id="last"></div>
-      <h3>Courbes du 1er tour</h3>
-      <p class="src">Moyennes mensuelles · juillet–novembre 2026</p>
-      <div class="chips" id="lchips"></div>
-      <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Évolution mensuelle des intentions de vote au premier tour"></svg><div class="tip" id="tip" hidden></div></div>
-      <p class="fine">Moyennes simples · scénarios variables · novembre provisoire en pointillé.</p>
       <details class="poll-figures" id="poll-figures"><summary>Voir tous les sondages et les chiffres</summary>
         <h3>Dernier sondage : tous les candidats</h3>
         <p class="fine" id="lastDetail"></p>
         <p class="fine" id="lastQuestion"></p>
         <div id="lastMore"></div>
-        <h3>Les moyennes mensuelles</h3>
-        <p class="fine">Les enquêtes retenues sont rangées au mois de fin de terrain. Leurs scénarios peuvent différer ; les hypothèses de novembre sont précisées ci-dessous.</p>
-        <div class="scroll"><table id="tbl"></table></div>
         <h3>Les derniers sondages</h3><div id="novlist"></div>
       </details>
     </details>
