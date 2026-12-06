@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { firstPronoStep, candidateOptionLabel } from '../js/first-pronos.js';
+import { firstPronoStep, candidateOptionLabel, canChooseCandidate, candidateAlphabetical, presidentialDraftNotice, scoreLabel } from '../js/first-pronos.js';
 import { C, LOCK2, LOCKGP } from '../js/data.js';
 import { guestPresident, saveGuestPresident } from '../js/invitation.js';
 
@@ -51,4 +51,29 @@ test('les listes signalent le retrait sans altérer les identifiants enregistré
   assert.equal(candidateOptionLabel(candidate), 'Karim Bouamrane (retiré)');
   assert.equal(candidate.id, 'bouamrane');
   assert.equal(candidateOptionLabel(C.find(c => c.id === 'glucksmann')), 'Raphaël Glucksmann');
+});
+
+
+test('un candidat retiré reste conservable mais ne peut pas être un nouveau choix',()=>{
+ const retired=C.find(c=>c.id==='bouamrane'), active=C.find(c=>c.id==='glucksmann');
+ assert.equal(canChooseCandidate(retired),false);
+ assert.equal(canChooseCandidate(retired,'bouamrane'),true);
+ assert.equal(canChooseCandidate(retired,'glucksmann'),false);
+ assert.equal(canChooseCandidate(active),true);
+ assert.equal(canChooseCandidate(undefined),false);
+ const order=[...C].sort(candidateAlphabetical);
+ assert.equal(order[0].n,'Arthaud');
+ assert.ok(order.findIndex(c=>c.id==='bouamrane')<order.findIndex(c=>c.id==='melenchon'));
+});
+test('deux finalistes restent explicitement un brouillon sans créer trois choix',()=>{
+ const g={pres:C[0].id,top:[{id:C[0].id},{id:C[1].id},{id:''},{id:''},{id:''}]};
+ const before=JSON.stringify(g);
+ assert.match(presidentialDraftNotice(g),/encore 3 noms/);
+ assert.match(presidentialDraftNotice(g),/pour que ton prono compte/);
+ assert.match(presidentialDraftNotice(g,true),/dernier prono enregistré/);
+ assert.equal(JSON.stringify(g),before);
+});
+test('le score élide de devant les voyelles des noms',()=>{
+ assert.equal(scoreLabel('Édouard Philippe'),'Score d’Édouard Philippe');
+ assert.equal(scoreLabel('Marine Le Pen'),'Score de Marine Le Pen');
 });

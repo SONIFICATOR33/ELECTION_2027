@@ -1597,3 +1597,8 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 
 #polls-trends .lchip { min-height:44px; font-size:.875rem; }
 #polls-trends summary { color:var(--orC); }
+
+#team-validate:disabled { background:var(--line); color:var(--mut); opacity:.5; cursor:not-allowed; box-shadow:none; }
+#first-pronos .first-pronos-toolbar { justify-content:flex-end; }
+#home-daily-open { width:100%; }
+#bonus-dialog [data-invitation] { color:var(--ink); font-weight:600; }

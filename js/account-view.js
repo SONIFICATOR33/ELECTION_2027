@@ -105,7 +105,10 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
       ? ($('#guest-question').hidden ? 'Choisis ton pseudo et un code à quatre chiffres. Garde ce code pour te reconnecter, même sur un autre téléphone.' : 'Garde ton choix avec un pseudo et un code à quatre chiffres. Ce code te servira à te reconnecter.')
       : 'Entre le pseudo et le code de ton compte pour retrouver tes pronos et ton gouvernement.';
     codeField.autocomplete = registration ? 'new-password' : 'current-password';
-    accessSubmit.textContent = registration ? 'S’inscrire' : 'Se reconnecter';
+    const group=$('#access-invitation').dataset.group || '';
+    $('#access-group-help').hidden=!group;
+    $('#access-group-help').textContent=group ? (registration ? 'Tu rejoindras '+group+' en créant ton compte.' : 'Connexion pour rejoindre '+group+'.') : '';
+    accessSubmit.textContent = registration ? (group ? 'Créer mon compte et rejoindre '+group : 'S’inscrire') : 'Se reconnecter';
     if (focus) (mode ? accessForm.elements.pseudo : options.querySelector('button')).focus();
   }
 
@@ -202,10 +205,10 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
 
   function renderParticipation() {
     const {
-      pronos, totalPronos, team, startedTeam, totalTeam
+      pronoSummary, team, startedTeam, totalTeam
     } = getParticipation();
     const label = (filled, total, started = filled > 0) => filled === total ? 'Complet' : started ? 'Incomplet' : 'À remplir';
-    $('#profile-pronos').textContent = label(pronos, totalPronos) + ' · ' + pronos + '/' + totalPronos;
+    $('#profile-pronos').textContent = pronoSummary;
     $('#profile-team').textContent = label(team, totalTeam, startedTeam) + ' · ' + team + '/' + totalTeam + ' postes';
   }
 

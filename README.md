@@ -13,6 +13,14 @@ Un pronostic complet et valide s’enregistre automatiquement après une courte 
 
 L’accueil conserve Marianne, le grand **J−XXX**, les couleurs, la photo, le profil et les cinq onglets. « Le jeu en ce moment » distingue les points personnels, le périmètre du classement et les joueurs en tête, avec une action prioritaire et la prochaine échéance de points. Les titres actuels et suivants sont visibles dans Classements ; l’échelle complète, les règles, l’installation et les détails du dernier sondage restent accessibles dans des blocs repliables. La polarité du gouve reste ouverte et sa validation reste sous le joker. Les règles, compositions et calculs de points ne changent pas.
 
+### Premier parcours et visibilité
+
+Le retour d’audit du 6 décembre a conduit à rafraîchir immédiatement la carte d’action après une réponse ou une inscription invitée. Le bouton de l’accueil ouvre le même quiz plein écran ; les questions précédentes restent dans un accordéon. L’invitation nomme le groupe avant le quiz, après la réponse et dans le formulaire ; « Passer » conduit explicitement à la création du compte. L’échéance du jeu de la semaine remonte à moins de 48 heures, indépendamment de la date de résultat.
+
+Deux finalistes seuls restent un **brouillon** : aucun candidat n’est ajouté automatiquement et le message indique combien de noms manquent pour que le pronostic compte. Accueil et profil emploient les mêmes rubriques « Président + Top 5 » et « 500 parrainages », sans compteurs incompatibles. Les listes de pronostics sont alphabétiques ; les personnes de `RETIRES` ne peuvent plus être de nouveaux choix dans l’interface, mais les choix déjà présents restent conservables et les anciennes semaines intactes. Les règles Firebase et les calculs restent inchangés.
+
+La notice d’interface décrit les droits existants : les pronostics enregistrés et les points sont accessibles aux joueurs inscrits ; le gouve publié est associé au pseudo pour les membres d’un groupe commun, et à un alias anonyme pour les autres joueurs. Il ne faut pas présenter les pronostics comme privés : restreindre cette lecture demanderait une évolution distincte des règles et des données publiées.
+
 ### Courbes des sondages
 
 Depuis le 6 décembre, les courbes du premier tour sont affichées directement à la place de « Ça bouge » ; les trois raccourcis du haut ont été retirés. Les bascules Sondages / Joueurs restent dans le podium. Le dernier sondage et les notices restent dans un bloc repliable distinct.

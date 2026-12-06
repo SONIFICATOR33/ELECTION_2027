@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120605">
+<link rel="stylesheet" href="css/app.css?v=2026120606">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -34,20 +34,20 @@
     "./js/poll-periods.js": "./js/poll-periods.js?v=2026120605",
     "./js/group-aliases.js": "./js/group-aliases.js?v=2026120604",
     "./js/prono-autosave.js": "./js/prono-autosave.js?v=2026120604",
-    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120604",
+    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120606",
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026120106",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
-    "./js/account-view.js": "./js/account-view.js?v=2026120604",
-    "./js/daily-questions.js": "./js/daily-questions.js?v=2026120201",
+    "./js/account-view.js": "./js/account-view.js?v=2026120606",
+    "./js/daily-questions.js": "./js/daily-questions.js?v=2026120606",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
-    "./js/first-pronos.js": "./js/first-pronos.js?v=2026120602",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120604",
+    "./js/first-pronos.js": "./js/first-pronos.js?v=2026120606",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120606",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120605",
+    "./js/app.js": "./js/app.js?v=2026120606",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
@@ -118,6 +118,7 @@
         <button type="button" class="linkbtn" data-access="login" data-guest-login>J’ai déjà un compte</button>
         <p role="status"></p><a data-source hidden target="_blank" rel="noopener noreferrer">Voir la source</a>
       </section>
+      <p id="access-invitation" class="fine" hidden></p>
       <p id="access-intro">Devine qui va gagner la présidentielle. Propose ton gouvernement idéal et reçois des pouces. Vote pour les gouvernements des autres joueurs.</p>
       <p id="access-loading" class="access-loading" role="status"><span class="access-spinner" aria-hidden="true"></span>Ouverture du jeu…</p>
       <div id="access-options" class="access-options" hidden>
@@ -129,6 +130,7 @@
         <button type="button" class="page-back" data-access="">Retour</button>
         <h2 id="access-form-title"></h2>
         <p class="fine" id="access-help"></p>
+        <p class="fine" id="access-group-help" hidden></p>
         <label>Pseudo<input name="pseudo" maxlength="24" autocomplete="username" autocapitalize="words" required></label>
         <label>Code à 4 chiffres<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
         <fieldset class="register-avatars" id="register-avatars" hidden>
@@ -169,6 +171,7 @@
       </div>
       <a id="home-next-action" class="game-action home-primary" href="#paris" data-go="paris" hidden></a>
       <p id="home-next-points" class="fine" hidden></p>
+      <a id="home-urgent-deadline" class="home-text-link" href="#accueil" data-go="accueil#weekly-pronos" hidden></a>
       <div class="launch-group-bar" data-group-bar hidden>
         <label class="home-group-choice" for="home-group-choice"><span id="home-group-label">Mon groupe</span><select id="home-group-choice" aria-label="Périmètre du classement" data-group-choice></select></label>
         <button type="button" class="ghost" data-invite hidden>Inviter</button>
@@ -181,8 +184,9 @@
     <section class="home-panel home-daily" id="home-daily" aria-labelledby="home-daily-title" hidden>
       <h2 id="home-daily-title">Question bonus du jour</h2>
       <p id="home-daily-result" role="status" hidden></p>
+    <button type="button" class="game-action" id="home-daily-open">Jouer la question du jour</button>
     <details id="daily-quiz" hidden>
-      <summary>Jouer</summary>
+      <summary>Questions précédentes</summary>
       <p class="fine" data-label></p>
       <form><label for="daily-answer"></label><select name="answer" id="daily-answer"></select>
         <button type="submit" class="game-action">Valider ma réponse</button></form>
@@ -385,12 +389,13 @@
       <h1 class="page-title" id="pronos-title">Mes pronos</h1>
     </header>
     <section class="card first-pronos" id="first-pronos" hidden aria-labelledby="first-pronos-title">
-      <div class="first-pronos-toolbar"><p id="first-pronos-steps"></p><button type="button" class="linkbtn" id="first-pronos-later">Faire plus tard</button></div>
+      <div class="first-pronos-toolbar"><button type="button" class="linkbtn" id="first-pronos-later">Faire plus tard</button></div>
       <div id="first-pronos-choice" hidden></div>
       <h2 id="first-pronos-title">Qui sera président ?</h2>
       <form id="first-president-form"><label class="visually-hidden" for="first-president">Ton pronostic du vainqueur</label><select id="first-president" name="president" required></select><button class="big">Passer au premier tour</button></form>
       <button type="button" class="linkbtn" id="first-pronos-back" hidden>Changer mon président</button>
     </section>
+    <p class="fine" id="pronos-visibility">Tes pronostics enregistrés et tes points sont accessibles aux joueurs inscrits.</p>
     <nav class="pronos-nav" aria-label="Accès rapides aux pronos">
       <a href="#st3" data-go="paris#st3" data-prono-anchor="st3" aria-current="location">Président</a>
       <a href="#top-five-title" data-go="paris#top-five-title" data-prono-anchor="top-five-title">Top 5</a>
@@ -455,6 +460,7 @@
       <h1 class="page-title" id="team-title">MON GOUVE</h1>
       <div class="team-badges"><span id="team-state"></span><span id="team-publication-state" role="status">Pas encore publié</span></div>
     </header>
+    <p class="fine" id="team-visibility">Ton gouve publié porte ton pseudo dans tes groupes ; il est anonyme pour les autres joueurs.</p>
     <article class="card team-executive" aria-labelledby="executive-title">
       <h2 id="executive-title">L’exécutif</h2>
       <div class="executive-row"><h3><span class="presidential-flag" aria-hidden="true"></span>Président</h3><div id="t-coeur"></div></div>
