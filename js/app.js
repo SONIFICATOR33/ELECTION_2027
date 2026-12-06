@@ -498,6 +498,7 @@ function renderDuel() {
   if (pair.length < 2) { el.innerHTML = '<p class="help">Choisis ton président puis son adversaire.</p>'; renderCoh(); return; }
   const [a, b] = pair.map(t => t.id), inF = g.pres === a || g.pres === b;
   const w = inF ? g.pres : null;
+  const scoreValue = Number.isFinite(g.win) ? g.win : 52;
   // Display the chosen winner first without reordering the saved first-round top five.
   const ordered = w ? [pair.find(t => t.id === w), pair.find(t => t.id !== w)] : pair;
   const fin = t => {
@@ -508,7 +509,7 @@ function renderDuel() {
     return `<div class="finalist-card${winner ? ' is-winner' : ''}"><button type="button" class="fin${winner ? ' win' : ''}" data-id="${t.id}" aria-label="Choisir ${esc(fullName)} comme gagnant" aria-pressed="${winner}" ${isOpen('gp') && canChooseCandidate(by[t.id],g.pres) ? '' : 'disabled'}>${w ? '<span class="finalist-role">' + (winner ? 'Gagnant' : 'Perdant') + '</span>' : ''}${av(by[t.id], winner ? 112 : 68)}<b>${esc(fullName)}</b></button>${score}</div>`;
   };
   el.innerHTML = `<div class="duel${w ? ' has-winner' : ''}">${ordered.map(fin).join('')}</div>` +
-    (w ? `<label class="duel-slider" for="win-range"><span>Score du vainqueur</span><input type="range" id="win-range" min="50" max="80" step="0.1" value="${Number.isFinite(g.win) ? g.win : 52}" ${isOpen('gp') ? '' : 'disabled'}></label>` : '<p class="help">Choisis ton vainqueur, puis règle son score avec le curseur.</p>');
+    (w ? `<label class="duel-slider" for="win-range"><span>Score du vainqueur</span><input type="range" id="win-range" min="50" max="80" step="0.1" value="${scoreValue}" aria-valuetext="${fmt(scoreValue)} %" style="--score-fill:${Math.max(0, Math.min(100, (scoreValue - 50) / 30 * 100))}%" ${isOpen('gp') ? '' : 'disabled'}><span class="duel-scale" aria-hidden="true"><span>50 %</span><span>65 %</span><span>80 %</span></span></label>` : '<p class="help">Choisis ton vainqueur, puis règle son score avec le curseur.</p>');
   renderCoh();
 }
 function renderCoh() {
@@ -532,6 +533,8 @@ $('#duel').addEventListener('click', e => {
 $('#duel').addEventListener('input', e => {
   if (e.target.id !== 'win-range' || !isOpen('gp') || e.target.disabled) return;
   gp().win = e.target.valueAsNumber;
+  e.target.style.setProperty("--score-fill", ((gp().win - 50) / 30 * 100) + "%");
+  e.target.setAttribute("aria-valuetext", fmt(gp().win) + " %");
   $('#winning-score').textContent = Number.isFinite(gp().win) ? fmt(gp().win) : '—';
   $('#losing-score').textContent = Number.isFinite(gp().win) ? fmt(100 - gp().win) : '—';
   dirty.gp = true;
