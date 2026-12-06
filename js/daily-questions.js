@@ -365,7 +365,7 @@ export function questionHistory(answers = {}, today = currentDay()) {
     const answered = Number.isInteger(answers[q.day]), open = canAnswer(q.day, today);
     return { day:q.day, label:questionDate(q.day), category:q.category,
       state:answered ? (answers[q.day] === q.correct ? 'Réussi' : 'Joué') : open ? 'À jouer · +1 point' : 'Terminé',
-      action:answered || !open ? 'Voir la correction' : 'Jouer' };
+      action:answered || !open ? 'Voir la réponse' : 'Jouer' };
   });
 }
 export function dailyView({root, answers, open, locked}) {

@@ -48,6 +48,10 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
     </div>`;
   box.querySelector('[data-title]').textContent = title;
   box.querySelector('h1').textContent = question.question;
+  if (guest || practice) {
+    const intro = document.querySelector('.access-card .game-intro');
+    if (intro) box.querySelector('h1').before(intro.cloneNode(true));
+  }
   if (guest) box.querySelector('[data-skip]').textContent='Passer';
   if (groupName) { const intro=box.querySelector('[data-invitation]'); intro.hidden=false; intro.textContent=groupName+' t’invite'; const note=box.querySelector('[data-join-note]'); note.hidden=false; note.textContent='Crée ton compte pour garder ta réponse et rejoindre '+groupName+'.'; }
   const form = box.querySelector('form'), button = form.querySelector('button');

@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120612">
+<link rel="stylesheet" href="css/app.css?v=2026120613">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -34,15 +34,15 @@
     "./js/poll-periods.js": "./js/poll-periods.js?v=2026120605",
     "./js/group-aliases.js": "./js/group-aliases.js?v=2026120604",
     "./js/prono-autosave.js": "./js/prono-autosave.js?v=2026120604",
-    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120611",
+    "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026120613",
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026120106",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
     "./js/account-view.js": "./js/account-view.js?v=2026120606",
-    "./js/daily-questions.js": "./js/daily-questions.js?v=2026120611",
+    "./js/daily-questions.js": "./js/daily-questions.js?v=2026120613",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120607",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120611",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120613",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
@@ -112,6 +112,7 @@
     <img class="access-portrait" data-src="img/marianne-marbre-a-vote-2027.jpg" width="1200" height="1200" alt="Le jeu des présidentielles 2027" fetchpriority="high">
     <article class="card access-card">
       <h1 id="access-title">Prône ton Président</h1>
+      <div class="game-intro"><p><b>Mes pronos</b> · Qui va gagner selon toi, même si tu ne veux pas de sa victoire ? Un bon pronostic te rapporte des points.</p><p><b>Mon gouve</b> · Qui aimerais-tu voir au pouvoir, quelles que soient ses chances ? Compose ton gouvernement idéal et recueille les 👍 de ton groupe.</p></div>
       <section id="guest-question" class="launch-guest" hidden>
         <p data-group-name></p><h2>La question du jour</h2>
         <form><fieldset aria-label="Choisir ma réponse"></fieldset><button class="big">Valider ma réponse</button></form>
@@ -119,7 +120,7 @@
         <p role="status"></p><a data-source hidden target="_blank" rel="noopener noreferrer">Voir la source</a>
       </section>
       <p id="access-invitation" class="fine" hidden></p>
-      <p id="access-intro">Devine qui va gagner la présidentielle. Propose ton gouvernement idéal et reçois des pouces. Vote pour les gouvernements des autres joueurs.</p>
+      <p id="access-intro">Rejoins le jeu pour participer.</p>
       <p id="access-loading" class="access-loading" role="status"><span class="access-spinner" aria-hidden="true"></span>Ouverture du jeu…</p>
       <div id="access-options" class="access-options" hidden>
         <button class="big" data-access="register">S’inscrire</button>
@@ -163,22 +164,24 @@
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
     </header>
+    <details class="home-guide"><summary>Comment jouer ?</summary><div class="game-intro"><p><b>Mes pronos</b> · Qui va gagner selon toi, même si tu ne veux pas de sa victoire ? Un bon pronostic te rapporte des points.</p><p><b>Mon gouve</b> · Qui aimerais-tu voir au pouvoir, quelles que soient ses chances ? Compose ton gouvernement idéal et recueille les 👍 de ton groupe.</p></div></details>
     <section class="home-panel home-daily" id="home-daily" aria-labelledby="home-daily-title" hidden>
-      <h2 id="home-daily-title">Question bonus du jour</h2>
-      <p id="home-daily-result" role="status" hidden></p>
-    <button type="button" class="game-action" id="home-daily-open">Jouer la question du jour</button>
-    <details id="daily-quiz" hidden>
-      <summary>Questions précédentes</summary>
-      <ul class="daily-history" data-history></ul>
-    </details>
-    <div class="launch-result" id="daily-result-actions" hidden>
-      <button class="ghost" type="button" id="share-quiz">Défier un ami</button>
-    </div>
+      <header class="quiz-card-heading"><h2 id="home-daily-title">Question du jour</h2><span id="quiz-date"></span></header>
+      <p id="quiz-prompt"></p>
+      <p id="home-daily-result" role="status"></p>
+      <button type="button" class="linkbtn" id="home-daily-open">Répondre ›</button>
+      <div class="quiz-card-footer">
+        <details id="daily-quiz" hidden>
+          <summary aria-label="Questions précédentes">Précédentes ›</summary>
+          <ul class="daily-history" data-history></ul>
+        </details>
+        <button class="linkbtn" type="button" id="share-quiz">Défier un ami ›</button>
+      </div>
     </section>
     <section class="home-panel home-group" id="home-group" aria-labelledby="home-group-title">
-      <h2 id="home-group-title">Points et classement</h2>
+      <h2 id="home-group-title">Mon groupe</h2>
       <div class="home-own-score">
-        <span class="fine">Tes points · pronos et bonus</span>
+        <span class="fine">Mes points</span>
         <strong data-player-points><span class="score-number">…</span><span class="score-unit">pts</span></strong>
       </div>
       <div class="launch-group-bar" data-group-bar hidden>

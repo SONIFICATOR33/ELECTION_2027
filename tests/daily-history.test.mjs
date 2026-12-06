@@ -13,7 +13,7 @@ test('les questions précédentes sont datées, décroissantes et sans question 
 test('le rattrapage reste limité à sept jours, puis la correction seule est disponible',()=>{
   const history=questionHistory({},8);
   assert.equal(history.find(q=>q.day===1).action,'Jouer');
-  assert.equal(history.find(q=>q.day===0).action,'Voir la correction');
+  assert.equal(history.find(q=>q.day===0).action,'Voir la réponse');
   assert.equal(history.find(q=>q.day===0).state,'Terminé');
   assert.equal(currentDay(Date.parse('2026-12-06T22:59:59Z')),1);
   assert.equal(currentDay(Date.parse('2026-12-06T23:00:00Z')),2);
