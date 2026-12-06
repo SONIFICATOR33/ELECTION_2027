@@ -70,6 +70,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   }
   function labels() {
     const active = visible() && Boolean(player);
+    $('#access-invitation').hidden=Boolean(player) || !invitedName;
     for (const bar of each('[data-group-bar]')) {
       bar.hidden = !active;
       const select = bar.querySelector('select');
@@ -124,7 +125,9 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     const result = $('#home-daily-result');
     result.hidden = !answered;
     result.textContent = answered ? (own.daily[today] === questions[today]?.correct ? quizPraise(today)+' · +1 point' : 'Bien tenté !') : '';
-    $('#daily-quiz summary').textContent = answered ? 'Voir la correction' : 'Jouer';
+    $('#home-daily-open').textContent=answered ? 'Voir la correction' : 'Jouer la question du jour';
+    $('#home-daily-open').disabled=!connectedReady || getStore().readOnly;
+    $('#daily-quiz summary').textContent='Questions précédentes';
     for (const card of each('[data-prono-intro]')) {
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
       const tours = !Object.keys(own.weeks || {}).length && Date.now() < +LOCKGP;
@@ -156,7 +159,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   let offlinePreview = false, connectedReady = false;
   function guestEntry() {
     const access = $('#access-options'), registration = access.querySelector('[data-access=register]');
-    const show = !player && Boolean(invitation && (offlinePreview || (visible() && invitedName)));
+    const show = !player && Boolean(invitation && invitedName && visible());
     $('#request-invite').hidden=Boolean(player || invitation) || !visible();
     guest.hidden = true;
     if (!visible() && !offlinePreview) return;
@@ -176,24 +179,31 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       }
       return;
     }
+    updateGuestContext();
     $('#access-intro').hidden = true;
     $('#access-loading').hidden = true;
     access.hidden = !$('#access-form').hidden;
     const date = currentDay(), day = date < 0 && preview ? 0 : date;
     const saved = guestAnswer();
-    showBonus({key:'guest:'+invitation+':'+day, day, question:questions[day],
+    showBonus({key:'guest:'+invitation+':'+day, day, question:questions[day], groupName:invitedName, guest:true,
       answer:saved?.day === day && saved?.code === invitation ? saved.answer : undefined,
       save:async answer => {
         saveGuest({day,answer,code:invitation,preview:date<0,counted:!offlinePreview && date>=0});
         if (!offlinePreview && date>=0) stats('guestAnswers');
       },
-      next:() => { access.hidden=false; registration.click(); }
+      next:() => { updateGuestContext(); access.hidden=false; registration.click(); }
     });
   }
-  function playerBonus() {
+  function updateGuestContext() {
+    const el=$('#access-invitation'), saved=guestAnswer();
+    el.hidden=Boolean(player) || !invitedName; el.dataset.group=invitedName || '';
+    const answered=saved?.code===invitation && Number.isInteger(saved?.answer);
+    el.textContent=invitedName ? invitedName+' t’invite. '+(answered?'Crée ton compte pour garder ta réponse et rejoindre le groupe.':'Crée ton compte pour rejoindre le groupe et jouer.') : '';
+  }
+  function playerBonus(manual=false) {
     if (!$('#v-accueil').classList.contains('on') || !connectedReady || !player || !visible() || getStore().readOnly) return;
     const day = currentDay(), pid = player, source = getStore();
-    showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],
+    return showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],reopen:manual,
       save:async answer => {
         if (source !== getStore() || source.me()?.pid !== pid)
           throw Object.assign(new Error('Session expirée'), {code:'bonus/session-expired'});
@@ -603,10 +613,11 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     )
       return;
     offlinePreview = true;
-    guestEntry();
+    $('#access-intro').textContent='Chargement de ton invitation…';
   }
   return {
     connected,
+    openDaily:()=>playerBonus(true),
     labels,
     codeNow,
     firstPaint,

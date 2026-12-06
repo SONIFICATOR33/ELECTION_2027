@@ -1,6 +1,6 @@
 import { fortnightSeries, measuredSegments } from './poll-periods.js';
 import { latestSaver, orderedBallot, completePrediction } from './prono-autosave.js';
-import { firstPronoStep, presidentOptions, candidateOptionLabel } from './first-pronos.js';
+import { firstPronoStep, presidentOptions, candidateOptionLabel, candidateAlphabetical, canChooseCandidate, presidentialDraftNotice, scoreLabel } from './first-pronos.js';
 import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
 import { dailyView, currentDay, questions } from './daily-questions.js';
@@ -292,7 +292,7 @@ function renderHomeCalendar() {
 }
 
 const renderDaily = dailyView({
-  root: $('#daily-quiz'), player: () => ME?.pid, answers: () => mine().daily || {},
+  root: $('#daily-quiz'), historyOnly:true, player: () => ME?.pid, answers: () => mine().daily || {},
   locked: () => !ME || !store || store.readOnly,
   save: async (day, answer) => {
     const pid = ME.pid;
@@ -302,7 +302,7 @@ const renderDaily = dailyView({
     if (store.secureLaunch) {
       await refresh(true);
     } else { (own.daily ||= {})[day] = answer; }
-    launch.labels();
+    renderHomeDashboard();
     saveStartup();
     players.refresh();
   }
@@ -312,10 +312,8 @@ function renderHomeDashboard() {
   renderDaily();
   if(store?.launchOpen) launch.labels();
   const state = homeDashboard({ prono:mine(), rounds:weeklyRounds, dirty:{ ...dirty, team:dirty.team || teamNeedsSync() }, team:draft.team, results:D.RESULTS });
-  $('#home-prono-progress').textContent = state.remaining ? state.remaining + ' prono' + (state.remaining > 1 ? 's' : '') + ' à compléter'
-    : state.tasks.every(task => task.state === 'closed') ? 'Pronos clos'
-    : state.tasks.some(task => task.state === 'preparing') ? 'Pronos enregistrés · jeu à venir' : 'Pronos à jour ✓';
-  $('#home-prono-progress').classList.toggle('is-saved', state.remaining === 0 && state.tasks.some(task => task.saved));
+  $('#home-prono-progress').textContent=pronoSummary();
+  $('#home-prono-progress').classList.toggle('is-saved',done('gp') && done('l2') && !dirty.gp && !dirty.l2);
   $('#home-team-progress').classList.toggle('is-saved', !state.teamDraft && state.teamCount > 0);
   $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié ✓' : 'À composer')
     + ` · ${state.teamCount}/${TEAM_ROLE_COUNT} postes`;
@@ -333,8 +331,8 @@ function renderHomeDashboard() {
   const urgent = bonus.open && !bonus.saved && bonus.deadline - now() < 2 * 864e5;
   const action = store?.launchOpen && questions[today] && !Number.isInteger(own.daily?.[today])
     ? {label:'Jouer la question du jour',route:'accueil#daily-quiz'}
-    : unfinished ? {label:by[draft.gp.pres] ? 'Compléter mon Top 5' : 'Choisir mon président',route:'paris',guide:true}
     : urgent ? {label:'Jouer cette semaine',route:'accueil#weekly-pronos'}
+    : unfinished ? {label:by[draft.gp.pres] ? 'Compléter mon Top 5' : 'Choisir mon président',route:'paris',guide:true}
     : state.teamCount < TEAM_ROLE_COUNT || state.teamDraft ? {label:'Compléter mon gouve',route:'team'}
     : isOpen('l2') && !done('l2') ? {label:'Choisir mes 500 parrainages',route:'paris#st2'}
     : bonus.open && !bonus.saved ? {label:'Jouer cette semaine',route:'accueil#weekly-pronos'} : null;
@@ -345,22 +343,25 @@ function renderHomeDashboard() {
   }
   const upcoming=$('#home-next-points'), event=state.nextPoints;
   upcoming.hidden=!event;
-  if(event) upcoming.textContent=event.waiting ? 'Prochains points : '+event.label+' · résultat en attente'
-    : 'Prochains points : '+event.label+' · '+dateFr(event.date);
+  if(event) upcoming.textContent=event.waiting ? event.label+' · résultat en attente'
+    : event.label+' · résultat le '+dateFr(event.date);
+  const deadline=$('#home-urgent-deadline');
+  deadline.hidden=!bonus.open || bonus.deadline-now()>=2*864e5;
+  deadline.textContent='Jeu de la semaine : '+(bonus.saved?'modifiable':'à jouer')+' avant '+dateFr(bonus.deadline)+' · 23 h 59';
 
 }
 
 let allParrainages = false;
 function tilesHTML(key) {
   const selected = new Set(draft[key]), open = isOpen(key);
-  const candidates = C.filter(c => D.U2.includes(c.id));
+  const candidates = C.filter(c => D.U2.includes(c.id)).sort(candidateAlphabetical);
   // Keep saved choices in the preview without changing the full candidate list or its order.
   const preview = new Set([...candidates.filter(c => selected.has(c.id)), ...candidates.filter(c => !selected.has(c.id))].slice(0, 6).map(c => c.id));
   return candidates.map(c => {
     const name = c.p + ' ' + c.n, on = selected.has(c.id);
     return `<div class="tile-wrap" data-preview="${preview.has(c.id)}"${!allParrainages && !preview.has(c.id) ? ' hidden' : ''}>
       <button type="button" class="parrainage-fiche" data-fiche="${c.id}" aria-label="Voir la fiche de ${esc(name)}">${av(c, 28)}</button>
-      <button type="button" class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-label="${esc(name)} aura ses 500 parrainages" aria-pressed="${on}"${open ? '' : ' disabled'}><b>${esc(name)}</b><span class="ok" aria-hidden="true">${OKSVG}</span></button></div>`;
+      <button type="button" class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-label="${esc(name)} aura ses 500 parrainages" aria-pressed="${on}"${open && canChooseCandidate(c,on ? c.id : '') ? '' : ' disabled'}><b>${esc(candidateOptionLabel(c))}</b><span class="ok" aria-hidden="true">${OKSVG}</span></button></div>`;
   }).join('');
 }
 function renderCandidateDisclosure() {
@@ -399,9 +400,11 @@ $('#tiles2').addEventListener('click', e => {
   const b = e.target.closest('.tile');
   if (!b || !isOpen('l2') || !ME || store.readOnly) return;
   const id = b.dataset.id, i = draft.l2.indexOf(id);
+  if (!canChooseCandidate(by[id],i>=0?id:'')) return;
   if (i >= 0) draft.l2.splice(i, 1); else draft.l2.push(id);
   dirty.l2 = true;
   b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
+  b.disabled=!canChooseCandidate(by[id],i<0?id:'');
   renderParrainageCount();
   $('#save2').textContent = guidedStep === 'signatures' ? 'Enregistrer et rejoindre mon groupe' : 'Enregistrer';
   if (i < 0) snd.pick(AXIS(id)); else snd.unpick(AXIS(id));
@@ -422,7 +425,6 @@ function renderPronoGuide() {
   if (!guidedStep) return;
   const titles = {president:'Qui sera président ?', opponent:'Contre qui au 2ᵉ tour ?', top:'Premier tour : ton Top 5', signatures:'Qui aura ses 500 signatures ?'};
   $('#first-pronos-title').textContent = titles[guidedStep];
-  $('#first-pronos-steps').textContent = 'Mes pronos';
   $('#first-pronos-later').textContent = guidedStep === 'top' && done('gp') && !dirty.gp ? 'Retour à l’accueil' : 'Faire plus tard';
   $('#first-president-form').hidden = !['president','opponent'].includes(guidedStep);
   $('#first-pronos-back').hidden = !['top','opponent'].includes(guidedStep);
@@ -434,7 +436,8 @@ function renderPronoGuide() {
     (opponent && guidedStep !== 'president' ? `<span>${av(opponent,32)}<span><small>Adversaire</small>${esc(opponent.p+' '+opponent.n)}</span></span>` : '') : '';
   const field = $('#first-president');
   if (!field.options.length) presidentOptions(field);
-  for (const option of field.options) option.disabled = guidedStep === 'opponent' && option.value === draft.gp.pres;
+  const previous=guidedStep === 'opponent' ? firstOpponent() : draft.gp.pres;
+  for (const option of field.options) option.disabled = Boolean(option.value) && (!canChooseCandidate(by[option.value],previous) || guidedStep === 'opponent' && option.value === draft.gp.pres);
   field.value = (guidedStep === 'opponent' ? firstOpponent() : draft.gp.pres) || '';
   field.setAttribute('aria-label',titles[guidedStep]);
   $('#first-president-form label').textContent=guidedStep === 'opponent' ? 'Son adversaire' : 'Ton pronostic du vainqueur';
@@ -488,7 +491,7 @@ $('#first-president-form').onsubmit = async event => {
   const id = event.target.elements.president.value;
   if (!ME || store.readOnly || !isOpen('gp') || !by[id]) return;
   const opponent = guidedStep === 'opponent';
-  if (opponent && id === draft.gp.pres) return;
+  if (opponent && id === draft.gp.pres || !canChooseCandidate(by[id],opponent?firstOpponent():draft.gp.pres)) return;
   if (opponent) {
     const pair = [draft.gp.pres,id].map(id=>({id,pct:0}));
     const rest=draft.gp.top.filter(t=>t.id && !pair.some(p=>p.id===t.id));
@@ -506,7 +509,7 @@ $('#first-president-form').onsubmit = async event => {
     renderGPBtn();
     queuePronoSave('gp');
     go('accueil');
-    toast('Finalistes sauvegardés · tu peux compléter ton Top 5 quand tu veux.');
+    toast(completePrediction(draft.gp,by) ? 'Enregistrement de tes pronostics…' : presidentialDraftNotice(draft.gp,done('gp')));
   } else setPronoStep('opponent');
   renderPick();
   await saving;
@@ -546,14 +549,8 @@ function renderPick() {
   const locked = !isOpen('gp'), top = gp().top;
   $('#pick').innerHTML = top.map((choice, index) => {
     const rank = index === 0 ? '1er' : (index + 1) + 'e';
-    const options = politicalMenuBands.map(band => {
-      const [label] = politicalBands[band];
-      const candidates = C.filter(c => politicalBand(c.p + ' ' + c.n) === band)
-        .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
-      return candidates.length ? `<optgroup label="${esc(label)}">` + candidates.map(candidate =>
-        `<option value="${candidate.id}" ${choice.id === candidate.id ? 'selected' : ''} ${gp().top.some((other, otherIndex) => otherIndex !== index && other.id === candidate.id) ? 'disabled' : ''}>${esc(candidateOptionLabel(candidate))}</option>`
-      ).join('') + '</optgroup>' : '';
-    }).join('');
+    const options=[...C].sort(candidateAlphabetical).map(candidate=>
+      `<option value="${candidate.id}" ${choice.id===candidate.id?'selected':''} ${!canChooseCandidate(candidate,choice.id) || gp().top.some((other,i)=>i!==index && other.id===candidate.id)?'disabled':''}>${esc(candidateOptionLabel(candidate))}</option>`).join('');
     const selected = by[choice.id];
     const band = selected ? politicalBand(selected.p + ' ' + selected.n) : null;
     const color = selected?.id === 'lepen' ? selected.col : band == null ? 'var(--line)' : politicalBands[band][1];
@@ -574,7 +571,7 @@ $('#pick').addEventListener('change', event => {
   const select = event.target.closest('select[data-rank]');
   if (!select || !isOpen('gp') || store.readOnly) return;
   const index = Number(select.dataset.rank), id = select.value;
-  if (!by[id] || gp().top.some((t,i)=>i !== index && t.id === id)) { select.value = gp().top[index].id; return; }
+  if (!canChooseCandidate(by[id],gp().top[index].id) || gp().top.some((t,i)=>i !== index && t.id === id)) { select.value = gp().top[index].id; return; }
   gp().top[index].id = id;
   changedTop();
   $('#pick select[data-rank="' + index + '"]').focus({preventScroll:true});
@@ -605,12 +602,12 @@ function renderDuel() {
   const fin = t => {
     const winner = t.id === w, fullName = by[t.id].p + ' ' + by[t.id].n;
     const score = winner
-      ? `<label class="final-score winner-score"><span class="visually-hidden">Score de ${esc(fullName)} au second tour</span><input type="number" id="win" min="50" max="80" step="any" inputmode="decimal" value="${Number.isFinite(g.win) ? g.win : ''}" ${isOpen('gp') ? '' : 'disabled'}><span>%</span></label>`
+      ? `<label class="final-score winner-score"><span class="visually-hidden">${esc(scoreLabel(fullName))} au second tour</span><input type="number" id="win" min="50" max="80" step="any" inputmode="decimal" value="${Number.isFinite(g.win) ? g.win : ''}" ${isOpen('gp') ? '' : 'disabled'}><span>%</span></label>`
       : w ? `<p class="final-score"><output id="losing-score">${Number.isFinite(g.win) ? fmt(100 - g.win) : '—'}</output><span>%</span></p>` : '';
-    return `<div class="finalist-card${winner ? ' is-winner' : ''}"><button type="button" class="fin${winner ? ' win' : ''}" data-id="${t.id}" aria-label="Choisir ${esc(fullName)} comme gagnant" aria-pressed="${winner}" ${isOpen('gp') ? '' : 'disabled'}>${w ? '<span class="finalist-role">' + (winner ? 'Gagnant' : 'Perdant') + '</span>' : ''}${av(by[t.id], winner ? 112 : 68)}<b>${esc(fullName)}</b></button>${score}</div>`;
+    return `<div class="finalist-card${winner ? ' is-winner' : ''}"><button type="button" class="fin${winner ? ' win' : ''}" data-id="${t.id}" aria-label="Choisir ${esc(fullName)} comme gagnant" aria-pressed="${winner}" ${isOpen('gp') && canChooseCandidate(by[t.id],g.pres) ? '' : 'disabled'}>${w ? '<span class="finalist-role">' + (winner ? 'Gagnant' : 'Perdant') + '</span>' : ''}${av(by[t.id], winner ? 112 : 68)}<b>${esc(fullName)}</b></button>${score}</div>`;
   };
   el.innerHTML = `<div class="duel${w ? ' has-winner' : ''}">${ordered.map(fin).join('')}</div>` +
-    (w ? `<label class="duel-slider" for="win-range"><span>Score de ${esc(by[w].p + ' ' + by[w].n)}</span><input type="range" id="win-range" min="50" max="80" step="0.1" value="${Number.isFinite(g.win) ? g.win : 52}" ${isOpen('gp') ? '' : 'disabled'}></label>` : '<p class="help">Touche ton vainqueur pour saisir son score.</p>');
+    (w ? `<label class="duel-slider" for="win-range"><span>${esc(scoreLabel(by[w].p + ' ' + by[w].n))}</span><input type="range" id="win-range" min="50" max="80" step="0.1" value="${Number.isFinite(g.win) ? g.win : 52}" ${isOpen('gp') ? '' : 'disabled'}></label>` : '<p class="help">Touche ton vainqueur pour saisir son score.</p>');
   renderCoh();
 }
 function renderCoh() {
@@ -622,6 +619,7 @@ function renderCoh() {
 $('#duel').addEventListener('click', e => {
   const button = e.target.closest('.fin');
   if (!button || !isOpen('gp')) return;
+  if (!canChooseCandidate(by[button.dataset.id],gp().pres)) return;
   gp().pres = button.dataset.id;
   dirty.gp = true;
   snd.pick(AXIS(gp().pres), true);
@@ -654,7 +652,7 @@ function saveDraftProgress() {
       try {
         await task.source.savePronoDraft(task.value,task.base,task.pid);
         if (ME?.pid===task.pid && dirty.gp && !completePrediction(draft.gp,by) && scheduledDraft===task.fingerprint)
-          $('#gp-draft-status').textContent=completePrediction(draft.gp,by) ? 'Enregistrement…' : 'Choix sauvegardés · Top 5 à compléter.';
+          $('#gp-draft-status').textContent=completePrediction(draft.gp,by) ? 'Enregistrement…' : presidentialDraftNotice(draft.gp,done('gp'));
       } catch {
         if (ME?.pid===task.pid && dirty.gp && !completePrediction(draft.gp,by)) $('#gp-draft-status').textContent='Sauvegardé sur cet appareil · connexion à réessayer';
         if (scheduledDraft===task.fingerprint) scheduledDraft='';
@@ -669,7 +667,7 @@ function persistPronoDraft() {
     const key = 'pdm-gp-draft-' + ME.pid;
     if (dirty.gp) localStorage.setItem(key, JSON.stringify({ base: JSON.stringify(S.current(mine())), value: draft.gp, at:Date.now() }));
     else localStorage.removeItem(key);
-    if (dirty.gp && !completePrediction(draft.gp,by)) $('#gp-draft-status').textContent = 'Brouillon sur cet appareil · prono à compléter.';
+    if (dirty.gp && !completePrediction(draft.gp,by)) $('#gp-draft-status').textContent = presidentialDraftNotice(draft.gp,done('gp'));
   } catch { $('#gp-draft-status').textContent = 'Brouillon non sauvegardé sur cet appareil. Enregistre ton prono avant de quitter.'; }
   return saveDraftProgress();
 }
@@ -723,7 +721,7 @@ function renderSaveState(key, error) {
     : !dirty[key] && done(key) ? 'Enregistré ✓'
     : key === 'gp' && dirty.gp ? (by[draft.gp.pres] && !draft.gp.top.slice(0,2).some(t=>t.id===draft.gp.pres)
       ? 'Brouillon · place ton président parmi les deux premiers ou change ton président.'
-      : 'Brouillon sur cet appareil · complète les cinq rangs et la finale.')
+      : presidentialDraftNotice(draft.gp,done('gp')))
     : key === 'l2' && dirty.l2 ? 'Choisis au moins un candidat pour enregistrer.' : '';
 }
 function queuePronoSave(key) {
@@ -1187,8 +1185,7 @@ document.addEventListener('click', event => {
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block:'start' }));
   }
   if (view === 'accueil' && anchor === 'daily-quiz') {
-    $('#daily-quiz').open=true;
-    requestAnimationFrame(()=>$('#home-daily').scrollIntoView({block:'start'}));
+    launch.openDaily();
   }
   if (view === 'accueil' && anchor === 'weekly-pronos') {
     $('#weekly-pronos').open = true;
@@ -1236,11 +1233,17 @@ $('#sndBtn').onclick = () => {
   renderSnd();
 };
 
+function pronoSummary() {
+  const missing=5-new Set(draft.gp.top.filter(t=>by[t.id]).map(t=>t.id)).size;
+  const presidential=done('gp') && !dirty.gp ? 'enregistrés' : !isOpen('gp') ? 'clos, non joué' : completePrediction(draft.gp,by) ? 'enregistrement…'
+    : by[draft.gp.pres] ? (missing ? 'brouillon, encore '+missing+' nom'+(missing>1?'s':'')+' pour que ton prono compte' : 'finale à compléter') : 'à choisir';
+  const signatures=done('l2') && !dirty.l2 ? 'enregistrés' : !isOpen('l2') ? 'clos, non joués' : 'à choisir';
+  return 'Président + Top 5 : '+presidential+' · 500 parrainages : '+signatures;
+}
 function getParticipation() {
   const team = draft.team;
   return {
-    pronos: Number(done('l2')) + 2 * Number(done('gp')),
-    totalPronos: 3,
+    pronoSummary:pronoSummary(),
     team: countTeamRoles(team),
     startedTeam: hasTeam(team),
     totalTeam: TEAM_ROLE_COUNT
@@ -1251,8 +1254,9 @@ const launch = launchView({
   guide:startFirstPronos,
   getStore:()=>store, getGame:()=>ME ? mine() : {}, preview:new URLSearchParams(location.search).get('beta')==='1',
   go:route=>{const [view,anchor]=route.split('#');go(view);if(anchor==='tab-pronos') $('#tab-pronos').click();},
-  updated:async reload=>{if(reload){await refresh(true);launch.labels();}players.refresh();},notify:toast
+  updated:async reload=>{if(reload)await refresh(true);renderHomeDashboard();players.refresh();},notify:toast
 });
+$('#home-daily-open').onclick=()=>launch.openDaily();
 const players = playersView($('#players-view'), {
   getGroup:launch.codeNow, getSavedScores: () => savedScores,
   onScores: values => { savedScores = { ...savedScores, ...values }; saveStartup(); },
@@ -1276,7 +1280,7 @@ const account = accountView({
     go('accueil', { replace: true });
     syncExistingTeam();
     await launch.connected(true);
-    await refresh(true);launch.labels();
+    await refresh(true);renderHomeDashboard();
   },
   onLogout() {
     connection.cancel();

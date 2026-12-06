@@ -33,3 +33,10 @@ test('une panne réseau laisse la réponse réessayable', () => {
     assert.match(failure.message, /Réessaie/);
   }
 });
+
+test('la réouverture explicite autorise la correction et une question passée, sans ouverture automatique répétée',()=>{
+ assert.equal(bonusEligible({},undefined,true),false);
+ assert.equal(bonusEligible({},undefined,true,true),true);
+ assert.equal(bonusEligible({},0,true,true),true);
+ assert.equal(bonusEligible(undefined,undefined,false,true),false);
+});

@@ -358,17 +358,17 @@ export function canAnswer(day, today = currentDay()) {
 export function dailyPoints(answers = {}) {
   return questions.reduce((sum, q) => sum + Number(answers[q.day] === q.correct), 0);
 }
-export function dailyView({root, player, answers, save, locked}) {
+export function dailyView({root, player, answers, save, locked, historyOnly=false}) {
   let day, owner, lastToday, pending = false;
   const form = root.querySelector('form'), field = form.elements.answer;
   const prev = root.querySelector('[data-prev]'), next = root.querySelector('[data-next]');
   const note = root.querySelector('[role=status]'), source = root.querySelector('[data-source]');
   const button = form.querySelector('button');
   function render() {
-    const today = currentDay(), latest = Math.min(today, questions.length - 1);
+    const today = currentDay(), latest = Math.min(today-(historyOnly?1:0), questions.length - 1);
     if (owner !== player() || today !== lastToday) { day = latest; owner = player(); lastToday = today; }
-    root.hidden = today < 0;
-    if (today < 0) return;
+    root.hidden = latest < 0;
+    if (latest < 0) return;
     const q = questions[day], response = answers()[day];
     const valid = Number.isInteger(response), open = canAnswer(day,today);
     root.querySelector('[data-label]').textContent = new Date(start + day * 86400000).toLocaleDateString('fr-FR',{timeZone:'UTC',day:'numeric',month:'long'}) + ' · ' + q.category;
@@ -388,7 +388,7 @@ export function dailyView({root, player, answers, save, locked}) {
     next.disabled = pending || day >= latest;
     source.hidden = !valid && open;
     if (!source.hidden) {
-      note.textContent = (valid ? (response === q.correct ? quizPraise(day) + ' +1 point. ' : '0 point. ') : 'Manche terminée. ') + q.explanation;
+      note.textContent = (valid ? (response === q.correct ? quizPraise(day) + ' +1 point. ' : '0 point. ') : 'Manche terminée. ') + 'Bonne réponse : '+q.options[q.correct]+'. '+q.explanation;
       source.href = q.source;
     }
   }
