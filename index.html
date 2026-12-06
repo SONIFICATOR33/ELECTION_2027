@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120616">
+<link rel="stylesheet" href="css/app.css?v=2026120619">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -42,7 +42,7 @@
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120617",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120607",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120616",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120619",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
@@ -158,8 +158,11 @@
       <img class="home-logo" src="img/marianne-filaire-v4.webp" width="480" height="643" alt="Marianne, logo de Prône ton Président" decoding="async">
       <p class="home-kicker">Présidentielle 2027</p>
       <div class="cover-player">
-        <a href="#profil" data-go="profil" aria-label="Ouvrir mon profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="116" height="116"></a>
-        <div><h1><button type="button" id="welcome-title" class="player-name-link" aria-haspopup="dialog">Bienvenue</button></h1><a class="profile-pill" href="#profil" data-go="profil">Mon profil ›</a></div>
+        <a class="cover-profile" href="#profil" data-go="profil"><img data-player-portrait src="img/portraits/vieux-bouc-echarpe-v2.webp" alt="" width="116" height="116"><span>Voir mon profil ›</span></a>
+        <div class="cover-identity">
+          <h1><button type="button" id="welcome-title" class="player-name-link" aria-haspopup="dialog">Bienvenue</button></h1>
+          <p id="welcome-group" hidden></p>
+        </div>
       </div>
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
