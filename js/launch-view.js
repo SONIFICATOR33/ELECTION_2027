@@ -1,3 +1,4 @@
+import { activeGroupCode } from './group-aliases.js';
 import { showBonus, closeBonus, dismissBonus, quizPraise } from './bonus-dialog.js';
 import { COMMON_GROUP } from './groups.js';
 import { currentDay, canAnswer, questions } from './daily-questions.js';
@@ -54,7 +55,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       .countLaunch?.(field)
       .catch(() => {});
   function setGroup(code) {
-    group = groups.find((g) => g.code === code) || common;
+    group = groups.find((g) => g.code === activeGroupCode(code)) || common;
     if (player && group.code !== COMMON_GROUP) keep(prefs(player), group.code);
     labels();
     updated();
@@ -156,6 +157,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   function guestEntry() {
     const access = $('#access-options'), registration = access.querySelector('[data-access=register]');
     const show = !player && Boolean(invitation && (offlinePreview || (visible() && invitedName)));
+    $('#request-invite').hidden=Boolean(player || invitation) || !visible();
     guest.hidden = true;
     if (!visible() && !offlinePreview) return;
     if (!player) {
@@ -164,7 +166,14 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     }
     registration.hidden = !show;
     if (!show) {
-      if (!player && !invitation) $('#access-intro').textContent = 'Pour jouer, demande le lien d’un groupe à un ami.';
+      if (!player && !invitation) {
+        $('#access-intro').textContent = 'Essaie la question du jour, puis rejoins le groupe d’un ami.';
+        const day=currentDay(), saved=guestAnswer();
+        showBonus({key:'discovery:'+day,day,question:questions[day],practice:true,
+          answer:saved?.code === '' && saved.day === day ? saved.answer : undefined,
+          save:async answer=>saveGuest({day,answer,code:'',preview:true}),
+          next:()=>$('#request-invite').focus()});
+      }
       return;
     }
     $('#access-intro').hidden = true;
@@ -204,7 +213,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     groups = found
       .filter((g) => g.code !== COMMON_GROUP)
       .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-    const saved=readSaved(prefs(pid));
+    const saved=activeGroupCode(readSaved(prefs(pid)));
     setGroup(groups.some(g=>g.code===saved) ? saved : groups[0]?.code);
   }
   async function accept(code, confirm) {
@@ -229,7 +238,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     setGroup(code);
     forgetInvitation();
     invitation = '';
-    go('classement#tab-pronos');
+    go('accueil');
   }
   async function connected(fromForm = false) {
     connectedReady = false;
@@ -296,10 +305,15 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     if (seq !== context || store.me()?.pid !== pid) return;
     if (arrivedFromQuiz) dismissBonus(pid+':'+currentDay());
     connectedReady = true;
-    guide(claim ? choice.candidate : null);
+    if (claim) guide(choice.candidate);
+    if (fromForm && !claim) go('accueil');
     if (claim) saveGuestPresident(null);
     labels();
   }
+  $('#request-invite').onclick = async () => {
+    try { const result=await share('Tu joues à Prône ton Président ? Envoie-moi le lien de ton groupe !',shareUrl()); if(result==='copies')notify('Message copié : envoie-le à ton ami.'); }
+    catch { notify('Partage indisponible. Demande à ton ami le lien de son groupe.'); }
+  };
   $('#share-quiz').onclick = async () => {
     const day = currentDay(),
       answer = getGame().daily?.[day],

@@ -1,3 +1,4 @@
+import { activeGroups, canonicalGroupName, canonicalGroupCode } from './group-aliases.js';
 import { teamVoteScores } from './team-votes.js';
 import { COMMON_GROUP, GROUP_CODE } from './groups.js';
 import { normalizeTeam, sameTeam, sameLeaders, hasTeam, completeTeam } from './team-state.js';
@@ -62,8 +63,10 @@ export function launchGroups(store) {
       return (await F.getDocFromServer(doc('groups', code))).data()?.name || '';
     },
     async createGroup(name) {
-      const title = name.trim();
+      const title = canonicalGroupName(name);
       if (title.length < 2 || title.length > 48) throw new Error('Nom du groupe : 2 à 48 caractères.');
+      const canonical = canonicalGroupCode(title);
+      if (canonical) return canonical;
       const code = crypto.randomUUID().replaceAll('-', '');
       const normalized = title.normalize('NFC').toLocaleLowerCase('fr');
       const hash = new Uint8Array(
@@ -80,9 +83,9 @@ export function launchGroups(store) {
     },
     async listGroups() {
       const result = await F.getDocs(F.query(F.collection(db, 'groups'), F.limit(100)));
-      return result.docs
+      return activeGroups(result.docs
         .filter((s) => s.id !== COMMON_GROUP)
-        .map((s) => ({ code: s.id, name: s.data().name }));
+        .map((s) => ({ code: s.id, name: s.data().name })));
     },
     async members(code) {
       const result = await F.getDocsFromServer(F.collection(db, 'groups', code, 'members'));

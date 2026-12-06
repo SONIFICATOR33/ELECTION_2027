@@ -1,8 +1,8 @@
+import { latestSaver, orderedBallot, completePrediction } from './prono-autosave.js';
 import { firstPronoStep, presidentOptions, candidateOptionLabel } from './first-pronos.js';
-import { ROUND_STEP, suggestedRoundScore, otherCandidates, roundBounds, roundRowReady, validRoundScores } from './first-round.js';
 import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
-import { dailyView } from './daily-questions.js';
+import { dailyView, currentDay, questions } from './daily-questions.js';
 import { weeklyIndex, weeklyProgress } from './weekly.js';
 import { homeDashboard } from './home-dashboard.js';
 import { potentialRemaining } from './prono-progress.js';
@@ -336,6 +336,27 @@ function renderHomeDashboard() {
   $('#home-bonus-status').hidden = !bonus.open || !bonus.saved;
   $('#home-bonus-status').textContent = bonus.saved ? 'Jeu enregistré ✓' : '';
   $('#home-bonus-action').textContent = !bonus.open ? 'Voir le jeu de la semaine' : bonus.saved ? 'Voir mon jeu' : 'Jouer cette semaine';
+  const next = $('#home-next-action');
+  const today=currentDay(), own=mine();
+  const unfinished = isOpen('gp') && (!done('gp') || dirty.gp);
+  const urgent = bonus.open && !bonus.saved && bonus.deadline - now() < 2 * 864e5;
+  const action = store?.launchOpen && questions[today] && !Number.isInteger(own.daily?.[today])
+    ? {label:'Jouer la question du jour',route:'accueil#daily-quiz'}
+    : unfinished ? {label:by[draft.gp.pres] ? 'Compléter mon Top 5' : 'Choisir mon président',route:'paris',guide:true}
+    : urgent ? {label:'Jouer cette semaine',route:'accueil#weekly-pronos'}
+    : state.teamCount < TEAM_ROLE_COUNT || state.teamDraft ? {label:'Compléter mon gouve',route:'team'}
+    : isOpen('l2') && !done('l2') ? {label:'Choisir mes 500 parrainages',route:'paris#st2'}
+    : bonus.open && !bonus.saved ? {label:'Jouer cette semaine',route:'accueil#weekly-pronos'} : null;
+  next.hidden = !action;
+  if (action) {
+    next.textContent=action.label+' ›'; next.dataset.go=action.route; next.href='#'+action.route.split('#')[0];
+    next.toggleAttribute('data-first-prono',Boolean(action.guide));
+  }
+  const upcoming=$('#home-next-points'), event=state.nextPoints;
+  upcoming.hidden=!event;
+  if(event) upcoming.textContent=event.waiting ? 'Prochains points : '+event.label+' · résultat en attente'
+    : 'Prochains points : '+event.label+' · '+dateFr(event.date);
+
 }
 
 let allParrainages = false;
@@ -374,7 +395,7 @@ function renderStage(key) {
   renderParrainageCount();
   const b = $('#save' + n); b.hidden = !open;
   b.textContent = done(key) && !dirty[key] ? 'Enregistré ✓' : 'Enregistrer';
-  l2Status();
+  renderSaveState('l2');
 }
 function l2Status(storageFailed = false) {
   $('#l2-draft-status').textContent = storageFailed ? 'Stockage local indisponible. Enregistre avant de quitter.' :
@@ -397,22 +418,9 @@ $('#tiles2').addEventListener('click', e => {
     localStorage.setItem('pdm-l2-draft-' + ME.pid, JSON.stringify({base:JSON.stringify(mine().l2 || []), value:draft.l2}));
     l2Status();
   } catch { l2Status(true); }
+  queuePronoSave('l2');
 });
-$('#save2').onclick = () => withMe(async () => {
-  if (!isOpen('l2') || !draft.l2.length) { toast('Choisis au moins un candidat avant la clôture.'); return; }
-  const player = ME.pid, picks = draft.l2.slice();
-  const body = $('#sb2');
-  body.inert = true;
-  try {
-    await store.save({ l2:picks, l2at:now() });
-    if (ME?.pid !== player) return;
-    (ALL.pronos[player] ||= {}).l2 = picks;
-    dirty.l2 = false;
-    try { localStorage.removeItem('pdm-l2-draft-' + player); } catch {}
-    await refresh(true); renderAll(); snd.vote(); toast('500 parrainages · Prono enregistré');
-    advanceFirstPronos();
-  } finally { body.inert = false; }
-});
+$('#save2').onclick = () => { queuePronoSave('l2'); pronoSavers.l2.flush(); };
 
 /* ---- Premier passage dans les pronos ---- */
 const guideKey = () => 'pdm-first-pronos-' + ME?.pid;
@@ -424,6 +432,7 @@ function renderPronoGuide() {
   const titles = {president:'Qui sera président ?', opponent:'Contre qui au 2ᵉ tour ?', top:'Premier tour : ton Top 5', signatures:'Qui aura ses 500 signatures ?'};
   $('#first-pronos-title').textContent = titles[guidedStep];
   $('#first-pronos-steps').textContent = 'Mes pronos';
+  $('#first-pronos-later').textContent = guidedStep === 'top' && done('gp') && !dirty.gp ? 'Retour à l’accueil' : 'Faire plus tard';
   $('#first-president-form').hidden = !['president','opponent'].includes(guidedStep);
   $('#first-pronos-back').hidden = !['top','opponent'].includes(guidedStep);
   const chosen = by[draft.gp.pres];
@@ -443,12 +452,6 @@ function renderPronoGuide() {
 function firstOpponent() { return draft.gp.top.slice(0,2).find(t=>t.id && t.id!==draft.gp.pres)?.id; }
 function setPronoStep(step) {
   guidedStep = step;
-  if (step === 'top') draft.gp.top.forEach((choice,index) => {
-    if (choice.id && choice.pct === 0 && roundRowReady(draft.gp.top,index)) {
-      choice.pct = suggestedRoundScore(draft.gp.top,index,D.LAST.find(row=>row[0]===choice.id)?.[1]);
-      dirty.gp = true;
-    }
-  });
   renderPronoGuide();
   renderGPBtn();
   $('#save2').textContent = step === 'signatures' ? 'Valider mes choix' : done('l2') && !dirty.l2 ? 'Enregistré ✓' : 'Enregistrer';
@@ -496,10 +499,9 @@ $('#first-president-form').onsubmit = async event => {
   const opponent = guidedStep === 'opponent';
   if (opponent && id === draft.gp.pres) return;
   if (opponent) {
-    const pair = [draft.gp.pres,id].map(id=>({id,pct:draft.gp.top.find(t=>t.id===id)?.pct || D.LAST.find(t=>t[0]===id)?.[1] || 0.5}));
-    pair.sort((a,b)=>b.pct-a.pct);
+    const pair = [draft.gp.pres,id].map(id=>({id,pct:0}));
     const rest=draft.gp.top.filter(t=>t.id && !pair.some(p=>p.id===t.id));
-    draft.gp.top=[...pair,...rest].slice(0,5);
+    draft.gp.top=orderedBallot([...pair,...rest].slice(0,5));
     while(draft.gp.top.length<5)draft.gp.top.push({id:'',pct:0});
   } else {
     draft.gp.pres = id;
@@ -507,7 +509,14 @@ $('#first-president-form').onsubmit = async event => {
   dirty.gp = true;
   renderPick(); renderDuel();
   const saving=persistPronoDraft();
-  setPronoStep(opponent ? 'top' : 'opponent');
+  if (opponent) {
+    setPronoStep('');
+    keep(guideKey(), 'paused');
+    renderGPBtn();
+    queuePronoSave('gp');
+    go('accueil');
+    toast('Finalistes sauvegardés · tu peux compléter ton Top 5 quand tu veux.');
+  } else setPronoStep('opponent');
   renderPick();
   await saving;
 };
@@ -546,8 +555,6 @@ function renderPick() {
   const locked = !isOpen('gp'), top = gp().top;
   $('#pick').innerHTML = top.map((choice, index) => {
     const rank = index === 0 ? '1er' : (index + 1) + 'e';
-    const active = roundRowReady(top, index);
-    const {max} = roundBounds(top, index);
     const options = politicalMenuBands.map(band => {
       const [label] = politicalBands[band];
       const candidates = C.filter(c => politicalBand(c.p + ' ' + c.n) === band)
@@ -559,68 +566,43 @@ function renderPick() {
     const selected = by[choice.id];
     const band = selected ? politicalBand(selected.p + ' ' + selected.n) : null;
     const color = selected?.id === 'lepen' ? selected.col : band == null ? 'var(--line)' : politicalBands[band][1];
-    const scoreLabel = selected ? 'Score de ' + selected.p + ' ' + selected.n + ' au premier tour' : 'Score du ' + rank + ' candidat';
-    return `<div class="top-position round-position${!active && !choice.id ? ' is-waiting' : ''}">
+    return `<div class="top-position round-position">
       <span class="round-rank">${rank}</span>
-      <select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked || (!active && !choice.id) ? 'disabled' : ''}><option value="" ${choice.id ? 'disabled' : ''}>Choisir un candidat</option>${options}</select>
-      <div class="round-adjust"><input type="range" data-round-score="${index}" data-ready="${choice.pct > 0}" aria-label="${esc(scoreLabel)}" min="0" max="60" step="${ROUND_STEP}" value="${choice.pct}" ${locked || !choice.id || !active || max === 0 ? 'disabled' : ''}>
-        <output data-round-value="${index}" aria-label="${esc(scoreLabel)}">${choice.pct > 0 ? fmt(choice.pct) : '—'} %</output></div>
+      <select data-rank="${index}" aria-label="${rank} au premier tour" style="--choice-color:${color}" ${locked ? 'disabled' : ''}><option value="" ${choice.id ? 'disabled' : ''}>Choisir un candidat</option>${options}</select>
+      <div class="rank-moves"><button type="button" class="linkbtn" data-move-rank="${index}" data-step="-1" aria-label="Monter le candidat du rang ${index+1}" ${locked || index === 0 || !choice.id ? 'disabled' : ''}>↑</button><button type="button" class="linkbtn" data-move-rank="${index}" data-step="1" aria-label="Descendre le candidat du rang ${index+1}" ${locked || index === 4 || !choice.id ? 'disabled' : ''}>↓</button></div>
     </div>`;
-  }).join('') + '<div class="round-others"><span>Autres candidats</span><output id="round-others" aria-live="polite"></output></div>'
-    + (top[0]?.id && top[1]?.id && !locked ? '<button class="linkbtn" type="button" data-swap-finalists>Intervertir les deux premiers</button>' : '')
-    + (guidedStep==='top' ? '<p class="fine"><a href="'+D.LAST_LINK+'" target="_blank" rel="noopener noreferrer">Scores proposés · sondage du '+dateFr(D.LAST_POLL_DATE,{day:'numeric',month:'short'})+'</a></p>' : '');
-  renderOthers();
+  }).join('');
 }
-function renderOthers() {
-  const legacy = gp().top.every(choice => choice.id && choice.pct === 0);
-  $('#round-others').textContent = legacy ? '— %' : fmt(otherCandidates(gp().top)) + ' %';
-}
-$('#pick').addEventListener('input', event => {
-  const slider = event.target.closest('input[data-round-score]');
-  if (!slider || !isOpen('gp') || store.readOnly) return;
-  const index = Number(slider.dataset.roundScore), {min, max} = roundBounds(gp().top, index);
-  gp().top[index].pct = Math.max(Math.max(min, ROUND_STEP), Math.min(max, slider.valueAsNumber));
-  slider.value = gp().top[index].pct;
-  $('#pick output[data-round-value="' + index + '"]').textContent = fmt(gp().top[index].pct) + ' %';
+function changedTop() {
+  gp().top = orderedBallot(gp().top);
   dirty.gp = true;
-  renderOthers(); renderGPBtn();
-});
+  renderPick(); renderDuel(); renderGPBtn();
+  queuePronoSave('gp');
+}
 $('#pick').addEventListener('change', event => {
-  const slider = event.target.closest('input[data-round-score]');
-  if (slider) {
-    if (!isOpen('gp') || store.readOnly) return;
-    const index = Number(slider.dataset.roundScore);
-    const advance = slider.dataset.ready === 'false' && gp().top[index].pct > 0 && index < 4;
-    renderPick();
-    const target = advance ? '#pick select[data-rank="' + (index + 1) + '"]' : '#pick input[data-round-score="' + index + '"]';
-    $(target).focus({preventScroll:true});
-    return;
-  }
   const select = event.target.closest('select[data-rank]');
   if (!select || !isOpen('gp') || store.readOnly) return;
   const index = Number(select.dataset.rank), id = select.value;
-  const duplicate = id ? gp().top.findIndex(choice => choice.id === id) : -1;
-  if (!by[id] || (duplicate >= 0 && duplicate !== index)) { select.value = gp().top[index].id; return; }
+  if (!by[id] || gp().top.some((t,i)=>i !== index && t.id === id)) { select.value = gp().top[index].id; return; }
   gp().top[index].id = id;
-  if (gp().top[index].pct === 0) {
-    gp().top[index].pct = suggestedRoundScore(gp().top,index,D.LAST.find(row=>row[0]===id)?.[1]);
-  }
-  if (guidedStep !== 'top' && !finalists().some(choice => choice.id === gp().pres)) gp().pres = null;
-  dirty.gp = true;
-  renderPick(); renderDuel(); renderGPBtn();
-  $('#pick input[data-round-score="' + index + '"]').focus({preventScroll:true});
+  changedTop();
+  $('#pick select[data-rank="' + index + '"]').focus({preventScroll:true});
 });
-$('#pick').addEventListener('click',event=>{
-  if (!event.target.closest('[data-swap-finalists]') || !isOpen('gp') || store.readOnly) return;
-  [gp().top[0].id,gp().top[1].id]=[gp().top[1].id,gp().top[0].id];
-  dirty.gp=true;renderPick();renderDuel();renderGPBtn();
+$('#pick').addEventListener('click', event => {
+  const button = event.target.closest('[data-move-rank]');
+  if (!button || button.disabled || !isOpen('gp') || store.readOnly) return;
+  const index=Number(button.dataset.moveRank), next=index+Number(button.dataset.step);
+  if (next < 0 || next > 4) return;
+  [gp().top[index],gp().top[next]]=[gp().top[next],gp().top[index]];
+  changedTop();
+  $('#pick select[data-rank="' + next + '"]').focus({preventScroll:true});
 });
 function renderDuel() {
   const el = $('#duel'), g = gp();
   const pair = finalists();
   $('#choose-finalists').hidden = !isOpen('gp');
   $('#choose-finalists').textContent = pair.length === 2 ? 'Changer mes finalistes' : 'Choisir mes finalistes';
-  if (guidedStep === 'top' && by[g.pres] && !pair.some(t => t.id === g.pres)) {
+  if (by[g.pres] && !pair.some(t => t.id === g.pres)) {
     el.innerHTML = '<p class="help">Place ' + esc(by[g.pres].p + ' ' + by[g.pres].n) + ' parmi tes deux finalistes, ou change ton président.</p>';
     renderCoh(); return;
   }
@@ -654,6 +636,7 @@ $('#duel').addEventListener('click', e => {
   snd.pick(AXIS(gp().pres), true);
   renderPronoGuide();
   renderDuel(); renderGPBtn();
+  queuePronoSave('gp');
   $('#win')?.focus({ preventScroll: true });
 });
 $('#duel').addEventListener('input', e => {
@@ -664,6 +647,7 @@ $('#duel').addEventListener('input', e => {
   $('#losing-score').textContent = Number.isFinite(gp().win) ? fmt(100 - gp().win) : '—';
   dirty.gp = true;
   renderGPBtn();
+  queuePronoSave('gp');
 });
 let pendingDraft = null, savingDraft = null, scheduledDraft = '';
 function saveDraftProgress() {
@@ -678,10 +662,10 @@ function saveDraftProgress() {
       if (store!==task.source || ME?.pid!==task.pid) continue;
       try {
         await task.source.savePronoDraft(task.value,task.base,task.pid);
-        if (ME?.pid===task.pid && dirty.gp && scheduledDraft===task.fingerprint)
-          $('#gp-draft-status').textContent='Choix sauvegardés';
+        if (ME?.pid===task.pid && dirty.gp && !completePrediction(draft.gp,by) && scheduledDraft===task.fingerprint)
+          $('#gp-draft-status').textContent=completePrediction(draft.gp,by) ? 'Enregistrement…' : 'Choix sauvegardés · Top 5 à compléter.';
       } catch {
-        if (ME?.pid===task.pid && dirty.gp) $('#gp-draft-status').textContent='Sauvegardé sur cet appareil · connexion à réessayer';
+        if (ME?.pid===task.pid && dirty.gp && !completePrediction(draft.gp,by)) $('#gp-draft-status').textContent='Sauvegardé sur cet appareil · connexion à réessayer';
         if (scheduledDraft===task.fingerprint) scheduledDraft='';
       }
     }
@@ -694,43 +678,71 @@ function persistPronoDraft() {
     const key = 'pdm-gp-draft-' + ME.pid;
     if (dirty.gp) localStorage.setItem(key, JSON.stringify({ base: JSON.stringify(S.current(mine())), value: draft.gp, at:Date.now() }));
     else localStorage.removeItem(key);
-    $('#gp-draft-status').textContent = dirty.gp ? 'Modifications non enregistrées' : '';
+    if (dirty.gp && !completePrediction(draft.gp,by)) $('#gp-draft-status').textContent = 'Brouillon sur cet appareil · prono à compléter.';
   } catch { $('#gp-draft-status').textContent = 'Brouillon non sauvegardé sur cet appareil. Enregistre ton prono avant de quitter.'; }
   return saveDraftProgress();
 }
 window.addEventListener('pagehide', persistPronoDraft);
 function renderGPBtn() {
   persistPronoDraft();
-  const b = $('#saveGP'); b.hidden = !isOpen('gp');
-  b.textContent = guidedStep === 'top' ? 'Valider mon Top 5' : done('gp') && !dirty.gp ? 'Enregistré ✓' : 'Enregistrer mes pronos';
+  renderSaveState('gp');
 }
-$('#saveGP').onclick = () => withMe(async () => {
-  const g = gp(), er = [];
-  if (!g.pres) er.push('Choisis qui va gagner.');
-  if (g.top.length !== 5 || g.top.some(choice => !by[choice.id])) er.push('Choisis un candidat pour chacune des cinq places.');
-  if (new Set(g.top.map(choice => choice.id)).size !== 5) er.push('Choisis cinq candidats différents.');
-  if (g.pres && !finalists().some(choice => choice.id === g.pres)) er.push('Choisis le vainqueur parmi les deux premiers de ton classement.');
-  if (!Number.isFinite(g.win) || g.win < 50 || g.win > 80) er.push('Saisis un score de finale entre 50 et 80 %.');
-  const previous = S.current(mine());
-  const previousTop = S.orderedTop(previous?.top);
-  const legacy = previous && g.top.every((choice, index) => choice.pct === previousTop[index]?.pct);
-  if (!legacy && !validRoundScores(g.top)) er.push('Règle les cinq curseurs du premier tour.');
-  const E = $('#errs');
-  if (er.length) { snd.error(); E.innerHTML = er.map(esc).join('<br>'); E.classList.add('on'); E.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  E.classList.remove('on');
-  const savedDraft = JSON.stringify(g), source = store, pid = ME.pid;
-  const prediction = { pres:g.pres, top:g.top.map(t => ({id:t.id, pct:t.pct})), win:g.win };
-  $('#sb3').inert = $('#first-pronos').inert = true;
+$('#saveGP').onclick = () => { queuePronoSave('gp'); pronoSavers.gp.flush(); };
+
+const saveState = {gp:'',l2:''};
+const pronoSavers = Object.fromEntries(['gp','l2'].map(key => [key, latestSaver({
+  current: task => task.source === store && task.pid === ME?.pid,
+  write: task => {
+    if (!isOpen(key) || task.source.readOnly) throw new Error('Ce prono est clos ou la connexion est indisponible.');
+    return key === 'gp' ? task.source.save({}, task.value) : task.source.save({l2:task.value,l2at:now()});
+  },
+  saved: task => {
+    const record = ALL.pronos[task.pid] ||= {};
+    if (key === 'gp') (record.weeks ||= {})[S.clampWeek(S.weekOf(now()))] = task.value;
+    else record.l2 = task.value;
+    const unchanged = JSON.stringify(key === 'gp' ? draft.gp : draft.l2) === task.fingerprint;
+    dirty[key] = !unchanged;
+    saveState[key] = unchanged ? 'saved' : (key === 'gp' && !completePrediction(draft.gp,by) || key === 'l2' && !draft.l2.length) ? 'draft' : 'pending';
+    if (key === 'gp') { scheduledDraft=''; persistPronoDraft(); }
+    else persistL2Draft();
+    renderSaveState(key);
+    if (key === 'gp' && guidedStep === 'top') renderPronoGuide();
+    saveStartup(); renderHomeDashboard(); players.refresh();
+  },
+  failed: (task, error) => {
+    saveState[key] = 'error';
+    renderSaveState(key, error.message);
+  }
+})]));
+function persistL2Draft() {
+  if (!ME) return;
   try {
-    await source.save({}, prediction);
-    if (source !== store || ME?.pid !== pid) return;
-    const record = (ALL.pronos[pid] ||= {weeks:{}});
-    (record.weeks ||= {})[S.clampWeek(S.weekOf(now()))] = prediction;
-    snd.vote(); dirty.gp = JSON.stringify(gp()) !== savedDraft;
-    await refresh(true); renderAll(); toast('Prono enregistré');
-    advanceFirstPronos();
-  } finally { $('#sb3').inert = $('#first-pronos').inert = false; }
-});
+    const key='pdm-l2-draft-' + ME.pid;
+    if (dirty.l2) localStorage.setItem(key,JSON.stringify({base:JSON.stringify(mine().l2 || []),value:draft.l2}));
+    else localStorage.removeItem(key);
+  } catch {}
+}
+function renderSaveState(key, error) {
+  const status=$(key === 'gp' ? '#gp-draft-status' : '#l2-draft-status');
+  const button=$(key === 'gp' ? '#saveGP' : '#save2');
+  button.hidden = saveState[key] !== 'error' || !isOpen(key);
+  button.textContent = 'Réessayer l’enregistrement';
+  status.textContent = saveState[key] === 'error' ? (error || 'Enregistrement impossible. Tes choix restent sur cet appareil.')
+    : saveState[key] === 'pending' ? 'Enregistrement…'
+    : !dirty[key] && done(key) ? 'Enregistré ✓'
+    : key === 'gp' && dirty.gp ? (by[draft.gp.pres] && !draft.gp.top.slice(0,2).some(t=>t.id===draft.gp.pres)
+      ? 'Brouillon · place ton président parmi les deux premiers ou change ton président.'
+      : 'Brouillon sur cet appareil · complète les cinq rangs et la finale.')
+    : key === 'l2' && dirty.l2 ? 'Choisis au moins un candidat pour enregistrer.' : '';
+}
+function queuePronoSave(key) {
+  if (!ME || !store || store.readOnly || !dirty[key] || !isOpen(key)) return;
+  const valid = key === 'gp' ? completePrediction(draft.gp,by) : draft.l2.length > 0;
+  if (!valid) { pronoSavers[key].cancel(); saveState[key]='draft'; renderSaveState(key); return; }
+  const value=clone(key === 'gp' ? draft.gp : draft.l2);
+  saveState[key]='pending'; renderSaveState(key);
+  pronoSavers[key].schedule({source:store,pid:ME.pid,value,fingerprint:JSON.stringify(value)});
+}
 /* ===================== TEAM DE RÊVE ===================== */
 const excludedFromTeam = new Set(['Delphine Batho', 'Karim Bouamrane', 'Olivier Becht']);
 const teamCandidates = C.filter(c => !excludedFromTeam.has(c.p + ' ' + c.n));
@@ -855,10 +867,11 @@ function renderPublish() {
   b.textContent = 'Voir / partager l’affiche';
   const validate = $('#team-validate');
   validate.disabled = teamBusy || store?.readOnly || (!edited && !hasTeam(draft.team));
-  validate.textContent = teamBusy ? 'Validation…' : edited || !hasTeam(publishedTeam) ? 'Valider mon gouve' : 'Gouve validé ✓';
+  validate.textContent = teamBusy ? 'Validation…' : edited || !hasTeam(publishedTeam) ? 'Publier mon gouve' : 'Gouve publié ✓';
   $('#team-state').textContent = n + '/' + TEAM_ROLE_COUNT + ' postes';
   const state = $('#team-publication-state');
-  state.textContent = teamBusy ? 'Validation…' : dirty.team ? 'Brouillon non sauvegardé' : edited || !hasTeam(publishedTeam) ? 'Brouillon local' : 'Publié';
+  state.textContent = teamBusy ? 'Publication…' : dirty.team ? 'À sauvegarder' : edited || !hasTeam(publishedTeam) ? 'Pas encore publié' : 'Publié';
+  $('.team-executive-warning').hidden = !hasTeam(publishedTeam) || sameLeaders(draft.team, publishedTeam);
   state.dataset.state = edited || !hasTeam(publishedTeam) ? 'draft' : 'published';
   $('#pubHelp').textContent = edited ? (ok ? 'Valide tes changements pour voir l’affiche.' : 'Affiche disponible après validation des 13 postes.') : ok ? 'Votes ouverts' : 'Votes dès 10 postes validés · affiche à 13/13.';
 }
@@ -1063,7 +1076,7 @@ function schedulePollBoundary() {
 function requestPollDraw() { requestAnimationFrame(draw); }
 function draw() {
   if (!svg || inBlackout()) return; const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
-  const nar = W < 420, m = { l: 30, r: nar ? 98 : 116, t: 14, b: 28 }, stepX = (W - m.l - m.r) / (D.MO.length - 1);
+  const nar = W < 420, m = { l: 30, r: nar ? 124 : 150, t: 14, b: 28 }, stepX = (W - m.l - m.r) / (D.MO.length - 1);
   const x = i => m.l + i * stepX, y = v => m.t + (1 - v / 40) * (H - m.t - m.b);
   let g = ''; [0, 10, 20, 30, 40].forEach(t => g += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="tick" x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`);
   D.ML.forEach((l, i) => g += `<text class="tick" x="${x(i)}" y="${H - 8}" text-anchor="middle">${l}</text>`);
@@ -1078,6 +1091,7 @@ function draw() {
     pts.forEach(p => { if (p) g += `<circle class="dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" style="fill:var(${D.CV[id]})"/>`; });
     labs.push({ id, y: pts[4] ? pts[4][1] : pv[1], v: AVG[id][4] });
   });
+  labs.sort((a,b)=>b.v-a.v); labs.splice(3);
   labs.sort((a, b) => a.y - b.y); for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 16) labs[i].y = labs[i - 1].y + 16;
   const over = labs.length ? labs[labs.length - 1].y - (H - m.b) : 0; if (over > 0) labs.forEach(L => L.y -= over);
   labs.forEach(L => { const nm = nar ? by[L.id].n.replace('Glucksmann', 'Glucks.').replace('Retailleau', 'Retail.').replace('Mélenchon', 'Mélench.') : by[L.id].n; g += `<text class="lab" x="${W - m.r + 10}" y="${(L.y + 4).toFixed(1)}">${nm} ${fmt(L.v)}</text>`; });
@@ -1162,9 +1176,14 @@ document.addEventListener('click', event => {
   go(view);
   if (view === 'classement' && ['tab-pronos', 'tab-gouves'].includes(anchor)) document.getElementById(anchor).click();
   if (view === 'sondages' && ['polls-podiums','pollsBody','polls-duels','polls-player-history'].includes(anchor)) {
+    if (anchor === 'pollsBody') $('#pollsBody').open = true;
     if (anchor === 'polls-player-history') $('#polls-player-history').open = true;
     highlightPollAnchor(anchor);
     requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView({ block:'start' }));
+  }
+  if (view === 'accueil' && anchor === 'daily-quiz') {
+    $('#daily-quiz').open=true;
+    requestAnimationFrame(()=>$('#home-daily').scrollIntoView({block:'start'}));
   }
   if (view === 'accueil' && anchor === 'weekly-pronos') {
     $('#weekly-pronos').open = true;
@@ -1220,7 +1239,7 @@ function renderSnd() {
   const button = $('#sndBtn'), on = snd.isOn();
   $('#sound-state').textContent = on ? 'Son activé' : 'Son coupé';
   $('#sound-action').textContent = on ? 'Couper le son' : 'Activer le son';
-  button.setAttribute('aria-pressed', on);
+  button.setAttribute('aria-checked', on);
 }
 $('#sndBtn').onclick = () => {
   if (!snd.toggle()) entrySound.pause();
@@ -1378,6 +1397,7 @@ document.addEventListener('visibilitychange', async () => {
   initFiches();
   window.addEventListener('fiche-error', () => toast('Fiches indisponibles pour le moment, réessaie dans un instant'));
   initPolls();
+  $('#pollsBody').addEventListener('toggle', requestPollDraw);
   schedulePollBoundary();
   loadWeekly();
   setInterval(() => { if (!document.hidden) { renderWeekly(); loadWeekly(); } }, 60000);
