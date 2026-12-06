@@ -13,9 +13,9 @@ test('first existing round closes Sunday 29 November and scores Friday 4 Decembe
   assert.equal(weeklyIndex(time('2026-11-28T22:00:00+01:00')),0);
   assert.equal(weeklyDeadline(0),time('2026-11-30T00:00:00+01:00'));
   assert.equal(weeklyResultAt(0),time('2026-12-04T20:00:00+01:00'));
-  assert(weeklyCanPick(0,time('2026-11-29T23:59:59.999+01:00')));
+  assert(!weeklyCanPick(0,time('2026-11-29T23:59:59.999+01:00')));
   assert(!weeklyCanPick(0,weeklyDeadline(0)));
-  assert(weeklyCanPick(1,weeklyDeadline(0)));
+  assert(!weeklyCanPick(1,weeklyDeadline(0)));
 });
 
 test('Sunday deadline and Friday results keep Paris local time through daylight saving', () => {
@@ -27,9 +27,9 @@ test('Sunday deadline and Friday results keep Paris local time through daylight 
     assert.equal(weeklyDeadline(w),t+1);
     assert.equal(weeklyResultAt(w),time(friday));
     assert.equal(weeklyIndex(t+1),w+1);
-    assert(weeklyCanPick(w,t)); assert(!weeklyCanPick(w,t+1));
+    assert(!weeklyCanPick(w,t)); assert(!weeklyCanPick(w,t+1));
   }
-  assert(weeklyCanPick(19,time('2027-04-11T23:59:59.999+02:00')));
+  assert(!weeklyCanPick(19,time('2027-04-11T23:59:59.999+02:00')));
   assert.equal(WEEKLY_END,time('2027-04-12T00:00:00+02:00'));
   assert(!weeklyCanPick(20,WEEKLY_END));
   assert.equal(weeklyResultAt(19),time('2027-04-16T20:00:00+02:00'));
@@ -42,7 +42,7 @@ test('compares Sunday and Friday within the same round; ties, zero and double bo
   assert.equal(weeklyAward(rounds,0,{up:'c',down:'a'},at),0);
   assert.equal(weeklyAward(rounds,0,{up:'a',down:'a'},at),null);
   assert.equal(weeklyAward(rounds,0,{up:'outsider',down:'c'},at),null);
-  assert.equal(weeklyTotal(rounds,{0:picks,1:picks},at),5);
+  assert.equal(weeklyTotal(rounds,{0:picks,1:picks},at),0);
   rounds[0].closing=snapshot();
   assert.equal(weeklyAward(rounds,0,picks,at),0);
 });
@@ -69,58 +69,16 @@ test('a candidate leaving the top 10 is still scored against the frozen roster',
   assert.equal(weeklyAward({0:r},0,picks,weeklyResultAt(0)),5);
 });
 
-test('new pick and pending results have separate dates; delayed results do not become zero points', () => {
-  const rounds={0:round(),1:{candidates:snapshot().candidates}};
-  let state=weeklyProgress(rounds,{0:picks},time('2026-11-30T00:01:00+01:00'));
-  assert.equal(state.week,1);assert(state.available);
-  assert.equal(state.nextResultAt,weeklyResultAt(0));
-  assert.equal(state.resultAt,weeklyResultAt(1));
-  assert.equal(state.latest,null);
-  state=weeklyProgress(rounds,{0:picks},weeklyResultAt(0));
-  assert.deepEqual(state.latest,{week:0,points:5});
-  assert.equal(state.nextResultAt,weeklyResultAt(1));assert(!state.waiting);
-  delete rounds[0].closing;
-  state=weeklyProgress(rounds,{0:picks},weeklyResultAt(0));
-  assert(state.waiting);assert.equal(state.latest,null);
-  assert.equal(state.nextResultAt,weeklyResultAt(0));
-  assert.equal(weeklyProgress({}, {},WEEKLY_END).nextResultAt,null);
-});
-
-test('server rules use the same weekly index and final cutoff as the client', () => {
-  const rules=readFileSync(new URL('../firestore.rules',import.meta.url),'utf8').split('function weeklyPickOk()')[1].split('allow update:')[0];
-  const origin=Number(rules.match(/ms - (\d+) \+ summer/)[1]);
-  const [_, first, last]=rules.match(/ms >= (\d+) && ms < (\d+)/);
-  const dst=Number(rules.match(/ms >= (\d+) \? 3600000/)[1]);
-  for(let w=0;w<=19;w++) for(const ms of [weeklyDeadline(w)-1,weeklyDeadline(w)]) {
-    const serverWeek=Math.trunc((ms-origin+(ms>=dst?3600000:0))/604800000);
-    assert.equal(serverWeek,weeklyIndex(ms));
-    assert.equal(ms>=Number(first)&&ms<Number(last),weeklyCanPick(serverWeek,ms));
+test('retired game contributes zero even for complete winning archived rounds', () => {
+  const rounds={0:round()}, played={0:picks,1:picks};
+  const before=JSON.stringify({rounds,played});
+  for(const now of [weeklyResultAt(0),Date.parse('2026-12-06'),WEEKLY_END]) {
+    assert.equal(weeklyTotal(rounds,played,now),0);
+    const state=weeklyProgress(rounds,played,now);
+    assert.equal(state.available,false); assert.equal(state.ended,true);
+    assert.equal(state.nextResultAt,null); assert.deepEqual(state.inFlight,[]);
   }
-});
-
-test('Tuesday recap keeps the frozen Sunday pick separate from the editable new pick', () => {
-  const rounds={0:round(),1:{candidates:snapshot().candidates}};
-  const nextPick={up:'b',down:'d'};
-  assert.deepEqual(weeklyProgress(rounds,{0:picks},weeklyDeadline(0)-1).inFlight,[]);
-  const state=weeklyProgress(rounds,{0:picks,1:nextPick},time('2026-12-01T12:00:00+01:00'));
-  assert.deepEqual(state.inFlight,[{
-    week:0,picks,deadline:weeklyDeadline(0),resultAt:weeklyResultAt(0),waiting:false
-  }]);
-  assert.equal(state.week,1);
-  assert.equal(state.resultAt,weeklyResultAt(1));
-  assert.deepEqual(weeklyProgress(rounds,{1:nextPick},time('2026-12-01T12:00:00+01:00')).inFlight,[]);
-});
-
-test('frozen recap waits for publication and clears for both zero and positive points', () => {
-  const rounds={0:round()};
-  delete rounds[0].closing;
-  const played={0:picks};
-  let state=weeklyProgress(rounds,played,weeklyResultAt(0));
-  assert.equal(state.inFlight.length,1);assert(state.inFlight[0].waiting);
-  rounds[0].closing=snapshot();
-  state=weeklyProgress(rounds,played,weeklyResultAt(0));
-  assert.deepEqual(state.inFlight,[]);assert.equal(state.latest.points,0);
-  rounds[0]=round();
-  assert.deepEqual(weeklyProgress(rounds,played,weeklyResultAt(0)).inFlight,[]);
-  assert.deepEqual(weeklyProgress({}, {},weeklyResultAt(0)).inFlight,[]);
+  assert.equal(JSON.stringify({rounds,played}),before);
+  const rules=readFileSync(new URL('../firestore.rules',import.meta.url),'utf8');
+  assert.match(rules,/function weeklyPickOk\(\) \{ return false; \}/);
 });

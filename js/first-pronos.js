@@ -24,10 +24,10 @@ export function candidateOptionLabel(candidate) {
   return name + (candidateRetired(candidate) ? ' (retiré)' : '');
 }
 
-export function presidentOptions(select) {
+export function presidentOptions(select, existingId='') {
   select.replaceChildren(
     new Option('Choisir un candidat', ''),
-    ...[...C].sort(candidateAlphabetical)
-      .map(candidate => { const o=new Option(candidateOptionLabel(candidate), candidate.id); o.disabled=!canChooseCandidate(candidate); return o; }),
+    ...C.filter(candidate => canChooseCandidate(candidate,existingId)).sort(candidateAlphabetical)
+      .map(candidate => { const o=new Option(candidateOptionLabel(candidate), candidate.id); o.disabled=!canChooseCandidate(candidate,existingId); return o; }),
   );
 }

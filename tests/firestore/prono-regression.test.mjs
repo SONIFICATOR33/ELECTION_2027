@@ -96,9 +96,9 @@ test('every Top 5 slot rejects unknown IDs; malformed grids and invalid finalist
   }
 });
 
-test('daily and weekly writes still work and cannot smuggle a campaign or archived change', async () => {
+test('daily writes still work; retired weekly game rejects changes without affecting archives', async () => {
   await assertSucceeds(update(daily));
-  await assertSucceeds(update(weekly));
+  await assertFails(update(weekly));
   await assertFails(update({ 'daily.41': 3, dailyDay: 41 }));
   await assertFails(update({ 'daily.40': 5, dailyDay: 40 }));
   await assertFails(update({ 'daily.42': 0, dailyDay: 42 }));

@@ -4,7 +4,6 @@ import { firstPronoStep, presidentOptions, candidateOptionLabel, candidateAlphab
 import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
 import { dailyView, currentDay, questions } from './daily-questions.js';
-import { weeklyIndex, weeklyProgress } from './weekly.js';
 import { homeDashboard } from './home-dashboard.js';
 import { potentialRemaining } from './prono-progress.js';
 import { candidatePodium } from './candidate-podium.js';
@@ -199,96 +198,14 @@ function renderPollsOverview() {
 }
 
 /* ===================== MES PARIS ===================== */
-let weeklyRounds = {}, weeklyKey = '', weeklyBusy = false;
-const weeklyForm = $('#weekly-form');
-const weeklyButton = weeklyForm.querySelector('button');
-const weeklyDateLabel = time => dateFr(time, { weekday:'long', day:'numeric', month:'long' });
-
-function renderWeekly() {
-  const picks = mine().weekly || {};
-  const state = weeklyProgress(weeklyRounds, picks);
-  const { week, ended, available } = state, round = weeklyRounds[week];
-  weeklyForm.hidden = !available;
-  $('#weekly-target').textContent = available ? 'Avant ' + dateFr(state.deadline - 60000) + ' · 23 h 59' : '';
-  const results = state.latest?.points ?? null;
-  $('#weekly-gain').hidden = results === null;
-  $('#weekly-gain').textContent = results === null ? '' : 'Dernière manche · +' + results + (results > 1 ? ' points' : ' point');
-  $('#weekly-in-flight').hidden = !state.inFlight.length;
-  $('#weekly-in-flight-title').textContent = state.inFlight.length > 1 ? 'Tes pronos en cours' : 'Ton prono en cours';
-  $('#weekly-in-flight-picks').innerHTML = state.inFlight.map(previous => {
-    const name = side => esc(weeklyRounds[previous.week]?.candidates?.find(c => c.id === previous.picks[side])?.name || 'Candidat indisponible');
-    const result = previous.waiting
-      ? 'Résultats du ' + weeklyDateLabel(previous.resultAt) + ' en cours de publication.'
-      : 'Résultats le ' + weeklyDateLabel(previous.resultAt) + ' à 20 h';
-    return `<div class="weekly-frozen"><p class="fine">Figé le ${weeklyDateLabel(previous.deadline - 60000)}</p>
-      <dl><div><dt><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Hausse</dt><dd>${name('up')}</dd></div>
-      <div><dt><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Baisse</dt><dd>${name('down')}</dd></div></dl>
-      <p class="fine">${result}</p></div>`;
-  }).join('');
-  const key = ME?.pid + ':' + week + ':' + Boolean(available);
-  if (key !== weeklyKey) {
-    weeklyKey = key;
-    for (const side of ['up', 'down']) {
-      const select = weeklyForm.elements[side];
-      select.replaceChildren(new Option('Choisir un candidat', ''));
-      if (available) for (const c of round.candidates.slice(0, 10)) select.add(new Option(c.name, c.id));
-      select.value = picks[week]?.[side] || '';
-    }
-    $('#weekly-status').textContent = ended ? 'Les manches hebdomadaires sont closes.' : !available ? 'Préparation du prochain prono…' : picks[week] ? 'Prono enregistré.' : '';
-  }
-  const { up, down } = weeklyForm.elements;
-  for (const option of down.options) option.disabled = !!option.value && option.value === up.value;
-  for (const option of up.options) option.disabled = !!option.value && option.value === down.value;
-  for (const select of weeklyForm.querySelectorAll('select')) select.disabled = Boolean(store?.readOnly) || weeklyBusy;
-  const saved = picks[week], matches = saved && saved.up === up.value && saved.down === down.value;
-  $('#weekly-draft-status').textContent = matches ? 'Enregistré ✓' : up.value || down.value ? 'Modifications non enregistrées' : 'Choisis deux candidats différents.';
-  weeklyButton.textContent = weeklyBusy ? 'Enregistrement…' : matches ? 'Enregistré ✓' : 'Valider ma réponse';
-  weeklyButton.disabled = matches || Boolean(store?.readOnly) || !available || weeklyBusy || !up.value || !down.value || up.value === down.value;
-  renderHomeDashboard();
-}
-weeklyForm.onchange = () => { $('#weekly-status').textContent = ''; renderWeekly(); };
-weeklyForm.onsubmit = async event => {
-  event.preventDefault();
-  if (!ME || weeklyBusy || weeklyButton.disabled) return;
-  const week = weeklyIndex(), key = weeklyKey, player = ME.pid;
-  if (key !== player + ':' + week + ':true') { renderWeekly(); return; }
-  const picks = { up:weeklyForm.elements.up.value, down:weeklyForm.elements.down.value };
-  weeklyBusy = true;
-  for (const control of weeklyForm.elements) control.disabled = true;
-  try {
-    await store.saveWeekly(week, picks);
-    if (ME?.pid !== player) return;
-    const own = ALL.pronos[player] ||= {};
-    (own.weekly ||= {})[week] = picks;
-    saveStartup();
-    $('#weekly-status').textContent = store.mode === 'local' ? 'Prono enregistré en mode essai.' : 'Prono enregistré.';
-  } catch { $('#weekly-status').textContent = 'Enregistrement impossible. Réessaie avant dimanche à 23 h 59.'; }
-  finally {
-    weeklyBusy = false;
-    for (const control of weeklyForm.elements) control.disabled = false;
-    renderWeekly();
-  }
-};
-let loadingWeekly = false;
-async function loadWeekly() {
-  if (loadingWeekly) return;
-  loadingWeekly = true;
-  try {
-    const response = await fetch(new URL('../data/weekly-polls.json', import.meta.url), {cache:'no-cache'});
-    if (!response.ok) throw Error();
-    weeklyRounds = await response.json();
-    saveStartup();
-    players.refresh();
-  } catch { /* The next foreground refresh retries the published reference. */ }
-  finally { loadingWeekly = false; renderWeekly(); }
-}
+let weeklyRounds = {}; // Archives only; the weekly survey game is retired.
 function renderHomeCalendar() {
   const round = daysTo(D.TOUR1) >= 0 ? D.TOUR1 : D.TOUR2;
   const roundName = round === D.TOUR1 ? '1er tour' : '2d tour';
   const remainingDays = daysTo(round);
   $('#home-countdown').textContent = remainingDays > 0 ? 'J−' + remainingDays : remainingDays === 0 ? 'Jour J' : 'Scrutin terminé';
   $('#home-round').textContent = (remainingDays > 0 ? 'avant le ' : '') + roundName;
-  renderWeekly();
+  renderHomeDashboard();
 }
 
 const renderDaily = dailyView({
@@ -317,25 +234,15 @@ function renderHomeDashboard() {
   $('#home-team-progress').classList.toggle('is-saved', !state.teamDraft && state.teamCount > 0);
   $('#home-team-progress').textContent = (state.teamDraft ? 'Brouillon à valider' : state.teamCount ? 'Publié ✓' : 'À composer')
     + ` · ${state.teamCount}/${TEAM_ROLE_COUNT} postes`;
-  const bonus = state.tasks.find(task => task.key === 'weekly');
-  $('#home-bonus-deadline').textContent = bonus.open
-    ? 'Avant ' + dateFr(bonus.deadline) + ' · 23 h 59'
-    : bonus.preparing ? 'Préparation du prochain jeu…' : 'Les manches hebdomadaires sont closes.';
-  $('#home-bonus-gain').hidden = bonus.state === 'closed';
-  $('#home-bonus-status').hidden = !bonus.open || !bonus.saved;
-  $('#home-bonus-status').textContent = bonus.saved ? 'Jeu enregistré ✓' : '';
-  $('#home-bonus-action').textContent = !bonus.open ? 'Voir le jeu de la semaine' : bonus.saved ? 'Voir mon jeu' : 'Jouer cette semaine';
   const next = $('#home-next-action');
   const today=currentDay(), own=mine();
   const unfinished = isOpen('gp') && (!done('gp') || dirty.gp);
-  const urgent = bonus.open && !bonus.saved && bonus.deadline - now() < 2 * 864e5;
   const action = store?.launchOpen && questions[today] && !Number.isInteger(own.daily?.[today])
     ? {label:'Jouer la question du jour',route:'accueil#daily-quiz'}
-    : urgent ? {label:'Jouer cette semaine',route:'accueil#weekly-pronos'}
     : unfinished ? {label:by[draft.gp.pres] ? 'Compléter mon Top 5' : 'Choisir mon président',route:'paris',guide:true}
     : state.teamCount < TEAM_ROLE_COUNT || state.teamDraft ? {label:'Compléter mon gouve',route:'team'}
     : isOpen('l2') && !done('l2') ? {label:'Choisir mes 500 parrainages',route:'paris#st2'}
-    : bonus.open && !bonus.saved ? {label:'Jouer cette semaine',route:'accueil#weekly-pronos'} : null;
+    : null;
   next.hidden = !action;
   if (action) {
     next.textContent=action.label+' ›'; next.dataset.go=action.route; next.href='#'+action.route.split('#')[0];
@@ -345,16 +252,13 @@ function renderHomeDashboard() {
   upcoming.hidden=!event;
   if(event) upcoming.textContent=event.waiting ? event.label+' · résultat en attente'
     : event.label+' · résultat le '+dateFr(event.date);
-  const deadline=$('#home-urgent-deadline');
-  deadline.hidden=!bonus.open || bonus.deadline-now()>=2*864e5;
-  deadline.textContent='Jeu de la semaine : '+(bonus.saved?'modifiable':'à jouer')+' avant '+dateFr(bonus.deadline)+' · 23 h 59';
 
 }
 
 let allParrainages = false;
 function tilesHTML(key) {
   const selected = new Set(draft[key]), open = isOpen(key);
-  const candidates = C.filter(c => D.U2.includes(c.id)).sort(candidateAlphabetical);
+  const candidates = C.filter(c => D.U2.includes(c.id) && canChooseCandidate(c, selected.has(c.id) ? c.id : "")).sort(candidateAlphabetical);
   // Keep saved choices in the preview without changing the full candidate list or its order.
   const preview = new Set([...candidates.filter(c => selected.has(c.id)), ...candidates.filter(c => !selected.has(c.id))].slice(0, 6).map(c => c.id));
   return candidates.map(c => {
@@ -435,8 +339,8 @@ function renderPronoGuide() {
   note.innerHTML = chosen ? `<span>${av(chosen,32)}<span><small>Président</small>${esc(chosen.p+' '+chosen.n)}</span></span>` +
     (opponent && guidedStep !== 'president' ? `<span>${av(opponent,32)}<span><small>Adversaire</small>${esc(opponent.p+' '+opponent.n)}</span></span>` : '') : '';
   const field = $('#first-president');
-  if (!field.options.length) presidentOptions(field);
   const previous=guidedStep === 'opponent' ? firstOpponent() : draft.gp.pres;
+  presidentOptions(field, previous);
   for (const option of field.options) option.disabled = Boolean(option.value) && (!canChooseCandidate(by[option.value],previous) || guidedStep === 'opponent' && option.value === draft.gp.pres);
   field.value = (guidedStep === 'opponent' ? firstOpponent() : draft.gp.pres) || '';
   field.setAttribute('aria-label',titles[guidedStep]);
@@ -549,7 +453,7 @@ function renderPick() {
   const locked = !isOpen('gp'), top = gp().top;
   $('#pick').innerHTML = top.map((choice, index) => {
     const rank = index === 0 ? '1er' : (index + 1) + 'e';
-    const options=[...C].sort(candidateAlphabetical).map(candidate=>
+    const options=C.filter(candidate=>canChooseCandidate(candidate,choice.id)).sort(candidateAlphabetical).map(candidate=>
       `<option value="${candidate.id}" ${choice.id===candidate.id?'selected':''} ${!canChooseCandidate(candidate,choice.id) || gp().top.some((other,i)=>i!==index && other.id===candidate.id)?'disabled':''}>${esc(candidateOptionLabel(candidate))}</option>`).join('');
     const selected = by[choice.id];
     const band = selected ? politicalBand(selected.p + ' ' + selected.n) : null;
@@ -1187,10 +1091,6 @@ document.addEventListener('click', event => {
   if (view === 'accueil' && anchor === 'daily-quiz') {
     launch.openDaily();
   }
-  if (view === 'accueil' && anchor === 'weekly-pronos') {
-    $('#weekly-pronos').open = true;
-    requestAnimationFrame(() => $('#weekly-pronos').scrollIntoView({block:'start'}));
-  }
   if (view === 'paris' && ['st2', 'st3', 'top-five-title', 'finale-title', 'prono-rules'].includes(anchor)) {
     if (anchor === 'prono-rules') $('#prono-rules').open = true;
     highlightPronoAnchor(anchor === 'finale-title' ? 'st3' : anchor);
@@ -1393,7 +1293,6 @@ document.addEventListener('visibilitychange', async () => {
   initPolls();
   $('#pollsBody').addEventListener('toggle', requestPollDraw);
   schedulePollBoundary();
-  loadWeekly();
-  setInterval(() => { if (!document.hidden) { renderWeekly(); loadWeekly(); } }, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadWeekly(); if (currentView === 'sondages') { renderPollsOverview(); requestPollDraw(); } schedulePollBoundary(); } });
+  setInterval(() => { if (!document.hidden) renderHomeDashboard(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderHomeDashboard(); if (currentView === 'sondages') { renderPollsOverview(); requestPollDraw(); } schedulePollBoundary(); } });
 })();

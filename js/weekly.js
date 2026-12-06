@@ -12,8 +12,8 @@ export const weeklyIndex = (now = Date.now()) => Math.floor((now - MONDAY + (now
 // Exclusive deadline: the whole 23:59 minute remains playable.
 export const weeklyDeadline = week => paris(MONDAY + (week + 1) * WEEK);
 export const weeklyResultAt = week => paris(MONDAY + (week + 1) * WEEK + (4 * 24 + 20) * 3600000);
-export const weeklyCanPick = (week, now = Date.now()) => validWeek(week)
-  && now >= WEEKLY_START && now < WEEKLY_END && week === weeklyIndex(now);
+// Retired on 6 December 2026 by the game owner; saved picks remain archived.
+export const weeklyCanPick = () => false;
 export const validWeeklyPick = picks => picks && typeof picks.up === 'string' && typeof picks.down === 'string'
   && /^[a-z0-9-]{1,80}$/.test(picks.up) && /^[a-z0-9-]{1,80}$/.test(picks.down) && picks.up !== picks.down;
 
@@ -37,27 +37,9 @@ export function weeklyAward(rounds, week, picks, now = Date.now()) {
   const correct = Number(high > 0 && up === high) + Number(low < 0 && down === low);
   return [0, 2, 5][correct];
 }
-export function weeklyTotal(rounds, picks = {}, now = Date.now()) {
-  return Object.entries(picks).reduce((sum, [week, value]) => sum + (weeklyAward(rounds, Number(week), value, now) || 0), 0);
-}
-
+// All past and future weekly survey bonuses are excluded from standings.
+export function weeklyTotal() { return 0; }
 export function weeklyProgress(rounds, picks = {}, now = Date.now()) {
-  const week = weeklyIndex(now);
-  const played = Object.keys(picks).map(Number).filter(w => validWeek(w) && validWeeklyPick(picks[w])).sort((a, b) => a - b);
-  const completed = played.map(w => ({ week:w, points:weeklyAward(rounds, w, picks[w], now) })).filter(r => r.points !== null);
-  const pending = played.filter(w => weeklyAward(rounds, w, picks[w], now) === null);
-  const ended = now >= WEEKLY_END;
-  const next = pending[0] ?? (!ended ? week : null);
-  return {
-    week, ended,
-    available: weeklyCanPick(week, now) && rounds[week]?.candidates?.length >= 10,
-    deadline: weeklyDeadline(week), resultAt: weeklyResultAt(week),
-    nextResultAt: next === null ? null : weeklyResultAt(next),
-    waiting: next !== null && weeklyResultAt(next) <= now,
-    inFlight: pending.filter(w => now >= weeklyDeadline(w)).map(w => ({
-      week:w, picks:picks[w], deadline:weeklyDeadline(w), resultAt:weeklyResultAt(w),
-      waiting:now >= weeklyResultAt(w)
-    })),
-    latest: completed.at(-1) || null
-  };
+  return { week:weeklyIndex(now), ended:true, available:false, deadline:null,
+    resultAt:null, nextResultAt:null, waiting:false, inFlight:[], latest:null };
 }

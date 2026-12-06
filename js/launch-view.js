@@ -145,7 +145,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     if (active) {
       const quiz = $('#daily-quiz');
       $('#home-pronos-title').textContent = 'Mes pronos';
-      $('#players-title').textContent = group.code === COMMON_GROUP ? 'Classement général' : 'Classement · ' + group.name;
+      $('#players-title').textContent = 'Classements';
       const intro = $('#v-classement [data-prono-intro]');
       $('#players-view').after(intro);
       const visit = player + ':' + today;

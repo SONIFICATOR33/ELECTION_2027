@@ -182,17 +182,4 @@ def run(now=None, file=FILE, fetch=None, archives=None, clock=None):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true', help='Vérifier le créneau attendu sans télécharger de nouvelles moyennes.')
-    args = parser.parse_args()
-    slot = capture_slot(dt.datetime.now(PARIS))
-    if os.environ.get('GITHUB_OUTPUT'):
-        with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-            output.write('active=' + str(slot is not None).lower() + '\n')
-            output.write('slot=' + (f'{slot[0]}/{slot[1]}' if slot else 'hors-creneau') + '\n')
-    if args.check:
-        if slot and not json.loads(FILE.read_text()).get(slot[0], {}).get(slot[1]):
-            raise RuntimeError(f'Relevé {slot[0]}/{slot[1]} absent.')
-        print('Créneau vérifié, aucune collecte effectuée.')
-    else:
-        run()
+    print('Jeu arrêté le 6 décembre 2026 : aucune collecte. Archives conservées.')

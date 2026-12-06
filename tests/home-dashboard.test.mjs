@@ -9,54 +9,30 @@ const rounds = { 1:{ candidates:Array.from({length:10},(_,i)=>({id:'c'+i})) } };
 const team = { coeur:'A', pm:'B', min:Object.fromEntries(POSTES.map(post=>[post,'C'])) };
 const prono = { l2:['a'], weeks:{0:{pres:'a',top:[]}}, team, weekly:{0:{up:'a',down:'b'}} };
 
-test('home separates pending Friday points from the next Sunday deadline', () => {
-  const state = homeDashboard({ prono, team, rounds, now:time });
-  assert.equal(state.nextPoints.date,weeklyResultAt(0));
-  assert.equal(state.nextDeadline.deadline,weeklyDeadline(1)-60000);
-  assert.equal(state.nextDeadline.key,'weekly');
-  assert.equal(state.remaining,1);
+test('home shows campaign deadlines only; retired weekly picks are never pending', () => {
+  const state=homeDashboard({prono,team,rounds,now:time});
+  assert.equal(state.nextPoints.date,+RES2);
+  assert.equal(state.nextDeadline.key,'l2');
+  assert.equal(state.remaining,0);
+  assert.deepEqual(state.tasks.map(task=>task.state),['done','done']);
   assert.equal(state.teamSummary,'Gouve complet et publié');
-  assert.deepEqual(state.tasks.map(task=>task.state),['done','done','todo']);
+  assert.equal(state.latest,null);
 });
 
-test('drafts are still to validate, including a full but unpublished government', () => {
-  const state=homeDashboard({ prono:{...prono,team:undefined}, team, dirty:{gp:true}, rounds, now:time });
-  assert.equal(state.remaining,2);
-  assert.equal(state.tasks[1].state,'draft');
-  assert.match(state.teamSummary,/Brouillon à valider/);
-  assert.equal(state.teamCount,13);
+test('drafts stay to validate, including a full unpublished government', () => {
+  const state=homeDashboard({prono:{...prono,team:undefined},team,dirty:{gp:true},rounds,now:time});
+  assert.equal(state.remaining,1); assert.equal(state.tasks[1].state,'draft');
+  assert.match(state.teamSummary,/Brouillon à valider/); assert.equal(state.teamCount,13);
 });
 
-test('closed and unavailable steps are not listed as still playable', () => {
-  const closed=homeDashboard({ now:+LOCKGP, rounds:{} });
-  assert.equal(closed.remaining,0);
-  assert.equal(closed.nextDeadline,null);
-  assert.deepEqual(closed.tasks.map(task=>task.state),['closed','closed','closed']);
-  const unavailable=homeDashboard({ prono,team,now:time,rounds:{} });
-  assert.equal(unavailable.tasks[2].state,'preparing');
-  assert.equal(unavailable.nextDeadline.key,'l2');
-  assert.equal(unavailable.nextDeadline.provisional,true);
+test('closed steps stay closed and official scores wait for official results', () => {
+  const closed=homeDashboard({now:+LOCKGP});
+  assert.equal(closed.remaining,0); assert.equal(closed.nextDeadline,null);
+  assert.deepEqual(closed.tasks.map(task=>task.state),['closed','closed']);
+  const official=homeDashboard({prono:{l2:['a']},now:+RES2+1000});
+  assert.equal(official.nextPoints.official,true); assert.equal(official.nextPoints.waiting,true);
+  assert.equal(homeDashboard({prono:{l2:['a']},now:+RES2+1000,results:{etape2:['a']}}).nextPoints,null);
   assert.equal(homeDashboard({now:+LOCK2}).tasks[0].state,'closed');
-});
-
-test('late results remain pending and official points are never announced as already awarded', () => {
-  const pending=homeDashboard({prono,team,rounds,now:weeklyResultAt(0)+1000});
-  assert.equal(pending.nextPoints.waiting,true);
-  assert.equal(pending.nextPoints.date,weeklyResultAt(0));
-  const official=homeDashboard({prono:{l2:['a']},now:WEEKLY_END});
-  assert.equal(official.nextPoints.date,+RES2);
-  assert.equal(official.nextPoints.official,true);
-  assert.equal(official.nextPoints.waiting,true);
-  assert.equal(homeDashboard({prono:{l2:['a']},now:WEEKLY_END,results:{etape2:['a']}}).nextPoints,null);
-});
-
-test('a saved zero bonus is shown as zero, and the next result moves on', () => {
-  const roster=Array.from({length:10},(_,i)=>({id:'c'+i,value:10}));
-  const scored={0:{candidates:roster,opening:{source:'test',candidates:roster},closing:{source:'test',candidates:roster}}};
-  const state=homeDashboard({prono:{weekly:{0:{up:'c0',down:'c1'}}},rounds:scored,now:weeklyResultAt(0)});
-  assert.deepEqual(state.latest,{week:0,points:0});
-  assert.equal(state.nextPoints.waiting,false);
-  assert.equal(state.nextPoints.date,weeklyResultAt(1));
 });
 
 test('home leaders use actual scores, honor ties and do not crown zero-point players', () => {
