@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120606">
+<link rel="stylesheet" href="css/app.css?v=2026120607">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -42,7 +42,7 @@
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120606",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120607",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120606",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120607",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
@@ -573,7 +573,7 @@
   <div class="wrap stack players-wrap">
     <h1 class="page-title" id="players-title">Classements</h1>
     <div class="launch-group-bar" data-group-bar hidden>
-      <select aria-label="Mon groupe" data-group-choice></select>
+      <label class="ranking-group-field" for="ranking-group-choice"><span>Choisir un groupe</span><select id="ranking-group-choice" data-group-choice></select></label>
       <button type="button" class="ghost" data-invite hidden>Inviter</button>
     </div>
     <article class="home-panel launch-pronos" data-prono-intro hidden><h2>Mes pronos pour 2027</h2>
@@ -590,22 +590,22 @@
           <button type="button" class="level-info" id="discover-titles" aria-label="Comment progresser ?" aria-haspopup="dialog" aria-controls="level-dialog"><span aria-hidden="true">i</span></button>
         </div>
         <p id="my-title-current" class="my-title-current"></p>
-        <p id="my-title-next" class="fine"></p>
         <details class="title-details"><summary>Tous les titres à gagner</summary><ol class="title-ladder" id="ranking-title-ladder" role="list"></ol></details>
         <p id="my-title-hint" class="fine" role="status">Chargement…</p>
       </aside>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
+        <div class="ranking-results" hidden>
+          <ul class="players-list" aria-label="Classement des gouves"></ul>
+          <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
+        </div>
+        <details class="card campaign-fold ranking-fold"><summary>Trier et noter les gouves</summary>
         <div class="ranking-toolbar">
           <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter le suivant</button>
           <div class="ranking-sort"><label>Trier les gouves<select><option value="updated">Dernier modifié</option><option value="thumbs">Nombre de 👍</option><option value="politics">Couleur politique · Gauche → Droite</option></select></label></div>
         </div>
         <div class="vote-progress" role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
         <div class="politics-legend" hidden><span>Gauche</span><i aria-hidden="true"></i><span>Droite</span></div>
-        <div class="ranking-results" hidden>
-          <p class="ranking-help">Touche un pseudo pour voir son gouve et le noter.</p>
-          <ul class="players-list" aria-label="Classement des gouves"></ul>
-          <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
-        </div>
+        </details>
         <details class="card campaign-fold ranking-fold" id="collective-rules"><summary>Gouves collectifs &amp; règles de vote</summary>
           <div class="collective-links" role="group" aria-label="Gouves des joueurs">
             <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
@@ -620,17 +620,18 @@
         <p class="fine" id="players-sync" hidden>Synchronisation en attente. <button class="linkbtn" id="players-resync">Réessayer</button></p>
       </section>
       <section id="ranking-pronos" class="ranking-panel" role="tabpanel" aria-labelledby="tab-pronos" hidden>
-        <p class="fine" data-quiz-champion hidden></p>
-        <div class="ranking-toolbar prono-controls">
-          <div class="ranking-sort"><label>Trier les pronos<select><option value="points">Points de pronos</option><option value="updated">Dernier modifié</option><option value="name">Ordre alphabétique</option></select></label></div>
-          <label class="ranking-photo-label">Podium du Top 5<select id="ranking-community-period" disabled><option value="live">Aujourd’hui</option></select></label>
-        </div>
         <div class="ranking-results" hidden>
-          <p class="ranking-help">Touche un pseudo pour voir ses points et ses titres.</p>
           <ul class="players-list" aria-label="Classement des pronos"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
         </div>
+        <details class="card campaign-fold ranking-fold"><summary>Trier les joueurs</summary>
+        <div class="ranking-toolbar prono-controls">
+          <div class="ranking-sort"><label>Trier les pronos<select><option value="points">Points de pronos</option><option value="updated">Dernier modifié</option><option value="name">Ordre alphabétique</option></select></label></div>
+        </div>
+        </details>
         <details class="card campaign-fold ranking-fold" id="ranking-podium-details"><summary>Podium du Top 5 &amp; historique des lundis</summary>
+          <label class="ranking-photo-label">Podium du Top 5<select id="ranking-community-period" disabled><option value="live">Aujourd’hui</option></select></label>
+
           <p class="fine" id="ranking-community-status" role="status">Chargement des pronostics…</p>
           <div class="step-podium" role="group" id="ranking-community-podium" aria-label="Candidats en tête des pronostics à la date choisie"></div>
           <p class="fine" id="ranking-community-note"></p>
