@@ -126,6 +126,8 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     result.hidden = !answered;
     result.textContent = answered ? (own.daily[today] === questions[today]?.correct ? quizPraise(today)+' · +1 point' : 'Bien tenté !') : '';
     $('#home-daily-open').textContent=answered ? 'Voir la correction' : 'Jouer la question du jour';
+    $('#home-daily-open').classList.toggle('game-action', !answered);
+    $('#home-daily-open').classList.toggle('linkbtn', answered);
     $('#home-daily-open').disabled=!connectedReady || getStore().readOnly;
     $('#daily-quiz summary').textContent='Questions précédentes';
     for (const card of each('[data-prono-intro]')) {
