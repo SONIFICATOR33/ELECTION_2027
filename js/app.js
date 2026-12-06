@@ -1,6 +1,6 @@
 import { fortnightSeries, measuredSegments } from './poll-periods.js';
 import { latestSaver, orderedBallot, completePrediction } from './prono-autosave.js';
-import { firstPronoStep, presidentOptions, candidateOptionLabel, candidateAlphabetical, canChooseCandidate, presidentialDraftNotice, scoreLabel } from './first-pronos.js';
+import { firstPronoStep, presidentOptions, candidateOptionLabel, candidateAlphabetical, canChooseCandidate, presidentialDraftNotice } from './first-pronos.js';
 import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
 import { dailyView, currentDay, questions } from './daily-questions.js';
@@ -432,12 +432,9 @@ function photoExplanation() {
   return 'Ton prono présidentiel est photographié chaque lundi : plus tôt = plus de points. Il te reste ' + potentialRemaining(mine(), now()) + ' % du potentiel maximal, photos déjà prises comprises.';
 }
 function renderPhoto() {
-  const el = $('#photo'), dl = deadline('gp');
+  const el = $('#photo');
   $('#rules-photo-explanation').textContent = photoExplanation();
   el.hidden = isOpen('gp');
-  const deadlineLabel = $('#dl3');
-  deadlineLabel.textContent = isOpen('gp') ? 'Modifiable jusqu’au ' + dateFr(D.LOCKGP, {day:'numeric',month:'long'}) + ' · 23 h 59' : dl.txt;
-  deadlineLabel.classList.toggle('hot', dl.hot);
   if (!isOpen('gp')) { el.innerHTML = '<p class="okbar">Pronostic clos.</p>'; return; }
   el.textContent = '';
 }
@@ -493,7 +490,7 @@ function renderDuel() {
   const el = $('#duel'), g = gp();
   const pair = finalists();
   $('#choose-finalists').hidden = !isOpen('gp');
-  $('#choose-finalists').textContent = pair.length === 2 ? 'Changer mes finalistes' : 'Choisir mes finalistes';
+  $('#choose-finalists').textContent = pair.length === 2 ? 'Changer les finalistes' : 'Choisir les finalistes';
   if (by[g.pres] && !pair.some(t => t.id === g.pres)) {
     el.innerHTML = '<p class="help">Place ' + esc(by[g.pres].p + ' ' + by[g.pres].n) + ' parmi tes deux finalistes, ou change ton président.</p>';
     renderCoh(); return;
@@ -506,12 +503,12 @@ function renderDuel() {
   const fin = t => {
     const winner = t.id === w, fullName = by[t.id].p + ' ' + by[t.id].n;
     const score = winner
-      ? `<label class="final-score winner-score"><span class="visually-hidden">${esc(scoreLabel(fullName))} au second tour</span><input type="number" id="win" min="50" max="80" step="any" inputmode="decimal" value="${Number.isFinite(g.win) ? g.win : ''}" ${isOpen('gp') ? '' : 'disabled'}><span>%</span></label>`
+      ? `<p class="final-score winner-score"><output id="winning-score" for="win-range" aria-label="Score du vainqueur">${Number.isFinite(g.win) ? fmt(g.win) : '—'}</output><span>%</span></p>`
       : w ? `<p class="final-score"><output id="losing-score">${Number.isFinite(g.win) ? fmt(100 - g.win) : '—'}</output><span>%</span></p>` : '';
     return `<div class="finalist-card${winner ? ' is-winner' : ''}"><button type="button" class="fin${winner ? ' win' : ''}" data-id="${t.id}" aria-label="Choisir ${esc(fullName)} comme gagnant" aria-pressed="${winner}" ${isOpen('gp') && canChooseCandidate(by[t.id],g.pres) ? '' : 'disabled'}>${w ? '<span class="finalist-role">' + (winner ? 'Gagnant' : 'Perdant') + '</span>' : ''}${av(by[t.id], winner ? 112 : 68)}<b>${esc(fullName)}</b></button>${score}</div>`;
   };
   el.innerHTML = `<div class="duel${w ? ' has-winner' : ''}">${ordered.map(fin).join('')}</div>` +
-    (w ? `<label class="duel-slider" for="win-range"><span>${esc(scoreLabel(by[w].p + ' ' + by[w].n))}</span><input type="range" id="win-range" min="50" max="80" step="0.1" value="${Number.isFinite(g.win) ? g.win : 52}" ${isOpen('gp') ? '' : 'disabled'}></label>` : '<p class="help">Touche ton vainqueur pour saisir son score.</p>');
+    (w ? `<label class="duel-slider" for="win-range"><span>Score du vainqueur</span><input type="range" id="win-range" min="50" max="80" step="0.1" value="${Number.isFinite(g.win) ? g.win : 52}" ${isOpen('gp') ? '' : 'disabled'}></label>` : '<p class="help">Choisis ton vainqueur, puis règle son score avec le curseur.</p>');
   renderCoh();
 }
 function renderCoh() {
@@ -530,13 +527,12 @@ $('#duel').addEventListener('click', e => {
   renderPronoGuide();
   renderDuel(); renderGPBtn();
   queuePronoSave('gp');
-  $('#win')?.focus({ preventScroll: true });
+  $('#win-range')?.focus({ preventScroll: true });
 });
 $('#duel').addEventListener('input', e => {
-  if (!['win','win-range'].includes(e.target.id) || !isOpen('gp')) return;
+  if (e.target.id !== 'win-range' || !isOpen('gp') || e.target.disabled) return;
   gp().win = e.target.valueAsNumber;
-  if (e.target.id === 'win-range') $('#win').value = gp().win;
-  else if (Number.isFinite(gp().win)) $('#win-range').value = gp().win;
+  $('#winning-score').textContent = Number.isFinite(gp().win) ? fmt(gp().win) : '—';
   $('#losing-score').textContent = Number.isFinite(gp().win) ? fmt(100 - gp().win) : '—';
   dirty.gp = true;
   renderGPBtn();
