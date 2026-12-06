@@ -99,6 +99,13 @@
   }
 })();
 </script>
+<style>
+#v-paris .stage { position:relative; }
+#v-paris .stage > .home-corner-icon { color:#88baff; }
+[data-theme="light"] #v-paris .stage > .home-corner-icon { color:#245fa7; }
+#v-paris .stage :is(#finale-title,#top-five-title,#parrainages-title) { padding-inline-end:46px; min-height:36px; }
+#v-paris #st3 #photo { padding-inline-end:46px; }
+</style>
 </head>
 <body>
 <main>
@@ -363,6 +370,7 @@
       <a href="#st2" data-go="paris#st2" data-prono-anchor="st2">500 parrainages</a>
     </nav>
     <article class="card stage" id="st3" aria-labelledby="finale-title">
+      <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 7 5-5 5 5-5 5zM5 10l-2 5h18l-2-5M4 15v6h16v-6M9 12h6"/></svg>
       <div id="photo"></div>
       <div class="sbody" id="sb3">
         <h2 id="finale-title">Pronostic du 2nd tour</h2>
@@ -372,6 +380,7 @@
         </div>
     </article>
     <article class="card stage" id="top-five-card" aria-labelledby="top-five-title">
+      <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 7 5-5 5 5-5 5zM5 10l-2 5h18l-2-5M4 15v6h16v-6M9 12h6"/></svg>
       <div class="sbody">
         <h2 id="top-five-title">Top 5</h2>
         <p class="fine">Bon rang : +3 pts · dans le Top 5 : +1 pt · finaliste trouvé : +5 pts.</p>
@@ -385,6 +394,7 @@
       </div>
     </article>
     <article class="card stage" id="st2" aria-labelledby="parrainages-title">
+      <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 7 5-5 5 5-5 5zM5 10l-2 5h18l-2-5M4 15v6h16v-6M9 12h6"/></svg>
       <h2 id="parrainages-title">500 parrainages</h2>
       <div class="shead"><span class="dl" id="dl2"></span></div>
       <div class="sbody" id="sb2">
