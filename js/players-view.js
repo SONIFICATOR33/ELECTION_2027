@@ -2,7 +2,7 @@ import { LOCK2, LOCKGP } from './data.js';
 import { projectGouves } from './anonymous-gouves.js';
 import { currentDay } from './daily-questions.js';
 import { quizChampions } from './quiz-week.js';
-import { weeklyTotal, validWeeklyPick, weeklyDeadline } from './weekly.js';
+import { weeklyTotal } from './weekly.js';
 import { portraitSource } from './player-portrait.js';
 import { showTeamComments } from './team-comments.js';
 import { monthlyPhotos } from './history.js';
@@ -623,15 +623,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       ${photo.weeks ? `<li>Top 5 : ${orderedTop(photo.weeks.top).map((t, index) => (index + 1) + '. ' + escape(name(t.id))).join(' · ')}</li>
       <li>Vainqueur : ${escape(name(photo.weeks.pres))} · ${fmt(photo.weeks.win)} %</li>` : ''}
       </ul></details>`).join('');
-    const rounds = getWeeklyRounds();
-    const weekly = Object.entries(pronos[id]?.weekly || {}).filter(([week, pick]) => validWeeklyPick(pick) && (!hide || Date.now()>=weeklyDeadline(Number(week))))
-      .sort(([a], [b]) => Number(b) - Number(a)).map(([week, pick]) => {
-        const roster = rounds[week]?.candidates || [];
-        const label = key => escape(roster.find(c => c.id === pick[key])?.name || name(pick[key]));
-        const date = new Date(weeklyDeadline(Number(week)) - 1).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
-        return `<li>${date} · En hausse : ${label('up')} · En baisse : ${label('down')}</li>`;
-      }).join('');
-    return '<p class="fine">Top 5 et président · ' + fmt((row?.t1 || 0) + (row?.fin || 0)) + ' pts</p>' + live + '<h3>Pronos hebdo</h3>' + (weekly ? '<ul>' + weekly + '</ul>' : '<p>Aucun prono hebdo enregistré.</p>') + '<h3>Photos mensuelles</h3>' + (history || '<p>La première photo s’affichera après la fin du mois.</p>');
+    return '<p class="fine">Top 5 et président · ' + fmt((row?.t1 || 0) + (row?.fin || 0)) + ' pts</p>' + live + '<h3>Photos mensuelles</h3>' + (history || '<p>La première photo s’affichera après la fin du mois.</p>');
   }
 
   async function resume(showTable) {

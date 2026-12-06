@@ -1,5 +1,14 @@
 # Les pronos des vieux boucs et autres craquettes 🇫🇷
 
+## Simplification du 6 décembre 2026
+
+Le bandeau **Fiches et programmes** est le premier bloc après le profil et le grand J−XXX. Les candidats déjà marqués retirés sont masqués dans l’annuaire et les nouveaux choix, toujours en ordre alphabétique. Leurs identifiants, fiches et anciens pronostics sont conservés ; un ancien choix reste affiché « (retiré) » pour pouvoir le remplacer sans effacer l’historique.
+
+Sur décision du propriétaire du jeu le **6 décembre 2026**, **Qui monte, qui descend ?** est arrêté et **tous ses points, y compris passés, sont exclus du classement**. Les questions du jour restent le seul jeu bonus. L’accueil, les fiches joueurs et le barème ne proposent plus le jeu arrêté. Les choix et relevés antérieurs restent archivés, sans points. Le client et les règles Firestore refusent toute nouvelle écriture `weekly`, sans toucher à `weeks` (photos du Grand Prono), aux questions du jour ni aux gouves. Le workflow n’a plus de déclenchement planifié et le script de collecte est désactivé à son point d’entrée. Les contrôles programmés du dimanche et du vendredi sont suspendus. Les sections historiques ci-dessous décrivant l’ancien jeu ne sont plus les règles actives.
+
+Les pronostics enregistrés restent accessibles aux joueurs inscrits, conformément au choix confirmé le même jour. Aucun changement de confidentialité.
+
+
 Jeu de pronostics sans argent sur la présidentielle 2027.
 [Ouvrir le jeu](https://sonificator33.github.io/ELECTION_2027/)
 

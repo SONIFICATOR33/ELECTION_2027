@@ -41,29 +41,29 @@
     "./js/account-view.js": "./js/account-view.js?v=2026120606",
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120606",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
-    "./js/first-pronos.js": "./js/first-pronos.js?v=2026120606",
+    "./js/first-pronos.js": "./js/first-pronos.js?v=2026120607",
     "./js/launch-view.js": "./js/launch-view.js?v=2026120606",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120401",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120606",
+    "./js/app.js": "./js/app.js?v=2026120607",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
     "./js/community-forecast.js": "./js/community-forecast.js?v=147",
     "./js/config.js": "./js/config.js?v=147",
     "./js/data.js": "./js/data.js?v=20261203",
-    "./js/fiches.js": "./js/fiches.js?v=20261201",
+    "./js/fiches.js": "./js/fiches.js?v=2026120607",
     "./js/groups.js": "./js/groups.js?v=2026120604",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
-    "./js/home-dashboard.js": "./js/home-dashboard.js?v=2026120603",
+    "./js/home-dashboard.js": "./js/home-dashboard.js?v=2026120607",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=2026120502",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/players-view.js": "./js/players-view.js?v=2026120604",
+    "./js/players-view.js": "./js/players-view.js?v=2026120607",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=157",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -78,7 +78,7 @@
     "./js/team-state.js": "./js/team-state.js?v=151",
     "./js/team-votes.js": "./js/team-votes.js?v=2026120106",
     "./js/voting-order.js": "./js/voting-order.js?v=147",
-    "./js/weekly.js": "./js/weekly.js?v=147"
+    "./js/weekly.js": "./js/weekly.js?v=2026120607"
   }
 }
 </script>
@@ -163,6 +163,14 @@
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
     </header>
+    <div class="home-panel home-programmes">
+      <h2>Fiches et programmes</h2>
+      <select id="home-programme-choice" aria-label="Fiche et programme, choisir un candidat" disabled>
+        <option value="">Fiche et programme</option>
+      </select>
+      <div id="home-programme-result" aria-live="polite"></div>
+      <button type="button" class="linkbtn" id="home-programme-retry" hidden>Réessayer</button>
+    </div>
     <section class="home-panel home-group" id="home-group" aria-labelledby="home-group-title">
       <h2 id="home-group-title">Le jeu en ce moment</h2>
       <div class="home-own-score">
@@ -171,7 +179,6 @@
       </div>
       <a id="home-next-action" class="game-action home-primary" href="#paris" data-go="paris" hidden></a>
       <p id="home-next-points" class="fine" hidden></p>
-      <a id="home-urgent-deadline" class="home-text-link" href="#accueil" data-go="accueil#weekly-pronos" hidden></a>
       <div class="launch-group-bar" data-group-bar hidden>
         <label class="home-group-choice" for="home-group-choice"><span id="home-group-label">Mon groupe</span><select id="home-group-choice" aria-label="Périmètre du classement" data-group-choice></select></label>
         <button type="button" class="ghost" data-invite hidden>Inviter</button>
@@ -216,45 +223,6 @@
     <article class="home-panel launch-pronos" data-prono-intro hidden><h2>Mes pronos pour 2027</h2>
       <p>500 signatures d’élus <span data-signatures-date></span></p><p>Top 5 et vainqueur <span data-tours-date></span></p>
       <small>Ton Grand Prono est enregistré chaque lundi.</small><a class="game-action" data-first-prono href="#paris">Faire mes pronos</a></article>
-    <div class="home-panel home-programmes">
-      <h2>Les candidats et leurs programmes</h2>
-      <select id="home-programme-choice" aria-label="Fiche et programme, choisir un candidat" disabled>
-        <option value="">Fiche et programme</option>
-      </select>
-      <div id="home-programme-result" aria-live="polite"></div>
-      <button type="button" class="linkbtn" id="home-programme-retry" hidden>Réessayer</button>
-    </div>
-    <section class="home-panel home-bonus" aria-labelledby="home-bonus-title">
-      <h2 id="home-bonus-title">Jeu de la semaine</h2>
-      <div class="home-bonus-heading">
-        <h3>Qui monte,<br>qui descend ?</h3>
-        <div class="home-bonus-arrows" aria-hidden="true">
-          <svg class="bonus-up" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
-          <svg class="bonus-down" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
-        </div>
-      </div>
-      <p id="home-bonus-deadline" class="fine"></p>
-      <p id="home-bonus-gain">5 points à gagner chaque semaine</p>
-      <p id="home-bonus-status" class="fine" hidden></p>
-      <details id="weekly-pronos"><summary id="home-bonus-action" class="game-action">Voir le jeu de la semaine</summary>
-      <section id="weekly-game" aria-labelledby="home-bonus-title">
-        <p id="weekly-target" class="fine" hidden></p>
-        <p id="weekly-gain" hidden></p>
-        <form id="weekly-form">
-          <label class="weekly-choice weekly-up"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M5 5h14v14"/></svg></span> Qui monte le plus ?<select name="up" required></select></label>
-          <label class="weekly-choice weekly-down"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M5 19h14V5"/></svg></span> Qui descend le plus ?<select name="down" required></select></label>
-          <p class="fine weekly-points">1 bon choix : 2 pts · doublé : 5 pts</p>
-          <p id="weekly-draft-status" class="fine" role="status"></p>
-          <button class="big" type="submit" disabled>Valider ma réponse</button>
-        </form>
-        <p id="weekly-status" class="fine" role="status"></p>
-        <aside id="weekly-in-flight" aria-labelledby="weekly-in-flight-title" hidden>
-          <h3 id="weekly-in-flight-title">Ton prono en cours</h3>
-          <div id="weekly-in-flight-picks"></div>
-        </aside>
-      </section>
-      </details>
-    </section>
     <details class="shortcut-guide" id="shortcut-guide">
       <summary>
         <img src="img/raccourci-jeu.jpg" width="280" height="327" alt="Icône tricolore du jeu avec l’urne 2027">
@@ -433,7 +401,7 @@
     </article>
         <details class="card rules campaign-fold" id="prono-rules">
           <summary>Règles et calcul des points</summary>
-<h3>Jeu de la semaine</h3><p data-scoring-rule>Choisis deux candidats différents parmi les dix proposés : qui montera le plus et qui descendra le plus. Tu peux modifier ton prono jusqu’au dimanche à 23 h 59. On compare les moyennes PrésiTracker figées le dimanche soir à celles du vendredi suivant à 20 h. Une bonne réponse rapporte 2 points, le doublé 5. Les ex æquo comptent.</p><a href="https://presitracker.fr/" target="_blank" rel="noopener">Source des moyennes · PrésiTracker</a>
+<h3>Questions du jour</h3><p data-scoring-rule>Une bonne réponse rapporte 1 point. Le jeu « Qui monte, qui descend ? » est arrêté depuis le 6 décembre 2026 ; aucun de ses points, y compris passés, ne compte au classement.</p>
 <h3>500 parrainages : calendrier</h3>
       <p>Fait foi : la liste officielle du Conseil constitutionnel, au plus tard le 26 mars. Un candidat qui a ses parrainages mais se retire compte comme absent.</p>
       <p>Le recueil officiel ouvre le lendemain de la publication du décret de convocation. Clôture le 12 mars 2027 à 18 h. <a href="https://www.info.gouv.fr/actualite/election-presidentielle-2027">Calendrier du Gouvernement</a></p>

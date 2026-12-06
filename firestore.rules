@@ -365,19 +365,8 @@ service cloud.firestore {
         && (!old.get('teamOpen',true) ? private == get(protectedTeam(pid)).data.value
           : !('team' in old) || private == old.team);
     }
-    // Only this player's current weekly pick can be edited, through Sunday 23:59 Paris.
-      function weeklyPickOk() {
-        let ms = request.time.toMillis();
-        let summer = ms >= 1806195600000 ? 3600000 : 0;
-        let key = string(int((ms - 1795388400000 + summer) / 604800000));
-        let weekly = request.resource.data.weekly;
-        let pick = weekly[key];
-        return ms >= 1795766400000 && ms < 1807480800000
-          && weekly is map && weekly.diff(resource.data.get('weekly', {})).affectedKeys().hasOnly([key])
-          && pick is map && pick.keys().hasOnly(['up','down'])
-          && pick.up is string && pick.down is string && pick.up != pick.down
-          && pick.up.matches('^[a-z0-9-]{1,80}$') && pick.down.matches('^[a-z0-9-]{1,80}$');
-      }
+    // Jeu hausse/baisse arrêté le 6 décembre 2026. Archives conservées, aucune nouvelle écriture.
+    function weeklyPickOk() { return false; }
     match /pronos/{pid} {
       function dailyAnswerOk() {
         let ms = request.time.toMillis();

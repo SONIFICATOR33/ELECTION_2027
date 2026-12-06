@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { firstPronoStep, candidateOptionLabel, canChooseCandidate, candidateAlphabetical, presidentialDraftNotice, scoreLabel } from '../js/first-pronos.js';
+import { firstPronoStep, candidateOptionLabel, canChooseCandidate, candidateAlphabetical, presidentialDraftNotice, scoreLabel, presidentOptions } from '../js/first-pronos.js';
 import { C, LOCK2, LOCKGP } from '../js/data.js';
 import { guestPresident, saveGuestPresident } from '../js/invitation.js';
 
@@ -76,4 +76,17 @@ test('deux finalistes restent explicitement un brouillon sans créer trois choix
 test('le score élide de devant les voyelles des noms',()=>{
  assert.equal(scoreLabel('Édouard Philippe'),'Score d’Édouard Philippe');
  assert.equal(scoreLabel('Marine Le Pen'),'Score de Marine Le Pen');
+});
+
+test('retired candidates disappear from new lists but existing selections remain visible',()=>{
+ const previous=globalThis.Option;
+ globalThis.Option=class {constructor(text,value){this.text=text;this.value=value;}};
+ const select={replaceChildren(...options){this.options=options;}};
+ try {
+  presidentOptions(select);
+  assert.ok(!select.options.some(o=>o.value==='bouamrane'));
+  presidentOptions(select,'bouamrane');
+  const saved=select.options.find(o=>o.value==='bouamrane');
+  assert.match(saved.text,/retiré/); assert.equal(saved.disabled,false);
+ } finally {globalThis.Option=previous;}
 });
