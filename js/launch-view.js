@@ -185,7 +185,10 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     const day = currentDay(), pid = player, source = getStore();
     showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],
       save:async answer => {
-        if (source !== getStore() || source.me()?.pid !== pid || !canAnswer(day)) throw Error('Session expirée');
+        if (source !== getStore() || source.me()?.pid !== pid)
+          throw Object.assign(new Error('Session expirée'), {code:'bonus/session-expired'});
+        if (!canAnswer(day))
+          throw Object.assign(new Error('Question terminée'), {code:'bonus/closed'});
         await source.saveDaily(day,answer);
         await updated(true);
       }

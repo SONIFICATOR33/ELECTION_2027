@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { firstPronoStep } from '../js/first-pronos.js';
+import { firstPronoStep, candidateOptionLabel } from '../js/first-pronos.js';
 import { C, LOCK2, LOCKGP } from '../js/data.js';
 import { guestPresident, saveGuestPresident } from '../js/invitation.js';
 
@@ -44,4 +44,11 @@ test('le choix invité reste attaché à son invitation et expire après sept jo
     saveGuestPresident(null);
     assert.equal(guestPresident('groupe-a'), null);
   } finally { globalThis.localStorage = previous; }
+});
+
+test('les listes signalent le retrait sans altérer les identifiants enregistrés', () => {
+  const candidate = C.find(c => c.id === 'bouamrane');
+  assert.equal(candidateOptionLabel(candidate), 'Karim Bouamrane (retiré)');
+  assert.equal(candidate.id, 'bouamrane');
+  assert.equal(candidateOptionLabel(C.find(c => c.id === 'glucksmann')), 'Raphaël Glucksmann');
 });

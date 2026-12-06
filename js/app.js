@@ -1,4 +1,4 @@
-import { firstPronoStep, presidentOptions } from './first-pronos.js';
+import { firstPronoStep, presidentOptions, candidateOptionLabel } from './first-pronos.js';
 import { ROUND_STEP, suggestedRoundScore, otherCandidates, roundBounds, roundRowReady, validRoundScores } from './first-round.js';
 import { keep, readSaved } from './invitation.js';
 import { launchView } from './launch-view.js';
@@ -419,7 +419,6 @@ const guideKey = () => 'pdm-first-pronos-' + ME?.pid;
 function renderPronoGuide() {
   const panel = $('#first-pronos');
   panel.hidden = !guidedStep;
-  $('#guide-exit').hidden = !guidedStep;
   $('#v-paris').dataset.guide = guidedStep;
   if (!guidedStep) return;
   const titles = {president:'Qui sera président ?', opponent:'Contre qui au 2ᵉ tour ?', top:'Premier tour : ton Top 5', signatures:'Qui aura ses 500 signatures ?'};
@@ -515,7 +514,7 @@ $('#first-president-form').onsubmit = async event => {
 $('#choose-finalists').onclick = () => { if (isOpen('gp') && !store.readOnly) setPronoStep('president'); };
 $('#first-president').onchange = () => $('#first-president-form').requestSubmit();
 $('#first-pronos-back').onclick = () => setPronoStep('president');
-$('#guide-exit').onclick = $('#first-pronos-later').onclick = () => {
+$('#first-pronos-later').onclick = () => {
   pauseFirstPronos();
   go('accueil');
 };
@@ -554,7 +553,7 @@ function renderPick() {
       const candidates = C.filter(c => politicalBand(c.p + ' ' + c.n) === band)
         .sort((a, b) => a.n.localeCompare(b.n, 'fr'));
       return candidates.length ? `<optgroup label="${esc(label)}">` + candidates.map(candidate =>
-        `<option value="${candidate.id}" ${choice.id === candidate.id ? 'selected' : ''} ${gp().top.some((other, otherIndex) => otherIndex !== index && other.id === candidate.id) ? 'disabled' : ''}>${esc(candidate.p + ' ' + candidate.n)}</option>`
+        `<option value="${candidate.id}" ${choice.id === candidate.id ? 'selected' : ''} ${gp().top.some((other, otherIndex) => otherIndex !== index && other.id === candidate.id) ? 'disabled' : ''}>${esc(candidateOptionLabel(candidate))}</option>`
       ).join('') + '</optgroup>' : '';
     }).join('');
     const selected = by[choice.id];

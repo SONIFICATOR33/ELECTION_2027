@@ -5,6 +5,16 @@ const storageKey = key => 'pdm-bonus-seen:' + key;
 export function bonusEligible(question, answer, dismissed) {
   return Boolean(question) && !Number.isInteger(answer) && !dismissed;
 }
+export function bonusSaveError(error) {
+  const code = error?.code || '';
+  if (code === 'bonus/session-expired' || code === 'unauthenticated' || ['auth/user-token-expired','auth/invalid-user-token','auth/user-disabled','auth/requires-recent-login'].includes(code) || error?.message === 'Session expirée')
+    return { retry:false, message:'Session expirée. Ferme cette fenêtre et reconnecte-toi pour jouer.' };
+  if (code === 'bonus/closed')
+    return { retry:false, message:'Cette question est terminée. Retrouve la question du jour sur l’accueil.' };
+  if (code === 'permission-denied')
+    return { retry:false, message:'Enregistrement refusé. Ferme cette fenêtre et recharge le jeu pour vérifier ton accès.' };
+  return { retry:true, message:'Réessaie : ta réponse n’a pas été enregistrée.' };
+}
 function dismissed(key) {
   try { return seen.has(key) || sessionStorage.getItem(storageKey(key)) === '1'; }
   catch { return seen.has(key); }
@@ -36,16 +46,16 @@ export function showBonus({key, day, question, answer, save, next = () => {}}) {
     const span = document.createElement('span'); span.textContent = text;
     label.append(input, span); form.querySelector('fieldset').append(label);
   });
-  let pending = false;
+  let pending = false, blocked = false;
   const finish = () => { if (!pending) { box.close(); next(); } };
   box.querySelector('[data-skip]').onclick = finish;
   box.querySelector('[data-next]').onclick = finish;
   box.addEventListener('cancel', event => { event.preventDefault(); finish(); });
-  form.onchange = () => { button.disabled = pending || !form.querySelector('input:checked'); };
+  form.onchange = () => { button.disabled = pending || blocked || !form.querySelector('input:checked'); };
   form.onsubmit = async event => {
     event.preventDefault();
     const input = form.querySelector('input:checked');
-    if (!input || pending) return;
+    if (!input || pending || blocked) return;
     pending = true; button.disabled = true; form.querySelector('fieldset').disabled = true;
     box.querySelector('[data-skip]').disabled = true;
     box.querySelector('[data-error]').textContent = '';
@@ -61,9 +71,13 @@ export function showBonus({key, day, question, answer, save, next = () => {}}) {
       box.querySelector('[data-source]').href = question.source;
       box.querySelector('[data-skip]').hidden = true;
       box.querySelector('[data-next]').focus();
-    } catch {
-      box.querySelector('[data-error]').textContent = 'Réessaie : ta réponse n’a pas été enregistrée.';
-      form.querySelector('fieldset').disabled = false; button.disabled = false;
+    } catch (error) {
+      if (!box.open) return;
+      const failure = bonusSaveError(error);
+      blocked = !failure.retry;
+      box.querySelector('[data-error]').textContent = failure.message;
+      form.querySelector('fieldset').disabled = button.disabled = blocked;
+      if (blocked) box.querySelector('[data-skip]').textContent = 'Fermer';
     } finally { pending = false; box.querySelector('[data-skip]').disabled = false; }
   };
   document.body.append(box); box.showModal();

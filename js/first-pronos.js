@@ -1,4 +1,4 @@
-import { C, by, LOCK2, LOCKGP } from './data.js';
+import { C, by, LOCK2, LOCKGP, RETIRES } from './data.js';
 import { current } from './scoring.js';
 
 export function firstPronoStep(prono, president, now = Date.now(), opponent) {
@@ -7,10 +7,15 @@ export function firstPronoStep(prono, president, now = Date.now(), opponent) {
   return '';
 }
 
+export function candidateOptionLabel(candidate) {
+  const name = candidate.p + ' ' + candidate.n;
+  return name + (RETIRES.some(person => person.nom === name) ? ' (retiré)' : '');
+}
+
 export function presidentOptions(select) {
   select.replaceChildren(
     new Option('Choisir un candidat', ''),
     ...[...C].sort((a, b) => a.n.localeCompare(b.n, 'fr'))
-      .map(candidate => new Option(candidate.p + ' ' + candidate.n, candidate.id)),
+      .map(candidate => new Option(candidateOptionLabel(candidate), candidate.id)),
   );
 }

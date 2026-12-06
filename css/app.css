@@ -1516,7 +1516,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #first-pronos-choice small { display:block; color:var(--mut); font-size:.75rem; }
 #v-paris .round-position { row-gap:8px; padding:16px 0; border-bottom:1px solid var(--line); }
 #v-paris[data-guide="top"] #photo { display:none; }
-#guide-exit { position:fixed; bottom:calc(76px + env(safe-area-inset-bottom,0px)); right:max(16px,calc((100vw - 680px)/2)); z-index:25; border:1px solid var(--line); border-radius:24px; background:var(--bg); padding:10px 16px; box-shadow:0 4px 20px #0008; }
 #bonus-dialog { box-sizing:border-box; width:100%; max-width:none; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; padding:0; background:#0a0a0a; color:#f5f2eb; overflow:auto; }
 #bonus-dialog::backdrop { background:#0a0a0a; }
 .bonus-screen { box-sizing:border-box; max-width:680px; min-height:100%; margin:auto; padding:max(20px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom)); background:url(../img/fond-accueil-noir-or.webp) center top / 100% auto repeat-y; }
@@ -1566,3 +1565,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #profile-groups li { flex-wrap:wrap; }
 #profile-groups .group-members { flex-basis:100%; margin:0; }
 #v-paris[data-guide="top"] :is(#finale-title,#choose-finalists,#duel) { display:none; }
+
+.home-bonus #weekly-pronos { margin:0; padding:0; border:0; background:none; }
+.home-bonus #home-bonus-action { color:var(--orC); cursor:pointer; }
+.home-bonus #weekly-game { padding-top:1rem; }
