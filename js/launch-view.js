@@ -1,3 +1,5 @@
+import { rebuildCounters, verifyAndActivateCounters } from './vote-counter-migration.js';
+import { publishRanking } from './ranking-snapshot.js';
 import { activeGroupCode } from './group-aliases.js';
 import { showBonus, closeBonus, dismissBonus } from './bonus-dialog.js';
 import { COMMON_GROUP } from './groups.js';
@@ -588,9 +590,66 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       box.textContent = 'Mesures indisponibles.';
     }
   };
-  admin.ontoggle = () => {
-    if (admin.open) loadAdmin().catch((e) => notify(e.message));
+  admin.querySelector('[data-backup-votes]').onclick=async event=>{
+    const button=event.currentTarget, store=getStore();
+    if(!store?.isAdmin() || busy || !window.confirm('Exporter les cartes et les bulletins actuels ? Ce fichier contient des données privées : conserve-le localement.'))return;
+    busy=true;button.disabled=true;
+    const status=admin.querySelector('[data-backup-status]');
+    try {
+      const {F,db}=store;
+      const [cards,ballots]=await Promise.all([
+        F.getDocsFromServer(F.collection(db,'gouveCards')),
+        F.getDocsFromServer(F.collection(db,'gouveVotes'))
+      ]);
+      const map=s=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
+      const backup={schema:1,savedAt:new Date().toISOString(),gouveCards:map(cards),gouveVotes:map(ballots)};
+      const link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+      link.href=url;link.download='sauvegarde-gouves-votes-'+new Date().toISOString().slice(0,10)+'.json';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      status.textContent=cards.size+' cartes et '+ballots.size+' bulletins exportés. Vérifie le fichier téléchargé.';
+    }catch(error){status.textContent='Sauvegarde impossible : '+error.message;}
+    finally{busy=false;button.disabled=false;}
   };
+  admin.querySelector('[data-publish-ranking]').onclick = async event => {
+    const button=event.currentTarget, status=admin.querySelector('[data-ranking-publish-status]');
+    if(!getStore()?.isAdmin() || button.disabled)return;
+    button.disabled=true; status.textContent='Calcul du classement…';
+    try {
+      const result=await publishRanking(getStore());
+      status.textContent='Classement publié · '+result.players+' joueurs · environ '+result.reads+' lectures de documents.';
+    } catch(error) { status.textContent='Publication impossible : '+error.message; }
+    finally {button.disabled=false;}
+  };
+  const diagnostic=admin.querySelector('[data-read-diagnostic]'), diagnosticStatus=diagnostic.querySelector('[data-read-status]');
+  function renderReads() {
+    if(!getStore()?.isAdmin() || !diagnostic.open)return;
+    const m=getStore().readMeter?.snapshot();
+    diagnosticStatus.textContent=m ? 'Depuis '+new Date(m.since).toLocaleTimeString('fr-FR')+' : '+m.serverDocuments+' lectures serveur estimées · '+m.cacheDocuments+' documents du cache · '+m.requests+' requêtes réussies · '+m.listenerEvents+' événements d’écoute · '+m.transactionReads+' lectures transactionnelles.' : 'Mesures indisponibles.';
+  }
+  diagnostic.addEventListener('toggle',renderReads);
+  diagnostic.querySelector('[data-read-refresh]').onclick=renderReads;
+  diagnostic.querySelector('[data-read-reset]').onclick=()=>{if(getStore()?.isAdmin()){getStore().readMeter?.reset();renderReads();}};
+  const counterStatus=admin.querySelector('[data-counter-status]');
+  for(const [selector,operation,confirmation] of [
+    ['[data-counter-rebuild]',rebuildCounters,'Suspendre temporairement les votes et reconstruire les compteurs ?'],
+    ['[data-counter-activate]',verifyAndActivateCounters,'Vérifier puis activer les compteurs ? Les anciens clients devront être actualisés.']
+  ]) {
+    admin.querySelector(selector).onclick=async()=>{
+      if(!getStore()?.isAdmin() || busy || !window.confirm(confirmation))return;
+      busy=true;
+      const buttons=admin.querySelectorAll('[data-counter-rebuild],[data-counter-activate]');
+      buttons.forEach(b=>b.disabled=true);
+      counterStatus.textContent='Opération en cours…';
+      try {
+        const result=await operation(getStore(),(done,total)=>{counterStatus.textContent='Cartes recalculées : '+done+'/'+total;});
+        counterStatus.textContent=selector.includes('rebuild')?'Reconstruction terminée · '+result.cards+' cartes · votes suspendus jusqu’à activation.':'Compteurs actifs · '+result.cards+' cartes vérifiées.';
+      } catch(error) {counterStatus.textContent='Opération interrompue : '+error.message+' · vérifier l’état avant de reprendre.';}
+      finally {busy=false;buttons.forEach(b=>b.disabled=false);}
+    };
+  }
+  admin.addEventListener('toggle', () => {
+    if (admin.open) loadAdmin().catch((e) => notify(e.message));
+  });
   admin.querySelector('select').onchange = () => showMembers().catch((e) => notify(e.message));
   admin.querySelector('[data-add-group]').onsubmit = (e) => {
     e.preventDefault();

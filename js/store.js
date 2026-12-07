@@ -1,3 +1,4 @@
+import { createReadMeter, instrumentFirestore } from './read-meter.js';
 import { pendingInvitation } from './invitation.js';
 import { validPortrait, storedPortrait } from './player-portrait.js';
 import { canAnswer, questions, dailyPoints } from './daily-questions.js';
@@ -164,7 +165,8 @@ export class FirebaseStore {
   constructor(cfg) { this.mode = 'firebase'; this.cfg = cfg; this._me = null; this._admin = false; this.cache = null; this.cacheAt = 0; }
   async init() {
     const [app, auth, fs] = await Promise.all([import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')]);
-    this.F = fs; this.A = auth;
+    this.readMeter = createReadMeter();
+    this.F = instrumentFirestore(fs,this.readMeter); this.A = auth;
     this.app = app.getApps().find(value => value.name === '[DEFAULT]') || app.initializeApp(this.cfg);
     this.auth = auth.getAuth(this.app);
     try {
@@ -174,7 +176,7 @@ export class FirebaseStore {
     }
     const user = await new Promise(res => { const u = auth.onAuthStateChanged(this.auth, x => { u(); res(x); }); });
     this.user = user || (await auth.signInAnonymously(this.auth)).user;
-    const release = await fs.getDocFromServer(fs.doc(this.db, 'gameConfig', 'launch')).catch(error => {
+    const release = await this.F.getDocFromServer(fs.doc(this.db, 'gameConfig', 'launch')).catch(error => {
       if (error.code !== 'permission-denied') throw error;
       return null;
     });
@@ -185,12 +187,12 @@ export class FirebaseStore {
     this.groups = groupsStore(this);
     if (signedOut()) return null;
     if (await this.verifyAdmin()) return this.restoreAdmin();
-    const dev = await fs.getDocFromServer(fs.doc(this.db, 'devices', this.user.uid));
+    const dev = await this.F.getDocFromServer(fs.doc(this.db, 'devices', this.user.uid));
     if (dev.exists()) {
       const pid = dev.data().pid;
       // An old PIN session cannot restore Vince, even before the rules are deployed.
       if (pid === GROUP_ADMIN) return null;
-      const pl = await fs.getDocFromServer(fs.doc(this.db, 'players', pid));
+      const pl = await this.F.getDocFromServer(fs.doc(this.db, 'players', pid));
       if (pl.exists() && !pl.data().deleting) this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
     }
     return this._me;

@@ -1276,10 +1276,19 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && store?.readOnly && navigator.onLine) connect();
   else if (!document.hidden && ME && store?.launchOpen) { renderDaily(); launch.labels(); }
 });
+let versionCheckedAt=0, versionCheckPending=false;
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || !navigator.onLine || store?.mode!=='firebase' || store.readOnly) return;
+  if (document.hidden || !navigator.onLine || versionCheckPending) return;
   if (Object.values(dirty).some(Boolean) || (!ME && !$('#access-form').hidden)) return;
-  if (await store.releaseHasChanged?.()) location.reload();
+  if (Date.now()-versionCheckedAt<600000)return;
+  versionCheckedAt=Date.now();versionCheckPending=true;
+  try {
+    const response=await fetch(new URL('./version.json',document.baseURI),{cache:'no-store'});
+    if(!response.ok)return;
+    const remote=(await response.json()).version;
+    const local=document.querySelector('meta[name="app-version"]')?.content;
+    if(/^\d{10}$/.test(remote) && local && remote!==local && !Object.values(dirty).some(Boolean) && (ME || $('#access-form').hidden)) location.reload();
+  } catch {} finally {versionCheckPending=false;}
 });
 (async function start() {
   store = initialStore();

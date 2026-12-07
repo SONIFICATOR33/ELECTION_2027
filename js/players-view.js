@@ -244,7 +244,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       pollsSummary.textContent = getStore().readOnly ? 'Connexion nécessaire pour le podium des joueurs.' : summary.textContent;
       return;
     }
-    const live = firstRoundForecast(display.pronos, by);
+    const live = display.rankingSnapshot?.forecasts?.live || firstRoundForecast(display.pronos, by);
     pollsPodium.innerHTML = candidatePodium(live.rows.map(({ id, total }) => ({ id, value: total })));
     const gap = live.rows.length > 1 ? live.rows[0].total - live.rows[1].total : null;
     pollsGap.textContent = gap === null ? '' : gap === 0 ? 'En tête à égalité.' : 'Écart en tête : ' + fmt(gap) + ' points de top 5.';
@@ -264,7 +264,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     forecastPeriod.disabled = false;
     note.textContent = archived ? 'Photo du ' + dateLabel(archived.date) + '.'
       : photos.length ? 'Une photo chaque lundi.' : 'Première photo le ' + dateLabel(forecastPhotoDate(0)) + '.';
-    const { participants, rows: forecast } = archived ? firstRoundForecast(display.pronos, by, archived.week) : live;
+    const { participants, rows: forecast } = archived ? (display.rankingSnapshot?.forecasts?.[archived.week] || firstRoundForecast(display.pronos, by, archived.week)) : live;
     summary.textContent = participants
       ? `${archived ? 'Photo hebdo' : '1er tour'} · ${participants} prono${participants > 1 ? 's' : ''}`
       : archived ? 'Aucun top 5 enregistré à cette date.' : 'Le podium apparaîtra dès le premier top 5 enregistré.';
@@ -431,9 +431,10 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       if (!active) return;
+      for(const stop of unsubscribes) stop.selectGroup?.(getGroup());
       if (rawDisplay) { display=projectGouves(rawDisplay,getGroup(),getStore().me().pid); votes=display.votes; }
       if (display) {
-        globalRows = classement(display.rankingPlayers || display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
+        globalRows = display.rankingSnapshot?.rows || classement(display.rankingPlayers || display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
         groupMembers = getStore().launchOpen && getGroup()!==COMMON_GROUP ? display.members?.get(getGroup()) || {} : null;
         rows = globalRows.filter(row=>!groupMembers || Object.hasOwn(groupMembers,row.pid)).map(row=>({...row}));
         rows.forEach((row,i)=>{row.rank=i && row.total===rows[i-1].total ? rows[i-1].rank : i+1;});
@@ -441,6 +442,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
           .map(pid=>({...globalRows.find(row=>row.pid===pid),pid,pseudo:display.players[pid]?.pseudo || pid}));
         const localVotes=groupMembers ? votes.filter(v=>Object.hasOwn(groupMembers,v.voter)) : votes;
         scores = teamVoteScores(display.teams,localVotes,getStore().me().pid,display.pronos);
+        if(!groupMembers && display.votePhase==='active') for(const [pid,total] of Object.entries(display.cardTotals || {})) scores[pid]={...total,rating:scores[pid]?.rating ?? null};
         for (const badge of document.querySelectorAll('[data-quiz-champion]')) {
           const winners=quizChampions(groupMembers,display.quiz), previous=quizChampions(groupMembers,display.quiz,Date.now(),true);
           badge.hidden=!groupMembers || (!winners.length && !previous.length);
@@ -597,7 +599,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     if (!visible && levelDialog.open) levelDialog.close();
     // Le mode essai ne reçoit pas les mises à jour du serveur.
     if (active && !(showTable && getStore().mode === 'local')) {
-      if(showTable) for(const stop of unsubscribes) stop.refreshAccounts?.();
+      for(const stop of unsubscribes) { stop.selectGroup?.(getGroup()); if(showTable)stop.refreshAccounts?.(); }
       renderCommunityForecast();
       renderTitles();
       if (visible) renderPlayers();
@@ -640,13 +642,14 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     }
 
     if (store.secureLaunch) {
-      unsubscribes.push(store.groups.watchGame(data=>{
+      const stop=store.groups.watchGame(data=>{
         if(request!==generation)return;
         rawDisplay=data;
         display=projectGouves(data,getGroup(),store.me().pid);
         if (openTeam && !hasTeam(display.teams[openTeam.id])) dialog.close();
         votes=display.votes;votesReady=data.votesReady;voteError='';status.textContent='';refresh();
-      },()=>{if(request===generation){status.textContent='Actualisation interrompue.';retry.hidden=false;}}));
+      },()=>{if(request===generation){status.textContent='Actualisation interrompue.';retry.hidden=false;}});
+      unsubscribes.push(stop);stop.selectGroup?.(getGroup());
       return;
     }
     try {

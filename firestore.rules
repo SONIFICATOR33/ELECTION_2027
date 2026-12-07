@@ -183,6 +183,18 @@ service cloud.firestore {
     function cardRef(key) { return /databases/$(db)/documents/gouveCards/$(key); }
     function gouveOwner(key) { return get(/databases/$(db)/documents/gouveOwners/$(key)).data.pid; }
     function ownsGouve(key) { return owner(gouveOwner(key)); }
+    // Only the administrator publishes aggregate ranking snapshots.
+    match /rankingSnapshots/current {
+      allow get: if registered();
+      allow create,update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['schema','rows','forecasts','participation','thumbs','publishedAt'])
+        && request.resource.data.schema == 1
+        && request.resource.data.rows is list
+        && request.resource.data.forecasts is map
+        && request.resource.data.participation is map
+        && request.resource.data.thumbs is map
+        && request.resource.data.publishedAt == request.time;
+    }
     match /gouveCounter/next {
       allow get: if registered();
       allow create,update: if registered() && request.resource.data.keys().hasOnly(['number'])
@@ -206,6 +218,43 @@ service cloud.firestore {
         && getAfter(gouveLink(request.resource.data.pid)).data.key == key;
       allow delete: if adminDeleting(resource.data.pid);
     }
+    // Migration is deliberately staged: absent=legacy, frozen=rebuild, active=atomic counters.
+    function voteCounterPhase() {
+      let c = get(/databases/$(db)/documents/gameConfig/voteCounters);
+      return c == null ? 'legacy' : c.data.phase;
+    }
+    function voteBallot(team, voter) {
+      return /databases/$(db)/documents/gouveVotes/$(team+'~'+voter);
+    }
+    function validVoteTotals(v) {
+      return v.points is int && v.voters is int && v.points >= 0 && v.voters >= 0
+        && v.points <= 3*v.voters;
+    }
+    function currentEpochVote(v, epoch) { return v is map && v.epoch == epoch; }
+    function ratingAt(v, epoch) { return currentEpochVote(v,epoch) ? v.rating : 0; }
+    function countedAt(v, epoch) { return currentEpochVote(v,epoch) ? 1 : 0; }
+    function totalsMatch(old, next, before, after) {
+      return validVoteTotals(old) && validVoteTotals(next) && next.epoch == old.epoch
+        && next.points == old.points + ratingAt(after,old.epoch) - ratingAt(before,old.epoch)
+        && next.voters == old.voters + countedAt(after,old.epoch) - countedAt(before,old.epoch);
+    }
+    function ownCounterDelta(team, old, next) {
+      let voter = get(gouveLink(playerId())).data.key;
+      let before = get(voteBallot(team,voter));
+      let after = getAfter(voteBallot(team,voter));
+      return voter != team && totalsMatch(old,next,before == null ? null : before.data,after == null ? null : after.data);
+    }
+    match /gameConfig/voteCounters {
+      function validPhase() {
+        return request.resource.data.keys().hasOnly(['phase','changedAt'])
+          && request.resource.data.phase in ['frozen','active']
+          && request.resource.data.changedAt == request.time;
+      }
+      allow get: if registered();
+      allow create: if isAdmin() && validPhase() && request.resource.data.phase == 'frozen';
+      allow update: if isAdmin() && validPhase()
+        && (request.resource.data.phase == 'frozen' || resource.data.phase == 'frozen');
+    }
     match /gouveCards/{key} {
       function validCard() {
         let v = request.resource.data;
@@ -213,15 +262,27 @@ service cloud.firestore {
         let old = resource == null ? null : resource.data.value;
         let changed = old is map && (!(v.value is map) || old.coeur != v.value.coeur || old.pm != v.value.pm);
         return (owner(pid) || isAdmin()) && active(pid)
-          && v.keys().hasOnly(['number','value','epoch','updatedAt'])
+          && ((voteCounterPhase() == 'legacy' && v.keys().hasOnly(['number','value','epoch','updatedAt']))
+            || (voteCounterPhase() == 'active' && v.keys().hasOnly(['number','value','epoch','updatedAt','points','voters'])
+              && validVoteTotals(v)
+              && (resource == null || changed ? v.points == 0 && v.voters == 0
+                : v.points == resource.data.points && v.voters == resource.data.voters)))
           && v.number == getAfter(gouveLink(pid)).data.number
           && (v.value == null || validTeam(v.value)) && v.value == getAfter(protectedTeam(pid)).data.value
           && v.epoch == (resource == null ? 0 : resource.data.epoch + (changed ? 1 : 0))
           && (resource == null ? v.updatedAt == null : v.updatedAt == request.time);
       }
+      function counterWrite() {
+        let v = request.resource.data;
+        let old = resource.data;
+        return v.diff(old).affectedKeys().hasOnly(['points','voters']) && validVoteTotals(v)
+          && ((isAdmin() && voteCounterPhase() in ['frozen','active'])
+            || (voteCounterPhase() == 'active' && registered() && ownCounterDelta(key,old,v)));
+      }
       allow read: if registered();
-      allow create,update: if validCard();
-      allow delete: if adminDeleting(gouveOwner(key));
+      allow create: if validCard();
+      allow update: if counterWrite() || validCard();
+      allow delete: if voteCounterPhase() != 'frozen' && adminDeleting(gouveOwner(key));
     }
     match /gouveVotes/{key} {
       function validAnonymousVote() {
@@ -233,9 +294,18 @@ service cloud.firestore {
           && v.rating is int && v.rating >= 0 && v.rating <= 3 && v.epoch == card.epoch
           && validTeam(card.value) && (isAdmin() || roleCount(card.value) >= 10);
       }
+      function matchingCounter(team, before, after) {
+        let old = get(cardRef(team));
+        let next = getAfter(cardRef(team));
+        return old != null && next != null && totalsMatch(old.data,next.data,before,after);
+      }
       allow read: if registered();
-      allow create,update: if validAnonymousVote();
-      allow delete: if ownsGouve(resource.data.voter) || adminDeleting(gouveOwner(resource.data.voter)) || adminDeleting(gouveOwner(resource.data.team));
+      allow create,update: if voteCounterPhase() != 'frozen' && validAnonymousVote()
+        && (voteCounterPhase() == 'legacy' || matchingCounter(request.resource.data.team,
+          resource == null ? null : resource.data,request.resource.data));
+      allow delete: if voteCounterPhase() != 'frozen'
+        && (ownsGouve(resource.data.voter) || adminDeleting(gouveOwner(resource.data.voter)) || adminDeleting(gouveOwner(resource.data.team)))
+        && (voteCounterPhase() == 'legacy' || matchingCounter(resource.data.team,resource.data,null));
     }
     match /groupNames/{key} {
       allow get: if isAdmin();
