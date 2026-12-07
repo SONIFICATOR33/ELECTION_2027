@@ -37,5 +37,5 @@ export function completePrediction(g, candidates) {
   return Boolean(g && candidates[g.pres] && Array.isArray(g.top) && g.top.length === 5
     && g.top.every(t => candidates[t.id]) && new Set(g.top.map(t => t.id)).size === 5
     && g.top.slice(0,2).some(t => t.id === g.pres)
-    && Number.isFinite(g.win) && g.win >= 50 && g.win <= 80);
+    && Number.isFinite(g.win) && g.win >= 50 && g.win <= 90);
 }
