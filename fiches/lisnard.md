@@ -8,7 +8,7 @@ Photo [David Lisnard en 2026.jpg](https://commons.wikimedia.org/wiki/File:David_
 
 ## Dans la course
 
-- **Statut** : Candidature annoncée en janvier 2025
+- **Statut** : Candidature annoncée en janvier 2025. Le député Guillaume Kasbarian annonce son soutien à David Lisnard le 6 décembre 2026 et rejoint Nouvelle Énergie.
 - **Présidentielles passées** : aucune
 - **Promesses de parrainage** : David Lisnard dit avoir déjà dépassé les 500 promesses, selon RTL le 26 novembre 2026. Le Conseil constitutionnel validera les parrainages après l’ouverture du recueil officiel.
 
@@ -34,5 +34,6 @@ Maire de Cannes depuis 2014, réélu en 2026. Président de l’Association des 
 - [France-Vote](https://www.france-vote.fr/candidats)
 - [RTL, 26 nov. 2026](https://www.rtl.fr/actu/politique/presidentielle-2027-ou-en-sont-les-candidats-dans-leur-quete-des-500-parrainages-necessaires-pour-s-aligner-au-premier-tour-7900700448)
 - [AMF, 25 nov. 2026](https://www.amf.asso.fr/documents-application/43426)
+- [LCP, 7 déc. 2026](https://lcp.fr/index.php/actualites/presidentielle-le-depute-et-ancien-ministre-macroniste-guillaume-kasbarian-rejoint-les)
 
-*À jour le 26 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 7 décembre 2026. Le repère sondages suit `js/data.js`.*

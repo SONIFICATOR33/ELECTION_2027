@@ -189,7 +189,7 @@
     },
     "roussel": {
       "naissance": "1969-04-16",
-      "statut": "Désigné par les adhérents du PCF le 6 septembre 2026. Il maintient sa candidature au 25 novembre, malgré le soutien de plusieurs députés communistes à Jean-Luc Mélenchon.",
+      "statut": "Désigné par les adhérents du PCF le 6 septembre 2026. Le 7 décembre, Fabien Roussel confirme qu’il maintient sa candidature malgré les appels au rassemblement à gauche.",
       "aujourdhui": "Secrétaire national du PCF depuis 2018, maire de Saint-Amand-les-Eaux depuis 2025",
       "parcours": [
         [
@@ -237,6 +237,10 @@
         [
           "Le Monde, 25 nov. 2026",
           "https://www.lemonde.fr/politique/article/2026/11/25/presidentielle-2027-lfi-force-d-attraction-a-gauche_6815035_823448.html"
+        ],
+        [
+          "BFMTV, 7 déc. 2026",
+          "https://www.bfmtv.com/politique/elections/presidentielle/direct-presidentielle-2027-fabien-roussel-exclut-toujours-de-se-retirer-au-profit-d-un-autre-candidat-de-gauche-david-lisnard-poursuit-sa-percee-a-droite_LN-202612070079.html"
         ]
       ],
       "portrait": {
@@ -253,7 +257,7 @@
         "detail": "Vivre ! · orientations de campagne",
         "checkedAt": "2026-11-25"
       },
-      "maj": "2026-11-25"
+      "maj": "2026-12-07"
     },
     "tondelier": {
       "f": true,
@@ -1018,7 +1022,7 @@
     },
     "lisnard": {
       "naissance": "1969-02-02",
-      "statut": "Candidature annoncée en janvier 2025",
+      "statut": "Candidature annoncée en janvier 2025. Le député Guillaume Kasbarian annonce son soutien à David Lisnard le 6 décembre 2026 et rejoint Nouvelle Énergie.",
       "aujourdhui": "Maire de Cannes depuis 2014, réélu en 2026. Président de l’Association des maires de France depuis 2021, réélu le 25 novembre 2026 avec 72,06 % des voix.",
       "parcours": [
         [
@@ -1061,6 +1065,10 @@
         [
           "AMF, 25 nov. 2026",
           "https://www.amf.asso.fr/documents-application/43426"
+        ],
+        [
+          "LCP, 7 déc. 2026",
+          "https://lcp.fr/index.php/actualites/presidentielle-le-depute-et-ancien-ministre-macroniste-guillaume-kasbarian-rejoint-les"
         ]
       ],
       "portrait": {
@@ -1078,7 +1086,7 @@
         "checkedAt": "2026-11-25"
       },
       "parrainages": "David Lisnard dit avoir déjà dépassé les 500 promesses, selon RTL le 26 novembre 2026. Le Conseil constitutionnel validera les parrainages après l’ouverture du recueil officiel.",
-      "maj": "2026-11-26"
+      "maj": "2026-12-07"
     },
     "nda": {
       "naissance": "1961-03-07",
@@ -1486,6 +1494,14 @@
         [
           "LCP, 25 nov. 2026",
           "https://lcp.fr/actualites/presidentielle-2027-ou-en-sont-les-candidats-dans-leur-recolte-des-500-parrainages"
+        ],
+        [
+          "Grand Oral BFMTV–Le Figaro, 6 déc. 2026 (replay)",
+          "https://www.replay.fr/le-grand-oral-2027-je-suis-en-train-d-atteindre-les-300-parrainages-annonce-natac-6802432"
+        ],
+        [
+          "Revue de presse de la candidate, 7 déc. 2026",
+          "https://www.npolony.fr/presse"
         ]
       ],
       "portrait": {
@@ -1502,8 +1518,8 @@
         "detail": "Principes et convictions de la candidate",
         "checkedAt": "2026-11-25"
       },
-      "parrainages": "Sur BFMTV le 24 novembre 2026, Natacha Polony dit avoir recueilli environ la moitié des 500 promesses recherchées. Le Conseil constitutionnel validera les parrainages après l’ouverture du recueil officiel.",
-      "maj": "2026-11-26"
+      "parrainages": "Au Grand Oral de BFMTV–Le Figaro du 6 décembre 2026, Natacha Polony dit approcher les 300 promesses de parrainage. Ce chiffre est déclaré par la candidate. Seul le Conseil constitutionnel validera les présentations officielles.",
+      "maj": "2026-12-07"
     }
   },
   "programmesCheckedAt": "2026-11-25"

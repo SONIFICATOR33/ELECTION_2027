@@ -1,13 +1,13 @@
 # Les fiches des candidats
 
-25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 3 décembre 2026.
+25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 7 décembre 2026.
 
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
 | [Nathalie Arthaud](arthaud.md) | Lutte ouvrière | 57 ans | Candidate de Lutte ouvrière |
 | [Jean-Luc Mélenchon](melenchon.md) | La France insoumise | 75 ans | Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. |
 | [Juan Branco](branco.md) | Les Ruches | 37 ans | Candidature annoncée le 19 décembre 2025, soutenue par Les Ruches. |
-| [Fabien Roussel](roussel.md) | PCF | 58 ans | Désigné par les adhérents du PCF le 6 septembre 2026. Il maintient sa candidature au 25 novembre, malgré le soutien de plusieurs députés communistes à Jean-Luc Mélenchon. |
+| [Fabien Roussel](roussel.md) | PCF | 58 ans | Désigné par les adhérents du PCF le 6 septembre 2026. Le 7 décembre, Fabien Roussel confirme qu’il maintient sa candidature malgré les appels au rassemblement à gauche. |
 | [Marine Tondelier](tondelier.md) | Les Écologistes | 40 ans | Le 30 novembre 2026, Marine Tondelier annonce un projet d’accord de coalition avec LFI, prévoyant le soutien à Jean-Luc Mélenchon. Il reste soumis au vote des adhérents écologistes du 10 au 13 décembre : la candidature est conservée dans le jeu en attendant cette décision. |
 | [Delphine Batho](batho.md) | Génération écologie | 54 ans | Candidature annoncée le 25 novembre 2025, investie par Génération écologie le 6 juin 2026 |
 | [François Hollande](hollande.md) | PS | 72 ans | Candidature non déclarée. À Verdun, le 28 novembre 2026, il indique qu’une décision sera prise en janvier ou février 2027. |
@@ -21,7 +21,7 @@
 | [Xavier Bertrand](bertrand.md) | Nous France | 62 ans | « Je le serai » le 27 août 2026, déclaration officielle prévue en fin d’année |
 | [Dominique de Villepin](villepin.md) | La France humaniste | 73 ans | Candidature officialisée le 20 novembre 2026 |
 | [Bruno Retailleau](retailleau.md) | Les Républicains | 66 ans | Candidature annoncée le 12 février 2026 |
-| [David Lisnard](lisnard.md) | Nouvelle Énergie | 58 ans | Candidature annoncée en janvier 2025 |
+| [David Lisnard](lisnard.md) | Nouvelle Énergie | 58 ans | Candidature annoncée en janvier 2025. Le député Guillaume Kasbarian annonce son soutien à David Lisnard le 6 décembre 2026 et rejoint Nouvelle Énergie. |
 | [Nicolas Dupont-Aignan](nda.md) | Debout la France | 66 ans | Candidature annoncée en mars 2025 |
 | [François Asselineau](asselineau.md) | UPR | 69 ans | Campagne lancée |
 | [Florian Philippot](philippot.md) | Les Patriotes | 45 ans | Candidature annoncée |
