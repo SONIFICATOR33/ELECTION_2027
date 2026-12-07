@@ -1167,7 +1167,7 @@ const launch = launchView({
 $('#home-daily-open').onclick=()=>launch.openDaily();
 $('#daily-quiz').querySelector('summary').addEventListener('click',()=>{ if(!$('#daily-quiz').open) launch.openPrevious(); });
 const players = playersView($('#players-view'), {
-  getGroup:launch.codeNow, getSavedScores: () => savedScores,
+  getGroup:launch.codeNow, getSavedScores: () => savedScores, getOwnProno:mine,
   onScores: values => { savedScores = { ...savedScores, ...values }; saveStartup(); },
   getWeeklyRounds: () => weeklyRounds,
   getStore: () => store, getOwnPortrait: () => portrait.value(), drawTeam, syncExistingTeam, notify: toast
