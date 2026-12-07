@@ -1,3 +1,4 @@
+import { LOCKGP } from './data.js';
 import { COMMON_GROUP } from './groups.js';
 import { normalizeTeam, sameTeam, sameLeaders, hasTeam, completeTeam, canReceiveVotes } from './team-state.js';
 import { teamVoteScores } from './team-votes.js';
@@ -141,11 +142,12 @@ export function anonymousGouves(store) {
     },
     watchAnonymousGame(update, fail) {
       let cancelled = false, accounts = {}, players = {}, cards = {}, ballots = [], sequence = 0;
+      let rankingSnapshot = null;
       let readyAccounts = false, readyVotes = false, readyCards = false, readyGroups = false;
       const members = new Map(), links = {}, quiz = {}, groups = new Map(), people = new Map(), stops = [];
       function emit() {
         if (!cancelled && readyAccounts && readyCards && readyGroups)
-          update({players,pronos:accounts,cards,ballots,links:{...links},quiz:{...quiz},members:new Map(members),votesReady:readyVotes,unavailable:[]});
+          update({players,pronos:accounts,rankingSnapshot,cards,ballots,links:{...links},quiz:{...quiz},members:new Map(members),votesReady:readyVotes,unavailable:[]});
       }
       function listen(ref, apply, denied) {
         return F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
@@ -181,6 +183,20 @@ export function anonymousGouves(store) {
         accountsAt = Date.now();
         accountsPending = (async()=>{
           try {
+            const summary = await F.getDocFromServer(doc('rankingSnapshots','current')).catch(e=>{if(e.code==='permission-denied')return null;throw e;});
+            const data=summary?.data();
+            // After the election, individual histories still require the existing path.
+            if(Date.now()<+LOCKGP && data?.schema===1 && Array.isArray(data.rows) && data.participation && data.forecasts) {
+              if(cancelled)return;
+              const mine=await F.getDocFromServer(doc('pronos',own()));
+              if(cancelled)return;
+              rankingSnapshot=data;
+              players=Object.fromEntries(data.rows.map(row=>[row.pid,{pseudo:row.pseudo}]));
+              accounts=Object.fromEntries(data.rows.map(row=>[row.pid,{summaryGrids:data.participation[row.pid]?.grids ?? 0,updatedAt:data.participation[row.pid]?.updatedAt ?? 0,teamOpen:false}]));
+              accounts[own()]={...accounts[own()],...mine.data()};
+              readyAccounts=true;emit();return;
+            }
+            rankingSnapshot=null;
             const [snapshot, roster] = await Promise.all([
               F.getDocsFromServer(F.query(F.collection(db,'pronos'),F.where('team','==',null))),
               registered ? Promise.resolve(registered) : store.registeredPlayers()
