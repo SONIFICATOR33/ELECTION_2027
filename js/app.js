@@ -473,6 +473,8 @@ $('#pick').addEventListener('click', event => {
   changedTop();
   $('#pick select[data-rank="' + next + '"]').focus({preventScroll:true});
 });
+// Portrait area follows the predicted share; keep both faces readable.
+function duelPortraitSize(share) { return Math.round(100 * Math.sqrt(Math.max(10, Math.min(90, share)) / 50)); }
 function renderDuel() {
   const el = $('#duel'), g = gp();
   const pair = finalists();
@@ -493,10 +495,10 @@ function renderDuel() {
     const score = winner
       ? `<p class="final-score winner-score"><output id="winning-score" for="win-range" aria-label="Score du vainqueur">${Number.isFinite(g.win) ? fmt(g.win) : '—'}</output><span>%</span></p>`
       : w ? `<p class="final-score"><output id="losing-score">${Number.isFinite(g.win) ? fmt(100 - g.win) : '—'}</output><span>%</span></p>` : '';
-    return `<div class="finalist-card${winner ? ' is-winner' : ''}"><button type="button" class="fin${winner ? ' win' : ''}" data-id="${t.id}" aria-label="Choisir ${esc(fullName)} comme gagnant" aria-pressed="${winner}" ${isOpen('gp') && canChooseCandidate(by[t.id],g.pres) ? '' : 'disabled'}>${w ? '<span class="finalist-role">' + (winner ? 'Gagnant' : 'Perdant') + '</span>' : ''}${av(by[t.id], winner ? 112 : 68)}<b>${esc(fullName)}</b></button>${score}</div>`;
+    return `<div class="finalist-card${winner ? ' is-winner' : ''}"><button type="button" class="fin${winner ? ' win' : ''}" data-id="${t.id}" aria-label="Choisir ${esc(fullName)} comme gagnant" aria-pressed="${winner}" ${isOpen('gp') && canChooseCandidate(by[t.id],g.pres) ? '' : 'disabled'}>${w ? '<span class="finalist-role">' + (winner ? 'Gagnant' : 'Perdant') + '</span>' : ''}${av(by[t.id], w ? duelPortraitSize(winner ? scoreValue : 100 - scoreValue) : 100)}<b>${esc(fullName)}</b></button>${score}</div>`;
   };
   el.innerHTML = `<div class="duel${w ? ' has-winner' : ''}">${ordered.map(fin).join('')}</div>` +
-    (w ? `<label class="duel-slider" for="win-range"><span>Score du vainqueur</span><input type="range" id="win-range" min="50" max="80" step="0.1" value="${scoreValue}" aria-valuetext="${fmt(scoreValue)} %" style="--score-fill:${Math.max(0, Math.min(100, (scoreValue - 50) / 30 * 100))}%" ${isOpen('gp') ? '' : 'disabled'}><span class="duel-scale" aria-hidden="true"><span>50 %</span><span>65 %</span><span>80 %</span></span></label>` : '<p class="help">Choisis ton vainqueur, puis règle son score avec le curseur.</p>');
+    (w ? `<label class="duel-slider" for="win-range"><span>Score du vainqueur</span><input type="range" id="win-range" min="50" max="90" step="0.1" value="${scoreValue}" aria-valuetext="${fmt(scoreValue)} %" style="--score-fill:${Math.max(0, Math.min(100, (scoreValue - 50) / 40 * 100))}%" ${isOpen('gp') ? '' : 'disabled'}><span class="duel-scale" aria-hidden="true"><span>50 %</span><span>70 %</span><span>90 %</span></span></label>` : '<p class="help">Choisis ton vainqueur, puis règle son score avec le curseur.</p>');
   renderCoh();
 }
 function renderCoh() {
@@ -520,10 +522,12 @@ $('#duel').addEventListener('click', e => {
 $('#duel').addEventListener('input', e => {
   if (e.target.id !== 'win-range' || !isOpen('gp') || e.target.disabled) return;
   gp().win = e.target.valueAsNumber;
-  e.target.style.setProperty("--score-fill", ((gp().win - 50) / 30 * 100) + "%");
+  e.target.style.setProperty("--score-fill", ((gp().win - 50) / 40 * 100) + "%");
   e.target.setAttribute("aria-valuetext", fmt(gp().win) + " %");
   $('#winning-score').textContent = Number.isFinite(gp().win) ? fmt(gp().win) : '—';
   $('#losing-score').textContent = Number.isFinite(gp().win) ? fmt(100 - gp().win) : '—';
+  $('#duel .is-winner .av')?.style.setProperty('--s', duelPortraitSize(gp().win) + 'px');
+  $('#duel .finalist-card:not(.is-winner) .av')?.style.setProperty('--s', duelPortraitSize(100 - gp().win) + 'px');
   dirty.gp = true;
   renderGPBtn();
   queuePronoSave('gp');
