@@ -13,7 +13,7 @@ function completedGrids(prono, team) {
       && new Set(top.map(slot => slot.id)).size === 5;
   });
   const president = ballots.some(ballot => typeof ballot?.pres === 'string' && ballot.pres.length > 0
-    && Number.isFinite(ballot.win) && ballot.win >= 50 && ballot.win <= 80);
+    && Number.isFinite(ballot.win) && ballot.win >= 50 && ballot.win <= 90);
   return [parrainages, topFive, president, (prono.teamOpen === false && !team ? prono.teamComplete === true : completeTeam(team))].filter(Boolean).length;
 }
 
