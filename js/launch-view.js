@@ -1,3 +1,4 @@
+import { rebuildCounters, verifyAndActivateCounters } from './vote-counter-migration.js';
 import { publishRanking } from './ranking-snapshot.js';
 import { activeGroupCode } from './group-aliases.js';
 import { showBonus, closeBonus, dismissBonus } from './bonus-dialog.js';
@@ -599,6 +600,24 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     } catch(error) { status.textContent='Publication impossible : '+error.message; }
     finally {button.disabled=false;}
   };
+  const counterStatus=admin.querySelector('[data-counter-status]');
+  for(const [selector,operation,confirmation] of [
+    ['[data-counter-rebuild]',rebuildCounters,'Suspendre temporairement les votes et reconstruire les compteurs ?'],
+    ['[data-counter-activate]',verifyAndActivateCounters,'Vérifier puis activer les compteurs ? Les anciens clients devront être actualisés.']
+  ]) {
+    admin.querySelector(selector).onclick=async()=>{
+      if(!getStore()?.isAdmin() || busy || !window.confirm(confirmation))return;
+      busy=true;
+      const buttons=admin.querySelectorAll('[data-counter-rebuild],[data-counter-activate]');
+      buttons.forEach(b=>b.disabled=true);
+      counterStatus.textContent='Opération en cours…';
+      try {
+        const result=await operation(getStore(),(done,total)=>{counterStatus.textContent='Cartes recalculées : '+done+'/'+total;});
+        counterStatus.textContent=selector.includes('rebuild')?'Reconstruction terminée · '+result.cards+' cartes · votes suspendus jusqu’à activation.':'Compteurs actifs · '+result.cards+' cartes vérifiées.';
+      } catch(error) {counterStatus.textContent='Opération interrompue : '+error.message+' · vérifier l’état avant de reprendre.';}
+      finally {busy=false;buttons.forEach(b=>b.disabled=false);}
+    };
+  }
   admin.ontoggle = () => {
     if (admin.open) loadAdmin().catch((e) => notify(e.message));
   };
