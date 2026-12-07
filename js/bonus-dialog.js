@@ -61,7 +61,7 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
     const span = document.createElement('span'); span.textContent = text;
     label.append(input, span); form.querySelector('fieldset').append(label);
   });
-  function showResult(value) {
+  function showResult(value, justAnswered = false) {
       form.hidden = true;
       box.querySelector('[data-result]').hidden = false;
       const heading = box.querySelector('[data-result] h2');
@@ -75,7 +75,13 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
         clip.setAttribute('aria-hidden', 'true');
         clip.src = 'img/clin-oeil-victoire.mp4';
         heading.after(clip);
-        clip.play().catch(() => clip.remove());
+        const playClip = () => clip.play().catch(() => clip.remove());
+        if (justAnswered) {
+          clip.addEventListener('ended', () => {
+            if (box.open) playClip();
+          }, { once: true });
+        }
+        playClip();
       }
       box.querySelector('[data-correct]').textContent = (value === question.correct && !practice ? '+1 point · ' : '') + 'Bonne réponse : ' + question.options[question.correct];
       box.querySelector('[data-explanation]').textContent = question.explanation;
@@ -106,7 +112,7 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
       const value = Number(input.value);
       const result = await saveBonusOnce(key, () => save(value));
       if (!box.open) return;
-      showResult(Number.isInteger(result?.answer) ? result.answer : value);
+      showResult(Number.isInteger(result?.answer) ? result.answer : value, true);
     } catch (error) {
       if (!box.open) return;
       const failure = bonusSaveError(error);
