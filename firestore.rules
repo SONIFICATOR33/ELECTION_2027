@@ -185,7 +185,8 @@ service cloud.firestore {
     function ownsGouve(key) { return owner(gouveOwner(key)); }
     // Only the administrator publishes aggregate ranking snapshots.
     match /rankingSnapshots/current {
-      allow get: if registered();
+      // Exact aggregates can reveal individual private predictions.
+      allow get: if isAdmin();
       allow create,update: if isAdmin()
         && request.resource.data.keys().hasOnly(['schema','rows','forecasts','participation','thumbs','publishedAt'])
         && request.resource.data.schema == 1
