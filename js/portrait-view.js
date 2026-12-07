@@ -12,7 +12,7 @@ async function makePortrait(file) {
     if (!width || !height || width * height > 70_000_000) throw new Error('Choisis une image de plus petite taille.');
 
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 240;
+    canvas.width = canvas.height = 96;
     const context = canvas.getContext('2d');
     const side = Math.min(width, height);
     context.fillStyle = '#161211';
@@ -20,7 +20,7 @@ async function makePortrait(file) {
     context.drawImage(image, (width - side) / 2, (height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
     let result = canvas.toDataURL('image/jpeg', .82);
     for (const quality of [.65, .45, .25]) {
-      if (result.length <= 120000) break;
+      if (result.length <= 14000) break;
       result = canvas.toDataURL('image/jpeg', quality);
     }
     if (!validPortrait(result)) throw new Error('Cette image n’a pas pu être enregistrée.');
