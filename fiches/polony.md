@@ -10,7 +10,7 @@ Photo [Natacha Polony Cannes 2015.jpg](https://commons.wikimedia.org/wiki/File:N
 
 - **Statut** : Candidature annoncée le 14 octobre 2026
 - **Présidentielles passées** : aucune
-- **Promesses de parrainage** : Sur BFMTV le 24 novembre 2026, Natacha Polony dit avoir recueilli environ la moitié des 500 promesses recherchées. Le Conseil constitutionnel validera les parrainages après l’ouverture du recueil officiel.
+- **Promesses de parrainage** : Au Grand Oral de BFMTV–Le Figaro du 6 décembre 2026, Natacha Polony dit approcher les 300 promesses de parrainage. Ce chiffre est déclaré par la candidate. Seul le Conseil constitutionnel validera les présentations officielles.
 
 ## Aujourd’hui
 
@@ -33,5 +33,7 @@ Présidente du mouvement Nous sommes la France (2026)
 - [Wikipédia](https://fr.wikipedia.org/wiki/Natacha_Polony)
 - [LCP, 14 oct. 2026](https://lcp.fr/actualites/natacha-polony-annonce-sa-candidature-a-l-election-presidentielle-443808)
 - [LCP, 25 nov. 2026](https://lcp.fr/actualites/presidentielle-2027-ou-en-sont-les-candidats-dans-leur-recolte-des-500-parrainages)
+- [Grand Oral BFMTV–Le Figaro, 6 déc. 2026 (replay)](https://www.replay.fr/le-grand-oral-2027-je-suis-en-train-d-atteindre-les-300-parrainages-annonce-natac-6802432)
+- [Revue de presse de la candidate, 7 déc. 2026](https://www.npolony.fr/presse)
 
-*À jour le 26 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 7 décembre 2026. Le repère sondages suit `js/data.js`.*
