@@ -600,6 +600,15 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     } catch(error) { status.textContent='Publication impossible : '+error.message; }
     finally {button.disabled=false;}
   };
+  const diagnostic=admin.querySelector('[data-read-diagnostic]'), diagnosticStatus=diagnostic.querySelector('[data-read-status]');
+  function renderReads() {
+    if(!getStore()?.isAdmin() || !diagnostic.open)return;
+    const m=getStore().readMeter?.snapshot();
+    diagnosticStatus.textContent=m ? 'Depuis '+new Date(m.since).toLocaleTimeString('fr-FR')+' : '+m.serverDocuments+' lectures serveur estimées · '+m.cacheDocuments+' documents du cache · '+m.requests+' requêtes réussies · '+m.listenerEvents+' événements d’écoute · '+m.transactionReads+' lectures transactionnelles.' : 'Mesures indisponibles.';
+  }
+  diagnostic.addEventListener('toggle',renderReads);
+  diagnostic.querySelector('[data-read-refresh]').onclick=renderReads;
+  diagnostic.querySelector('[data-read-reset]').onclick=()=>{if(getStore()?.isAdmin()){getStore().readMeter?.reset();renderReads();}};
   const counterStatus=admin.querySelector('[data-counter-status]');
   for(const [selector,operation,confirmation] of [
     ['[data-counter-rebuild]',rebuildCounters,'Suspendre temporairement les votes et reconstruire les compteurs ?'],
@@ -618,9 +627,9 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       finally {busy=false;buttons.forEach(b=>b.disabled=false);}
     };
   }
-  admin.ontoggle = () => {
+  admin.addEventListener('toggle', () => {
     if (admin.open) loadAdmin().catch((e) => notify(e.message));
-  };
+  });
   admin.querySelector('select').onchange = () => showMembers().catch((e) => notify(e.message));
   admin.querySelector('[data-add-group]').onsubmit = (e) => {
     e.preventDefault();
