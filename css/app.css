@@ -106,13 +106,13 @@ h3{margin:12px 0 4px;font:600 var(--text-ui)/1.2 var(--cond);color:var(--mut)}
 .step output{min-width:56px;text-align:center;font:600 var(--text-ui)/1 var(--cond);font-variant-numeric:tabular-nums}
 .total{margin-top:12px}.total p{margin:0 0 6px;font-size:var(--text-body)}.total .tr{height:10px}.total.over p{color:var(--rouge);font-weight:600}
 .duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:8px}
-.duel.has-winner{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.duel.has-winner{grid-template-columns:repeat(2,minmax(0,1fr))}
 .finalist-card{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
 .finalist-card.is-winner{border-color:var(--vert);background:var(--vertbg)}
 .fin{display:grid;width:100%;justify-items:center;gap:9px;padding:14px 8px 10px;border:0;background:transparent}
 .fin b{font:600 var(--text-ui)/1.3 var(--cond);overflow-wrap:anywhere}
 .fin .av{max-width:100%;height:auto;aspect-ratio:1;border-radius:12px}
-.fin.win .av{width:min(100%,112px)}
+.fin .av{width:min(100%,var(--s));transition:width 80ms ease-out}
 .finalist-role{font-size:.875rem;color:var(--mut)}
 .is-winner .finalist-role{color:var(--vert);font-weight:700}
 .final-score{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 8px 14px;font-size:1.25rem;font-weight:700}
