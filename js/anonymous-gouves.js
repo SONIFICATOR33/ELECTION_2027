@@ -1,4 +1,4 @@
-import { LOCKGP } from './data.js';
+import { LOCK2 } from './data.js';
 import { COMMON_GROUP } from './groups.js';
 import { normalizeTeam, sameTeam, sameLeaders, hasTeam, completeTeam, canReceiveVotes } from './team-state.js';
 import { teamVoteScores } from './team-votes.js';
@@ -185,8 +185,8 @@ export function anonymousGouves(store) {
           try {
             const summary = await F.getDocFromServer(doc('rankingSnapshots','current')).catch(e=>{if(e.code==='permission-denied')return null;throw e;});
             const data=summary?.data();
-            // After the election, individual histories still require the existing path.
-            if(Date.now()<+LOCKGP && data?.schema===1 && Array.isArray(data.rows) && data.participation && data.forecasts) {
+            // After the first disclosure deadline, individual histories still require the existing path.
+            if(Date.now()<+LOCK2 && data?.schema===1 && Array.isArray(data.rows) && data.participation && data.forecasts) {
               if(cancelled)return;
               const mine=await F.getDocFromServer(doc('pronos',own()));
               if(cancelled)return;
