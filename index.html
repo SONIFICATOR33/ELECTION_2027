@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026120718">
+<meta name="app-version" content="2026120719">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -114,6 +114,11 @@
 #v-team .card > .home-corner-icon { color:#f79bb6; }
 [data-theme="light"] #v-team .card > .home-corner-icon { color:#a33a5b; }
 #v-team :is(#executive-title,#ministries-title,#joker-title,#team-gauge-title) { padding-inline-end:46px; min-height:36px; }
+#v-sondages .card:has(> .polls-corner-icon), #v-sondages .card:has(> summary > .polls-corner-icon) { position:relative; }
+#v-sondages .polls-corner-icon { color:#6ddbc8; }
+[data-theme="light"] #v-sondages .polls-corner-icon { color:#08796d; }
+#v-sondages .card:has(> .polls-corner-icon) > h2, #v-sondages .card > summary:has(> .polls-corner-icon) { padding-inline-end:46px; min-height:36px; }
+#v-sondages .card > summary:has(> .polls-corner-icon)::after { margin-inline-end:4px; }
 </style>
 </head>
 <body>
@@ -495,6 +500,7 @@
     </header>
     <p class="blackout" id="polls-blackout" hidden></p>
     <article class="card" id="polls-podiums" aria-labelledby="polls-podium-title">
+      <svg class="home-corner-icon polls-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7.5 15l4-5 3.5 3 5-7"/></svg>
       <h2 id="polls-podium-title">Les podiums du 1er tour</h2>
       <div class="podium-tabs" role="tablist" aria-label="Choisir le podium">
         <button type="button" role="tab" id="podium-tab-polls" aria-controls="polls-leaders" aria-selected="true">Sondages</button>
@@ -517,6 +523,7 @@
     </article>
     <section id="polls-moves" class="stack" aria-labelledby="polls-moves-title">
       <article class="card" id="polls-trends" aria-labelledby="polls-moves-title">
+      <svg class="home-corner-icon polls-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7.5 15l4-5 3.5 3 5-7"/></svg>
         <h2 id="polls-moves-title">Courbes du 1er tour</h2>
         <p class="src" id="curves-period"></p>
         <div class="chips" id="lchips"></div>
@@ -528,7 +535,7 @@
         </details>
       </article>
       <details class="card campaign-fold" id="polls-player-history">
-        <summary>Historique du podium des candidats</summary>
+        <summary>Historique du podium des candidats<svg class="home-corner-icon polls-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7.5 15l4-5 3.5 3 5-7"/></svg></summary>
         <label for="community-period">Date de la photo</label>
         <select id="community-period" disabled><option value="live">Aujourd’hui</option></select>
         <p class="fine" id="community-podium-status" role="status">Chargement des pronostics…</p>
@@ -538,7 +545,7 @@
       </details>
     </section>
     <details class="card campaign-fold" id="pollsBody">
-      <summary id="polls-curves-title">Dernier sondage</summary>
+      <summary id="polls-curves-title">Dernier sondage<svg class="home-corner-icon polls-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7.5 15l4-5 3.5 3 5-7"/></svg></summary>
       <p class="src" id="lastSrc"></p>
       <p class="fine"><a id="lastLink">Rapport de l’institut</a></p>
       <div id="last"></div>
@@ -551,6 +558,7 @@
       </details>
     </details>
     <article class="card" id="polls-duels" aria-labelledby="polls-duels-title">
+      <svg class="home-corner-icon polls-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7.5 15l4-5 3.5 3 5-7"/></svg>
       <h2 id="polls-duels-title">Seconds tours testés</h2>
       <label for="duel-select">Choisir un duel</label>
       <select id="duel-select"></select>
@@ -559,7 +567,7 @@
     </article>
     <h2 class="polls-reference-title">Repères &amp; sources</h2>
     <details class="card campaign-fold">
-      <summary>Campagne et règles</summary><h3>Calendrier</h3>
+      <summary>Campagne et règles<svg class="home-corner-icon polls-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7.5 15l4-5 3.5 3 5-7"/></svg></summary><h3>Calendrier</h3>
       <div class="hero">
         <canvas class="gcv" id="gHero" aria-hidden="true"></canvas>
         <div class="jx" id="jx"></div>
@@ -578,7 +586,7 @@
       </ol>
     </details>
     <details class="card campaign-fold" id="candsCard">
-      <summary>Fiches et sources</summary>
+      <summary>Fiches et sources<svg class="home-corner-icon polls-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16h16M7.5 15l4-5 3.5 3 5-7"/></svg></summary>
       <p class="fine" id="programmeStatus" role="status">Chargement des liens…</p>
       <button class="linkbtn" id="programmeRetry" hidden>Réessayer</button>
       <ul class="candidate-directory" id="candidateDirectory" aria-label="Fiches et programmes des candidats"></ul>
