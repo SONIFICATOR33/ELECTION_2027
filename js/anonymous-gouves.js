@@ -15,16 +15,19 @@ export function projectGouves(data, code, viewer) {
   const names = new Map();
   for (const [pid, link] of Object.entries(data.links))
     if (link && (pid === viewer || Object.hasOwn(members, pid))) names.set(link.key, pid);
-  const players = { ...data.players }, pronos = { ...data.pronos }, teams = {};
+  const players = { ...data.players }, pronos = { ...data.pronos }, teams = {}, cardTotals = {};
   for (const [key, card] of Object.entries(data.cards)) {
     const id = names.get(key) || key;
     if (!names.has(key)) players[id] = { pseudo: gouveName(card.number), anonymous: true };
     pronos[id] = { ...pronos[id], teamEpoch: card.epoch, updatedAt: card.updatedAt };
-    if (hasTeam(card.value)) teams[id] = card.value;
+    if (hasTeam(card.value)) {
+      teams[id] = card.value;
+      if(data.votePhase==='active' && Number.isInteger(card.points) && Number.isInteger(card.voters)) cardTotals[id]={points:card.points,voters:card.voters};
+    }
   }
   const votes = data.ballots.map(v => ({ ...v, anonymous: true,
     team: names.get(v.team) || v.team, voter: names.get(v.voter) || v.voter }));
-  return { ...data, rankingPlayers: data.players, players, pronos, teams, votes };
+  return { ...data, rankingPlayers: data.players, players, pronos, teams, votes, cardTotals };
 }
 
 export function anonymousGouves(store) {
@@ -172,17 +175,53 @@ export function anonymousGouves(store) {
     },
     watchAnonymousGame(update, fail) {
       let cancelled = false, accounts = {}, players = {}, cards = {}, ballots = [], sequence = 0;
-      let rankingSnapshot = null;
+      let rankingSnapshot = null, votePhase = 'unknown', legacyStop = null, selectedGroup = COMMON_GROUP;
+      const voterStreams = new Map(), voterBallots = new Map(), voterReady = new Set();
       let readyAccounts = false, readyVotes = false, readyCards = false, readyGroups = false;
       const members = new Map(), links = {}, quiz = {}, groups = new Map(), people = new Map(), stops = [];
       function emit() {
         if (!cancelled && readyAccounts && readyCards && readyGroups)
-          update({players,pronos:accounts,rankingSnapshot,cards,ballots,links:{...links},quiz:{...quiz},members:new Map(members),votesReady:readyVotes,unavailable:[]});
+          update({players,pronos:accounts,rankingSnapshot,cards,ballots,votePhase,links:{...links},quiz:{...quiz},members:new Map(members),votesReady:readyVotes,unavailable:[]});
       }
       function listen(ref, apply, denied) {
         return F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
           if (!cancelled && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites) apply(snap);
         },error=>{if(!cancelled) {if(error.code==='permission-denied' && denied) denied();else fail(error);}});
+      }
+      function collectVotes() {
+        ballots=[...voterBallots.values()].flat();
+        const eligible=selectedGroup===COMMON_GROUP ? [own()] : [...new Set([own(),...Object.keys(members.get(selectedGroup)||{})])];
+        readyVotes=votePhase==='active' && eligible.every(pid=>links[pid]?.key && voterReady.has(links[pid].key));
+        emit();
+      }
+      function reconcileVotes() {
+        if(cancelled || votePhase!=='active')return;
+        const eligible=selectedGroup===COMMON_GROUP ? [own()] : [...new Set([own(),...Object.keys(members.get(selectedGroup)||{})])];
+        const keys=new Set(eligible.map(pid=>links[pid]?.key).filter(Boolean));
+        for(const [key,stop] of voterStreams)if(!keys.has(key)){
+          stop();voterStreams.delete(key);voterBallots.delete(key);voterReady.delete(key);
+        }
+        for(const key of keys)if(!voterStreams.has(key)){
+          const stop=listen(F.query(F.collection(db,'gouveVotes'),F.where('voter','==',key)),s=>{
+            if(votePhase!=='active'||!voterStreams.has(key))return;
+            voterBallots.set(key,s.docs.map(d=>d.data()));voterReady.add(key);collectVotes();
+          });
+          voterStreams.set(key,stop);
+        }
+        collectVotes();
+      }
+      function setVotePhase(phase) {
+        if(cancelled || phase===votePhase)return;
+        legacyStop?.();legacyStop=null;
+        for(const stop of voterStreams.values())stop();
+        voterStreams.clear();voterBallots.clear();voterReady.clear();
+        votePhase=phase;ballots=[];readyVotes=false;
+        if(phase==='active')reconcileVotes();
+        else if(phase==='legacy')legacyStop=listen(F.collection(db,'gouveVotes'),s=>{
+          if(votePhase!=='legacy')return;
+          ballots=s.docs.map(d=>d.data());readyVotes=true;emit();
+        });
+        emit();
       }
       function reconcile() {
         const eligible = new Set([own(),...[...members.values()].flatMap(m=>Object.keys(m))]);
@@ -190,12 +229,12 @@ export function anonymousGouves(store) {
           stop(); people.delete(pid); delete links[pid]; delete quiz[pid];
         }
         for (const pid of eligible) if(!people.has(pid)) {
-          const clear = () => {delete links[pid];delete quiz[pid];emit();};
-          const a = listen(linkRef(pid),s=>{links[pid]=s.data();emit();},clear);
+          const clear = () => {delete links[pid];delete quiz[pid];reconcileVotes();emit();};
+          const a = listen(linkRef(pid),s=>{links[pid]=s.data();reconcileVotes();emit();},clear);
           const b = listen(doc('quizResults',pid),s=>{quiz[pid]=s.data() || {};emit();},clear);
           people.set(pid,()=>{a();b();});
         }
-        emit();
+        reconcileVotes();emit();
       }
       stops.push(listen(doc('groupAccess',own()),s=>{
         const codes = s.data()?.codes || []; readyGroups=true;
@@ -241,9 +280,10 @@ export function anonymousGouves(store) {
       }
       refreshAccounts();
       stops.push(listen(F.collection(db,'gouveCards'),s=>{cards=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));readyCards=true;emit();}));
-      stops.push(listen(F.collection(db,'gouveVotes'),s=>{ballots=s.docs.map(d=>d.data());readyVotes=true;emit();}));
-      const stop=()=>{cancelled=true;stops.forEach(s=>s());groups.forEach(s=>s());people.forEach(s=>s());};
+      stops.push(listen(phaseRef,s=>setVotePhase(phaseOf(s)),()=>setVotePhase('legacy')));
+      const stop=()=>{cancelled=true;legacyStop?.();voterStreams.forEach(s=>s());stops.forEach(s=>s());groups.forEach(s=>s());people.forEach(s=>s());};
       stop.refreshAccounts=refreshAccounts;
+      stop.selectGroup=code=>{if(code!==selectedGroup){selectedGroup=code;reconcileVotes();}};
       return stop;
     }
   };
