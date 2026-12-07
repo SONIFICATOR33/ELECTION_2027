@@ -441,6 +441,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
           .map(pid=>({...globalRows.find(row=>row.pid===pid),pid,pseudo:display.players[pid]?.pseudo || pid}));
         const localVotes=groupMembers ? votes.filter(v=>Object.hasOwn(groupMembers,v.voter)) : votes;
         scores = teamVoteScores(display.teams,localVotes,getStore().me().pid,display.pronos);
+        if(!groupMembers && display.votePhase==='active') for(const [pid,total] of Object.entries(display.cardTotals || {})) scores[pid]={...total,rating:scores[pid]?.rating ?? null};
         for (const badge of document.querySelectorAll('[data-quiz-champion]')) {
           const winners=quizChampions(groupMembers,display.quiz), previous=quizChampions(groupMembers,display.quiz,Date.now(),true);
           badge.hidden=!groupMembers || (!winners.length && !previous.length);
@@ -597,7 +598,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     if (!visible && levelDialog.open) levelDialog.close();
     // Le mode essai ne reçoit pas les mises à jour du serveur.
     if (active && !(showTable && getStore().mode === 'local')) {
-      if(showTable) for(const stop of unsubscribes) stop.refreshAccounts?.();
+      for(const stop of unsubscribes) { stop.selectGroup?.(getGroup()); if(showTable)stop.refreshAccounts?.(); }
       renderCommunityForecast();
       renderTitles();
       if (visible) renderPlayers();
@@ -640,13 +641,14 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     }
 
     if (store.secureLaunch) {
-      unsubscribes.push(store.groups.watchGame(data=>{
+      const stop=store.groups.watchGame(data=>{
         if(request!==generation)return;
         rawDisplay=data;
         display=projectGouves(data,getGroup(),store.me().pid);
         if (openTeam && !hasTeam(display.teams[openTeam.id])) dialog.close();
         votes=display.votes;votesReady=data.votesReady;voteError='';status.textContent='';refresh();
-      },()=>{if(request===generation){status.textContent='Actualisation interrompue.';retry.hidden=false;}}));
+      },()=>{if(request===generation){status.textContent='Actualisation interrompue.';retry.hidden=false;}});
+      unsubscribes.push(stop);stop.selectGroup?.(getGroup());
       return;
     }
     try {
