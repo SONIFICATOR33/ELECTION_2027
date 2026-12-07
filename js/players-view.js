@@ -597,6 +597,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     if (!visible && levelDialog.open) levelDialog.close();
     // Le mode essai ne reçoit pas les mises à jour du serveur.
     if (active && !(showTable && getStore().mode === 'local')) {
+      if(showTable) for(const stop of unsubscribes) stop.refreshAccounts?.();
       renderCommunityForecast();
       renderTitles();
       if (visible) renderPlayers();
