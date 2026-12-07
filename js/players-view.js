@@ -1,3 +1,4 @@
+import { mergeOwnRankingRow } from './live-own-ranking.js';
 import { LOCK2, LOCKGP } from './data.js';
 import { projectGouves } from './anonymous-gouves.js';
 import { currentDay } from './daily-questions.js';
@@ -31,7 +32,7 @@ const thumbIcon = '<svg class="score-thumb" viewBox="0 0 24 24" aria-hidden="tru
 const alphabetical = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr') || a.pid.localeCompare(b.pid);
 const politicalColors = ['#8B142D', '#A1394E', '#A15665', '#726A71', '#486996', '#29517E', '#173968'];
 
-export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRounds = () => ({}), getSavedScores = () => ({}), onScores = () => {}, getStore, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
+export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRounds = () => ({}), getSavedScores = () => ({}), getOwnProno = () => undefined, onScores = () => {}, getStore, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
   const find = selector => root.querySelector(selector);
   const tabs = [...root.querySelectorAll('[role="tab"]')];
   let tab, panel;
@@ -205,7 +206,8 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
 
   function playerTitle(row) {
     const portrait = row.pid === getStore().me()?.pid ? getOwnPortrait() : portraitCache.get(row.pid)?.value;
-    return titleForPlayer(globalRows.find(item=>item.pid===row.pid) || row, portrait, display?.pronos[row.pid], display?.teams[row.pid]);
+    const prono=row.pid===getStore().me()?.pid ? (getOwnProno() || display?.pronos[row.pid]) : display?.pronos[row.pid];
+    return titleForPlayer(globalRows.find(item=>item.pid===row.pid) || row, portrait, prono, display?.teams[row.pid]);
   }
 
   function renderTitles() {
@@ -434,9 +436,9 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       for(const stop of unsubscribes) stop.selectGroup?.(getGroup());
       if (rawDisplay) { display=projectGouves(rawDisplay,getGroup(),getStore().me().pid); votes=display.votes; }
       if (display) {
-        globalRows = display.rankingSnapshot?.rows || classement(display.rankingPlayers || display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
+        globalRows = display.rankingSnapshot ? mergeOwnRankingRow(display.rankingSnapshot.rows,getStore().me(),getOwnProno() || display.pronos[getStore().me().pid]) : classement(display.rankingPlayers || display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
         groupMembers = getStore().launchOpen && getGroup()!==COMMON_GROUP ? display.members?.get(getGroup()) || {} : null;
-        rows = globalRows.filter(row=>!groupMembers || Object.hasOwn(groupMembers,row.pid)).map(row=>({...row}));
+        rows = globalRows.filter(row=>!groupMembers || row.pid===getStore().me().pid || Object.hasOwn(groupMembers,row.pid)).map(row=>({...row}));
         rows.forEach((row,i)=>{row.rank=i && row.total===rows[i-1].total ? rows[i-1].rank : i+1;});
         teamRows = Object.keys(display.teams).filter(pid=>!groupMembers || Object.hasOwn(groupMembers,pid))
           .map(pid=>({...globalRows.find(row=>row.pid===pid),pid,pseudo:display.players[pid]?.pseudo || pid}));
