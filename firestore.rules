@@ -183,6 +183,17 @@ service cloud.firestore {
     function cardRef(key) { return /databases/$(db)/documents/gouveCards/$(key); }
     function gouveOwner(key) { return get(/databases/$(db)/documents/gouveOwners/$(key)).data.pid; }
     function ownsGouve(key) { return owner(gouveOwner(key)); }
+    // Only the administrator publishes aggregate ranking snapshots.
+    match /rankingSnapshots/current {
+      allow get: if registered();
+      allow create,update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['schema','rows','forecasts','thumbs','publishedAt'])
+        && request.resource.data.schema == 1
+        && request.resource.data.rows is list
+        && request.resource.data.forecasts is map
+        && request.resource.data.thumbs is map
+        && request.resource.data.publishedAt == request.time;
+    }
     match /gouveCounter/next {
       allow get: if registered();
       allow create,update: if registered() && request.resource.data.keys().hasOnly(['number'])
