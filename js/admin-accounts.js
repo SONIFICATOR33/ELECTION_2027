@@ -1,3 +1,4 @@
+import { applyVoteDelta } from './vote-counters.js';
 import { GROUP_ADMIN } from './groups.js';
 import { countTeamRoles } from './team-state.js';
 
@@ -54,6 +55,10 @@ export async function deleteAccount(store, account) {
   }
   const { F, db } = store;
   const playerRef = F.doc(db, 'players', pid);
+  const phaseRef=F.doc(db,'gameConfig','voteCounters');
+  const phaseOf=s=>s.data()?.phase || 'legacy';
+  if(store.secureLaunch && phaseOf(await F.getDocFromServer(phaseRef))==='frozen')
+    throw Error('Maintenance des votes en cours. Relance la suppression après la publication des compteurs.');
   const anonymous = store.secureLaunch ? (await F.getDocFromServer(F.doc(db,'gouveLinks',pid))).data() : null;
   const checkPlayer = snapshot => {
     if (!snapshot.exists()) return false;
@@ -85,7 +90,24 @@ export async function deleteAccount(store, account) {
   // Queries use single-collection indexes. Pagination supports more than 500 votes/devices.
   if (anonymous) for (const field of ['team','voter']) {
     const query=F.query(F.collection(db,'gouveVotes'),F.where(field,'==',anonymous.key));
-    for await (const docs of pages(F,query)) await remove(docs.map(doc=>doc.ref));
+    for await (const docs of pages(F,query)) for(const vote of docs) {
+      await F.runTransaction(db,async tx=>{
+        const [player,phaseSnapshot,current]=await Promise.all([tx.get(playerRef),tx.get(phaseRef),tx.get(vote.ref)]);
+        if(!checkPlayer(player) || !current.exists())return;
+        if(!player.data().deleting)throw Error('La suppression doit être relancée.');
+        const phase=phaseOf(phaseSnapshot);
+        if(phase==='frozen')throw Error('Maintenance des votes en cours. Relance la suppression après la publication des compteurs.');
+        const ballot=current.data();
+        if(ballot.team!==anonymous.key && ballot.voter!==anonymous.key)throw Error('Bulletin modifié : relance la suppression.');
+        if(phase==='active') {
+          const ref=F.doc(db,'gouveCards',ballot.team), card=(await tx.get(ref)).data();
+          if(!card)throw Error('Carte de gouve absente : reconstruction nécessaire.');
+          const total=applyVoteDelta({points:card.points,voters:card.voters,epoch:card.epoch},ballot,null,card.epoch);
+          tx.update(ref,{points:total.points,voters:total.voters});
+        }
+        tx.delete(vote.ref);
+      });
+    }
   }
   for (const [collection, field] of [['teamVotes', 'voter'], ['teamVotes', 'team'], ...(store.secureLaunch ? [['voteReceipts','voter'],['voteReceipts','team']]:[]), ['devices', 'pid']]) {
     const query = F.query(F.collection(db, collection), F.where(field, '==', pid));
