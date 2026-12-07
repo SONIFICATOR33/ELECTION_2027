@@ -167,7 +167,11 @@ export class FirebaseStore {
     this.F = fs; this.A = auth;
     this.app = app.getApps().find(value => value.name === '[DEFAULT]') || app.initializeApp(this.cfg);
     this.auth = auth.getAuth(this.app);
-    this.db = fs.getFirestore(this.app);
+    try {
+      this.db = fs.initializeFirestore(this.app, {localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})});
+    } catch (error) {
+      this.db = fs.getFirestore(this.app);
+    }
     const user = await new Promise(res => { const u = auth.onAuthStateChanged(this.auth, x => { u(); res(x); }); });
     this.user = user || (await auth.signInAnonymously(this.auth)).user;
     const release = await fs.getDocFromServer(fs.doc(this.db, 'gameConfig', 'launch')).catch(error => {
@@ -276,6 +280,8 @@ export class FirebaseStore {
     this._me = null; this._admin = false; this.user = null; this.cache = null;
   }
   async releaseHasChanged() {
+    if (Date.now() - (this.releaseCheckedAt || 0) < 600000) return false;
+    this.releaseCheckedAt = Date.now();
     try {
       const current=await this.F.getDocFromServer(this.F.doc(this.db,'gameConfig','launch'));
       return Boolean(current.data()?.secure)!==this.secureLaunch || Boolean(current.data()?.open)!==this.releaseOpen;
