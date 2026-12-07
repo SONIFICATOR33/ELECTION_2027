@@ -431,6 +431,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       if (!active) return;
+      for(const stop of unsubscribes) stop.selectGroup?.(getGroup());
       if (rawDisplay) { display=projectGouves(rawDisplay,getGroup(),getStore().me().pid); votes=display.votes; }
       if (display) {
         globalRows = display.rankingSnapshot?.rows || classement(display.rankingPlayers || display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
