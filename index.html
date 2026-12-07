@@ -42,7 +42,8 @@
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026120708",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120607",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120708",
+    "./js/ranking-snapshot.js": "./js/ranking-snapshot.js?v=2026120713",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120713",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120712",
@@ -61,7 +62,7 @@
     "./js/home-dashboard.js": "./js/home-dashboard.js?v=2026120607",
     "./js/home-calendar.js": "./js/home-calendar.js?v=147",
     "./js/install.js": "./js/install.js?v=152",
-    "./js/player-titles.js": "./js/player-titles.js?v=2026120502",
+    "./js/player-titles.js": "./js/player-titles.js?v=2026120713",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
     "./js/players-view.js": "./js/players-view.js?v=2026120712",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
@@ -292,6 +293,8 @@
         <ul></ul>
       </section>
       <details id="launch-admin" hidden><summary>Administration des groupes</summary>
+        <button type="button" class="ghost" data-publish-ranking>Publier le classement</button>
+        <p class="fine" data-ranking-publish-status role="status"></p>
         <button type="button" class="ghost" data-launch-export>Sauvegarder les données de jeu</button>
         <button type="button" class="ghost" data-prepare-release>Préparer le lancement</button>
         <button type="button" class="ghost" data-open-release hidden>Ouvrir les invitations</button>
