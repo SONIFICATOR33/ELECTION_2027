@@ -116,7 +116,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       }
     }
     for (const [pid, entry] of portraitCache) {
-      if (!wanted.has(pid)) {
+      if (!active || !me) {
         entry.stop();
         portraitCache.delete(pid);
       }
