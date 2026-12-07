@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026120720">
+<meta name="app-version" content="2026120721">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -68,7 +68,7 @@
     "./js/player-titles.js": "./js/player-titles.js?v=2026120714",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
     "./js/live-own-ranking.js": "./js/live-own-ranking.js?v=2026120720",
-    "./js/players-view.js": "./js/players-view.js?v=2026120720",
+    "./js/players-view.js": "./js/players-view.js?v=2026120721",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=2026120712",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
@@ -624,27 +624,19 @@
       <button type="button" class="linkbtn" id="discover-titles" aria-haspopup="dialog" aria-controls="level-dialog">Ton niveau · <span id="my-title-current">Chargement…</span> ›</button>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
         <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter un gouve</button>
+        <div class="ranking-sort">
+          <select aria-label="Trier les gouves">
+            <option value="updated">Par dernier modifié</option>
+            <option value="thumbs">Par points</option>
+          </select>
+        </div>
         <div class="ranking-results" hidden>
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
         </div>
-        <details class="card campaign-fold ranking-fold"><summary>Trier les gouves</summary>
-        <div class="ranking-toolbar">
-          <div class="ranking-sort"><label>Trier les gouves<select><option value="updated">Dernier modifié</option><option value="thumbs">Nombre de 👍</option><option value="politics">Couleur politique · Gauche → Droite</option></select></label></div>
-        </div>
-        <div class="vote-progress" role="status"><strong id="players-vote-count"></strong><span id="players-vote-status">Chargement des votes…</span></div>
-        <div class="politics-legend" hidden><span>Gauche</span><i aria-hidden="true"></i><span>Droite</span></div>
-        </details>
-        <details class="card campaign-fold ranking-fold" id="collective-rules"><summary>Gouves collectifs &amp; règles de vote</summary>
-          <div class="collective-links" role="group" aria-label="Gouves des joueurs">
-            <button type="button" data-collective="left" aria-haspopup="dialog" disabled><span>Gouve gauche</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-            <button type="button" data-collective="right" aria-haspopup="dialog" disabled><span>Gouve droite</span><small>des joueurs</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-          </div>
-          <h3>Les votes</h3>
+        <details class="card campaign-fold ranking-fold"><summary>Règles de vote</summary>
           <p>De 0 à 3 pouces pour les gouves des autres joueurs, dès 10 postes pourvus sur 13. « 0 · Non » est un vote enregistré, sans pouce. Tu peux voter, modifier ou annuler ta note depuis la fiche du joueur.</p>
           <p>Les pouces restent acquis si les ministres ou le joker changent. Valider un autre Président ou Premier ministre remet les votes et les pouces à zéro.</p>
-          <h3>Les repères politiques</h3>
-          <p>Le tri suit la polarité de la jauge, de gauche à droite. Les gouves sans repère sont placés en dernier. Chaque gouve collectif rassemble les personnalités de ce côté les plus choisies à chaque poste ; les pouces n’interviennent pas.</p>
         </details>
         <p class="fine" id="players-sync" hidden>Synchronisation en attente. <button class="linkbtn" id="players-resync">Réessayer</button></p>
       </section>
@@ -705,24 +697,6 @@
     <div class="fbody" id="fBody"></div>
   </div>
 </div>
-<dialog id="collective-dialog" aria-labelledby="collective-title" aria-describedby="collective-source">
-  <form method="dialog" class="dialog-toolbar">
-    <button class="dialog-close" aria-label="Fermer le gouve collectif" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  </form>
-  <header class="collective-heading">
-    <p class="collective-kicker">Les choix des joueurs</p>
-    <h2 id="collective-title">Gouve des joueurs</h2>
-    <p id="collective-source" class="fine"></p>
-    <p id="collective-coverage" class="collective-coverage" hidden></p>
-  </header>
-  <dl id="collective-roles"></dl>
-  <details class="collective-method"><summary>Comment est-il composé ?</summary>
-    <p>À chaque poste, la personnalité de ce côté la plus choisie dans les gouves enregistrés. Chaque joueur compte une fois par poste, même si son gouve est incomplet. Les pouces reçus ne changent pas le résultat.</p>
-    <p>Les repères politiques sont ceux de la jauge du jeu, de « Centre gauche » à « Gauche gauche » et de « Centre droit » à « Droite droite ». Les profils au centre ou non classés restent à part.</p>
-    <p>Les ex æquo sont affichés ensemble. Chaque poste est calculé séparément : un même nom peut arriver en tête plusieurs fois.</p>
-  </details>
-  <details class="portrait-credits" hidden><summary>Crédits des photos</summary><p>Portraits redimensionnés et, si nécessaire, recadrés en vignettes WebP. Chaque image conserve la licence indiquée.</p><ul></ul></details>
-</dialog>
 <dialog id="team-confirm" aria-labelledby="team-warning"><form method="dialog" class="stack"><h2 id="team-warning"></h2><button class="ghost" value="cancel" autofocus>Garder mon gouve actuel</button><button class="big" value="publish">Valider et remettre les pouces à zéro</button></form></dialog>
 <dialog id="person-picker" aria-labelledby="picker-title">
   <form method="dialog" class="person-picker-form">

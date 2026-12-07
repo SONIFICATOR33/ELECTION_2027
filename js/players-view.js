@@ -12,8 +12,6 @@ import { classement, current, orderedTop, LEVEL_RULES, TITRES } from './scoring.
 import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js';
 import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js';
 import { teamVoteScores } from './team-votes.js';
-import { teamPosition } from './team-gauge.js';
-import { collectiveGovernments } from './collective-governments.js';
 import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js';
 import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js';
 import { candidatePodium } from './candidate-podium.js';
@@ -29,8 +27,6 @@ const name = id => by[id] ? by[id].p + ' ' + by[id].n : id;
 const fmt = n => Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 const PAGE_SIZE = 50;
 const thumbIcon = '<svg class="score-thumb" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 10h4v11H3zM10 10l4-7c2 0 3 1 2 4l-1 3h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2h-8z"/></svg>';
-const alphabetical = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr') || a.pid.localeCompare(b.pid);
-const politicalColors = ['#8B142D', '#A1394E', '#A15665', '#726A71', '#486996', '#29517E', '#173968'];
 
 export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRounds = () => ({}), getSavedScores = () => ({}), getOwnProno = () => undefined, onScores = () => {}, getStore, getOwnPortrait, drawTeam, syncExistingTeam, notify }) {
   const find = selector => root.querySelector(selector);
@@ -62,22 +58,6 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     if (visible) levelButton.focus({preventScroll:true});
   });
   const dialog = document.querySelector('#player-dialog');
-  const collectiveDialog = document.querySelector('#collective-dialog');
-  const collectiveButtons = [...document.querySelectorAll('[data-collective]')];
-  let collectiveSide = 'left', collectiveOpener;
-  for (const button of collectiveButtons) button.onclick = () => {
-    if (!display || button.disabled) return;
-    collectiveSide = button.dataset.collective;
-    collectiveOpener = button;
-    renderCollective();
-    collectiveDialog.showModal();
-    collectiveDialog.scrollTop = 0;
-    hydratePersonPortraits(collectiveDialog);
-  };
-  collectiveDialog.addEventListener('close', () => {
-    collectiveOpener?.focus({ preventScroll:true });
-    collectiveOpener = null;
-  });
   const heading = document.querySelector('#player-title');
   const nextVote = document.querySelector('#player-next-vote');
   nextVote.onclick = () => nextGovernment();
@@ -151,11 +131,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     remainingBadge.hidden = !available;
     remainingBadge.textContent = available ? String(remaining) : '';
     find('#tab-gouves').setAttribute('aria-label', available ? `Gouves, ${remaining} à noter` : 'Gouves');
-    const total = ready ? teamRows.filter(row => row.pid !== getStore().me().pid && canReceiveVotes(display.teams[row.pid])).length : 0;
-    find('#players-vote-count').textContent = total ? `${total - remaining} sur ${total}` : '';
-    find('#players-vote-status').textContent = !ready
-      ? voteError || (!display && !retry.hidden ? 'Gouvernements indisponibles.' : 'Chargement des votes…')
-      : total ? (total === 1 ? 'gouve noté' : 'gouves notés') : 'Aucun gouve à noter pour le moment.';
+
   }
 
   function nextGovernment() {
@@ -283,33 +259,6 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     details.replaceChildren();
   }
 
-  function renderCollective() {
-    for (const button of collectiveButtons) button.disabled = !display;
-    const coverage = collectiveDialog.querySelector('#collective-coverage');
-    if (!display) {
-      collectiveDialog.querySelector('#collective-roles').replaceChildren();
-      collectiveDialog.querySelector('#collective-source').textContent = status.textContent || 'Chargement des gouves…';
-      coverage.hidden = true;
-      return;
-    }
-    const collective = collectiveGovernments(Object.fromEntries(Object.entries(display.teams).filter(([pid])=>!groupMembers || Object.hasOwn(groupMembers,pid))));
-    const side = collectiveSide === 'left' ? 'gauche' : 'droite';
-    const roles = collective[collectiveSide];
-    const filled = roles.filter(role => role.winners.length).length;
-    collectiveDialog.querySelector('#collective-title').textContent = `Gouve ${side}`;
-    collectiveDialog.querySelector('#collective-source').textContent = collective.participants
-      ? `À partir de ${collective.participants} gouve${collective.participants > 1 ? 's' : ''} enregistré${collective.participants > 1 ? 's' : ''}.`
-      : 'Les choix apparaîtront dès les premiers gouves enregistrés.';
-    coverage.hidden = !collective.participants;
-    coverage.textContent = `${filled}/${roles.length} postes représentés`;
-    collectiveDialog.querySelector('#collective-roles').innerHTML = roles.map(({ key, label, winners }) =>
-      `<div class="collective-role${key === 'coeur' || key === 'pm' ? ' collective-lead' : ''}${winners.length ? '' : ' collective-empty'}"><dt>${escape(label)}</dt><dd>${winners.length ? winners.map(winner => {
-        return `<div class="collective-person">${personPortrait(winner.name, 'collective-avatar')}<div class="collective-identity"><strong>${escape(winner.name)}</strong><small>Choisi par ${winner.count} joueur${winner.count > 1 ? 's' : ''}</small>${winners.length > 1 ? '<span class="collective-tie">Ex æquo</span>' : ''}</div></div>`;
-      }).join('') : '<span class="fine">Pas encore de choix à ' + side + '.</span>'}</dd></div>`
-    ).join('');
-    if (collectiveDialog.open) hydratePersonPortraits(collectiveDialog);
-  }
-
   function focusPlayerAction(button) {
     if (!button) return;
     const { player } = button.dataset;
@@ -336,9 +285,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     cancelAnimationFrame(frame);
     frame = null;
     if (dialog.open) dialog.close();
-    if (collectiveDialog.open) collectiveDialog.close();
     if (levelDialog.open) levelDialog.close();
-    for (const button of collectiveButtons) button.disabled = true;
     clearDialog();
   }
 
@@ -375,24 +322,22 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
   }
   selectTab(find('#tab-pronos'));
 
-  function playerIdentity(row, own, subtitle, rank, indicator = '') {
-    return `<span class="player-identity"><span class="player-rank"${rank ? ' aria-label="Rang ' + rank + '"' : ' aria-label="Classement en attente"'}>${rank || '—'}</span>${avatar(row.pid)}<span class="player-caption"><strong>${indicator}${escape(row.pseudo)}${own ? '<small> (toi)</small>' : ''}</strong>${subtitle}</span></span>`;
+  function playerIdentity(row, own, subtitle, rank) {
+    return `<span class="player-identity"><span class="player-rank"${rank ? ' aria-label="Rang ' + rank + '"' : ' aria-label="Classement en attente"'}>${rank || '—'}</span>${avatar(row.pid)}<span class="player-caption"><strong>${escape(row.pseudo)}${own ? '<small> (toi)</small>' : ''}</strong>${subtitle}</span></span>`;
   }
 
-  function governmentRow(row, own, positions) {
+  function memberPseudo(pid) {
+    const member = groupMembers?.[pid];
+    return typeof member === 'string' ? member : member?.pseudo;
+  }
+
+  function governmentRow(row, own) {
     const team = display.teams[row.pid], count = countTeamRoles(team), score = scores[row.pid];
-    const subtitle = `<small>${count ? count + '/' + TEAM_ROLE_COUNT + ' postes' : display.pronos[row.pid]?.teamOpen === false ? 'Visible par ses groupes' : 'Aucun gouve'}</small>`;
-    let indicator = '';
-    if (positions) {
-      const balance = positions.get(row.pid);
-      const color = balance == null ? '' : politicalColors[Math.round((balance + 1) * 3)];
-      const position = balance == null ? 'Sans repère' : balance < 0 ? 'À gauche' : balance > 0 ? 'À droite' : 'À l’équilibre';
-      indicator = `<span class="politics-swatch" ${color ? 'style="--position:' + color + '"' : ''} title="${position}" aria-label="${position}"></span>`;
-    }
+    const subtitle = `<small>${count ? count + '/' + TEAM_ROLE_COUNT + ' postes' : !groupMembers && display.pronos[row.pid]?.teamOpen === false ? 'Visible par ses groupes' : 'Aucun gouve'}</small>`;
     const rank = votesReady && teamRows.some(item => (scores[item.pid]?.points || 0) > 0)
       ? 1 + teamRows.filter(item => (scores[item.pid]?.points || 0) > (score?.points || 0)).length : null;
     const points = votesReady ? fmt(score?.points || 0) + ' ' + thumbIcon : '—';
-    return `<li><div class="ranking-row government-row${own ? ' own-player' : ''}"><button type="button" class="government-identity" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank,indicator)}</button><span class="player-score"><span class="visually-hidden">Pouces reçus </span>${points}</span></div></li>`;
+    return `<li><div class="ranking-row government-row${own ? ' own-player' : ''}"><button type="button" class="government-identity" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank)}</button><span class="player-score"><span class="visually-hidden">Pouces reçus </span>${points}</span></div></li>`;
   }
 
   function pronoRow(row, own) {
@@ -413,20 +358,22 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     const isGouve = panel.id === 'ranking-gouves';
     const order = panel.querySelector('.ranking-sort select').value;
     const ranked = isGouve ? teamRows : rows;
-    const positions = order === 'politics' ? new Map(ranked.map(row =>
-      [row.pid, teamPosition(normalizeTeam(display.teams[row.pid])).balance])) : null;
-    const others = sortRankingRows(ranked.filter(row => row.pid !== pid), {
-      order, pronos: display.pronos, scores, positions
-    });
-    const own = ranked.find(row => row.pid === pid);
-    const shown = others.slice(0, limit);
-    if (own) shown.unshift(own);
+    const sorted = sortRankingRows(ranked, { order, pronos: display.pronos, scores });
+    const allMembers = Boolean(groupMembers);
+    let shown = sorted;
+    if (!isGouve) {
+      const own = sorted.find(row => row.pid === pid);
+      const others = sorted.filter(row => row.pid !== pid);
+      shown = allMembers ? others : others.slice(0, limit);
+      if (own) shown.unshift(own);
+    } else if (!allMembers) {
+      shown = sorted.slice(0, limit);
+    }
     const focus = document.activeElement;
-    list.innerHTML = shown.map(row => isGouve ? governmentRow(row, row.pid === pid, positions) : pronoRow(row, row.pid === pid)).join('');
+    list.innerHTML = shown.map(row => isGouve ? governmentRow(row, row.pid === pid) : pronoRow(row, row.pid === pid)).join('');
     focusPlayerAction(focus);
     loadVisiblePortraits();
-    find('.politics-legend').hidden = !positions;
-    panel.querySelector('.players-more').hidden = others.length <= limit;
+    panel.querySelector('.players-more').hidden = shown.length >= ranked.length;
   }
 
   function refresh() {
@@ -440,8 +387,8 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
         groupMembers = getStore().launchOpen && getGroup()!==COMMON_GROUP ? display.members?.get(getGroup()) || {} : null;
         rows = globalRows.filter(row=>!groupMembers || row.pid===getStore().me().pid || Object.hasOwn(groupMembers,row.pid)).map(row=>({...row}));
         rows.forEach((row,i)=>{row.rank=i && row.total===rows[i-1].total ? rows[i-1].rank : i+1;});
-        teamRows = Object.keys(display.teams).filter(pid=>!groupMembers || Object.hasOwn(groupMembers,pid))
-          .map(pid=>({...globalRows.find(row=>row.pid===pid),pid,pseudo:display.players[pid]?.pseudo || pid}));
+        teamRows = Object.keys(groupMembers || display.teams)
+          .map(pid=>({...globalRows.find(row=>row.pid===pid),pid,pseudo:display.players[pid]?.pseudo || memberPseudo(pid) || pid}));
         const localVotes=groupMembers ? votes.filter(v=>Object.hasOwn(groupMembers,v.voter)) : votes;
         scores = teamVoteScores(display.teams,localVotes,getStore().me().pid,display.pronos);
         if(!groupMembers && display.votePhase==='active') for(const [pid,total] of Object.entries(display.cardTotals || {})) scores[pid]={...total,rating:scores[pid]?.rating ?? null};
@@ -469,7 +416,6 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
         const row = rows.find(player => player.pid === profileLevel.dataset.playerTitle);
         if (row) profileLevel.textContent = playerTitle(row).label;
       }
-      renderCollective();
       if (visible) renderPlayers();
       refreshVotePanel();
     });
@@ -738,7 +684,8 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
   async function showPlayer(button, choice) {
     const id = choice?.id || button.dataset.player;
     const discovery = Boolean(choice?.discovery);
-    const player = display?.players[id];
+    if (!display) return;
+    const player = display.players[id] || (memberPseudo(id) && { pseudo: memberPseudo(id) });
     if (!player) return;
     const team = display.teams[id], hasGouve = hasTeam(team);
     if (discovery && !hasGouve) return;
@@ -756,7 +703,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       : '<div class="player-profile-photo">' + avatar(id) + '</div><p class="player-profile-title" data-player-title="' + escape(id) + '">' + escape(playerTitle(rows.find(row => row.pid === id) || {pid:id,rank:rows.length}).label) + '</p>' + playerForecast(id);
     const government = hasGouve
       ? '<div data-team-image>Chargement de l’image…</div>' + (own ? '<p data-own-thumbs></p>' : '<section class="team-vote-panel" data-team-vote></section>')
-      : '<p class="fine">'+(display.pronos[id]?.teamOpen===false?'Visible par ses groupes.':'Aucun Gouve enregistré.')+'</p>';
+      : '<p class="fine">'+(!groupMembers && display.pronos[id]?.teamOpen===false?'Visible par ses groupes.':'Aucun Gouve enregistré.')+'</p>';
     const comments = hasGouve && store.groups && !anonymous ? '<section class="group-stage" data-team-comments></section>' : '';
     const more = !namedAllowed ? '' : '<details class="player-more"><summary><span class="player-more-open">Voir les autres pronos</span><span class="player-more-close">Réduire</span></summary>' +
       '<div class="player-more-content"><section class="group-stage"><h3>Déjeuner avec</h3><p data-lunch>Chargement…</p></section>' +
