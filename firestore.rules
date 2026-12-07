@@ -187,10 +187,11 @@ service cloud.firestore {
     match /rankingSnapshots/current {
       allow get: if registered();
       allow create,update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['schema','rows','forecasts','thumbs','publishedAt'])
+        && request.resource.data.keys().hasOnly(['schema','rows','forecasts','participation','thumbs','publishedAt'])
         && request.resource.data.schema == 1
         && request.resource.data.rows is list
         && request.resource.data.forecasts is map
+        && request.resource.data.participation is map
         && request.resource.data.thumbs is map
         && request.resource.data.publishedAt == request.time;
     }
