@@ -1,3 +1,4 @@
+import { completedGrids } from './player-titles.js';
 import { classement } from './scoring.js';
 import { by, RESULTS, U1, U2, NWEEKS } from './data.js';
 import { firstRoundForecast } from './community-forecast.js';
@@ -6,6 +7,7 @@ import { firstRoundForecast } from './community-forecast.js';
 export function buildRankingSnapshot(players, pronos, cards, ballots) {
   const games = Object.fromEntries(Object.entries(pronos).filter(([pid]) => Object.hasOwn(players,pid)));
   const rows = classement(players,games,RESULTS,U1,U2).map(({pid,pseudo,e1,e2,t1,fin,total,rank})=>({pid,pseudo,e1,e2,t1,fin,total,rank}));
+  const participation = Object.fromEntries(rows.map(({pid})=>[pid,{grids:completedGrids(games[pid] || {},null),updatedAt:Math.max(...['updatedAt','l1at','l2at'].map(k=>{const t=games[pid]?.[k];return t?.toMillis?.() ?? (typeof t==='number'?t:0);}))}]));
   const forecasts = { live:firstRoundForecast(games,by) };
   for(let week=0;week<NWEEKS;week++) forecasts[String(week)]=firstRoundForecast(games,by,week);
   const thumbs = Object.create(null);
@@ -17,7 +19,7 @@ export function buildRankingSnapshot(players, pronos, cards, ballots) {
     const total=thumbs[vote.team] ||= {points:0,voters:0,epoch:card.epoch};
     total.points+=vote.rating; total.voters++;
   }
-  return {schema:1,rows,forecasts,thumbs:Object.fromEntries(Object.entries(thumbs))};
+  return {schema:1,rows,forecasts,participation,thumbs:Object.fromEntries(Object.entries(thumbs))};
 }
 
 export async function publishRanking(store) {
