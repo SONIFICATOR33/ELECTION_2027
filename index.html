@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026120716">
+<meta name="app-version" content="2026120717">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -46,7 +46,7 @@
     "./js/vote-counters.js": "./js/vote-counters.js?v=2026120715",
     "./js/vote-counter-migration.js": "./js/vote-counter-migration.js?v=2026120715",
     "./js/ranking-snapshot.js": "./js/ranking-snapshot.js?v=2026120714",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026120716",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026120717",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026120604",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120715",
@@ -299,6 +299,7 @@
       <details id="launch-admin" hidden><summary>Administration des groupes</summary>
         <button type="button" class="ghost" data-publish-ranking>Publier le classement</button>
         <p class="fine" data-ranking-publish-status role="status"></p>
+        <button type="button" class="ghost" data-backup-votes>Sauvegarder les gouves et les votes</button><p class="fine" data-backup-status role="status"></p>
         <details data-read-diagnostic><summary>Consommation Firebase de cette session</summary><p class="fine" data-read-status role="status"></p><button type="button" class="ghost" data-read-refresh>Actualiser les mesures</button><button type="button" class="ghost" data-read-reset>Remettre à zéro</button><p class="fine">Estimation locale des lectures reçues par cet appareil, hors lectures internes des règles de sécurité et coûts d’index. Aucun appel réseau supplémentaire.</p></details>
         <details><summary>Maintenance des compteurs de pouces</summary><p class="fine">À utiliser seulement après validation des règles Firebase et mise à jour des clients. La reconstruction suspend temporairement les votes.</p><button type="button" class="ghost" data-counter-rebuild>Reconstruire les compteurs</button><button type="button" class="ghost" data-counter-activate>Vérifier et activer</button><p class="fine" data-counter-status role="status"></p></details>
         <button type="button" class="ghost" data-launch-export>Sauvegarder les données de jeu</button>
