@@ -71,6 +71,8 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     }
   }
   function labels() {
+    const rankingAdmin = $('#profile-ranking-admin');
+    rankingAdmin.hidden = !getStore()?.isAdmin?.();
     const active = visible() && Boolean(player);
     $('#access-invitation').hidden=Boolean(player) || !invitedName;
     for (const bar of each('[data-group-bar]')) {
@@ -610,8 +612,8 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     }catch(error){status.textContent='Sauvegarde impossible : '+error.message;}
     finally{busy=false;button.disabled=false;}
   };
-  admin.querySelector('[data-publish-ranking]').onclick = async event => {
-    const button=event.currentTarget, status=admin.querySelector('[data-ranking-publish-status]');
+  $('#profile-ranking-admin [data-publish-ranking]').onclick = async event => {
+    const button=event.currentTarget, status=$('#profile-ranking-admin [data-ranking-publish-status]');
     if(!getStore()?.isAdmin() || button.disabled)return;
     button.disabled=true; status.textContent='Calcul du classement…';
     try {
