@@ -632,6 +632,17 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   diagnostic.querySelector('[data-read-refresh]').onclick=renderReads;
   diagnostic.querySelector('[data-read-reset]').onclick=()=>{if(getStore()?.isAdmin()){getStore().readMeter?.reset();renderReads();}};
   const counterStatus=admin.querySelector('[data-counter-status]');
+  admin.querySelector('[data-counter-check]').onclick=async event=>{
+    const button=event.currentTarget, store=getStore();
+    if(!store?.isAdmin() || button.disabled)return;
+    button.disabled=true;
+    try {
+      const snap=await store.F.getDocFromServer(store.F.doc(store.db,'gameConfig','voteCounters'));
+      const phase=snap.data()?.phase || 'legacy';
+      counterStatus.textContent=phase==='active'?'Compteurs actifs · lectures optimisées.':phase==='frozen'?'Maintenance en cours · votes suspendus.':'Compteurs non activés · ancienne lecture des votes.';
+    }catch(error){counterStatus.textContent='État indisponible : '+error.message;}
+    finally{button.disabled=false;}
+  };
   for(const [selector,operation,confirmation] of [
     ['[data-counter-rebuild]',rebuildCounters,'Suspendre temporairement les votes et reconstruire les compteurs ?'],
     ['[data-counter-activate]',verifyAndActivateCounters,'Vérifier puis activer les compteurs ? Les anciens clients devront être actualisés.']
