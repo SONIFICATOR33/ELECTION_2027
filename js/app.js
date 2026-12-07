@@ -393,7 +393,7 @@ $('#first-president-form').onsubmit = async event => {
   }
   dirty.gp = true;
   renderPick(); renderDuel();
-  const saving=persistPronoDraft();
+  persistPronoDraft();
   if (opponent) {
     setPronoStep('');
     keep(guideKey(), 'paused');
@@ -403,7 +403,6 @@ $('#first-president-form').onsubmit = async event => {
     toast(completePrediction(draft.gp,by) ? 'Enregistrement de tes pronostics…' : presidentialDraftNotice(draft.gp,done('gp')));
   } else setPronoStep('opponent');
   renderPick();
-  await saving;
 };
 $('#choose-finalists').onclick = () => { if (isOpen('gp') && !store.readOnly) setPronoStep('president'); };
 $('#first-president').onchange = () => $('#first-president-form').requestSubmit();
@@ -563,9 +562,15 @@ function persistPronoDraft() {
     else localStorage.removeItem(key);
     if (dirty.gp && !completePrediction(draft.gp,by)) $('#gp-draft-status').textContent = presidentialDraftNotice(draft.gp,done('gp'));
   } catch { $('#gp-draft-status').textContent = 'Brouillon non sauvegardé sur cet appareil. Enregistre ton prono avant de quitter.'; }
-  return saveDraftProgress();
 }
-window.addEventListener('pagehide', persistPronoDraft);
+function flushPronoEdits() {
+  persistPronoDraft();
+  if (dirty.gp && !completePrediction(draft.gp,by)) saveDraftProgress();
+  pronoSavers.gp.flush();
+  pronoSavers.l2.flush();
+}
+window.addEventListener('pagehide', flushPronoEdits);
+document.addEventListener('visibilitychange', () => { if(document.hidden && currentView === 'paris') flushPronoEdits(); });
 function renderGPBtn() {
   persistPronoDraft();
   renderSaveState('gp');
@@ -860,7 +865,7 @@ $('#team-validate').onclick = () => withMe(async () => {
     $('#team-save-status').textContent = revision === teamRevision ? (saved ? validationMessage : 'Gouve retiré. Tu peux composer un nouveau gouvernement.') : 'Composition publiée. Tes nouveaux changements sont en brouillon.';
     $('#pubHelp').focus({ preventScroll: true }); toast('Gouve validé ✓');
   } catch (error) {
-    $('#team-save-status').textContent = error.code === 'permission-denied' && !sameLeaders(base, value)
+    $('#team-save-status').textContent = error.code === 'resource-exhausted' || /quota exceeded/i.test(error.message || '') ? 'Quota Firebase atteint. Ton brouillon est conservé sur cet appareil. Réessaie après le rétablissement du service.' : error.code === 'permission-denied' && !sameLeaders(base, value)
       ? 'Le changement de président ou de Premier ministre attend l’activation de la règle de vote. Ton gouve publié et ton brouillon sont conservés.'
       : 'Publication impossible. Ton brouillon reste sur cet appareil.';
     throw error;
@@ -1015,7 +1020,7 @@ function show() {
   const view = ME ? (VIEWS.includes(hash) && hash !== 'acces' ? hash : 'accueil') : 'acces';
   if (view === currentView) return;
   if (currentView === 'profil') account.closeProfile();
-  if (currentView === 'paris' && view !== 'paris') pauseFirstPronos();
+  if (currentView === 'paris' && view !== 'paris') { flushPronoEdits(); pauseFirstPronos(); }
   currentView = view;
   VIEWS.forEach(name => $('#v-' + name).classList.toggle('on', name === view));
   $('.tabs').hidden = !ME;
