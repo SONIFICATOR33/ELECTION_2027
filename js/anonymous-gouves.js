@@ -174,18 +174,31 @@ export function anonymousGouves(store) {
           },()=>{members.delete(code);reconcile();}));
         reconcile();
       }));
-      stops.push(listen(F.query(F.collection(db,'pronos'),F.where('team','==',null)),async s=>{
-        const turn=++sequence;
-        try {
-          const registered=await store.registeredPlayers();
-          if(cancelled || turn!==sequence)return;
-          players=registered; accounts=Object.fromEntries(s.docs.filter(d=>Object.hasOwn(players,d.id)).map(d=>[d.id,d.data()]));
-          readyAccounts=true;emit();
-        } catch(e){if(!cancelled)fail(e);}
-      }));
+      // Initial snapshot for home; later reads only on ranking entry, at most every ten minutes.
+      let accountsAt = 0, accountsPending = null, registered = null;
+      function refreshAccounts() {
+        if (cancelled || accountsPending || Date.now()-accountsAt < 600000) return accountsPending;
+        accountsAt = Date.now();
+        accountsPending = (async()=>{
+          try {
+            const [snapshot, roster] = await Promise.all([
+              F.getDocsFromServer(F.query(F.collection(db,'pronos'),F.where('team','==',null))),
+              registered ? Promise.resolve(registered) : store.registeredPlayers()
+            ]);
+            if(cancelled)return;
+            registered=roster; players=roster;
+            accounts=Object.fromEntries(snapshot.docs.filter(d=>Object.hasOwn(players,d.id)).map(d=>[d.id,d.data()]));
+            readyAccounts=true;emit();
+          } catch(e){if(!cancelled)fail(e);}
+        })().finally(()=>{accountsPending=null;});
+        return accountsPending;
+      }
+      refreshAccounts();
       stops.push(listen(F.collection(db,'gouveCards'),s=>{cards=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));readyCards=true;emit();}));
       stops.push(listen(F.collection(db,'gouveVotes'),s=>{ballots=s.docs.map(d=>d.data());readyVotes=true;emit();}));
-      return ()=>{cancelled=true;stops.forEach(s=>s());groups.forEach(s=>s());people.forEach(s=>s());};
+      const stop=()=>{cancelled=true;stops.forEach(s=>s());groups.forEach(s=>s());people.forEach(s=>s());};
+      stop.refreshAccounts=refreshAccounts;
+      return stop;
     }
   };
 }
