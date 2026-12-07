@@ -91,8 +91,11 @@ test('every Top 5 slot rejects unknown IDs; malformed grids and invalid finalist
   const overflow = structuredClone(grid); overflow.top[0].pct = 40;
   const extraSlot = structuredClone(grid); extraSlot.top[2].extra = true;
   for (const bad of [duplicate, unordered, overflow, extraSlot, null, { ...grid, top: grid.top.slice(0, 4) },
-    { ...grid, pres: 'philippe' }, { ...grid, win: 49 }, { ...grid, win: 81 }, { ...grid, extra: true }]) {
+    { ...grid, pres: 'philippe' }, { ...grid, win: 49 }, { ...grid, win: 90.1 }, { ...grid, extra: true }]) {
     await assertFails(update({ [`weeks.${week}`]: bad }));
+  }
+  for (const win of [50, 81, 90]) {
+    await assertSucceeds(update({ [`weeks.${week}`]: { ...grid, win } }));
   }
 });
 
