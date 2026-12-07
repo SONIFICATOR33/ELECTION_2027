@@ -1,5 +1,5 @@
 // Keep only the newest waiting edit; never let a slow earlier write overtake it.
-export function latestSaver({ write, saved, failed, current = () => true, delay = 500 }) {
+export function latestSaver({ write, saved, failed, current = () => true, delay = 2500 }) {
   let pending = null, running = null, timer;
   async function flush() {
     clearTimeout(timer);
