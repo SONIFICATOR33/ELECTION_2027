@@ -1,3 +1,4 @@
+import { applyVoteDelta } from './vote-counters.js';
 import { LOCK2 } from './data.js';
 import { COMMON_GROUP } from './groups.js';
 import { normalizeTeam, sameTeam, sameLeaders, hasTeam, completeTeam, canReceiveVotes } from './team-state.js';
@@ -31,15 +32,21 @@ export function anonymousGouves(store) {
   const doc = (...p) => F.doc(db, ...p);
   const own = () => store.me().pid;
   const linkRef = pid => doc('gouveLinks', pid);
+  const phaseRef = doc('gameConfig','voteCounters');
+  const phaseOf = snapshot => snapshot.data()?.phase || 'legacy';
+  function requireWritable(phase) {
+    if(phase==='frozen')throw Error('Maintenance des votes en cours. Réessaie après la publication des compteurs.');
+  }
   async function identity(pid = own()) {
     const key = crypto.randomUUID().replaceAll('-', '');
     return F.runTransaction(db, async tx => {
       const link = await tx.get(linkRef(pid));
       if (link.exists()) return link.data();
-      const [counter, saved, privateTeam, legacy] = await Promise.all([
+      const [counter, saved, privateTeam, legacy, phaseSnapshot] = await Promise.all([
         tx.get(doc('gouveCounter', 'next')), tx.get(doc('pronos', pid)),
-        tx.get(doc('protectedTeams', pid)), tx.get(doc('groups', COMMON_GROUP, 'teams', pid))
+        tx.get(doc('protectedTeams', pid)), tx.get(doc('groups', COMMON_GROUP, 'teams', pid)), tx.get(phaseRef)
       ]);
+      const phase=phaseOf(phaseSnapshot); requireWritable(phase);
       const game = saved.data() || {};
       const source = game.teamOpen === false ? privateTeam.data()?.value
         : Object.hasOwn(game, 'team') ? game.team : legacy.data()?.value;
@@ -50,7 +57,7 @@ export function anonymousGouves(store) {
       tx.set(doc('gouveOwners', key), { pid });
       tx.set(doc('protectedTeams', pid), { value });
       // No creation timestamp that can be joined to the named account's migration time.
-      tx.set(doc('gouveCards', key), { number, value, epoch: 0, updatedAt: null });
+      tx.set(doc('gouveCards', key), { number, value, epoch: 0, updatedAt: null, ...(phase==='active'?{points:0,voters:0}:{}) });
       tx.update(doc('pronos', pid), { team: null, teamOpen: false, teamComplete: completeTeam(value), updatedAt: F.serverTimestamp() });
       return { key, number };
     });
@@ -107,9 +114,10 @@ export function anonymousGouves(store) {
           throw Error('Ton gouve a changé sur un autre appareil. Rouvre-le avant de le modifier.');
         const value = hasTeam(team) ? normalizeTeam(team) : null;
         if (sameTeam(value,previous)) return value;
+        const phase=phaseOf(await tx.get(phaseRef));requireWritable(phase);
         const epoch = saved.epoch + Number(hasTeam(previous) && !sameLeaders(previous,value));
         tx.set(doc('protectedTeams',own()),{value});
-        tx.set(ref,{number:saved.number,value,epoch,updatedAt:F.serverTimestamp()});
+        tx.set(ref,{number:saved.number,value,epoch,updatedAt:F.serverTimestamp(),...(phase==='active'?{points:epoch===saved.epoch?saved.points:0,voters:epoch===saved.epoch?saved.voters:0}:{})});
         return value;
       });
     },
@@ -119,23 +127,45 @@ export function anonymousGouves(store) {
       const voter = link.key;
       if (team === voter) throw Error('Tu peux noter les gouves des autres joueurs.');
       return F.runTransaction(db,async tx => {
-        const card = (await tx.get(doc('gouveCards',team))).data();
+        const ref=doc('gouveCards',team), voteRef=doc('gouveVotes',team+'~'+voter);
+        const [cardSnapshot,phaseSnapshot]=await Promise.all([tx.get(ref),tx.get(phaseRef)]);
+        const phase=phaseOf(phaseSnapshot);requireWritable(phase);
+        const card=cardSnapshot.data();
         if (!card || !hasTeam(card.value) || !sameTeam(card.value,composition))
           throw Error('Ce gouve a changé. Rouvre-le avant de voter.');
         if (!canReceiveVotes(card.value)) throw Error('Les votes ouvrent à partir de 10 postes pourvus.');
         const ballot = {team,voter,rating,epoch:card.epoch};
-        tx.set(doc('gouveVotes',team+'~'+voter),ballot);
+        if(phase==='active') {
+          const previous=(await tx.get(voteRef)).data();
+          const total=applyVoteDelta({points:card.points,voters:card.voters,epoch:card.epoch},previous,ballot,card.epoch);
+          tx.update(ref,{points:total.points,voters:total.voters});
+        }
+        tx.set(voteRef,ballot);
         return {...ballot, team:id, voter:own(), anonymous:true};
       });
     },
     async removeAnonymousVote(id) {
       const [team,link] = await Promise.all([keyFor(id),identity()]);
-      await F.deleteDoc(doc('gouveVotes',team+'~'+link.key));
+      const ref=doc('gouveCards',team), voteRef=doc('gouveVotes',team+'~'+link.key);
+      await F.runTransaction(db,async tx=>{
+        const [phaseSnapshot,previousSnapshot]=await Promise.all([tx.get(phaseRef),tx.get(voteRef)]);
+        const phase=phaseOf(phaseSnapshot);requireWritable(phase);
+        if(!previousSnapshot.exists())return;
+        if(phase==='active'){
+          const card=(await tx.get(ref)).data();
+          if(!card)throw Error('Gouve indisponible.');
+          const total=applyVoteDelta({points:card.points,voters:card.voters,epoch:card.epoch},previousSnapshot.data(),null,card.epoch);
+          tx.update(ref,{points:total.points,voters:total.voters});
+        }
+        tx.delete(voteRef);
+      });
     },
     async anonymousThumbs(id) {
       const key = await keyFor(id);
-      const [card, ballots] = await Promise.all([
-        F.getDocFromServer(doc('gouveCards',key)),
+      const card=await F.getDocFromServer(doc('gouveCards',key));
+      const phase=phaseOf(await F.getDocFromServer(phaseRef));
+      if(phase==='active' && Number.isInteger(card.data()?.points))return card.data().points;
+      const [ballots] = await Promise.all([
         F.getDocsFromServer(F.query(F.collection(db,'gouveVotes'),F.where('team','==',key)))
       ]);
       return ballots.docs.filter(d=>d.data().epoch===card.data()?.epoch).reduce((sum,d)=>sum+d.data().rating,0);
