@@ -66,6 +66,17 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
       box.querySelector('[data-result]').hidden = false;
       const heading = box.querySelector('[data-result] h2');
       heading.textContent = !Number.isInteger(value) ? 'Question terminée' : value === question.correct ? quizPraise(day) : 'Bien tenté !';
+      if (value === question.correct && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // GritTV, « Clint Eastwood Nod »: https://giphy.com/gifs/Oo8Ly1JXZjrqm54qK4
+        const clip = document.createElement('video');
+        clip.width = clip.height = 128;
+        clip.muted = true;
+        clip.playsInline = true;
+        clip.setAttribute('aria-hidden', 'true');
+        clip.src = 'img/clin-oeil-victoire.mp4';
+        heading.after(clip);
+        clip.play().catch(() => clip.remove());
+      }
       box.querySelector('[data-correct]').textContent = (value === question.correct && !practice ? '+1 point · ' : '') + 'Bonne réponse : ' + question.options[question.correct];
       box.querySelector('[data-explanation]').textContent = question.explanation;
       box.querySelector('[data-source]').href = question.source;
