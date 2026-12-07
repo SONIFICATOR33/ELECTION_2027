@@ -1,3 +1,4 @@
+import { publishRanking } from './ranking-snapshot.js';
 import { activeGroupCode } from './group-aliases.js';
 import { showBonus, closeBonus, dismissBonus } from './bonus-dialog.js';
 import { COMMON_GROUP } from './groups.js';
@@ -587,6 +588,16 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     } catch {
       box.textContent = 'Mesures indisponibles.';
     }
+  };
+  admin.querySelector('[data-publish-ranking]').onclick = async event => {
+    const button=event.currentTarget, status=admin.querySelector('[data-ranking-publish-status]');
+    if(!getStore()?.isAdmin() || button.disabled)return;
+    button.disabled=true; status.textContent='Calcul du classement…';
+    try {
+      const result=await publishRanking(getStore());
+      status.textContent='Classement publié · '+result.players+' joueurs · environ '+result.reads+' lectures de documents.';
+    } catch(error) { status.textContent='Publication impossible : '+error.message; }
+    finally {button.disabled=false;}
   };
   admin.ontoggle = () => {
     if (admin.open) loadAdmin().catch((e) => notify(e.message));
