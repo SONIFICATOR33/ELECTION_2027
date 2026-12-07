@@ -42,7 +42,7 @@ service cloud.firestore {
         && ids.toSet().size() == 5
         && t[0].pct >= t[1].pct && t[1].pct >= t[2].pct && t[2].pct >= t[3].pct && t[3].pct >= t[4].pct
         && t[0].pct + t[1].pct + t[2].pct + t[3].pct + t[4].pct <= 100
-        && v.pres in [t[0].id, t[1].id] && v.win is number && v.win >= 50 && v.win <= 80;
+        && v.pres in [t[0].id, t[1].id] && v.win is number && v.win >= 50 && v.win <= 90;
     }
 
     function dev() { return /databases/$(db)/documents/devices/$(request.auth.uid); }
@@ -304,7 +304,7 @@ service cloud.firestore {
         let d=request.resource.data; let v=d.value; let t=v.top;
         return d.keys().hasOnly(['value','base','updatedAt']) && d.base is string && d.base.size() <= 4000
           && v.keys().hasOnly(['pres','top','win']) && v.pres in candidates()
-          && v.win is number && v.win >= 50 && v.win <= 80 && t is list && t.size()==5
+          && v.win is number && v.win >= 50 && v.win <= 90 && t is list && t.size()==5
           && slot(t[0]) && slot(t[1]) && slot(t[2]) && slot(t[3]) && slot(t[4])
           && [t[0].id,t[1].id,t[2].id,t[3].id,t[4].id].hasOnly(candidates().concat(['']))
           && d.updatedAt == request.time && nowMs() < LOCKGP();
