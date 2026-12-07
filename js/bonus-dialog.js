@@ -1,4 +1,4 @@
-const cheers = ['El politico !', 'Trop trop fort !', 'Chapeau !', 'Bravo, énorme !', 'Trop bien !'];
+const cheers = ['El politico !', 'Trop trop fort !', 'Chapeau !', 'Bravo, énorme !', 'Trop bien !', 'po po pooooo !!'];
 export const quizPraise = day => cheers[((day % cheers.length) + cheers.length) % cheers.length];
 const seen = new Set();
 const storageKey = key => 'pdm-bonus-seen:' + key;

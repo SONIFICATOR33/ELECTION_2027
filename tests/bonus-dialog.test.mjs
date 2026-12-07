@@ -8,8 +8,9 @@ test('le bonus accueille seulement les joueurs qui n’ont pas répondu ou pass�
   assert.equal(bonusEligible(undefined, undefined, false),false);
 });
 test('les félicitations varient avec le jour et restent stables au rechargement', () => {
-  assert.equal(new Set([0,1,2,3,4].map(quizPraise)).size,5);
-  assert.equal(quizPraise(5),quizPraise(0));
+  assert.equal(new Set([0,1,2,3,4,5].map(quizPraise)).size,6);
+  assert.equal(quizPraise(5), 'po po pooooo !!');
+  assert.equal(quizPraise(6),quizPraise(0));
 });
 
 test('une session expirée demande une reconnexion sans proposer de nouvel essai', () => {
