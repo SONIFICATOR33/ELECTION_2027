@@ -590,6 +590,26 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       box.textContent = 'Mesures indisponibles.';
     }
   };
+  admin.querySelector('[data-backup-votes]').onclick=async event=>{
+    const button=event.currentTarget, store=getStore();
+    if(!store?.isAdmin() || busy || !window.confirm('Exporter les cartes et les bulletins actuels ? Ce fichier contient des données privées : conserve-le localement.'))return;
+    busy=true;button.disabled=true;
+    const status=admin.querySelector('[data-backup-status]');
+    try {
+      const {F,db}=store;
+      const [cards,ballots]=await Promise.all([
+        F.getDocsFromServer(F.collection(db,'gouveCards')),
+        F.getDocsFromServer(F.collection(db,'gouveVotes'))
+      ]);
+      const map=s=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
+      const backup={schema:1,savedAt:new Date().toISOString(),gouveCards:map(cards),gouveVotes:map(ballots)};
+      const link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+      link.href=url;link.download='sauvegarde-gouves-votes-'+new Date().toISOString().slice(0,10)+'.json';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+      status.textContent=cards.size+' cartes et '+ballots.size+' bulletins exportés. Vérifie le fichier téléchargé.';
+    }catch(error){status.textContent='Sauvegarde impossible : '+error.message;}
+    finally{busy=false;button.disabled=false;}
+  };
   admin.querySelector('[data-publish-ranking]').onclick = async event => {
     const button=event.currentTarget, status=admin.querySelector('[data-ranking-publish-status]');
     if(!getStore()?.isAdmin() || button.disabled)return;
