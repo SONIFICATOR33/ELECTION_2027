@@ -102,8 +102,8 @@ export const PEOPLE_GROUPS = [
 export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture', 'Culture'];
 
 /* ---------- Sondages (repris à la main chaque semaine) ---------- */
-export const POLL_UPDATE_DATE = new Date('2026-12-06T12:00:00Z');
-export const LAST_POLL_DATE = new Date('2026-12-06T12:00:00Z'); // publication de la vague Ipsos dans Le Monde
+export const POLL_UPDATE_DATE = new Date('2026-12-08T04:00:00Z');
+export const LAST_POLL_DATE = new Date('2026-12-08T04:00:00Z'); // publication Odoxa
 export const PODIUM_DATE = new Date('2026-12-03T12:00:00Z');
 export const POLL_DATE = 'Moyenne Sondax · 14 sondages';
 export const POD = [['lepen', 31.1], ['melenchon', 17.4], ['lisnard', 13.7], ['glucksmann', 9.6], ['philippe', 7.4]]; // https://sondax.fr/data/derived/series-t1.json, agrégation du 03/12/2026 ; ordre des valeurs non arrondies
@@ -149,14 +149,15 @@ const HARRIS_LABEL = 'Toluna Harris Interactive pour M6, RTL et L’Express';
 const HARRIS_DATES = 'publié le 6 déc. 2026 · terrain du 2 au 3 déc.';
 const IPSOS_LABEL = 'Ipsos BVA–CESI pour Le Monde, le CEVIPOF, la Fondation Jean-Jaurès et l’Institut Montaigne';
 const IPSOS_DATES = 'publié le 6 déc. 2026 · terrain du 26 nov. au 3 déc.';
-export const LAST_SRC = IPSOS_LABEL + ' · ' + IPSOS_DATES + ' · 12 490 inscrits interrogés';
-export const LAST_QUESTION = 'Premier tour avec Attal, Philippe, Retailleau et Lisnard. Pourcentages parmi les 9 376 inscrits certains de voter ayant exprimé un choix.';
-export const LAST_LINK = 'https://www.ipsos.com/sites/default/files/ct/news/documents/2026-12/enquete-electorale-francaise-2026-vague-4-rapport-complet-web.pdf#page=28';
-export const LAST = [
-  ['lepen', 29.5], ['melenchon', 17.5], ['lisnard', 13.5], ['glucksmann', 11], ['philippe', 7.5],
-  ['attal', 3], ['retailleau', 3], ['zemmour', 3], ['tondelier', 2.5], ['villepin', 2.5],
-  ['roussel', 2], ['nda', 2], ['riner', 1.5], ['polony', 1], ['arthaud', 0.5]
-];
+const ODOXA_08 = 'https://www.publicsenat.fr/actualites/politique/sondage-la-fusee-lisnard-bouscule-le-jeu-a-droite-et-fait-chuter-edouard-philippe';
+const ODOXA_DUEL = 'https://www.publicsenat.fr/actualites/politique/sondage-exclusif-david-lisnard-donne-gagnant-au-second-tour-a-53-des-voix-contre-47-pour-marine-le-pen';
+const ODOXA_TABLE = 'https://www.varactu.fr/presidentielle-2027-david-lisnard-au-second-tour-a-53-face-a-marine-le-pen-selon-odoxa/';
+const ODOXA_LABEL = 'Odoxa pour Public Sénat, la presse régionale et Le Nouvel Obs';
+const ODOXA_DATES = 'publié le 8 déc. 2026 · terrain du 2 au 3 déc.';
+export const LAST_SRC = ODOXA_LABEL + ' · ' + ODOXA_DATES + ' · 1 202 inscrits interrogés';
+export const LAST_QUESTION = 'Premier tour avec Philippe et Lisnard, sans Attal ni Retailleau. Intentions exprimées.';
+export const LAST_LINK = ODOXA_TABLE;
+export const LAST = [["lepen",30.5],["melenchon",19.5],["lisnard",17.5],["glucksmann",11.5],["philippe",9],["zemmour",3.5],["riner",3],["tondelier",2],["nda",2],["roussel",1],["arthaud",0.5]];
 export const DUEL_QUESTION = 'Si le second tour de l’élection présidentielle avait lieu dimanche prochain, pour lequel des candidats suivants y aurait-il le plus de chances que vous votiez ?';
 
 export const SER = ['lepen', 'melenchon', 'philippe', 'glucksmann', 'lisnard', 'retailleau'];
@@ -178,11 +179,15 @@ export const P = [
   ['11-26', 'Cluster17 · hypothèse 1', 28.5, 20, 8, 9, 10, 5],
   ['11-30', 'Ifop · offre élargie', 34, 17, 8, 8, 15, 3],
   ['12-03', 'Harris · Attal, Philippe et Tondelier', 31, 17, 6, 9, 16, 4],
-  ['12-03', 'Ipsos · offre élargie', 29.5, 17.5, 7.5, 11, 13.5, 3]
+  ['12-03', 'Ipsos · offre élargie', 29.5, 17.5, 7.5, 11, 13.5, 3],
+  ['12-03', 'Odoxa · Philippe et Lisnard', 30.5, 19.5, 9, 11.5, 17.5, null]
 ];
 export const MO = ['07', '08', '09', '10', '11', '12'], ML = ['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const NOV = [
-  [IPSOS_LABEL, IPSOS_DATES, 'Avec Attal, Philippe, Retailleau et Lisnard : Le Pen 29,5, Mélenchon 17,5, Lisnard 13,5, Glucksmann 11 et Philippe 7,5. Marges de ±0,5 à ±0,9 point pour ces cinq candidats.', LAST_LINK],
+  [ODOXA_LABEL, ODOXA_DATES, 'Avec Philippe et Lisnard : Le Pen 30,5 ; Mélenchon 19,5 ; Lisnard 17,5 ; Glucksmann 11,5 ; Philippe 9.', ODOXA_TABLE],
+  [ODOXA_LABEL, ODOXA_DATES, 'Philippe seul à droite et au centre : Le Pen 37 ; Mélenchon 21 ; Philippe 15,5 ; Glucksmann 13 ; Zemmour 5.', ODOXA_08],
+  [ODOXA_LABEL, ODOXA_DATES, 'Lisnard seul à droite et au centre : Le Pen 31,5 ; Mélenchon 21 ; Lisnard 20 ; Glucksmann 14 ; Zemmour 4,5.', ODOXA_08],
+  [IPSOS_LABEL, IPSOS_DATES, 'Avec Attal, Philippe, Retailleau et Lisnard : Le Pen 29,5, Mélenchon 17,5, Lisnard 13,5, Glucksmann 11 et Philippe 7,5. Marges de ±0,5 à ±0,9 point pour ces cinq candidats.', 'https://www.ipsos.com/sites/default/files/ct/news/documents/2026-12/enquete-electorale-francaise-2026-vague-4-rapport-complet-web.pdf#page=28'],
   [HARRIS_LABEL, HARRIS_DATES, 'Avec Attal, Philippe et Tondelier : Le Pen 31, Mélenchon 17, Lisnard 16, Glucksmann 9, Philippe 6', HARRIS_06 + '#page=13'],
   ['OpinionWay pour RCF–La Vie', 'notice du 2 déc., terrain du 25 au 26 nov.', 'Scénario à 14 candidats : Le Pen 33, Mélenchon 16, Lisnard 11, Glucksmann 10, Philippe 7 · colonne « Publié », 578 choix exprimés', OPINIONWAY_02 + '#page=10'],
   ['Ifop-Fiducial pour LCI, Le Figaro et Sud Radio', 'publié le 1er déc., terrain du 27 au 30 nov.', 'Offre élargie : Le Pen 34, Mélenchon 17, Lisnard 15, Glucksmann et Philippe 8, Attal et Retailleau 3 · marge ±1,3 à 2,7 points', IFOP_01 + '#page=9'],
@@ -200,10 +205,10 @@ export const NOV = [
 ];
 const IFOP_DUEL = 'Ifop-Fiducial pour LCI, Le Figaro et Sud Radio · publié le 1er déc. 2026 · terrain du 27 au 30 nov.';
 export const DUELS = [
-  ['lepen', 50, 'lisnard', HARRIS_LABEL + ' · ' + HARRIS_DATES + ' · marge ±3,1 points', HARRIS_06 + '#page=35'],
-  ['lepen', 69, 'melenchon', HARRIS_LABEL + ' · ' + HARRIS_DATES + ' · marge ±2,9 points', HARRIS_06 + '#page=32'],
-  ['lepen', 57, 'philippe', IFOP_DUEL + ' · marge ±3 points', IFOP_01 + '#page=20'],
-  ['lepen', 59, 'glucksmann', IFOP_DUEL + ' · marge ±3 points', IFOP_01 + '#page=18'],
+  ['lepen', 47, 'lisnard', ODOXA_LABEL + ' · ' + ODOXA_DATES, ODOXA_DUEL],
+  ['lepen', 64, 'melenchon', ODOXA_LABEL + ' · ' + ODOXA_DATES, ODOXA_DUEL],
+  ['lepen', 53.5, 'philippe', ODOXA_LABEL + ' · ' + ODOXA_DATES, ODOXA_DUEL],
+  ['lepen', 54, 'glucksmann', ODOXA_LABEL + ' · ' + ODOXA_DATES, ODOXA_DUEL],
   ['lepen', 60, 'attal', IFOP_DUEL + ' · marge ±3 points', IFOP_01 + '#page=19'],
   ['philippe', 61, 'melenchon', 'YouGov, 17 nov.'],
   ['lepen', 59, 'hollande', 'Ifop, 19 oct.'],
