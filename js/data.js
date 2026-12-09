@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 03/12/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 09/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -102,11 +102,14 @@ export const PEOPLE_GROUPS = [
 export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture', 'Culture'];
 
 /* ---------- Sondages (repris à la main chaque semaine) ---------- */
-export const POLL_UPDATE_DATE = new Date('2026-12-08T04:00:00Z');
+export const POLL_UPDATE_DATE = new Date('2026-12-09T12:00:00Z');
 export const LAST_POLL_DATE = new Date('2026-12-08T04:00:00Z'); // publication Odoxa
 export const PODIUM_DATE = new Date('2026-12-03T12:00:00Z');
-export const POLL_DATE = 'Moyenne Sondax · 14 sondages';
-export const POD = [['lepen', 31.1], ['melenchon', 17.4], ['lisnard', 13.7], ['glucksmann', 9.6], ['philippe', 7.4]]; // https://sondax.fr/data/derived/series-t1.json, agrégation du 03/12/2026 ; ordre des valeurs non arrondies
+export const POLL_DATE = 'Moyenne Sondax · 15 sondages';
+// https://sondax.fr/data/derived/series-t1.json consulté le 09/12/2026.
+// Fin de terrain le 03/12. 15 enquêtes, dont 14 pour Lisnard. Les décimales
+// affichées reprennent https://sondax.fr/ (Le Pen 30,9 pour 30,95 dans la série).
+export const POD = [['lepen', 30.9], ['melenchon', 17.9], ['lisnard', 14.5], ['glucksmann', 10], ['philippe', 7.8]];
 // Moyennes dans la configuration de référence, à 28 jours exactement.
 export const FOUR_WEEK_TREND = {
   "start": "2026-11-05",
@@ -114,19 +117,19 @@ export const FOUR_WEEK_TREND = {
   "series": {
     "lepen": [
       34.61,
-      31.08
+      30.95
     ],
     "melenchon": [
       17.55,
-      17.38
+      17.85
     ],
     "glucksmann": [
       11.94,
-      9.56
+      9.99
     ],
     "philippe": [
       13.88,
-      7.43
+      7.78
     ]
   }
 }; // https://sondax.fr/data/derived/series-t1.json
