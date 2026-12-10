@@ -161,8 +161,6 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     $('#home-daily-open').textContent = 'Répondre ›';
     $('#home-daily-correction').hidden = !answered;
     $('#home-daily-correction').textContent = answered && question ? 'Bonne réponse : ' + question.options[question.correct] + ' · ' + question.explanation : '';
-    $('#home-daily-source').hidden = !answered;
-    if (answered && question) $('#home-daily-source').href = question.source;
     $('#home-daily-open').toggleAttribute('data-todo', !answered && active && Boolean(question));
     $('#home-daily-open').disabled = false;
     for (const card of each('[data-prono-intro]')) {
@@ -188,7 +186,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       const visit = player + ':' + today;
       if (quiz.dataset.visit !== visit) {
         quiz.dataset.visit = visit;
-        quiz.open = false;
+        quiz.querySelectorAll('details').forEach(section => { section.open = false; });
       }
     } else delete $('#daily-quiz').dataset.visit;
     playerBonus();
@@ -803,7 +801,6 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   return {
     connected,
     openDaily:day=>playerBonus(true,day),
-    openPrevious:()=>{const today=currentDay(), answers=getGame().daily || {}; const q=questions.slice().reverse().find(q=>q.day<today && canAnswer(q.day,today) && !Number.isInteger(answers[q.day])); if(q) playerBonus(true,q.day);},
     labels,
     codeNow,
     firstPaint,

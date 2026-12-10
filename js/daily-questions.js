@@ -481,28 +481,54 @@ export function questionHistory(answers = {}, today = currentDay()) {
       action:answered || !open ? '' : 'Jouer' };
   });
 }
-export function dailyView({root, answers, open, locked}) {
-  const list = root.querySelector('[data-history]');
+export function dailySections(answers, today = currentDay()) {
+  const entries = questionHistory(answers, today);
+  const pending = entries.filter(entry => entry.action).map(entry => ({
+    ...entry, expires: !canAnswer(entry.day, today + 1)
+  }));
+  return { recent:pending.slice(0,3), more:pending.slice(3), archive:entries.filter(entry => !entry.action) };
+}
+
+export function dailyView({root, answers, open}) {
+  const pending = root.querySelector('[data-pending]');
+  const extra = root.querySelector('[data-more]');
+  const history = root.querySelector('[data-archive]');
+  function playable(item) {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    const date = document.createElement('small');
+    date.textContent = item.label + (item.expires ? ' · Dernier jour' : '');
+    const prompt = document.createElement('span');
+    prompt.textContent = item.question;
+    button.append(date, prompt);
+    button.onclick = () => open(item.day);
+    li.append(button);
+    return li;
+  }
   return () => {
-    const entries = questionHistory(answers());
-    root.hidden = !entries.length;
-    list.replaceChildren(...entries.map(item => {
-      const li = document.createElement('li'), info = document.createElement('div'), title = document.createElement('b'), state = document.createElement('span'), button = document.createElement('button');
+    const {recent, more, archive} = dailySections(answers());
+    root.hidden = !recent.length && !archive.length;
+    pending.hidden = !recent.length;
+    pending.querySelector('[data-recent]').replaceChildren(...recent.map(playable));
+    extra.hidden = !more.length;
+    if (!more.length) extra.open = false;
+    extra.querySelector('summary').textContent = (more.length === 1 ? 'Voir l’autre question' : 'Voir les ' + more.length + ' autres questions')
+      + (more.some(q => q.expires) ? (more.length === 1 ? ' · Dernier jour' : ' · Une expire ce soir') : '');
+    extra.querySelector('ul').replaceChildren(...more.map(playable));
+    history.hidden = !archive.length;
+    history.querySelector('summary').textContent = recent.length ? 'Voir les réponses passées' : 'Questions précédentes';
+    history.querySelector('ul').replaceChildren(...archive.map(item => {
+      const li = document.createElement('li'), info = document.createElement('div');
+      const title = document.createElement('b'), state = document.createElement('span');
       title.textContent = item.label + ' · ' + item.category;
       state.textContent = item.state;
-      const prompt = document.createElement('p'); prompt.textContent = item.question;
-      info.append(title, prompt, state);
-      if (item.correction) {
-        const correction = document.createElement('p'), source = document.createElement('a');
-        correction.textContent = 'Bonne réponse : ' + item.correction;
-        source.href = item.source; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Source';
-        info.append(correction, source);
-        li.append(info); return li;
-      }
-      button.type = 'button'; button.className = 'linkbtn'; button.textContent = item.action + ' ›';
-      button.setAttribute('aria-label', item.action + ' du ' + item.label);
-      button.onclick = () => open(item.day);
-      li.append(info, button); return li;
+      const prompt = document.createElement('p'), correction = document.createElement('p');
+      prompt.textContent = item.question;
+      correction.textContent = 'Bonne réponse : ' + item.correction;
+      info.append(title, prompt, state, correction);
+      li.append(info);
+      return li;
     }));
   };
 }
