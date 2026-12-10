@@ -7,9 +7,13 @@ const history = P.map(([date, source, ...scores]) => ({
   rows: SER.map((id, i) => ({ id, value: scores[i] })).filter(row => Number.isFinite(row.value))
 })).filter(poll => poll.rows.length >= 5).slice(-15);
 const average = POD.map(([id, value]) => ({ id, value }));
+// A shared scale lets the leader move too. Reserve 140 px for the tallest bar.
+const scaleMax = Math.max(...average.map(row => row.value),
+  ...history.flatMap(poll => poll.rows.map(row => row.value)));
 const duration = 8000;
 const interval = duration / (history.length + 1);
-const fade = { duration: interval * 0.8, easing: 'ease-in-out', fill: 'forwards' };
+const fade = { duration: interval * 0.72, easing: 'ease-in-out', fill: 'forwards' };
+const rise = { duration: interval, easing: 'cubic-bezier(.36,0,.64,1)', fill: 'both' };
 const dayInParis = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' });
 const shortDate = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
 
@@ -32,7 +36,10 @@ export function setupPodiumRace(panel, inBlackout) {
   function draw(rows, caption, animate) {
     scene.getAnimations().forEach(animation => animation.cancel());
     panel.querySelector('.race-scene[inert]')?.remove();
-    if (animate && !reduced.matches) {
+    const moving = animate && !reduced.matches;
+    const steps = moving ? [...podium.children] : [];
+    const heights = steps.map(step => getComputedStyle(step.querySelector('.step-bar')).height);
+    if (moving) {
       // Keep the loaded portraits in the outgoing layer until the fade ends.
       const previous = scene.cloneNode(false);
       previous.inert = true;
@@ -48,7 +55,22 @@ export function setupPodiumRace(panel, inBlackout) {
       scene.animate([{ opacity: 0 }, { opacity: 1 }], fade);
     }
     date.textContent = caption;
-    podium.innerHTML = candidatePodium(rows, { showPercent: true });
+    podium.innerHTML = candidatePodium(rows, { showPercent: true, scaleMax });
+    // Both layers follow the same vertical path while the labels dissolve.
+    // Compensating above each portrait keeps the baseline and footer still.
+    steps.forEach((previous, i) => {
+      const current = podium.children[i];
+      const from = heights[i];
+      const to = current.style.getPropertyValue('--step-height');
+      for (const step of [previous, current]) {
+        step.getAnimations().forEach(animation => animation.cancel());
+        const bar = step.querySelector('.step-bar');
+        bar.getAnimations().forEach(animation => animation.cancel());
+        bar.animate([{ height: from }, { height: to }], rise);
+        step.animate([{ paddingTop: 'calc(140px - ' + from + ')' },
+                      { paddingTop: 'calc(140px - ' + to + ')' }], rise);
+      }
+    });
   }
 
   function finish(animate = false) {

@@ -6,10 +6,10 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
 })[ch]);
 
 // Both podiums share a zero baseline. No minimum bar height distorts the ratios.
-export function candidatePodium(rows, { showPercent = false } = {}) {
+export function candidatePodium(rows, { showPercent = false, scaleMax } = {}) {
   const sorted = rows.filter(({ id, value }) => by[id] && Number.isFinite(value) && value >= 0)
     .slice().sort((a, b) => b.value - a.value);
-  const max = sorted[0]?.value || 1;
+  const max = scaleMax || sorted[0]?.value || 1;
   return sorted.slice(0, 5).map(({ id, value }, index) => {
     const candidate = by[id], name = candidate.p + ' ' + candidate.n;
     const breaks = { melenchon:'Mélen­chon', glucksmann:'Glucks­mann', asselineau:'Asseli­neau', retailleau:'Retail­leau', bouamrane:'Bouam­rane', cazeneuve:'Caze­neuve', philippot:'Philip­pot' };
