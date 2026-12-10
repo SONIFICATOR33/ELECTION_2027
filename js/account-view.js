@@ -215,6 +215,7 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
   function closeProfile() {
     accounts.close();
     $('#launch-admin').open = false;
+    $('#admin-activity').open = false;
     profileRequest++;
     $('#profile-player-count-row').hidden = true;
     $('#profile-player-count').textContent = '';

@@ -127,8 +127,15 @@ export async function deleteAccount(store, account) {
         F.doc(db, 'groups', group.id, stage, pid)));
     }
   }
+  // Pendant le déploiement, les anciennes règles refusent cette collection.
+  const visit = F.doc(db,'lastVisits',pid);
+  const hasVisit = store.secureLaunch && await F.getDocFromServer(visit).then(d=>d.exists(),error=>{
+    if (error.code === 'permission-denied') return false;
+    throw error;
+  });
   // The account and credential disappear together, after all references are cleaned.
   await remove([
+    ...(hasVisit ? [visit] : []),
     ...['portraits', 'privateProfiles', 'secrets', 'pronos', ...(store.secureLaunch ? ['quizPrivate','quizActivity','quizResults','pronoDrafts','protectedTeams','groupAccess','gouveLinks']:[])].map(name => F.doc(db, name, pid)),
     ...(anonymous ? ['gouveCards','gouveOwners'].map(name=>F.doc(db,name,anonymous.key)):[]),
     F.doc(db, 'players', pid, 'settings', 'groups'), playerRef

@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026121012">
+<meta name="app-version" content="2026121013">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026121012">
+<link rel="stylesheet" href="css/app.css?v=2026121013">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -37,16 +37,17 @@
     "./js/prono-autosave.js": "./js/prono-autosave.js?v=2026120712",
     "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026121007",
     "./js/admin-access.js": "./js/admin-access.js?v=1",
-    "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026121006",
+    "./js/admin-activity.js": "./js/admin-activity.js?v=2026121013",
+    "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026121013",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
-    "./js/account-view.js": "./js/account-view.js?v=2026121006",
+    "./js/account-view.js": "./js/account-view.js?v=2026121013",
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026121007",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
     "./js/first-pronos.js": "./js/first-pronos.js?v=2026120607",
     "./js/vote-counters.js": "./js/vote-counters.js?v=2026120715",
     "./js/vote-counter-migration.js": "./js/vote-counter-migration.js?v=2026120715",
     "./js/ranking-snapshot.js": "./js/ranking-snapshot.js?v=2026120714",
-    "./js/launch-view.js": "./js/launch-view.js?v=2026121007",
+    "./js/launch-view.js": "./js/launch-view.js?v=2026121013",
     "./js/launch-groups.js": "./js/launch-groups.js?v=2026121006",
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120715",
@@ -286,6 +287,14 @@
     <a class="page-back" href="#accueil" data-go="accueil">Retour à l’accueil</a>
     <h1 class="page-title" id="profile-title">Mon profil</h1>
     <section class="card dashboard-card" id="profile-ranking-admin" hidden>
+      <details id="admin-activity">
+        <summary>Activité du jour et points</summary>
+        <p data-activity-summary role="status"></p>
+        <p class="fine">Comptes uniques depuis minuit, Vince inclus. Suivi des visites depuis son activation. Quiz avec rattrapages.</p>
+        <button type="button" class="linkbtn" data-check-visits>Actualiser les chiffres</button>
+        <button type="button" class="ghost" data-check-scores>Vérifier les points</button>
+        <div data-score-report aria-live="polite"></div>
+      </details>
       <button type="button" class="big" data-publish-ranking>Actualiser le classement</button>
       <p class="fine" data-ranking-publish-status role="status"></p>
     </section>
@@ -317,6 +326,7 @@
       <form class="form" id="profile-name-form">
         <label>Ton vrai nom (facultatif)<input name="real-name" maxlength="80" autocomplete="name" aria-describedby="profile-private-help" disabled></label>
         <p class="fine" id="profile-private-help">Seul Vince peut voir le nom que tu renseignes.</p>
+        <p class="fine">Pour compter les joueurs du jour, le jeu conserve uniquement la dernière visite de chaque compte. Seul l’administrateur peut la consulter.</p>
         <button class="ghost" type="submit" disabled>Enregistrer mon nom</button>
         <p class="fine" id="profile-name-status" role="status"></p>
       </form>
