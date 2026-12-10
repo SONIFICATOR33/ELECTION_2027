@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026121014">
+<meta name="app-version" content="2026121015">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026121014">
+<link rel="stylesheet" href="css/app.css?v=2026121015">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -196,12 +196,19 @@
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
     </header>
-    <details class="home-guide"><summary>Comment jouer ?</summary><div class="game-intro">
-        <p>Pour gagner des points et devenir secrétaire général de l’Élysée 🥁🎬<br>
-          <b>Mes pronos</b> · Qui va gagner les présidentielles ? (même si ce n’est pas mon poulain) + des questions chaque jour sur les candidats</p>
-        <p>Pour se faire plaize et voter pour les gouvernements des autres<br>
-          <b>Mon Gouve</b> · Qui j’aimerais voir gagner, avec quels ministres ? (même si très improbable)</p>
-      </div></details>
+    <details class="home-panel campaign-fold home-guide">
+      <summary>Comment jouer ?</summary>
+      <div>
+        <a href="#paris" data-go="paris">Mes pronos <span aria-hidden="true">›</span></a>
+        <p>Qui va gagner les présidentielles ? (même si ce n’est pas mon poulain) + des questions chaque jour sur les candidats</p>
+        <p>Pour gagner des points et devenir secrétaire général de l’Élysée 🥁🎬</p>
+      </div>
+      <div>
+        <a href="#team" data-go="team">Mon Gouve <span aria-hidden="true">›</span></a>
+        <p>Qui j’aimerais voir gagner, avec quels ministres ? (même si très improbable)</p>
+        <p>Pour se faire plaize et voter pour les gouvernements des autres</p>
+      </div>
+    </details>
     <section class="home-panel home-daily" id="home-daily" aria-labelledby="home-daily-title" hidden>
       <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 1-8 8H8l-5 3 1-6a8 8 0 1 1 16-5Z"/><path d="M9.8 8.5a2.3 2.3 0 1 1 3.5 2c-1 .6-1.3 1-1.3 2"/><circle cx="12" cy="15.3" r=".7" fill="currentColor" stroke="none"/></svg>
       <header class="quiz-card-heading"><h2 id="home-daily-title">Question du jour</h2></header>
