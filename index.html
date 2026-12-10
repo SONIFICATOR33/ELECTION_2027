@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026120901">
+<meta name="app-version" content="2026121001">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026120710">
+<link rel="stylesheet" href="css/app.css?v=2026121001">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -51,7 +51,8 @@
     "./js/invitation.js": "./js/invitation.js?v=2026120604",
     "./js/anonymous-gouves.js": "./js/anonymous-gouves.js?v=2026120715",
     "./js/quiz-week.js": "./js/quiz-week.js?v=2026120107",
-    "./js/app.js": "./js/app.js?v=2026120720",
+    "./js/app.js": "./js/app.js?v=2026121001",
+    "./js/podium-race.js": "./js/podium-race.js?v=2026121001",
     "./js/bottom-nav.js": "./js/bottom-nav.js?v=147",
     "./js/candidate-podium.js": "./js/candidate-podium.js?v=151",
     "./js/collective-governments.js": "./js/collective-governments.js?v=147",
@@ -510,7 +511,11 @@
       <section id="polls-leaders" role="tabpanel" aria-labelledby="podium-tab-polls">
         <p class="poll-date" id="podDate"></p>
         <div class="step-podium" id="podium" role="group" aria-label="Les cinq candidats en tête des sondages"></div>
-        <p class="fine podium-gap" id="polls-podium-gap"></p>
+        <div class="race-track" aria-hidden="true"><div class="race-progress"></div></div>
+        <div class="race-footer">
+          <p class="fine podium-gap" id="polls-podium-gap"></p>
+          <button type="button" class="linkbtn" id="podium-replay" aria-controls="podium">↻ Rejouer la course</button>
+        </div>
       </section>
       <section id="polls-players" role="tabpanel" aria-labelledby="podium-tab-players" hidden>
         <p class="fine" id="polls-community-status" role="status">Chargement des pronostics…</p>

@@ -6,7 +6,7 @@ import { launchView } from './launch-view.js';
 import { dailyView } from './daily-questions.js';
 import { homeDashboard } from './home-dashboard.js';
 import { potentialRemaining } from './prono-progress.js';
-import { candidatePodium } from './candidate-podium.js';
+import { setupPodiumRace } from './podium-race.js';
 import { personKey, personPortrait, hydratePersonPortraits } from './people-portraits.js';
 import { castingTitle, drawTeamPoster } from './team-poster.js';
 import { drawTeamGauge, gaugeHeight, teamPosition, politicalProfile, politicalBands } from './team-gauge.js';
@@ -150,6 +150,7 @@ function deadline(k) {
 }
 const done = k => { const p = mine(); return k === 'gp' ? !!S.current(p) : !!(p[k] && p[k].length); };
 
+const stopPodiumRace = setupPodiumRace($('#polls-leaders'), inBlackout);
 let podiumView = 'sondages';
 function renderPodiumTabs() {
   const blocked = inBlackout();
@@ -163,6 +164,7 @@ function renderPodiumTabs() {
   }
   $('#polls-leaders').hidden = blocked || podiumView !== 'sondages';
   $('#polls-players').hidden = podiumView !== 'joueurs';
+  if ($('#polls-leaders').hidden) stopPodiumRace();
 }
 for (const [id, value] of [['podium-tab-polls','sondages'], ['podium-tab-players','joueurs']]) {
   $('#' + id).onclick = () => { podiumView = value; renderPodiumTabs(); };
@@ -183,8 +185,6 @@ function renderPollsOverview() {
   $('#polls-blackout').hidden = !blocked;
   $('#polls-blackout').textContent = blocked ? 'Sondages masqués la veille et le jour du vote.' : '';
   if (blocked) return;
-  $('#podDate').textContent = D.POLL_DATE + ' · au ' + dateFr(D.PODIUM_DATE, { day: 'numeric', month: 'long' });
-  $('#podium').innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent: true });
   const gap = D.POD.length > 1 ? D.POD[0][1] - D.POD[1][1] : null;
   $('#polls-podium-gap').textContent = gap === null ? '' : gap === 0 ? 'En tête à égalité.' : 'Écart en tête : ' + fmt(gap) + ' points.';
   $('#lastSrc').textContent = D.LAST_SRC.split(' · ').slice(0, 2).join(' · ');
@@ -1019,6 +1019,7 @@ function show() {
   const hash = requested === 'joueurs' ? 'classement' : requested;
   const view = ME ? (VIEWS.includes(hash) && hash !== 'acces' ? hash : 'accueil') : 'acces';
   if (view === currentView) return;
+  if (currentView === 'sondages') stopPodiumRace();
   if (currentView === 'profil') account.closeProfile();
   if (currentView === 'paris' && view !== 'paris') { flushPronoEdits(); pauseFirstPronos(); }
   currentView = view;
