@@ -82,10 +82,18 @@ export function launchGroups(store) {
       });
     },
     async listGroups() {
-      const result = await F.getDocs(F.query(F.collection(db, 'groups'), F.limit(100)));
-      return activeGroups(result.docs
-        .filter((s) => s.id !== COMMON_GROUP)
-        .map((s) => ({ code: s.id, name: s.data().name })));
+      const groups = [];
+      let cursor;
+      do {
+        const args = [F.orderBy(F.documentId()), F.limit(100)];
+        if (cursor) args.push(F.startAfter(cursor));
+        const page = await F.getDocsFromServer(F.query(F.collection(db, 'groups'), ...args));
+        for (const doc of page.docs) {
+          if (doc.id !== COMMON_GROUP) groups.push({ code: doc.id, name: doc.data().name });
+        }
+        cursor = page.size === 100 ? page.docs.at(-1) : null;
+      } while (cursor);
+      return activeGroups(groups);
     },
     async members(code) {
       const result = await F.getDocsFromServer(F.collection(db, 'groups', code, 'members'));

@@ -609,7 +609,6 @@ h2{font-weight:600;letter-spacing:-.2px}
 #profile-pin-help { margin-top: 8px; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-actions button { flex: 1 1 auto; width: auto; min-height: 44px; padding-inline: 10px; font-size: var(--text-body); }
-#vince-names-list { padding-left: 22px; overflow-wrap: anywhere; }
 .home-podium { display: grid; margin: 4px 0; }
 .home-podium-section { margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
 .home-podium-section > h3 { margin:0 0 6px; color:var(--ink); font-size:var(--fs-l); }
@@ -1769,3 +1768,41 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #home-group .home-corner-icon { color:#c8a9ff; }
 [data-theme="light"] #home-group .home-corner-icon { color:#704da1; }
 #v-accueil :is(#home-pronos-title, #gouve-title, #home-group-title, .quiz-card-heading) { padding-inline-end:46px; min-height:36px; }
+
+/* Profil · annuaire privé et raccourcis des responsables */
+#profile-group-management :is(ul,h3) { margin:0; padding:0; list-style:none; }
+#profile-group-management h3 { font-size:1rem; margin-top:1rem; }
+#profile-group-management summary { padding:12px 0; color:var(--orC); cursor:pointer; font-weight:600; }
+#profile-group-management details { border-top:1px solid var(--line); margin-top:8px; }
+#profile-group-management :is(button,input,select) { min-height:44px; border-radius:10px; }
+#profile-group-management :is(input,select) { width:100%; padding:8px 10px; background:var(--bg); border:1px solid var(--line); margin:4px 0; }
+#profile-group-management button { background:transparent; color:var(--orC); border:1px solid var(--line); padding:7px 10px; font-size:.9rem; font-weight:600; }
+#profile-group-management form:not([hidden]) { display:flex; align-items:center; gap:8px; margin:6px 0; }
+#profile-group-management form button { width:auto; flex:none; }
+#profile-group-management [data-roster] form { display:grid; }
+#profile-group-management .admin-tools .ghost { margin:4px 0; }
+#profile-group-management :is(.directory-line,.directory-filters) { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+#profile-group-management .directory-filters { margin:0 0 8px; }
+#profile-group-management .directory-filters button { flex:1 0 auto; padding:6px; }
+#profile-group-management .directory-filters b { margin-left:3px; }
+#profile-group-management button[aria-pressed=true] { color:var(--bg); background:var(--orC); }
+#profile-group-management .directory-line { font-size:.83rem; }
+#profile-group-management .directory-line button { border:0; flex:none; padding-right:0; }
+#profile-group-management [data-directory-status] { font-size:inherit; }
+#profile-group-management [data-directory-list] { max-height:54vh; overflow:auto; }
+#profile-group-management li { border-top:1px solid var(--line); overflow-wrap:anywhere; }
+#launch-admin [data-directory-list] li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 6px; padding:12px 0; align-items:center; }
+#launch-admin li small { text-align:right; color:var(--mut); }
+#launch-admin li span { grid-column:1; font-size:.9rem; }
+#launch-admin li .directory-membership { color:var(--mut); font-size:.84rem; }
+#launch-admin li button { grid-column:2; grid-row:2/4; width:auto; justify-self:end; }
+#launch-admin li select { grid-column:1/-1; }
+#profile-groups li { display:grid; grid-template-columns:1fr auto auto; gap:4px; }
+#profile-groups .group-members { grid-column:1/-1; }
+#profile-groups li button { width:auto; border:0; padding:6px 4px; }
+#profile-groups li button:first-child { text-align:left; padding-left:0; }
+@media(max-width:355px) {
+  #profile-groups li { grid-template-columns:1fr 1fr; }
+  #profile-groups li button:first-child { grid-column:1/-1; }
+  #profile-group-management .directory-filters { flex-wrap:wrap; }
+}
