@@ -109,10 +109,14 @@ h3{margin:12px 0 4px;font:600 var(--text-ui)/1.2 var(--cond);color:var(--mut)}
 .duel.has-winner{grid-template-columns:repeat(2,minmax(0,1fr))}
 .finalist-card{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
 .finalist-card.is-winner{border-color:var(--vert);background:var(--vertbg)}
-.fin{display:grid;width:100%;justify-items:center;gap:9px;padding:14px 8px 10px;border:0;background:transparent}
-.fin b{font:600 var(--text-ui)/1.3 var(--cond);overflow-wrap:anywhere}
+.fin{display:grid;grid-template-columns:minmax(0,1fr);width:100%;justify-items:center;gap:9px;padding:14px 8px 10px;border:0;background:transparent}
+/* Reserve the taller name on both sides, even when only one wraps. */
+.fin b{display:grid;width:100%;align-items:center;font:600 var(--text-ui)/1.3 var(--cond);overflow-wrap:anywhere}
+.fin b span{grid-area:1/1}
+.fin b span[aria-hidden]{visibility:hidden}
+/* 74.53% leaves room for the largest portrait (90/50 by area). */
 .fin .av{max-width:100%;height:auto;aspect-ratio:1;border-radius:12px}
-.fin .av{width:min(100%,var(--s));transition:width 80ms ease-out}
+.fin .av{width:calc(min(74.53%,var(--s)) * var(--portrait-scale));transition:width 80ms ease-out}
 .finalist-role{font-size:.875rem;color:var(--mut)}
 .is-winner .finalist-role{color:var(--vert);font-weight:700}
 .final-score{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 8px 14px;font-size:1.25rem;font-weight:700}
