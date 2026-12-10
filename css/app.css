@@ -1089,7 +1089,6 @@ body:has(#v-accueil.on) { background:#000; }
 .weekly-frozen p:last-child { margin-bottom:0; }
 #home-tasks a { border-bottom:1px solid #302e29; }
 #home-tasks small { border:1px solid #8b764a; border-radius:20px; padding:2px 9px; color:var(--orC); font-size:var(--fs-s); }
-#v-accueil .home-gouve .game-action { justify-content:center; width:100%; margin-top:10px; }
 .thumbs-heading { margin:12px 0 6px; font-size:var(--fs-m); }
 .thumbs-leaders { margin:0; padding:0; list-style:none; }
 .thumbs-leaders li { display:grid; grid-template-columns:2.2em 32px minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 0; border-top:1px solid #27332e; }
@@ -1123,7 +1122,7 @@ body:has(#v-accueil.on) { background:#000; }
 input, select, textarea { font-size: var(--fs-input) !important; }
 
 /* Boutons d'action : une seule forme, compacte et centrée, sur toutes les pages. */
-.big, .ghost:not(.candidate-actions .ghost), #v-accueil #home-vote, #v-accueil .home-gouve .game-action {
+.big, .ghost:not(.candidate-actions .ghost), #v-accueil #home-vote {
   display: flex; align-items: center; justify-content: center;
   width: fit-content; max-width: 100%; min-width: 112px; min-height: 44px; margin-inline: auto;
   padding: 8px 22px; border-radius: 10px;
@@ -1714,6 +1713,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil .home-guide p + p { margin-top:6px; color:var(--mut); }
 .game-intro p { margin:8px 0; line-height:1.45; }
 .bonus-screen .game-intro { margin:12px 0; }
+#v-accueil .home-panel #home-team-progress { font-size:.9375rem; line-height:1.45; }
 #v-accueil #gouve-accueil .game-action { margin-top:12px; }
 #v-accueil #home-next-points { grid-column:1/-1; }
 
