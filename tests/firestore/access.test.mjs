@@ -354,3 +354,17 @@ test('le premier choix est sauvegardé seul et reste privé sans créer un prono
   await assertFails(getDoc(doc(client(adminUid,google),'pronoDrafts/alice')));
   await assertFails(setDoc(ref,{value:{...value,pres:'invented'},base:'null',updatedAt:serverTimestamp()}));
 });
+
+test('la dernière visite est horodatée par le serveur et privée', async () => {
+  const alice = client('alice-device'), admin = client(adminUid,google);
+  const own = doc(alice,'lastVisits/alice');
+  await assertSucceeds(setDoc(own,{at:serverTimestamp()}));
+  await assertSucceeds(setDoc(own,{at:serverTimestamp()}));
+  await assertFails(setDoc(own,{at:0}));
+  await assertFails(setDoc(own,{at:serverTimestamp(),extra:1}));
+  await assertFails(setDoc(doc(alice,'lastVisits/vince'),{at:serverTimestamp()}));
+  await assertFails(getDoc(own));
+  await assertFails(getDocs(collection(alice,'lastVisits')));
+  await assertFails(deleteDoc(own));
+  assert.equal((await getDocs(collection(admin,'lastVisits'))).size,1);
+});

@@ -1820,3 +1820,8 @@ input, select, textarea { font-size: var(--fs-input) !important; }
   #profile-groups li button:first-child { grid-column:1/-1; }
   #profile-group-management .directory-filters { flex-wrap:wrap; }
 }
+#admin-activity { margin-bottom:14px; }
+#admin-activity summary { color:var(--orC); font-weight:600; padding:12px 0; cursor:pointer; }
+#admin-activity :is([data-activity-summary],[data-score-report]) { white-space:pre-line; overflow-wrap:anywhere; line-height:1.6; margin:10px 0; }
+#admin-activity [data-score-report] p { border-top:1px solid var(--line); padding:10px 0; font-size:.875rem; }
+#admin-activity [data-check-visits] { color:var(--orC); min-height:44px; }

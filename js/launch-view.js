@@ -1,3 +1,4 @@
+import { adminActivity, visitRecorder } from './admin-activity.js';
 import { groupDirectory } from './admin-accounts.js';
 import { rebuildCounters, verifyAndActivateCounters } from './vote-counter-migration.js';
 import { publishRanking } from './ranking-snapshot.js';
@@ -39,6 +40,11 @@ function action(label, click) {
 
 export function launchView({ getStore, getGame, updated, go, notify, preview, guide, dailySaved }) {
   captureInvitation();
+  const closeActivity = adminActivity(getStore);
+  const visit = visitRecorder(getStore);
+  document.addEventListener('visibilitychange', visit);
+  window.addEventListener('online', visit);
+  window.addEventListener('pageshow', visit);
   const guest = $('#guest-question'),
     admin = $('#launch-admin');
   let group = common,
@@ -74,6 +80,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   function labels() {
     const rankingAdmin = $('#profile-ranking-admin');
     rankingAdmin.hidden = !getStore()?.isAdmin?.();
+    if (rankingAdmin.hidden && $('#admin-activity').open) closeActivity();
     admin.hidden = rankingAdmin.hidden;
     if (admin.hidden && (admin.open || players.length)) {
       admin.open = false;
@@ -301,6 +308,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       groups = [];
     }
     player = pid;
+    if (pid) visit();
     labels();
     offlinePreview = false;
     if (pid && store.secureLaunch) {
@@ -658,7 +666,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
         }
       const table = document.createElement('table');
       for (const values of [
-        ['Date', 'Joueurs', 'Invités', 'Revenus à J+1', 'Partages', 'Copies'],
+        ['Date', 'Joueurs du quiz', 'Invités', 'Revenus à J+1', 'Partages', 'Copies'],
         ...[...new Set([...byDay.keys(), ...counts.keys()])].sort().map((key) => {
           const current = byDay.get(key) || new Set(),
             next = new Date(key + 'T12:00:00Z');
@@ -805,6 +813,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     codeNow,
     firstPaint,
     reset() {
+      closeActivity();
       admin.open = false;
       admin.hidden = true;
       clearDirectory();
