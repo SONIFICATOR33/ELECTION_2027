@@ -713,11 +713,8 @@ h2{font-weight:600;letter-spacing:-.2px}
 .vote-badge[data-state="rated"] { color: var(--vert); border-color: #477a66; }
 .vote-badge[data-state="pending"] { background: var(--orC); color: var(--bg); border-color: transparent; }
 .row-chevron { justify-self: end; width: 7px; height: 7px; border: solid var(--mut); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
-.ranking-sort { margin-block: 8px 16px; color: var(--mut); font-size: var(--fs-s); }
 .ranking-rules { margin-top: 8px; color: var(--mut); font-size: var(--fs-s); }
 .ranking-rules summary { cursor: pointer; padding-block: 10px; }
-.ranking-sort label { display: grid; gap: 4px; }
-.ranking-sort select { min-height:52px; width:100%; background:#176a46; color:#fff; border:1px solid #579778; border-radius:10px; padding:12px; font-weight:600; }
 .ranking-sort select option { background:var(--card); color:var(--ink); }
 .players-more { margin-top: 8px; }
 @media (max-width: 360px) {
@@ -1421,15 +1418,9 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 /* Classements : titres visibles et lignes compactes, votes dans les fiches. */
 #players-view [hidden] { display:none !important; }
 #v-classement .page-title, #players-view h2, #players-view h3 { color:var(--ink); }
-.ranking-tabs { margin-bottom:2px; }
-.ranking-tabs button { min-height:50px; }
 .level-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .level-heading form { margin:0; }
 #players-view #my-title-heading, #level-dialog-heading { margin:0; font:700 1.125rem/1.3 var(--sans); color:var(--ink); }
-.ranking-toolbar { display:flex; align-items:end; gap:12px; }
-.ranking-toolbar > * { flex:1; min-width:0; }
-#players-view .ranking-sort { margin:0; font-size:.875rem; }
-#players-view .ranking-toolbar select { min-height:44px; width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; color:var(--orC); background:var(--card); font-size:.875rem !important; font-weight:400; }
 .ranking-photo-label { display:grid; gap:4px; color:var(--mut); font-size:.875rem; }
 #players-view .vote-progress { display:flex; gap:5px; padding:0; margin:0; border:0; background:transparent; color:var(--mut); font-size:.875rem; }
 #players-view .vote-progress strong, #players-view .vote-progress span { display:inline; font-size:inherit; font-weight:400; }
@@ -1464,7 +1455,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #level-dialog p { margin:12px 0 0; }
 .player-profile-title { text-align:center; color:var(--ink); font-weight:600; }
 @media (max-width:360px) {
-  .ranking-toolbar { flex-wrap:wrap; gap:8px; }
   #ranking-community-podium .step-rank { height:52px; }
 }
 
@@ -1649,19 +1639,34 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #bonus-dialog [data-invitation] { color:var(--ink); font-weight:600; }
 
 /* Classements : un groupe explicite, puis le niveau et immédiatement les joueurs. */
-#v-classement .launch-group-bar { flex-wrap:nowrap; align-items:flex-end; gap:16px; }
-#v-classement .ranking-group-field { display:grid; gap:6px; flex:1; min-width:0; margin:0; }
-#v-classement .ranking-group-field > span { font-size:.875rem; color:var(--ink); }
-#v-classement #ranking-group-choice {
-  appearance:none; width:100%; min-height:48px; margin:0; padding:10px 40px 10px 14px;
-  border:1px solid var(--orC); border-radius:10px; background-color:var(--card); color:var(--orC);
-  font-size:1rem; font-weight:600; cursor:pointer;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23e4d3a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat:no-repeat; background-position:right 12px center;
+#players-view, .ranking-panel { grid-template-columns:minmax(0,1fr); gap:12px; }
+.ranking-heading .page-title { margin:0; }
+#discover-titles {
+  display:flex; align-items:center; gap:8px; min-height:44px; margin:0; padding:4px 0;
+  text-align:left; text-decoration:none; font-size:.9375rem; color:var(--orC);
 }
-#v-classement #ranking-group-choice:focus-visible { outline:2px solid var(--orC); outline-offset:3px; }
-#v-classement .launch-group-bar [data-invite] { flex:none; margin-bottom:2px; }
-#players-view .ranking-fold .ranking-toolbar { margin-top:12px; }
+#discover-titles > :first-child { color:var(--mut); font-weight:400; flex:none; }
+#discover-titles::after, .ranking-field::after {
+  content:""; width:7px; height:7px; flex:none; border:solid currentColor;
+  border-width:0 2px 2px 0; transform:rotate(-45deg); pointer-events:none;
+}
+#v-classement .launch-group-bar { flex-wrap:nowrap; gap:12px; }
+#v-classement .launch-group-bar:has(select[hidden]) { display:none; }
+#v-classement .launch-group-bar [data-invite] { flex:none; width:auto; min-width:0; padding:0 8px; font-size:1rem; }
+.ranking-group-field { flex:1; }
+.ranking-field { position:relative; min-width:0; color:var(--orC); }
+.ranking-field svg {
+  position:absolute; left:14px; top:50%; transform:translateY(-50%); pointer-events:none;
+  width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.ranking-field::after { position:absolute; right:18px; top:50%; transform:translateY(-70%) rotate(45deg); }
+#players-view .ranking-field select {
+  appearance:none; width:100%; min-height:48px; margin:0; padding:10px 38px 10px 44px;
+  border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--orC);
+  font:600 1rem/1.35 var(--sans); cursor:pointer; text-overflow:ellipsis;
+}
+#players-view .ranking-field select:focus-visible { outline:2px solid var(--orC); outline-offset:2px; }
 
 /* Accueil : une seule police, titres de même niveau et actions sans doublon. */
 #v-accueil { font-family:var(--sans); font-size:1rem; }
@@ -1735,7 +1740,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 
 .profile-facts > div:has(#profile-pronos) { grid-template-columns:1fr; gap:4px; }
 #profile-pronos { white-space:pre-line; text-align:start; }
-#discover-titles { display:block; min-height:44px; margin:4px 0; text-align:left; color:var(--orC); }
 #players-start-vote { background:var(--orC); color:var(--bg); border-color:var(--orC); margin-bottom:8px; }
 .team-actions [hidden], #players-start-vote[hidden] { display:none; }
 #v-paris[data-guide="top"] #st3,

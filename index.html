@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026121013">
+<meta name="app-version" content="2026121014">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026121013">
+<link rel="stylesheet" href="css/app.css?v=2026121014">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -657,28 +657,34 @@
 <!-- ===================== CLASSEMENT ===================== -->
 <section class="view" id="v-classement" aria-labelledby="players-title">
   <div class="wrap stack players-wrap">
-    <h1 class="page-title" id="players-title">Classements</h1>
-    <div class="launch-group-bar" data-group-bar hidden>
-      <label class="ranking-group-field" for="ranking-group-choice"><span>Choisir un groupe</span><select id="ranking-group-choice" data-group-choice></select></label>
-      <button type="button" class="ghost" data-invite hidden>Inviter</button>
-    </div>
     <article class="home-panel launch-pronos" data-prono-intro hidden><h2>Mes pronos pour 2027</h2>
       <p>500 signatures d’élus <span data-signatures-date></span></p><p>Top 5 et vainqueur <span data-tours-date></span></p>
       <small>Ton Grand Prono est enregistré chaque lundi.</small><a class="game-action" data-first-prono href="#paris">Faire mes pronos</a></article>
     <div id="players-view">
+      <header class="ranking-heading">
+        <h1 class="page-title" id="players-title">Classements</h1>
+        <button type="button" class="linkbtn" id="discover-titles" aria-haspopup="dialog" aria-controls="level-dialog"><span>Ton niveau</span><span id="my-title-current">Chargement…</span></button>
+      </header>
+      <div class="launch-group-bar" data-group-bar hidden>
+        <div class="ranking-field ranking-group-field">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 4 6"/></svg>
+          <select id="ranking-group-choice" aria-label="Choisir un groupe" data-group-choice></select>
+        </div>
+        <button type="button" class="ghost" data-invite hidden>Inviter</button>
+      </div>
       <div class="ranking-tabs" role="tablist" aria-label="Jeu">
         <button type="button" role="tab" id="tab-pronos" aria-controls="ranking-pronos" aria-selected="true">Pronos</button>
         <button type="button" role="tab" id="tab-gouves" aria-controls="ranking-gouves" aria-selected="false" tabindex="-1">Gouves <span id="ranking-remaining" hidden></span></button>
       </div>
-      <button type="button" class="linkbtn" id="discover-titles" aria-haspopup="dialog" aria-controls="level-dialog">Ton niveau · <span id="my-title-current">Chargement…</span> ›</button>
       <section id="ranking-gouves" class="ranking-panel" role="tabpanel" aria-labelledby="tab-gouves">
-        <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter un gouve</button>
-        <div class="ranking-sort">
+        <div class="ranking-field ranking-sort">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h12M3 11h8M3 17h4M18 9v11m-4-4 4 4 4-4"/></svg>
           <select aria-label="Trier les gouves">
-            <option value="updated">Par dernier modifié</option>
+            <option value="updated">Dernière modification</option>
             <option value="thumbs">Par points</option>
           </select>
         </div>
+        <button type="button" id="players-start-vote" aria-haspopup="dialog" hidden>Noter un gouve</button>
         <div class="ranking-results" hidden>
           <ul class="players-list" aria-label="Classement des gouves"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
@@ -690,15 +696,18 @@
         <p class="fine" id="players-sync" hidden>Synchronisation en attente. <button class="linkbtn" id="players-resync">Réessayer</button></p>
       </section>
       <section id="ranking-pronos" class="ranking-panel" role="tabpanel" aria-labelledby="tab-pronos" hidden>
+        <div class="ranking-field ranking-sort">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h12M3 11h8M3 17h4M18 9v11m-4-4 4 4 4-4"/></svg>
+          <select aria-label="Trier les pronos">
+            <option value="points">Par points</option>
+            <option value="updated">Dernière modification</option>
+            <option value="name">Ordre alphabétique</option>
+          </select>
+        </div>
         <div class="ranking-results" hidden>
           <ul class="players-list" aria-label="Classement des pronos"></ul>
           <button type="button" class="ghost players-more" hidden>Afficher plus de joueurs</button>
         </div>
-        <details class="card campaign-fold ranking-fold"><summary>Trier les joueurs</summary>
-        <div class="ranking-toolbar prono-controls">
-          <div class="ranking-sort"><label>Trier les pronos<select><option value="points">Points de pronos</option><option value="updated">Dernier modifié</option><option value="name">Ordre alphabétique</option></select></label></div>
-        </div>
-        </details>
         <a class="linkbtn" href="#sondages" data-go="sondages#polls-players">Voir le podium des joueurs dans Sondages ›</a>
         <details class="card campaign-fold ranking-fold" id="ranking-scoring"><summary>Calcul des points de pronos</summary>
           <h3>Comment gagner des points</h3>
