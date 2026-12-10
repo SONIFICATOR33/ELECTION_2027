@@ -6,6 +6,7 @@ import { launchView } from './launch-view.js';
 import { dailyView } from './daily-questions.js';
 import { homeDashboard } from './home-dashboard.js';
 import { potentialRemaining } from './prono-progress.js';
+import { candidatePodium } from './candidate-podium.js';
 import { setupPodiumRace } from './podium-race.js';
 import { personKey, personPortrait, hydratePersonPortraits } from './people-portraits.js';
 import { castingTitle, drawTeamPoster } from './team-poster.js';
@@ -199,6 +200,14 @@ function renderPollsOverview() {
 
 /* ===================== MES PARIS ===================== */
 let weeklyRounds = {}; // Archives only; the weekly survey game is retired.
+function renderHomePodium() {
+  const panel = $('#home-polls');
+  panel.hidden = inBlackout() || D.POD.length < 5;
+  const podium = $('#home-podium');
+  if (panel.hidden || podium.childElementCount) return;
+  $('#home-poll-date').textContent = dateFr(D.PODIUM_DATE, { day:'numeric', month:'short', year:'numeric' }) + ' · ' + D.POLL_DATE;
+  podium.innerHTML = candidatePodium(D.POD.map(([id, value]) => ({ id, value })), { showPercent:true });
+}
 function renderHomeCalendar() {
   const round = daysTo(D.TOUR1) >= 0 ? D.TOUR1 : D.TOUR2;
   const roundName = round === D.TOUR1 ? '1er tour' : '2d tour';
@@ -222,6 +231,7 @@ function recordDaily(day, result) {
 }
 function renderHomeDashboard() {
   if (!ME) return;
+  renderHomePodium();
   renderDaily();
   if(store?.launchOpen) launch.labels();
   const state = homeDashboard({ prono:mine(), rounds:weeklyRounds, dirty:{ ...dirty, team:dirty.team || teamNeedsSync() }, team:draft.team, results:D.RESULTS });
@@ -972,6 +982,7 @@ function schedulePollBoundary() {
   const next = D.BLACKOUT.flat().map(Number).filter(time => time > now()).sort((a,b) => a-b)[0];
   if (!next) return;
   pollBoundaryTimer = setTimeout(() => {
+    renderHomePodium();
     if (currentView === 'sondages') { renderPollsOverview(); requestPollDraw(); }
     schedulePollBoundary();
   }, Math.min(next - now() + 20, 2147483647));
