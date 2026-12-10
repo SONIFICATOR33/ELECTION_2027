@@ -8,10 +8,13 @@ const history = P.map(([date, source, ...scores]) => ({
 })).filter(poll => poll.rows.length >= 5).slice(-15);
 const average = POD.map(([id, value]) => ({ id, value }));
 const duration = 8000;
+const interval = duration / (history.length + 1);
+const fade = { duration: interval * 0.8, easing: 'ease-in-out', fill: 'forwards' };
 const dayInParis = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' });
 const shortDate = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' });
 
 export function setupPodiumRace(panel, inBlackout) {
+  const scene = panel.querySelector('.race-scene');
   const podium = panel.querySelector('#podium');
   const date = panel.querySelector('#podDate');
   const control = panel.querySelector('#podium-replay');
@@ -22,32 +25,33 @@ export function setupPodiumRace(panel, inBlackout) {
   let lastDay, frame, lastIndex, startedAt;
   try { lastDay = localStorage.getItem(storageKey); } catch {}
 
-  function draw(rows, animate) {
-    const previous = new Map();
-    if (animate) {
-      for (const step of podium.children) {
-        previous.set(step.dataset.fiche, {
-          left: step.offsetLeft,
-          height: step.style.getPropertyValue('--step-height')
-        });
-      }
+  const averageCaption = POLL_DATE + ' · au ' + PODIUM_DATE.toLocaleDateString('fr-FR', {
+    day: 'numeric', month: 'long', timeZone: 'Europe/Paris'
+  });
+
+  function draw(rows, caption, animate) {
+    scene.getAnimations().forEach(animation => animation.cancel());
+    panel.querySelector('.race-scene[inert]')?.remove();
+    if (animate && !reduced.matches) {
+      // Keep the loaded portraits in the outgoing layer until the fade ends.
+      const previous = scene.cloneNode(false);
+      previous.inert = true;
+      previous.setAttribute('aria-hidden', 'true');
+      const oldDate = date.cloneNode(true);
+      const oldPodium = podium.cloneNode(false);
+      oldDate.removeAttribute('id');
+      oldPodium.removeAttribute('id');
+      oldPodium.append(...podium.children);
+      previous.append(oldDate, oldPodium);
+      scene.after(previous);
+      previous.animate([{ opacity: 1 }, { opacity: 0 }], fade).onfinish = () => previous.remove();
+      scene.animate([{ opacity: 0 }, { opacity: 1 }], fade);
     }
+    date.textContent = caption;
     podium.innerHTML = candidatePodium(rows, { showPercent: true });
-    if (!animate) return;
-    const motion = { duration: 310, easing: 'cubic-bezier(.22,.7,.25,1)' };
-    for (const step of podium.children) {
-      const old = previous.get(step.dataset.fiche);
-      if (!old) {
-        step.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], motion);
-        continue;
-      }
-      const dx = old.left - step.offsetLeft;
-      if (dx) step.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], motion);
-      step.querySelector('.step-bar').animate([{ height: old.height }, { height: step.style.getPropertyValue('--step-height') }], motion);
-    }
   }
 
-  function finish(highlight = false) {
+  function finish(animate = false) {
     cancelAnimationFrame(frame);
     frame = null;
     control.textContent = '↻ Rejouer la course';
@@ -57,30 +61,25 @@ export function setupPodiumRace(panel, inBlackout) {
       panel.hidden = true;
       return;
     }
-    date.textContent = POLL_DATE + ' · au ' + PODIUM_DATE.toLocaleDateString('fr-FR', {
-      day: 'numeric', month: 'long', timeZone: 'Europe/Paris'
-    });
-    draw(average, highlight);
-    if (highlight) {
-      podium.querySelector('.step-bar')?.animate([
-        { boxShadow: 'inset 0 3px var(--orC), 0 0 18px #e6bc62aa' },
-        { boxShadow: 'inset 0 3px var(--step-color)' }
-      ], { duration: 850 });
-    }
+    if (lastIndex !== history.length) draw(average, averageCaption, animate);
   }
 
   function tick(time) {
     if (document.hidden || panel.hidden || inBlackout()) return finish();
     const fraction = Math.max(0, time - startedAt) / duration;
-    if (fraction >= 1) return finish(!reduced.matches);
+    if (fraction >= 1) return finish();
     progress.style.transform = 'scaleX(' + fraction + ')';
-    const index = Math.floor(fraction * history.length);
+    const index = Math.floor(fraction * (history.length + 1));
     if (index !== lastIndex) {
       const poll = history[index];
-      const [institute, sponsor] = poll.source.split(' · ');
-      const label = institute === 'OpinionWay' && sponsor ? institute + ' ' + sponsor : institute;
-      date.textContent = shortDate.format(new Date('2026-' + poll.date + 'T12:00:00Z')) + ' · ' + label + ' · ' + (index + 1) + '/' + history.length;
-      draw(poll.rows, index > 0 && !reduced.matches);
+      if (poll) {
+        const [institute, sponsor] = poll.source.split(' · ');
+        const label = institute === 'OpinionWay' && sponsor ? institute + ' ' + sponsor : institute;
+        const caption = shortDate.format(new Date('2026-' + poll.date + 'T12:00:00Z')) + ' · ' + label + ' · ' + (index + 1) + '/' + history.length;
+        draw(poll.rows, caption, true);
+      } else {
+        draw(average, averageCaption, true);
+      }
       lastIndex = index;
     }
     frame = requestAnimationFrame(tick);
@@ -101,7 +100,7 @@ export function setupPodiumRace(panel, inBlackout) {
     if (frame != null) finish();
   }
 
-  control.onclick = () => frame == null ? start() : stop();
+  control.onclick = () => frame == null ? start() : finish(true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   reduced.addEventListener?.('change', stop);
   if ('IntersectionObserver' in window) {
