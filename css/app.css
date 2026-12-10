@@ -624,6 +624,7 @@ h2{font-weight:600;letter-spacing:-.2px}
 .race-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 10px; }
 .race-footer .podium-gap { margin:0; }
 #podium-replay { margin-left:auto; min-height:44px; padding:0; color:var(--orC); font-size:.875rem; }
+.race-scene .podium-step { padding-top:calc(140px - var(--step-height)); }
 .race-scene .step-name { overflow-wrap:anywhere; }
 .race-scene .step-value { font-size:clamp(.72rem,3.3vw,.9rem); }
 .step-podium:empty { display:none; }
