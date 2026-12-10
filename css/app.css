@@ -614,6 +614,13 @@ h2{font-weight:600;letter-spacing:-.2px}
 .home-podium-section { margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
 .home-podium-section > h3 { margin:0 0 6px; color:var(--ink); font-size:var(--fs-l); }
 .step-podium { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:end; gap:5px; margin:16px 0 8px; }
+.race-track { height:2px; overflow:hidden; background:var(--line); }
+.race-progress { height:100%; background:var(--orC); transform-origin:left; transform:scaleX(0); }
+.race-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 10px; }
+.race-footer .podium-gap { margin:0; }
+#podium-replay { margin-left:auto; min-height:44px; padding:0; color:var(--orC); font-size:.875rem; }
+#podium .step-name { overflow-wrap:anywhere; }
+#podium .step-value { font-size:clamp(.72rem,3.3vw,.9rem); }
 .step-podium:empty { display:none; }
 .podium-step { display:flex; flex-direction:column; align-items:center; gap:5px; padding:0; border:0; background:none; color:var(--ink); text-align:center; border-radius:6px; }
 .step-name { display:grid; align-items:center; width:100%; min-height:2.5em; font-size:var(--fs-s); line-height:1.25; overflow-wrap:anywhere; }
