@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026121009">
+<meta name="app-version" content="2026121010">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -135,7 +135,12 @@
     <img class="access-portrait" data-src="img/marianne-marbre-a-vote-2027.jpg" width="1200" height="1200" alt="Le jeu des présidentielles 2027" fetchpriority="high">
     <article class="card access-card">
       <h1 id="access-title">Prône ton Président</h1>
-      <div class="game-intro"><p><b>Mes pronos</b> · Qui va gagner les présidentielles, même si ça me fait mal aux genoux ?</p><p><b>Mon Gouve</b> · Qui j’aimerais voir gagner, même si ses sondages sont bas ?</p></div>
+      <div class="game-intro">
+        <p>Pour gagner des points et devenir secrétaire général de l’Élysée 🥁🎬<br>
+          <b>Mes pronos</b> · Qui va gagner les présidentielles ? (même si ce n’est pas mon poulain) + des questions chaque jour sur les candidats</p>
+        <p>Pour se faire plaize et voter pour les gouvernements des autres<br>
+          <b>Mon Gouve</b> · Qui j’aimerais voir gagner, avec quels ministres ? (même si très improbable)</p>
+      </div>
       <section id="guest-question" class="launch-guest" hidden>
         <p data-group-name></p><h2>La question du jour</h2>
         <form><fieldset aria-label="Choisir ma réponse"></fieldset><button class="big">Valider ma réponse</button></form>
@@ -190,7 +195,12 @@
 
       <p class="cover-count"><strong id="home-countdown"></strong> <span id="home-round"></span></p>
     </header>
-    <details class="home-guide"><summary>Comment jouer ?</summary><div class="game-intro"><p><b>Mes pronos</b> · Qui va gagner les présidentielles, même si ça me fait mal aux genoux ?</p><p><b>Mon Gouve</b> · Qui j’aimerais voir gagner, même si ses sondages sont bas ?</p></div></details>
+    <details class="home-guide"><summary>Comment jouer ?</summary><div class="game-intro">
+        <p>Pour gagner des points et devenir secrétaire général de l’Élysée 🥁🎬<br>
+          <b>Mes pronos</b> · Qui va gagner les présidentielles ? (même si ce n’est pas mon poulain) + des questions chaque jour sur les candidats</p>
+        <p>Pour se faire plaize et voter pour les gouvernements des autres<br>
+          <b>Mon Gouve</b> · Qui j’aimerais voir gagner, avec quels ministres ? (même si très improbable)</p>
+      </div></details>
     <section class="home-panel home-daily" id="home-daily" aria-labelledby="home-daily-title" hidden>
       <svg class="home-corner-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 0 1-8 8H8l-5 3 1-6a8 8 0 1 1 16-5Z"/><path d="M9.8 8.5a2.3 2.3 0 1 1 3.5 2c-1 .6-1.3 1-1.3 2"/><circle cx="12" cy="15.3" r=".7" fill="currentColor" stroke="none"/></svg>
       <header class="quiz-card-heading"><h2 id="home-daily-title">Question du jour</h2></header>
