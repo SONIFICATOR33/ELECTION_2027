@@ -135,3 +135,34 @@ export async function deleteAccount(store, account) {
   ]);
   store.cache = null;
 }
+
+// Annuaire privé, indépendant des pronos et de la participation au jeu.
+export async function groupDirectory(store) {
+  requireAdmin(store);
+  const { F, db } = store;
+  async function players() {
+    const rows = [];
+    for await (const docs of pages(F, F.collection(db, 'players'), 500)) {
+      for (const doc of docs) {
+        const { pseudo, createdAt, deleting } = doc.data();
+        if (!deleting) rows.push({ pid: doc.id, pseudo, createdAt: millis(createdAt) });
+      }
+    }
+    return rows;
+  }
+  const [rows, profiles, groups] = await Promise.all([
+    players(), F.getDocsFromServer(F.collection(db, 'privateProfiles')), store.groups.listGroups()
+  ]);
+  requireAdmin(store);
+  const names = new Map(profiles.docs.map(doc => [doc.id, doc.data().realName]));
+  const byId = new Map(rows.map(row => [row.pid, { ...row, realName: names.get(row.pid) || '', groups: [] }]));
+  groups.sort((a,b) => a.name.localeCompare(b.name, 'fr'));
+  // Une liste incomplète ne doit jamais classer à tort un joueur « sans groupe ».
+  const rosters = await Promise.all(groups.map(group => store.groups.members(group.code)));
+  requireAdmin(store);
+  groups.forEach((group,i) => {
+    for (const pid of Object.keys(rosters[i])) byId.get(pid)?.groups.push(group);
+  });
+  return { groups, players: [...byId.values()].sort((a,b) =>
+    b.createdAt - a.createdAt || a.pseudo.localeCompare(b.pseudo, 'fr')) };
+}

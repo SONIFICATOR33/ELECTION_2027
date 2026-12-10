@@ -19,16 +19,16 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
   const nameField = profileForm.elements['real-name'];
   const nameSubmit = profileForm.querySelector('button');
   const nameStatus = $('#profile-name-status');
-  const vinceNames = $('#vince-names');
-  const vinceList = $('#vince-names-list');
-  const vinceStatus = $('#vince-names-status');
+  function refreshDirectory() {
+    if ($('#launch-admin').open) $('#launch-admin [data-refresh-directory]').click();
+  }
   const pinOutput = $('#profile-pin');
   const showPin = $('#show-pin');
-  let mode = '', sessionPin = '', profileRequest = 0, listRequest = 0;
+  let mode = '', sessionPin = '', profileRequest = 0;
   const accounts = adminAccountsView({ getStore, notify, onChange() {
     onAccountsChange();
     if ($('#v-profil').classList.contains('on')) openProfile(getStore().me(), Boolean(getStore().isAdmin?.()));
-    if (vinceNames.open) loadNames();
+    refreshDirectory();
   } });
 
   const lunch = $('#profile-lunch');
@@ -214,14 +214,12 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
 
   function closeProfile() {
     accounts.close();
+    $('#launch-admin').open = false;
     profileRequest++;
-    listRequest++;
     $('#profile-player-count-row').hidden = true;
     $('#profile-player-count').textContent = '';
     setPinVisibility(false);
     nameField.value = '';
-    vinceNames.open = false;
-    vinceList.replaceChildren();
   }
 
   async function openProfile(player, isVince) {
@@ -234,7 +232,6 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
     $('#profile-pin-help').textContent = isVince
       ? 'Retrouve le compte Vince avec le même compte Google sur tes autres appareils.'
       : 'Utilise le même code à 4 chiffres sur tes autres appareils.';
-    vinceNames.hidden = !isVince;
     const countRow = $('#profile-player-count-row');
     const count = $('#profile-player-count');
     countRow.hidden = !isVince;
@@ -280,39 +277,11 @@ export function accountView({ getStore, onJoin, onLogout, onAccountsChange, getP
       if (request !== profileRequest) return;
       nameField.value = value;
       nameStatus.textContent = value ? 'Nom enregistré.' : 'Nom retiré.';
-      if (vinceNames.open) loadNames();
+      refreshDirectory();
     } catch {
       if (request === profileRequest) nameStatus.textContent = 'Impossible d’enregistrer ton nom. Réessaie.';
     } finally {
       if (request === profileRequest) nameField.disabled = nameSubmit.disabled = false;
-    }
-  });
-
-  async function loadNames() {
-    const request = ++listRequest;
-    vinceList.replaceChildren();
-    vinceStatus.textContent = 'Chargement…';
-    try {
-      const names = await getStore().listRealNames();
-      if (!vinceNames.open || request !== listRequest) return;
-      const list = document.createDocumentFragment();
-      for (const [pseudo, name] of names.sort((a, b) => a[0].localeCompare(b[0], 'fr'))) {
-        const row = document.createElement('li');
-        row.textContent = pseudo + ' · ' + name;
-        list.append(row);
-      }
-      vinceList.replaceChildren(list);
-      vinceStatus.textContent = names.length ? '' : 'Aucun nom renseigné.';
-    } catch {
-      if (request === listRequest) vinceStatus.textContent = 'Liste indisponible pour le moment.';
-    }
-  }
-
-  vinceNames.addEventListener('toggle', () => {
-    if (vinceNames.open) loadNames();
-    else {
-      listRequest++;
-      vinceList.replaceChildren();
     }
   });
 

@@ -1,3 +1,4 @@
+import { groupDirectory } from './admin-accounts.js';
 import { rebuildCounters, verifyAndActivateCounters } from './vote-counter-migration.js';
 import { publishRanking } from './ranking-snapshot.js';
 import { activeGroupCode } from './group-aliases.js';
@@ -73,6 +74,13 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
   function labels() {
     const rankingAdmin = $('#profile-ranking-admin');
     rankingAdmin.hidden = !getStore()?.isAdmin?.();
+    admin.hidden = rankingAdmin.hidden;
+    if (admin.hidden && (admin.open || players.length)) {
+      admin.open = false;
+      clearDirectory();
+      search.value = '';
+      requestedGroup = '';
+    }
     const active = visible() && Boolean(player);
     $('#access-invitation').hidden=Boolean(player) || !invitedName;
     for (const bar of each('[data-group-bar]')) {
@@ -109,7 +117,22 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
             go('classement#tab-pronos');
           }),
           action('Inviter', () => invite(g)),
-          action('Voir les membres', async () => {
+          action('Membres', async () => {
+            if (getStore()?.isAdmin?.()) {
+              search.value = '';
+              if (admin.open && adminGroups.some(item => item.code === g.code)) {
+                groupSelect.value = g.code;
+                groupSelect.onchange();
+              } else {
+                requestedGroup = g.code;
+                if (admin.open) loadAdmin();
+                else admin.open = true;
+              }
+              admin.scrollIntoView({block:'start'});
+              return;
+            }
+            const previous = li.querySelector('.group-members');
+            if (previous) { previous.remove(); return; }
             try {
               if (getStore().me()?.pid !== player || g.captain !== player) return;
               const members = await getStore().groups.members(g.code);
@@ -281,7 +304,6 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     }
     player = pid;
     labels();
-    admin.hidden = !store.isAdmin?.();
     offlinePreview = false;
     if (pid && store.secureLaunch) {
       await store.groups.ensureCommonGroup();
@@ -360,53 +382,127 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       notify('Partage indisponible.');
     }
   };
-  async function showMembers() {
-    const code = admin.querySelector('select').value;
-    const entries = code ? await getStore().groups.members(code) : {};
-    if (code !== admin.querySelector('select').value) return;
-    admin.querySelector('ul').replaceChildren(
-      ...Object.entries(entries)
-        .sort((a, b) => a[1].localeCompare(b[1], 'fr'))
-        .map(([id, name]) => {
-          const li = document.createElement('li');
-          li.append(
-            name,
-            action('Retirer', () =>
-              runAdmin(async () => {
-                if (window.confirm('Retirer ' + name + ' de ce groupe ?'))
-                  await getStore().groups.removeMember(code, id);
-              }),
-            ),
-          );
-          return li;
-        }),
-    );
+  const directory = admin.querySelector('[data-directory]');
+  const groupSelect = directory.querySelector('[data-admin-group]');
+  const search = directory.querySelector('[data-find-player]');
+  const list = directory.querySelector('ul');
+  const status = directory.querySelector('[data-directory-status]');
+  const refresh = directory.querySelector('[data-refresh-directory]');
+  const filters = directory.querySelectorAll('[data-filter]');
+  const tools = directory.querySelector('[data-group-tools]');
+  const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const joined = new Intl.DateTimeFormat('fr-FR', { timeZone:'Europe/Paris',day:'numeric', month:'short',year:'numeric' });
+  let directoryRequest = 0, players = [], requestedGroup = '';
+  function clearDirectory() {
+    directoryRequest++;
+    players = []; adminGroups = []; accounts = {};
+    list.replaceChildren(); groupSelect.replaceChildren();
+    $('#launch-pseudos').replaceChildren();
+    tools.hidden = true;
+    tools.querySelector('form').reset();
+    filters.forEach(button => button.querySelector('b').textContent = '');
+    admin.querySelector('[data-roster]').hidden = true;
+    status.textContent = '';
+  }
+  function showMembers() {
+    if (!admin.open || !getStore()?.isAdmin?.() || refresh.disabled || !groupSelect.options.length) return;
+    const code = groupSelect.value;
+    const selected = adminGroups.find(g => g.code === code);
+    tools.hidden = !selected;
+    filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === code)));
+    const term = normalize(search.value.trim());
+    const visible = players.filter(p => (!code || (code === 'none' ? !p.groups.length : p.groups.some(g => g.code === code)))
+      && normalize(p.pseudo + ' ' + p.realName).includes(term));
+    status.textContent = visible.length ? visible.length + (visible.length > 1 ? ' joueurs' : ' joueur') + ' · Plus récents en premier'
+      : term ? 'Aucun résultat' : code === 'none' ? 'Tous les joueurs ont un groupe.' : 'Aucun joueur';
+    list.replaceChildren();
+    list.scrollTop = 0;
+    for (const p of visible) {
+      const row = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = p.pseudo;
+      const date = document.createElement('small');
+      date.textContent = p.createdAt ? joined.format(p.createdAt) : '';
+      date.setAttribute('aria-label', date.textContent ? 'Inscription le ' + date.textContent : 'Date inconnue');
+      const real = document.createElement('span');
+      real.textContent = p.realName || 'Nom non renseigné';
+      const memberships = document.createElement('span');
+      memberships.className = 'directory-membership';
+      memberships.textContent = p.groups.map(g => g.name).join(' · ') || 'Sans groupe';
+      row.append(name, date, real, memberships);
+      if (selected) {
+        row.append(action('Retirer', () => {
+          if (window.confirm('Retirer ' + p.pseudo + ' du groupe ' + selected.name + ' ?'))
+            runAdmin(() => getStore().groups.removeMember(selected.code, p.pid));
+        }));
+      } else if (!p.groups.length && adminGroups.length) {
+        const assign = action('Affecter', () => {
+          const choice = document.createElement('select');
+          choice.setAttribute('aria-label', 'Choisir un groupe pour ' + p.pseudo);
+          choice.append(option('Choisir un groupe…',''), ...adminGroups.map(g => option(g.name,g.code)));
+          choice.onchange = () => {
+            const target = adminGroups.find(g => g.code === choice.value);
+            if (target && window.confirm('Ajouter ' + p.pseudo + ' au groupe ' + target.name + ' ?'))
+              runAdmin(() => getStore().groups.addMember(target.code, p.pid));
+            else choice.value = '';
+          };
+          assign.replaceWith(choice);
+          choice.focus();
+        });
+        row.append(assign);
+      }
+      list.append(row);
+    }
   }
   async function loadAdmin() {
-    if (!getStore().isAdmin?.()) return;
     const store = getStore();
-    const prepare = admin.querySelector('[data-prepare-release]'),
-      open = admin.querySelector('[data-open-release]');
-    prepare.hidden = store.secureLaunch;
+    if (!admin.open || !store?.isAdmin?.()) return;
+    const prev = requestedGroup || groupSelect.value;
+    requestedGroup = '';
+    clearDirectory();
+    const request = directoryRequest;
+    admin.querySelector('[data-prepare-release]').hidden = store.secureLaunch;
     admin.querySelector('[data-launch-export]').hidden = store.secureLaunch;
-    open.hidden =
+    admin.querySelector('[data-open-release]').hidden =
       !store.secureLaunch || store.releaseOpen || Date.now() < Date.parse('2026-12-05T00:00:00+01:00');
-    admin
-      .querySelectorAll('form,select,ul,[data-admin-copy],[data-roster],[data-launch-report]')
-      .forEach((x) => (x.hidden = !store.secureLaunch));
+    directory.hidden = !store.secureLaunch;
+    admin.querySelector('[data-launch-report]').hidden = !store.secureLaunch;
+    const roster = admin.querySelector('[data-roster]');
+    roster.hidden = true;
     if (!store.secureLaunch) return;
-    [adminGroups, accounts] = await Promise.all([store.groups.listGroups(), store.registeredPlayers()]);
-    const select = admin.querySelector('[data-admin-group]'),
-      prev = select.value;
-    select.replaceChildren(
-      ...adminGroups.sort((a, b) => a.name.localeCompare(b.name, 'fr')).map((g) => option(g.name, g.code)),
-    );
-    if (adminGroups.some((g) => g.code === prev)) select.value = prev;
-    $('#launch-pseudos').replaceChildren(...Object.values(accounts).map((a) => option(a.pseudo, a.pseudo)));
-    await showMembers();
+    const valid = () => request === directoryRequest && admin.open && store === getStore() && store.isAdmin();
+    status.textContent = 'Chargement des joueurs…';
+    refresh.disabled = true;
+    try {
+      const result = await groupDirectory(store);
+      if (!valid()) return;
+      adminGroups = result.groups;
+      players = result.players;
+      accounts = Object.fromEntries(players.map(p => [p.pid, {pseudo:p.pseudo}]));
+      groupSelect.replaceChildren(option('Tous les groupes',''), option('Sans groupe','none'),
+        ...adminGroups.map(g => option(g.name, g.code)));
+      if (prev === 'none' || adminGroups.some(g => g.code === prev)) groupSelect.value = prev;
+      $('#launch-pseudos').replaceChildren(...players.map(p => option(p.pseudo, p.pseudo)));
+      filters[0].querySelector('b').textContent = players.length;
+      filters[1].querySelector('b').textContent = players.filter(p => !p.groups.length).length;
+      roster.hidden = false;
+      refresh.disabled = false;
+      showMembers();
+    } catch {
+      if (!valid()) return;
+      refresh.disabled = false;
+      status.textContent = 'Liste indisponible. Réessaie avec Actualiser.';
+    }
   }
+  refresh.onclick = loadAdmin;
+  search.oninput = showMembers;
+  groupSelect.onchange = () => { tools.querySelector('form').reset(); showMembers(); };
+  filters.forEach(button => button.onclick = () => {
+    groupSelect.value = button.dataset.filter;
+    groupSelect.onchange();
+  });
   async function runAdmin(fn) {
-    if (busy) return;
+    if (busy || !getStore()?.isAdmin?.()) return;
     busy = true;
     try {
       await fn();
@@ -661,14 +757,15 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     };
   }
   admin.addEventListener('toggle', () => {
-    if (admin.open) loadAdmin().catch((e) => notify(e.message));
+    if (admin.open) loadAdmin();
+    else { clearDirectory(); search.value = ''; requestedGroup = ''; }
   });
-  admin.querySelector('select').onchange = () => showMembers().catch((e) => notify(e.message));
   admin.querySelector('[data-add-group]').onsubmit = (e) => {
     e.preventDefault();
     const f = e.target;
     runAdmin(async () => {
-      await getStore().groups.createGroup(f.elements.name.value);
+      requestedGroup = await getStore().groups.createGroup(f.elements.name.value);
+      search.value = '';
       f.reset();
     });
   };
@@ -678,12 +775,12 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     runAdmin(async () => {
       const found = Object.entries(accounts).find(([, a]) => a.pseudo === f.elements.pseudo.value.trim());
       if (!found) throw Error('Choisis un pseudo existant.');
-      await getStore().groups.addMember(admin.querySelector('select').value, found[0]);
+      await getStore().groups.addMember(groupSelect.value, found[0]);
       f.reset();
     });
   };
   admin.querySelector('[data-admin-copy]').onclick = async () => {
-    const code = admin.querySelector('select').value;
+    const code = groupSelect.value;
     if (code)
       try {
         await navigator.clipboard.writeText(shareUrl(code));
@@ -711,6 +808,10 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     codeNow,
     firstPaint,
     reset() {
+      admin.open = false;
+      admin.hidden = true;
+      clearDirectory();
+      search.value = '';
       ++context;
       connectedReady = false;
       closeBonus();
