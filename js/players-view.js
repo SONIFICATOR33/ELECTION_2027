@@ -9,17 +9,18 @@ import { showTeamComments } from './team-comments.js';
 import { monthlyPhotos } from './history.js';
 import { by, RESULTS, U1, U2 } from './data.js';
 import { classement, current, orderedTop, LEVEL_RULES, TITRES } from './scoring.js';
-import { COMMON_GROUP, STAGES, visibleGameData } from './groups.js';
+import { COMMON_GROUP, GROUP_ADMIN, STAGES, visibleGameData } from './groups.js';
 import { normalizeTeam, hasTeam, sameTeam, canReceiveVotes, countTeamRoles, TEAM_ROLE_COUNT } from './team-state.js';
 import { teamVoteScores } from './team-votes.js';
 import { createVotingOrder, unvotedGovernments, nextUnvotedGovernment } from './voting-order.js';
 import { firstRoundForecast, closedForecastWeeks, forecastPhotoDate } from './community-forecast.js';
 import { candidatePodium } from './candidate-podium.js';
 import { personPortrait, hydratePersonPortraits } from './people-portraits.js';
-import { sortRankingRows } from './ranking-order.js';
+import { pronoStandings, sortRankingRows } from './ranking-order.js';
 import { homeStandings } from './home-dashboard.js';
 import { titleForPlayer } from './player-titles.js';
 
+const adminLabel = 'Vince (bouc admin)';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[ch]);
@@ -145,29 +146,33 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
   function renderLeaders() {
     const pid = getStore().me()?.pid;
     const own = rows.find(row => row.pid === pid);
+    const ranked = rows.filter(row => row.rank !== null);
+    const outside = pid === GROUP_ADMIN;
     const saved = getSavedScores();
     const points = display ? own?.total || 0 : saved.points;
     const thumbs = votesReady ? scores[pid]?.points || 0 : saved.thumbs;
     for (const score of document.querySelectorAll('[data-player-points]')) {
-      score.querySelector('.score-number').textContent = points == null ? '…' : fmt(points);
-      score.querySelector('.score-unit').textContent = points != null && points <= 1 ? 'pt' : 'pts';
+      score.querySelector('.score-number').textContent = points == null ? '…' : (outside ? '(' : '') + fmt(points);
+      score.querySelector('.score-unit').textContent = (points != null && points <= 1 ? 'pt' : 'pts') + (outside && points != null ? ')' : '');
     }
     for (const score of document.querySelectorAll('[data-player-thumbs]')) {
       score.querySelector('.score-number').textContent = thumbs == null ? '…' : fmt(thumbs);
     }
     if (display || votesReady) onScores({ ...(display ? { points } : {}), ...(votesReady ? { thumbs } : {}) });
     document.querySelector('#gouve-accueil').classList.toggle('offline', Boolean(getStore().readOnly || !navigator.onLine || voteError));
-    const rankLabel = (value, score, ranked=rows) => {
-      const rank = 1 + ranked.filter(row => score(row) > value).length;
-      return (rank === 1 ? '1er' : rank + 'e') + (ranked.filter(row => score(row) === value).length > 1 ? ' ex æquo' : '');
-    };
+    const rankLabel = row => (row.rank === 1 ? '1er' : row.rank + 'e')
+      + (ranked.some(other => other !== row && other.rank === row.rank) ? ' ex æquo' : '');
+    const playerCount = ranked.length < rows.length
+      ? (ranked.length > 1 ? 'joueurs classés' : 'joueur classé')
+      : (ranked.length > 1 ? 'joueurs' : 'joueur');
     const inGroup = getStore().launchOpen && getGroup() !== COMMON_GROUP;
     const alone = Boolean(display && rows.length === 1 && own);
     document.querySelector('[data-home-prono-leaders]').hidden = alone;
     document.querySelector('#home-ranking-link').hidden = alone;
     document.querySelector('#home-prono-rank').textContent = !display ? 'Classement indisponible'
+      : outside ? 'Hors classement'
       : alone ? (inGroup ? 'Invite un ami pour commencer le classement.' : 'Tu es le premier joueur pour le moment.')
-      : own ? `Ma place · ${rankLabel(own.total, row => row.total)} sur ${rows.length} joueur${rows.length > 1 ? 's' : ''}`
+      : own ? `Ma place · ${rankLabel(own)} sur ${ranked.length} ${playerCount}`
       : 'Classement en cours…';
     const rankingLink = document.querySelector('#home-ranking-link');
     rankingLink.textContent = display && rows.length > 1 ? `Voir les ${rows.length} joueurs` : 'Voir le classement';
@@ -175,7 +180,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       `<li><span class="thumbs-rank"${row.tied ? ' title="Ex æquo"' : ''}>${row.rank === 1 ? '1er' : row.rank + 'e'}${row.tied ? ' =' : ''}</span>${avatar(row.pid)}<a class="player-name-link" href="#classement" data-go="classement#tab-${kind}">${escape(row.pseudo)}</a><strong>${fmt(row.value)} ${row.value <= 1 ? 'pt' : unit}</strong></li>`
     ).join('') : `<li class="fine">${empty}</li>`;
     const unavailable = getStore().readOnly || !navigator.onLine;
-    document.querySelector('[data-home-prono-leaders]').innerHTML = leaderRows(display ? homeStandings(rows, row => row.total, 3, { includeZero:true }) : [], 'pronos', 'pts',
+    document.querySelector('[data-home-prono-leaders]').innerHTML = leaderRows(display ? homeStandings(ranked, row => row.total, 3, { includeZero:true }) : [], 'pronos', 'pts',
       unavailable ? 'Classement indisponible hors connexion.' : !display ? (retry.hidden ? 'Chargement…' : 'Classement indisponible.') : 'Premiers points à venir');
     loadVisiblePortraits();
   }
@@ -322,8 +327,8 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
   }
   selectTab(find('#tab-pronos'));
 
-  function playerIdentity(row, own, subtitle, rank) {
-    return `<span class="player-identity"><span class="player-rank"${rank ? ' aria-label="Rang ' + rank + '"' : ' aria-label="Classement en attente"'}>${rank || '—'}</span>${avatar(row.pid)}<span class="player-caption"><strong>${escape(row.pseudo)}${own ? '<small> (toi)</small>' : ''}</strong>${subtitle}</span></span>`;
+  function playerIdentity(row, own, subtitle, rank, outside = false) {
+    return `<span class="player-identity"><span class="player-rank"${rank ? ' aria-label="Rang ' + rank + '"' : outside ? ' aria-label="Hors classement"' : ' aria-label="Classement en attente"'}>${rank || '—'}</span>${avatar(row.pid)}<span class="player-caption"><strong>${escape(outside ? adminLabel : row.pseudo)}${own && !outside ? '<small> (toi)</small>' : ''}</strong>${subtitle}</span></span>`;
   }
 
   function memberPseudo(pid) {
@@ -344,9 +349,11 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     const title = playerTitle(row);
     const result = display.quiz?.[row.pid]?.status?.[currentDay()];
     const today = groupMembers ? '<small class="quiz-state">'+(result === true ? '✅ Réussi' : result === false ? '❌ Raté' : '⏳ Pas joué')+'</small>' : '';
-    const subtitle = `<span class="player-title" data-player-title="${escape(row.pid)}">${escape(title.label)}</span>`+today;
-    const rank = rows.some(item => item.total > 0) ? row.rank : null;
-    return `<li><button type="button" class="ranking-row${own ? ' own-player' : ''}" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank)}<span class="player-score">${fmt(row.total)} <span class="score-unit">pts</span></span></button></li>`;
+    const outside = row.rank === null;
+    const subtitle = (outside ? '<span class="player-title">Hors classement</span>'
+      : `<span class="player-title" data-player-title="${escape(row.pid)}">${escape(title.label)}</span>`) + today;
+    const rank = rows.some(item => item.rank !== null && item.total > 0) ? row.rank : null;
+    return `<li><button type="button" class="ranking-row${own ? ' own-player' : ''}" data-player="${escape(row.pid)}" aria-haspopup="dialog">${playerIdentity(row,own,subtitle,rank,outside)}<span class="player-score">${outside ? '(' : ''}${fmt(row.total)} <span class="score-unit">${row.total <= 1 ? 'pt' : 'pts'}</span>${outside ? ')' : ''}</span></button></li>`;
   }
 
   function renderPlayers() {
@@ -363,9 +370,11 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     let shown = sorted;
     if (!isGouve) {
       const own = sorted.find(row => row.pid === pid);
-      const others = sorted.filter(row => row.pid !== pid);
+      const outside = sorted.find(row => row.rank === null);
+      const others = sorted.filter(row => row.pid !== pid && row !== outside);
       shown = allMembers ? others : others.slice(0, limit);
-      if (own) shown.unshift(own);
+      if (own && own !== outside) shown.unshift(own);
+      if (outside) shown.push(outside);
     } else if (!allMembers) {
       shown = sorted.slice(0, limit);
     }
@@ -384,16 +393,19 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       if (rawDisplay) { display=projectGouves(rawDisplay,getGroup(),getStore().me().pid); votes=display.votes; }
       if (display) {
         globalRows = display.rankingSnapshot ? mergeOwnRankingRow(display.rankingSnapshot.rows,getStore().me(),getOwnProno() || display.pronos[getStore().me().pid]) : classement(display.rankingPlayers || display.players, display.pronos, RESULTS, U1, U2, pid => weeklyTotal(getWeeklyRounds(), display.pronos[pid]?.weekly));
+        globalRows = pronoStandings(globalRows, GROUP_ADMIN);
         groupMembers = getStore().launchOpen && getGroup()!==COMMON_GROUP ? display.members?.get(getGroup()) || {} : null;
-        rows = globalRows.filter(row=>!groupMembers || row.pid===getStore().me().pid || Object.hasOwn(groupMembers,row.pid)).map(row=>({...row}));
-        rows.forEach((row,i)=>{row.rank=i && row.total===rows[i-1].total ? rows[i-1].rank : i+1;});
+        rows = groupMembers ? pronoStandings(globalRows.filter(row =>
+          row.pid === getStore().me().pid || Object.hasOwn(groupMembers, row.pid)), GROUP_ADMIN) : globalRows;
         teamRows = Object.keys(groupMembers || display.teams)
           .map(pid=>({...globalRows.find(row=>row.pid===pid),pid,pseudo:display.players[pid]?.pseudo || memberPseudo(pid) || pid}));
         const localVotes=groupMembers ? votes.filter(v=>Object.hasOwn(groupMembers,v.voter)) : votes;
         scores = teamVoteScores(display.teams,localVotes,getStore().me().pid,display.pronos);
         if(!groupMembers && display.votePhase==='active') for(const [pid,total] of Object.entries(display.cardTotals || {})) scores[pid]={...total,rating:scores[pid]?.rating ?? null};
+        const quizMembers = { ...groupMembers };
+        delete quizMembers[GROUP_ADMIN];
         for (const badge of document.querySelectorAll('[data-quiz-champion]')) {
-          const winners=quizChampions(groupMembers,display.quiz), previous=quizChampions(groupMembers,display.quiz,Date.now(),true);
+          const winners=quizChampions(quizMembers,display.quiz), previous=quizChampions(quizMembers,display.quiz,Date.now(),true);
           badge.hidden=!groupMembers || (!winners.length && !previous.length);
           const label=previous.length ? '🏆 Semaine passée · '+previous.map(r=>r.pseudo).join(', ') : '';
           badge.textContent=[label,winners.length ? 'En tête cette semaine · '+winners.map(r=>r.pseudo).join(', ')+' · '+winners[0].points+' pts' : ''].filter(Boolean).join(' — ');
@@ -401,7 +413,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
         if(!groupMembers) for(const [pid,points] of Object.entries(display.hiddenScores || {})) scores[pid]={points,voters:0,rating:null};
         const own=rows.find(row=>row.pid===getStore().me().pid);
         const link=document.querySelector('#launch-rank');
-        if (link && own) link.textContent=(own.rank===1?'1ᵉʳ':own.rank+'ᵉ')+' · Voir le classement';
+        if (link && own) link.textContent=own.rank === null ? 'Voir le classement' : (own.rank===1?'1ᵉʳ':own.rank+'ᵉ')+' · Voir le classement';
         const discover=document.querySelector('[data-discover-team]');
         const other=groupMembers && rows.find(row=>row.pid!==getStore().me().pid && hasTeam(display.teams[row.pid]));
         if(discover) { discover.hidden=!other; if(other){discover.textContent='Voir le gouve de '+other.pseudo;discover.dataset.player=other.pid;} }
@@ -695,7 +707,8 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     const store = getStore(), own = store.me()?.pid === id;
     const anonymous = Boolean(player.anonymous);
     const namedAllowed = !store.secureLaunch || own || (groupMembers && Object.hasOwn(groupMembers,id));
-    heading.textContent = discovery ? 'Gouvernement de ' + player.pseudo : player.pseudo;
+    heading.textContent = discovery ? 'Gouvernement de ' + player.pseudo
+      : id === GROUP_ADMIN && !anonymous ? adminLabel : player.pseudo;
     heading.classList.toggle('visually-hidden', discovery);
     dialog.classList.toggle('is-player-profile', !discovery);
     const profile = anonymous ? '<div class="player-owner">'+escape(player.pseudo)+'</div>' : discovery
