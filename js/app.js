@@ -246,20 +246,20 @@ let allParrainages = false;
 function tilesHTML(key) {
   const selected = new Set(draft[key]), open = isOpen(key);
   const candidates = C.filter(c => D.U2.includes(c.id) && canChooseCandidate(c, selected.has(c.id) ? c.id : "")).sort(candidateAlphabetical);
-  // Keep saved choices in the preview without changing the full candidate list or its order.
-  const preview = new Set([...candidates.filter(c => selected.has(c.id)), ...candidates.filter(c => !selected.has(c.id))].slice(0, 6).map(c => c.id));
   return candidates.map(c => {
     const name = c.p + ' ' + c.n, on = selected.has(c.id);
-    return `<div class="tile-wrap" data-preview="${preview.has(c.id)}"${!allParrainages && !preview.has(c.id) ? ' hidden' : ''}>
+    return `<div class="tile-wrap">
       <button type="button" class="parrainage-fiche" data-fiche="${c.id}" aria-label="Voir la fiche de ${esc(name)}">${av(c, 28)}</button>
       <button type="button" class="tile${on ? ' on' : ''}" data-id="${c.id}" aria-label="${esc(name)} aura ses 500 parrainages" aria-pressed="${on}"${open && canChooseCandidate(c,on ? c.id : '') ? '' : ' disabled'}><b>${esc(candidateOptionLabel(c))}</b><span class="ok" aria-hidden="true">${OKSVG}</span></button></div>`;
   }).join('');
 }
 function renderCandidateDisclosure() {
   const items = $$('#tiles2 .tile-wrap');
-  items.forEach(item => item.hidden = !allParrainages && item.dataset.preview !== 'true');
+  const selected = items.filter(item => item.querySelector('.tile.on'));
+  const preview = new Set(selected.length ? selected : items.slice(0, 6));
+  items.forEach(item => item.hidden = !allParrainages && !preview.has(item));
   const button = $('#show-all-candidates');
-  button.hidden = items.length <= 6;
+  button.hidden = preview.size === items.length;
   button.setAttribute('aria-expanded', String(allParrainages));
   button.textContent = allParrainages ? 'Réduire la liste' : `Voir tous les candidats (${items.length})`;
 }
@@ -296,6 +296,9 @@ $('#tiles2').addEventListener('click', e => {
   dirty.l2 = true;
   b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
   b.disabled=!canChooseCandidate(by[id],i<0?id:'');
+  // Garder tous les choix accessibles pendant la première saisie.
+  if (i < 0 && draft.l2.length === 1) allParrainages = true;
+  renderCandidateDisclosure();
   renderParrainageCount();
   $('#save2').textContent = guidedStep === 'signatures' ? 'Enregistrer et rejoindre mon groupe' : 'Enregistrer';
   if (i < 0) snd.pick(AXIS(id)); else snd.unpick(AXIS(id));
@@ -1042,6 +1045,7 @@ function show() {
     if ($('#gHero').closest('details').open) renderHero();
     requestPollDraw();
   }
+  if (view === 'paris') { allParrainages = false; renderCandidateDisclosure(); }
   if (view === 'profil') account.openProfile(ME, Boolean(store.isAdmin?.()));
   if (view === 'team') { renderPublish(); if (sameTeam(draft.team, publishedTeam)) $('#team-save-status').textContent = ''; }
   if (view === 'accueil' || view === 'profil') portrait.render();
