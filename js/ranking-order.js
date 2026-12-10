@@ -22,3 +22,21 @@ export function sortRankingRows(rows, { order = 'updated', pronos = {}, scores =
     return difference || alphabetical(a, b);
   });
 }
+
+// Les scores publiés restent intacts. Recalculer les places après chaque
+// filtrage permet aussi de relire les anciens classements avec leurs ex æquo.
+export function pronoStandings(sortedRows, excludedPid) {
+  const ranked = [];
+  let outside;
+  for (const row of sortedRows) {
+    if (row.pid === excludedPid) {
+      outside = { ...row, rank: null };
+      continue;
+    }
+    const previous = ranked.at(-1);
+    const rank = previous && previous.total === row.total ? previous.rank : ranked.length + 1;
+    ranked.push({ ...row, rank });
+  }
+  if (outside) ranked.push(outside);
+  return ranked;
+}
