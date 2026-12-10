@@ -1714,9 +1714,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-accueil .home-guide p + p { margin-top:6px; color:var(--mut); }
 .game-intro p { margin:8px 0; line-height:1.45; }
 .bonus-screen .game-intro { margin:12px 0; }
-#v-accueil #gouve-accueil { display:grid; grid-template-columns:1fr auto; column-gap:12px; align-items:baseline; }
-#v-accueil #gouve-accueil h2 { grid-column:1/-1; }
-#v-accueil #gouve-accueil .game-action { grid-column:2; grid-row:2; margin:0; width:auto; }
+#v-accueil #gouve-accueil .game-action { margin-top:12px; }
 #v-accueil #home-next-points { grid-column:1/-1; }
 
 #v-accueil .home-standing { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); }
@@ -1741,7 +1739,6 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 [data-theme="light"] .bonus-screen input { accent-color:var(--or); }
 [data-theme="light"] #v-accueil #home-daily-open.game-action { color:white; }
 @media (max-width:26em) {
-  #v-accueil #gouve-accueil { display:block; }
   #v-accueil .quiz-card-heading { flex-wrap:wrap; gap:2px 12px; }
 }
 
@@ -1753,8 +1750,7 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #v-paris:is([data-guide="president"],[data-guide="opponent"],[data-guide="signatures"]) #top-five-card { display:none; }
 
 #v-accueil #home-daily-open[data-todo]:enabled,
-#v-accueil:not(:has(#home-daily-open[data-todo]:enabled)) #home-pronos-action[data-todo],
-#v-accueil:not(:has(#home-daily-open[data-todo]:enabled,#home-pronos-action[data-todo])) #home-team-action[data-todo] {
+#v-accueil:not(:has(#home-daily-open[data-todo]:enabled)) #home-pronos-action[data-todo] {
   display:inline-flex; align-items:center; justify-content:center;
   padding:8px 16px; min-height:44px; width:fit-content; max-width:100%;
   border-radius:10px; background:var(--orC); color:var(--bg); font-weight:700;
