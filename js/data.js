@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 10/12/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 11/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -102,7 +102,7 @@ export const PEOPLE_GROUPS = [
 export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture', 'Culture'];
 
 /* ---------- Sondages (repris à la main chaque semaine) ---------- */
-export const POLL_UPDATE_DATE = new Date('2026-12-10T21:42:00Z');
+export const POLL_UPDATE_DATE = new Date('2026-12-11T21:18:00Z');
 export const LAST_POLL_DATE = new Date('2026-12-10T17:56:00Z'); // publication Sud Radio
 export const PODIUM_DATE = new Date('2026-12-09T12:00:00Z');
 export const POLL_DATE = 'Moyenne Sondax · 15 sondages';
@@ -194,7 +194,7 @@ export const P = [
 export const MO = ['07', '08', '09', '10', '11', '12'], ML = ['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const NOV = [
   [IFOP_LABEL, IFOP_DATES, 'Offre élargie : Le Pen 31, Mélenchon 18, Lisnard 17, Glucksmann 10, Philippe 7, Retailleau 2.', LAST_LINK],
-  ['OpinionWay · PrésiTrack', 'terrain du 8 au 9 déc. 2026 · consulté le 10 déc. sur Sondax', 'Hypothèse 1 avec Attal, Retailleau et Tondelier : Le Pen 34, Mélenchon 18, Lisnard 16, Glucksmann 12, Philippe 7, Retailleau 3.', 'https://sondax.fr/sondages/opinionway-2026-12-09.html'],
+  ['OpinionWay pour Les Échos et Radio Classique · PrésiTrack', 'notice du 10 déc. 2026 · terrain du 8 au 9 déc. · 944 inscrits interrogés', 'Hypothèse 1 avec Attal, Retailleau et Tondelier : Le Pen 34, Mélenchon 18, Lisnard 16, Glucksmann 12, Philippe 7, Retailleau 3.', 'https://www.commission-des-sondages.fr/files/notices/2026/decembre/10424-pres-presitrack-vague-5-opinionway-10-decembre.pdf#page=13'],
   [ODOXA_LABEL, ODOXA_DATES, 'Avec Philippe et Lisnard : Le Pen 30,5 ; Mélenchon 19,5 ; Lisnard 17,5 ; Glucksmann 11,5 ; Philippe 9.', ODOXA_TABLE],
   [ODOXA_LABEL, ODOXA_DATES, 'Philippe seul à droite et au centre : Le Pen 37 ; Mélenchon 21 ; Philippe 15,5 ; Glucksmann 13 ; Zemmour 5.', ODOXA_08],
   [ODOXA_LABEL, ODOXA_DATES, 'Lisnard seul à droite et au centre : Le Pen 31,5 ; Mélenchon 21 ; Lisnard 20 ; Glucksmann 14 ; Zemmour 4,5.', ODOXA_08],
