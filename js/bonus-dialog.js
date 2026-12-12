@@ -33,7 +33,7 @@ export function saveBonusOnce(key, save) {
 }
 let dialog;
 export function closeBonus() { if (dialog?.open) dialog.close(); }
-export function showBonus({key, day, question, answer, save, next = () => {}, practice = false, reopen = false, groupName = '', guest = false, expired = false, title = 'Question bonus du jour'}) {
+export function showBonus({key, day, question, answer, save, next = () => {}, practice = false, reopen = false, groupName = '', guest = false, expired = false, catchup = () => null, title = 'Question bonus du jour'}) {
   if (dialog?.open || !bonusEligible(question,answer,dismissed(key),reopen)) return false;
   dismissBonus(key);
   dialog?.remove();
@@ -44,7 +44,7 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
   box.innerHTML = `<div class="bonus-screen"><header><p data-title></p><button type="button" class="linkbtn" data-skip>Faire plus tard</button></header>
     <img class="bonus-marianne" src="img/marianne-filaire-v4.webp" width="480" height="643" alt="">
     <p data-invitation hidden></p><h1 id="bonus-question"></h1><form><fieldset aria-labelledby="bonus-question"></fieldset><p data-status role="status" aria-live="polite"></p><p data-error role="alert" tabindex="-1"></p><button type="submit" class="big" disabled>Valider</button></form>
-    <section data-result hidden><h2 tabindex="-1"></h2><p data-correct></p><details><summary>Pourquoi ?</summary><p data-explanation></p></details><p data-join-note hidden></p><button type="button" class="big" data-next>Continuer</button></section>
+    <section data-result hidden><h2 tabindex="-1"></h2><p data-correct></p><details><summary>Pourquoi ?</summary><p data-explanation></p></details><p data-join-note hidden></p><p data-catchup-label hidden></p><button type="button" class="big" data-catchup hidden>Jouer une question manquée</button><button type="button" class="linkbtn" data-next>Continuer</button></section>
     </div>`;
   box.querySelector('[data-title]').textContent = title;
   box.querySelector('h1').textContent = question.question;
@@ -87,6 +87,14 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
       box.querySelector('[data-explanation]').textContent = question.explanation;
       box.querySelector('[data-skip]').hidden = true;
       box.querySelector('[data-next]').textContent = guest || practice ? 'Continuer' : 'Retour à l’accueil';
+      const offer = !guest && !practice && catchup();
+      const catchupButton = box.querySelector('[data-catchup]'), catchupText = box.querySelector('[data-catchup-label]');
+      catchupButton.hidden = catchupText.hidden = !offer;
+      if (offer) {
+        catchupText.textContent = offer.label;
+        catchupButton.onclick = () => { box.close(); offer.open(); };
+      }
+      box.querySelector('[data-next]').className = offer ? 'linkbtn' : 'big';
       heading.focus();
   }
   let pending = false, blocked = false;
