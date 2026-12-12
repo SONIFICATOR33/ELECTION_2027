@@ -1506,6 +1506,10 @@
         [
           "Revue de presse de la candidate, 7 déc. 2026",
           "https://www.npolony.fr/presse"
+        ],
+        [
+          "TF1 Info, 12 déc. 2026 · promesses annoncées au meeting de Paris",
+          "https://www.tf1info.fr/politique/videos/video-l-arrivee-de-natacha-polony-a-son-premier-meeting-dans-le-12e-arrondissement-de-paris-96066-2481556.html"
         ]
       ],
       "portrait": {
@@ -1522,8 +1526,8 @@
         "detail": "Principes et convictions de la candidate",
         "checkedAt": "2026-11-25"
       },
-      "parrainages": "Au Grand Oral de BFMTV–Le Figaro du 6 décembre 2026, Natacha Polony dit approcher les 300 promesses de parrainage. Ce chiffre est déclaré par la candidate. Seul le Conseil constitutionnel validera les présentations officielles.",
-      "maj": "2026-12-07"
+      "parrainages": "Lors de son meeting du 12 décembre 2026 à Paris, Natacha Polony revendique plus de 300 promesses de parrainage, selon TF1 Info. La validation des présentations officielles relève du Conseil constitutionnel.",
+      "maj": "2026-12-12"
     }
   },
   "programmesCheckedAt": "2026-11-25"
