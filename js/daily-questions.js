@@ -481,6 +481,12 @@ export function questionHistory(answers = {}, today = currentDay()) {
       action:answered || !open ? '' : 'Jouer' };
   });
 }
+export function pendingQuestions(answers = {}, today = currentDay()) {
+  return questions.filter(q => q.day < today && canAnswer(q.day, today) && !Number.isInteger(answers[q.day])).reverse();
+}
+export function catchupLabel(count) {
+  return count + (count === 1 ? ' question à rattraper · 1 point à gagner !' : ' questions à rattraper · ' + count + ' points à gagner !');
+}
 export function dailySections(answers, today = currentDay()) {
   const entries = questionHistory(answers, today);
   const pending = entries.filter(entry => entry.action).map(entry => ({
@@ -498,7 +504,7 @@ export function dailyView({root, answers, open}) {
     const button = document.createElement('button');
     button.type = 'button';
     const date = document.createElement('small');
-    date.textContent = item.label + (item.expires ? ' · Dernier jour' : '');
+    date.textContent = item.label;
     const prompt = document.createElement('span');
     prompt.textContent = item.question;
     button.append(date, prompt);
@@ -513,8 +519,7 @@ export function dailyView({root, answers, open}) {
     pending.querySelector('[data-recent]').replaceChildren(...recent.map(playable));
     extra.hidden = !more.length;
     if (!more.length) extra.open = false;
-    extra.querySelector('summary').textContent = (more.length === 1 ? 'Voir l’autre question' : 'Voir les ' + more.length + ' autres questions')
-      + (more.some(q => q.expires) ? (more.length === 1 ? ' · Dernier jour' : ' · Une expire ce soir') : '');
+    extra.querySelector('summary').textContent = (more.length === 1 ? 'Voir l’autre question' : 'Voir les ' + more.length + ' autres questions');
     extra.querySelector('ul').replaceChildren(...more.map(playable));
     history.hidden = !archive.length;
     history.querySelector('summary').textContent = recent.length ? 'Voir les réponses passées' : 'Questions précédentes';
