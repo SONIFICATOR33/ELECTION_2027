@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 11/12/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 12/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -102,34 +102,34 @@ export const PEOPLE_GROUPS = [
 export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture', 'Culture'];
 
 /* ---------- Sondages (repris à la main chaque semaine) ---------- */
-export const POLL_UPDATE_DATE = new Date('2026-12-11T21:18:00Z');
-export const LAST_POLL_DATE = new Date('2026-12-10T17:56:00Z'); // publication Sud Radio
-export const PODIUM_DATE = new Date('2026-12-09T12:00:00Z');
-export const POLL_DATE = 'Moyenne Sondax · 15 sondages';
-// https://sondax.fr/data/derived/series-t1.json consulté le 10/12/2026.
-// Fin de terrain le 09/12. 15 enquêtes pour chacun des cinq candidats.
-// Arrondi au dixième des valeurs de la série. Lisnard hors référence le 11/11.
-export const POD = [['lepen', 31.8], ['melenchon', 17.9], ['lisnard', 15.6], ['glucksmann', 10.6], ['philippe', 7.3]];
+export const POLL_UPDATE_DATE = new Date('2026-12-12T21:09:00Z');
+export const LAST_POLL_DATE = new Date('2026-12-12T19:00:46Z'); // publication Elabe
+export const PODIUM_DATE = new Date('2026-12-11T12:00:00Z');
+export const POLL_DATE = 'Moyenne Sondax · 14 sondages';
+// https://sondax.fr/data/derived/series-t1.json consulté le 12/12/2026.
+// Fin de terrain le 11/12. 14 enquêtes pour chacun des cinq candidats.
+// Arrondi au dixième des valeurs de la série. Lisnard hors référence le 13/11.
+export const POD = [['lepen', 31.3], ['melenchon', 17.7], ['lisnard', 15.3], ['glucksmann', 10.8], ['philippe', 7.1]];
 // Moyennes dans la configuration de référence, à 28 jours exactement.
 export const FOUR_WEEK_TREND = {
-  "start": "2026-11-11",
-  "end": "2026-12-09",
+  "start": "2026-11-13",
+  "end": "2026-12-11",
   "series": {
     "lepen": [
-      32.69,
-      31.81
+      31.56,
+      31.3
     ],
     "melenchon": [
-      18.03,
-      17.93
+      17.29,
+      17.67
     ],
     "glucksmann": [
-      10.66,
-      10.55
+      10.31,
+      10.82
     ],
     "philippe": [
-      12.13,
-      7.33
+      10.92,
+      7.09
     ]
   }
 }; // https://sondax.fr/data/derived/series-t1.json
@@ -160,11 +160,14 @@ const ODOXA_DATES = 'publié le 8 déc. 2026 · terrain du 2 au 3 déc.';
 const IFOP_10 = 'https://commission-des-sondages.fr/files/notices/2026/decembre/10423-pres-iv-ifop-lci-10-decembre.pdf';
 const IFOP_LABEL = 'Ifop-Fiducial pour LCI et Sud Radio';
 const IFOP_DATES = 'publié le 10 déc. 2026 · terrain du 7 au 9 déc.';
-const IFOP_DUEL_10 = IFOP_LABEL + ' · ' + IFOP_DATES;
-export const LAST_SRC = IFOP_DUEL_10 + ' · 1 884 inscrits interrogés';
-export const LAST_QUESTION = 'Premier tour, offre élargie. 1 197 inscrits certains de voter ayant exprimé un choix. Marges de ±1,4 à ±2,6 points pour les cinq premiers. Aucun chiffre indiqué pour Nathalie Arthaud dans ce scénario.';
-export const LAST_LINK = IFOP_10 + '#page=2';
-export const LAST = [["lepen",31],["melenchon",18],["lisnard",17],["glucksmann",10],["philippe",7],["attal",3],["zemmour",3],["retailleau",2],["roussel",2],["villepin",1.5],["nda",1.5],["riner",1.5],["tondelier",1.5],["polony",1]];
+const ELABE_12 = 'https://elabe.fr/fichier-pdf/13479-20261212_elabe_bfmtv_la-tribune-dimanche_les-francais-et-lelection-presidentielle-2027/';
+const ELABE_LABEL = 'Elabe pour BFMTV et La Tribune Dimanche';
+const ELABE_DATES = 'publié le 12 déc. 2026 · terrain du 10 au 11 déc.';
+const ELABE_SOURCE = ELABE_LABEL + ' · ' + ELABE_DATES;
+export const LAST_SRC = ELABE_SOURCE + ' · 1 506 adultes interrogés en France hexagonale, dont 1 420 inscrits';
+export const LAST_QUESTION = 'Premier tour, configuration 1 avec les 15 candidats. Enquête en ligne par quotas auprès des inscrits ayant l’intention de voter. Marges annoncées de ±1,1 à ±3,4 points selon le score.';
+export const LAST_LINK = ELABE_12 + '#page=8';
+export const LAST = [["lepen",30],["melenchon",17],["lisnard",14.5],["glucksmann",11.5],["philippe",6.5],["attal",3],["nda",3],["zemmour",3],["retailleau",2.5],["villepin",2],["roussel",1.5],["tondelier",1.5],["polony",1.5],["riner",1.5],["arthaud",1]];
 export const DUEL_QUESTION = 'Si le second tour de l’élection présidentielle avait lieu dimanche prochain, pour lequel des candidats suivants y aurait-il le plus de chances que vous votiez ?';
 
 export const SER = ['lepen', 'melenchon', 'philippe', 'glucksmann', 'lisnard', 'retailleau'];
@@ -189,11 +192,13 @@ export const P = [
   ['12-03', 'Ipsos · offre élargie', 29.5, 17.5, 7.5, 11, 13.5, 3],
   ['12-03', 'Odoxa · Philippe et Lisnard', 30.5, 19.5, 9, 11.5, 17.5, null],
   ['12-09', 'OpinionWay · PrésiTrack', 34, 18, 7, 12, 16, 3],
-  ['12-09', 'Ifop · offre élargie', 31, 18, 7, 10, 17, 2]
+  ['12-09', 'Ifop · offre élargie', 31, 18, 7, 10, 17, 2],
+  ['12-11', 'Elabe · configuration 1', 30, 17, 6.5, 11.5, 14.5, 2.5]
 ];
 export const MO = ['07', '08', '09', '10', '11', '12'], ML = ['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const NOV = [
-  [IFOP_LABEL, IFOP_DATES, 'Offre élargie : Le Pen 31, Mélenchon 18, Lisnard 17, Glucksmann 10, Philippe 7, Retailleau 2.', LAST_LINK],
+  [ELABE_LABEL, ELABE_DATES, 'Configuration 1 : Le Pen 30, Mélenchon 17, Lisnard 14,5, Glucksmann 11,5, Philippe 6,5. Les cinq configurations sont détaillées dans le rapport.', ELABE_12 + '#page=7'],
+  [IFOP_LABEL, IFOP_DATES, 'Offre élargie : Le Pen 31, Mélenchon 18, Lisnard 17, Glucksmann 10, Philippe 7, Retailleau 2.', IFOP_10 + '#page=2'],
   ['OpinionWay pour Les Échos et Radio Classique · PrésiTrack', 'notice du 10 déc. 2026 · terrain du 8 au 9 déc. · 944 inscrits interrogés', 'Hypothèse 1 avec Attal, Retailleau et Tondelier : Le Pen 34, Mélenchon 18, Lisnard 16, Glucksmann 12, Philippe 7, Retailleau 3.', 'https://www.commission-des-sondages.fr/files/notices/2026/decembre/10424-pres-presitrack-vague-5-opinionway-10-decembre.pdf#page=13'],
   [ODOXA_LABEL, ODOXA_DATES, 'Avec Philippe et Lisnard : Le Pen 30,5 ; Mélenchon 19,5 ; Lisnard 17,5 ; Glucksmann 11,5 ; Philippe 9.', ODOXA_TABLE],
   [ODOXA_LABEL, ODOXA_DATES, 'Philippe seul à droite et au centre : Le Pen 37 ; Mélenchon 21 ; Philippe 15,5 ; Glucksmann 13 ; Zemmour 5.', ODOXA_08],
@@ -216,10 +221,10 @@ export const NOV = [
 ];
 const IFOP_DUEL = 'Ifop-Fiducial pour LCI, Le Figaro et Sud Radio · publié le 1er déc. 2026 · terrain du 27 au 30 nov.';
 export const DUELS = [
-  ['lepen', 50, 'lisnard', IFOP_DUEL_10 + ' · marge ±3,1 points', IFOP_10 + '#page=6'],
-  ['lepen', 67, 'melenchon', IFOP_DUEL_10 + ' · marge ±3 points', IFOP_10 + '#page=5'],
-  ['lepen', 57, 'philippe', IFOP_DUEL_10 + ' · marge ±3 points', IFOP_10 + '#page=6'],
-  ['lepen', 56, 'glucksmann', IFOP_DUEL_10 + ' · marge ±2,9 points', IFOP_10 + '#page=6'],
+  ['lepen', 49.5, 'lisnard', ELABE_SOURCE, ELABE_12 + '#page=19'],
+  ['lepen', 67.5, 'melenchon', ELABE_SOURCE, ELABE_12 + '#page=19'],
+  ['lepen', 56, 'philippe', ELABE_SOURCE, ELABE_12 + '#page=19'],
+  ['lepen', 56, 'glucksmann', ELABE_SOURCE, ELABE_12 + '#page=19'],
   ['lepen', 60, 'attal', IFOP_DUEL + ' · marge ±3 points', IFOP_01 + '#page=19'],
   ['philippe', 61, 'melenchon', 'YouGov, 17 nov.'],
   ['lepen', 59, 'hollande', 'Ifop, 19 oct.'],
