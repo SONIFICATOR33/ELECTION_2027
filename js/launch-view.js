@@ -5,7 +5,7 @@ import { publishRanking } from './ranking-snapshot.js';
 import { activeGroupCode } from './group-aliases.js';
 import { showBonus, closeBonus, dismissBonus } from './bonus-dialog.js';
 import { COMMON_GROUP } from './groups.js';
-import { currentDay, canAnswer, questions, questionDate } from './daily-questions.js';
+import { currentDay, canAnswer, questions, questionDate, pendingQuestions, catchupLabel } from './daily-questions.js';
 import { by, LOCK2, LOCKGP } from './data.js';
 import { presidentOptions } from './first-pronos.js';
 import { quizShare } from './quiz-week.js';
@@ -170,6 +170,10 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     $('#home-daily-correction').textContent = answered && question ? 'Bonne réponse : ' + question.options[question.correct] + ' · ' + question.explanation : '';
     $('#home-daily-open').toggleAttribute('data-todo', !answered && active && Boolean(question));
     $('#home-daily-open').disabled = false;
+    const catchup = $('#home-daily-catchup'), missed = pendingQuestions(own.daily);
+    catchup.hidden = !active || !missed.length;
+    catchup.textContent = missed.length ? '↶ ' + catchupLabel(missed.length) : '';
+    catchup.onclick = () => openCatchup();
     for (const card of each('[data-prono-intro]')) {
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
       const tours = !Object.keys(own.weeks || {}).length && Date.now() < +LOCKGP;
@@ -242,12 +246,22 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     const answered=saved?.code===invitation && Number.isInteger(saved?.answer);
     el.textContent=invitedName ? invitedName+' t’invite. '+(answered?'Crée ton compte pour garder ta réponse et rejoindre le groupe.':'Crée ton compte pour rejoindre le groupe et jouer.') : '';
   }
+  function openCatchup() {
+    const missed = pendingQuestions(getGame()?.daily);
+    if (missed.length) playerBonus(true, missed[0].day);
+    else labels();
+  }
   function playerBonus(manual=false, day=currentDay()) {
     const source = getStore(), pid = source?.me()?.pid;
     if (!$('#v-accueil').classList.contains('on') || !pid || !visible()) { if(manual) notify('Reconnecte-toi pour jouer.'); return; }
     if (!manual && !connectedReady) return;
     if (source.readOnly && !Number.isInteger(getGame().daily?.[day]) && canAnswer(day)) { if(manual) notify('Connexion nécessaire pour enregistrer ta réponse.'); return; }
     return showBonus({key:pid+':'+day,day,question:questions[day],answer:getGame().daily?.[day],reopen:manual, expired:!canAnswer(day),
+      catchup: () => {
+        if (source !== getStore() || source.me()?.pid !== pid) return null;
+        const missed = pendingQuestions(getGame()?.daily);
+        return missed.length ? {label:catchupLabel(missed.length), open:openCatchup} : null;
+      },
       title:day === currentDay() ? 'Question bonus du jour' : 'Question du ' + questionDate(day),
       save:async answer => {
         if (source !== getStore() || source.me()?.pid !== pid)
