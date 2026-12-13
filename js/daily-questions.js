@@ -482,7 +482,7 @@ export function questionHistory(answers = {}, today = currentDay()) {
   });
 }
 export function pendingQuestions(answers = {}, today = currentDay()) {
-  return questions.filter(q => q.day < today && canAnswer(q.day, today) && !Number.isInteger(answers[q.day])).reverse();
+  return questions.filter(q => q.day < today && canAnswer(q.day, today) && !Number.isInteger(answers[q.day])).sort((a, b) => a.day - b.day);
 }
 export function catchupLabel(count) {
   return count + (count === 1 ? ' question à rattraper · 1 point à gagner !' : ' questions à rattraper · ' + count + ' points à gagner !');
