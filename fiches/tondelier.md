@@ -8,7 +8,7 @@ Photo [Huma2023MarineTondelier (cropped).jpg](https://commons.wikimedia.org/wiki
 
 ## Dans la course
 
-- **Statut** : Le 30 novembre 2026, Marine Tondelier annonce un projet d’accord de coalition avec LFI, prévoyant le soutien à Jean-Luc Mélenchon. Il reste soumis au vote des adhérents écologistes du 10 au 13 décembre : la candidature est conservée dans le jeu en attendant cette décision.
+- **Statut** : Marine Tondelier retire sa candidature le 13 décembre 2026. Les militants écologistes ont approuvé à 67 % des suffrages exprimés l’accord de coalition qui soutient Jean-Luc Mélenchon, avec 75 % de participation.
 - **Présidentielles passées** : aucune
 
 ## Aujourd’hui
@@ -34,5 +34,7 @@ Secrétaire nationale des Écologistes depuis 2022
 - [Le Monde, 25 nov. 2026](https://www.lemonde.fr/politique/article/2026/11/25/presidentielle-2027-lfi-force-d-attraction-a-gauche_6815035_823448.html)
 - [LFI, communiqué du 30 nov. 2026](https://lafranceinsoumise.fr/2026/11/30/communique-un-projet-daccord-historique-entre-la-france-insoumise-et-les-ecologistes/)
 - [LCP, 30 nov. 2026](https://lcp.fr/actualites/presidentielle-2027-marine-tondelier-annonce-un-accord-avec-lfi-pour-faire-gagner-jean)
+- [Les Écologistes, 13 décembre 2026 · résultat du vote de coalition](https://lesecologistes.fr/posts/548xK1CZVif6lgjPDXeTBP/les-ecologistes-approuvent-l-accord-de-coalition-avec-la-france-insoumise)
+- [Le Monde, 13 décembre 2026 · annonce de Marine Tondelier en vidéo](https://www.lemonde.fr/politique/video/2026/12/13/presidentielle-2027-marine-tondelier-annonce-le-retrait-de-sa-candidature_6821372_823448.html)
 
-*À jour le 30 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 13 décembre 2026. Le repère sondages suit `js/data.js`.*

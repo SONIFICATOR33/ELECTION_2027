@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 12/12/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 13/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -45,7 +45,7 @@ export const C = [
   { id: 'melenchon', p: 'Jean-Luc', n: 'Mélenchon', party: 'La France insoumise', col: 'var(--c-jlm)', main: 1, poll: 17.8 },
   { id: 'branco', p: 'Juan', n: 'Branco', party: 'Les Ruches', col: '#AC4545', note: 'Déclaré le 19 décembre 2025' },
   { id: 'roussel', p: 'Fabien', n: 'Roussel', party: 'PCF', col: '#B0101C', main: 1, poll: 1 },
-  { id: 'tondelier', p: 'Marine', n: 'Tondelier', party: 'Les Écologistes', col: '#2E9E4F', main: 1, poll: 2.5, note: 'Projet d’accord avec LFI le 30 nov. · vote du 10 au 13 déc.' },
+  { id: 'tondelier', p: 'Marine', n: 'Tondelier', party: 'Les Écologistes · candidature retirée', col: '#2E9E4F', main: 1, poll: 2.5, note: 'Retrait le 13 déc. 2026 · soutien à Jean-Luc Mélenchon' },
   { id: 'batho', p: 'Delphine', n: 'Batho', party: 'Génération écologie', col: '#5E9A2E' },
   { id: 'hollande', p: 'François', n: 'Hollande', party: 'PS', col: '#C24F86', main: 1, poll: 7, und: 1, note: 'Décision en janvier ou février' },
   { id: 'bouamrane', p: 'Karim', n: 'Bouamrane', party: 'PS · candidature retirée', col: '#C7608F', note: 'Retrait le 3 déc. 2026 · soutien à Raphaël Glucksmann' },
@@ -81,7 +81,9 @@ export const U2 = [...U1, 'branco'];
 export const RETIRES = [
   { nom: 'François Ruffin', quand: '21 nov. 2026' },
   // https://lcp.fr/actualites/presidentielle-2027-karim-bouamrane-le-maire-ps-de-saint-ouen-retire-sa-candidature-et
-  { nom: 'Karim Bouamrane', quand: '3 déc. 2026' }
+  { nom: 'Karim Bouamrane', quand: '3 déc. 2026' },
+  // https://lesecologistes.fr/posts/548xK1CZVif6lgjPDXeTBP/les-ecologistes-approuvent-l-accord-de-coalition-avec-la-france-insoumise
+  { nom: 'Marine Tondelier', quand: '13 déc. 2026' }
 ];
 
 /* ---------- Personnalités pour Matignon et les ministères (menus déroulants) ----------

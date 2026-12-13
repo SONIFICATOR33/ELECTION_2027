@@ -5,10 +5,10 @@
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
 | [Nathalie Arthaud](arthaud.md) | Lutte ouvrière | 57 ans | Candidate de Lutte ouvrière |
-| [Jean-Luc Mélenchon](melenchon.md) | La France insoumise | 75 ans | Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. |
+| [Jean-Luc Mélenchon](melenchon.md) | La France insoumise | 75 ans | Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. Les Écologistes soutiennent sa candidature après le vote de leurs militants du 13 décembre 2026. |
 | [Juan Branco](branco.md) | Les Ruches | 37 ans | Candidature annoncée le 19 décembre 2025, soutenue par Les Ruches. |
 | [Fabien Roussel](roussel.md) | PCF | 58 ans | Désigné par les adhérents du PCF le 6 septembre 2026. Le 7 décembre, Fabien Roussel confirme qu’il maintient sa candidature malgré les appels au rassemblement à gauche. |
-| [Marine Tondelier](tondelier.md) | Les Écologistes | 40 ans | Le 30 novembre 2026, Marine Tondelier annonce un projet d’accord de coalition avec LFI, prévoyant le soutien à Jean-Luc Mélenchon. Il reste soumis au vote des adhérents écologistes du 10 au 13 décembre : la candidature est conservée dans le jeu en attendant cette décision. |
+| [Marine Tondelier](tondelier.md) | Les Écologistes | 40 ans | Marine Tondelier retire sa candidature le 13 décembre 2026. Les militants écologistes ont approuvé à 67 % des suffrages exprimés l’accord de coalition qui soutient Jean-Luc Mélenchon, avec 75 % de participation. |
 | [Delphine Batho](batho.md) | Génération écologie | 54 ans | Candidature annoncée le 25 novembre 2025, investie par Génération écologie le 6 juin 2026 |
 | [François Hollande](hollande.md) | PS | 72 ans | Candidature non déclarée. À Verdun, le 28 novembre 2026, il indique qu’une décision sera prise en janvier ou février 2027. |
 | [Karim Bouamrane](bouamrane.md) | PS · candidature retirée | 54 ans | Retrait annoncé le 3 décembre 2026 sur BFMTV/RMC ; soutien à Raphaël Glucksmann. Candidature initialement annoncée le 9 juin 2026, hors primaire du PS. |
