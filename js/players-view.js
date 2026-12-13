@@ -719,7 +719,7 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
       : '<p class="fine">'+(!groupMembers && display.pronos[id]?.teamOpen===false?'Visible par ses groupes.':'Aucun Gouve enregistré.')+'</p>';
     const comments = hasGouve && store.groups && !anonymous ? '<section class="group-stage" data-team-comments></section>' : '';
     const more = !namedAllowed ? '' : '<details class="player-more"><summary><span class="player-more-open">Voir les autres pronos</span><span class="player-more-close">Réduire</span></summary>' +
-      '<div class="player-more-content"><section class="group-stage"><h3>Déjeuner avec</h3><p data-lunch>Chargement…</p></section>' +
+      '<div class="player-more-content">' +
       playerPronos(id, display) + comments + '</div></details>';
     details.innerHTML = discovery || anonymous ? profile + government + comments
       : profile + (namedAllowed ? '<section class="player-government"><h3>Son Gouve</h3>' + government + '</section>' : '') + more;
@@ -732,10 +732,6 @@ export function playersView(root, { getGroup = () => COMMON_GROUP, getWeeklyRoun
     hydratePersonPortraits(details);
     dialogRequest = new AbortController();
     const { signal } = dialogRequest;
-    const lunch = details.querySelector('[data-lunch]');
-    if (lunch) store.getLunch(id).then(value => {
-      if (!signal.aborted) lunch.textContent = by[value]?.n ? name(value) : 'Aucun choix partagé.';
-    }).catch(() => { if (!signal.aborted) lunch.textContent = 'Choix indisponible.'; });
     if (!hasGouve) return;
     const image = details.querySelector('[data-team-image]');
     const composition = normalizeTeam(team);
