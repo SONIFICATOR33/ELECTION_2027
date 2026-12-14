@@ -8,7 +8,7 @@ Photo [Gabriel Attal in 2026 (2).jpg](https://commons.wikimedia.org/wiki/File:Ga
 
 ## Dans la course
 
-- **Statut** : Candidature annoncée le 22 mai 2026. Il confirme à Verdun le 28 novembre 2026 qu’il maintient sa candidature.
+- **Statut** : Candidature annoncée le 22 mai 2026. Il confirme à Verdun le 28 novembre 2026 qu’il maintient sa candidature. Le 14 décembre, il déclare au Figaro que la primaire de la droite et du centre qu’il souhaitait organiser n’aura pas lieu et qu’il poursuit sa campagne.
 - **Présidentielles passées** : aucune
 
 ## Aujourd’hui
@@ -33,5 +33,7 @@ Secrétaire général de Renaissance et président du groupe à l’Assemblée, 
 - [LCP, 23 nov. 2026](https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-declares-et-potentiels-444932)
 - [Assemblée nationale, notices et portraits](https://www2.assemblee-nationale.fr/static/tribun/trombinoscope/trombinoscope_groupe.pdf)
 - [La Dépêche du Midi, 28 nov. 2026](https://www.ladepeche.fr/2026/11/28/direct-presidentielle-2027-segolene-royal-nexclut-pas-un-ralliement-de-son-mouvement-a-jean-luc-melenchon-13674480.php)
+- [Le Figaro, 14 décembre 2026 · entretien avec Gabriel Attal](https://www.lefigaro.fr/elections/presidentielles/gabriel-attal-a-l-heure-du-choix-j-ai-toutes-les-raisons-de-me-battre-jusqu-au-bout-pour-notre-projet-20261214)
+- [LCP, 14 décembre 2026 · maintien de la candidature](https://lcp.fr/actualites/presidentielle-gabriel-attal-prend-acte-que-la-primaire-n-aura-pas-lieu-et-maintient-sa)
 
-*À jour le 28 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 14 décembre 2026. Le repère sondages suit `js/data.js`.*
