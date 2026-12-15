@@ -193,7 +193,7 @@ export class FirebaseStore {
       // An old PIN session cannot restore Vince, even before the rules are deployed.
       if (pid === GROUP_ADMIN) return null;
       const pl = await this.F.getDocFromServer(fs.doc(this.db, 'players', pid));
-      if (pl.exists() && !pl.data().deleting) this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
+      if (pl.exists() && !pl.data().deleting && (dev.data().pinVersion || 0) === (pl.data().pinVersion || 0)) this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
     }
     return this._me;
   }
@@ -250,7 +250,9 @@ export class FirebaseStore {
     if (pl.data()?.deleting) throw new StoreError('deleted', 'Ce compte est en cours de suppression. Contacte Vince.');
     try {
       if (pl.exists()) {
-        await F.setDoc(F.doc(this.db, 'devices', uid), { pid, pin: h });
+        const device = { pid, pin: h };
+        if (pl.data().pinVersion) device.pinVersion = pl.data().pinVersion;
+        await F.setDoc(F.doc(this.db, 'devices', uid), device);
         this._me = { pid, pseudo: pl.data().pseudo, createdAt: pl.data().createdAt?.toMillis?.() || 0 };
       } else {
         const b = F.writeBatch(this.db), ps = pseudo.trim().slice(0, 24);
@@ -352,6 +354,23 @@ export class FirebaseStore {
     return profiles.docs.map(doc => [players[doc.id]?.pseudo || doc.id, doc.data().realName]);
   }
   async listAccounts() { return listAccounts(this); }
+  async resetAccountPin(account, pin) {
+    if (!this.isAdmin() || account.pid === GROUP_ADMIN) throw new Error('Compte protégé.');
+    if (typeof pin !== 'string' || !/^\d{4}$/.test(pin)) throw new Error('Saisis quatre chiffres.');
+    const { F, db } = this, { pid } = account;
+    const hash = await sha256(pid + ':' + pin);
+    const ref = F.doc(db, 'players', pid);
+    await F.runTransaction(db, async tx => {
+      const player = (await tx.get(ref)).data();
+      if (!player || player.deleting || player.pseudo !== account.pseudo
+          || JSON.stringify(player.createdAt || null) !== account.identity
+          || (player.pinVersion || 0) !== account.pinVersion) {
+        throw new Error('Ce compte a changé. Actualise la liste.');
+      }
+      tx.update(ref, { pinVersion: account.pinVersion + 1 });
+      tx.update(F.doc(db, 'secrets', pid), { pin: hash });
+    });
+  }
   async deleteAccount(account) { return deleteAccount(this, account); }
   async loadAll(force) {
     if (!force && this.cache && Date.now() - this.cacheAt < 60e3) return this.cache;
