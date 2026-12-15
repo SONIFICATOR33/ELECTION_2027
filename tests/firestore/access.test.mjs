@@ -368,3 +368,27 @@ test('la dernière visite est horodatée par le serveur et privée', async () =>
   await assertFails(deleteDoc(own));
   assert.equal((await getDocs(collection(admin,'lastVisits'))).size,1);
 });
+
+test('reset admin sur un compte existant : nouveau code, sessions révoquées et données conservées', async () => {
+  const store = adminStore(), db = store.db;
+  const account = {pid:'alice', pseudo:'alice', identity:'null', pinVersion:0};
+  const alice = client('alice-device'), next = client('new-device');
+  const binding = doc(next, 'devices/new-device');
+  const readAccount = async () => Promise.all(['pronos/alice', 'privateProfiles/alice',
+    `groups/${common}/members/alice`, `groups/${common}/l1/alice`].map(async path => (await getDoc(doc(db,path))).data()));
+  const before = await readAccount();
+  await assert.rejects(store.resetAccountPin(account, '123'));
+  await assert.rejects(store.resetAccountPin({...account, pid:'vince'}, '0412'));
+  await assertFails(updateDoc(doc(alice, 'secrets/alice'), {pin:'b'.repeat(64)}));
+  await assertFails(updateDoc(doc(db, 'players/alice'), {pinVersion:1}));
+  await assertFails(updateDoc(doc(db, 'secrets/alice'), {pin:'b'.repeat(64)}));
+  await store.resetAccountPin(account, '0412');
+  await assert.rejects(store.resetAccountPin(account, '2222'), /Actualise/);
+  await assertFails(getDoc(doc(alice, 'privateProfiles/alice')));
+  await assertFails(setDoc(binding, {pid:'alice', pin, pinVersion:1}));
+  const hash = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('alice:0412'))).toString('hex');
+  await assertFails(setDoc(binding, {pid:'alice', pin:hash}));
+  await assertSucceeds(setDoc(binding, {pid:'alice', pin:hash, pinVersion:1}));
+  await assertSucceeds(getDoc(doc(next, 'privateProfiles/alice')));
+  assert.deepEqual(await readAccount(), before);
+});

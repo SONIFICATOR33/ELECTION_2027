@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026121401">
+<meta name="app-version" content="2026121501">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="icons/vote-france-180-v5.png">
 <link rel="icon" sizes="32x32" type="image/png" href="icons/vote-france-32-v5.png">
 <script src="js/theme.js?v=74"></script>
-<link rel="stylesheet" href="css/app.css?v=2026121017">
+<link rel="stylesheet" href="css/app.css?v=2026121501">
 <!-- Local module versions live here; imports in JS stay version-free. -->
 <script type="importmap">
 {
@@ -38,8 +38,8 @@
     "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026121201",
     "./js/admin-access.js": "./js/admin-access.js?v=1",
     "./js/admin-activity.js": "./js/admin-activity.js?v=2026121013",
-    "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026121013",
-    "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=1",
+    "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026121501",
+    "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=2026121501",
     "./js/account-view.js": "./js/account-view.js?v=2026121013",
     "./js/daily-questions.js": "./js/daily-questions.js?v=2026121302",
     "./js/first-round.js": "./js/first-round.js?v=2026120201",
@@ -79,7 +79,7 @@
     "./js/sound.js": "./js/sound.js?v=147",
     "./js/startup-session.js": "./js/startup-session.js?v=200",
     "./js/read-meter.js": "./js/read-meter.js?v=2026120716",
-    "./js/store.js": "./js/store.js?v=2026120716",
+    "./js/store.js": "./js/store.js?v=2026121501",
     "./js/team-comments.js": "./js/team-comments.js?v=157",
     "./js/team-gauge.js": "./js/team-gauge.js?v=183",
     "./js/team-poster.js": "./js/team-poster.js?v=186",
@@ -382,6 +382,19 @@
       <p class="fine" id="admin-accounts-status" role="status"></p>
       <ul id="admin-accounts-list"></ul>
     </details>
+    <dialog id="reset-pin-dialog" aria-labelledby="reset-pin-title">
+      <h2 id="reset-pin-title">Réinitialiser le code de <span id="reset-pin-name"></span></h2>
+      <p>Le joueur utilisera ce nouveau code sur ses appareils et retrouvera ses pronos, ses points et ses groupes.</p>
+      <form class="form" id="reset-pin-form">
+        <label for="reset-pin-value">Nouveau code à communiquer au joueur</label>
+        <input id="reset-pin-value" type="text" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="off" placeholder="4 chiffres">
+        <p id="reset-pin-status" class="fine" role="status"></p>
+        <div class="admin-account-actions">
+          <button type="button" class="ghost" id="reset-pin-cancel">Annuler</button>
+          <button type="submit" id="reset-pin-submit">Enregistrer le code</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="delete-account-dialog" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning">
       <h2 id="delete-account-title">Supprimer ce compte ?</h2>
       <p><strong id="delete-account-name"></strong></p>

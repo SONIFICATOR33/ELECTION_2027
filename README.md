@@ -354,6 +354,13 @@ demande de recopier le pseudo et retire profil, pronos et historique, gouverneme
 copies dans les groupes, commentaires, votes donnés/reçus et sessions des appareils.
 Les comptes anonymes Firebase servant aux appareils restent gérés par Authentication.
 
+Pour un code oublié, ouvrir **Mon profil → Gérer les comptes**, rechercher le joueur,
+puis choisir **Réinitialiser le code**. Après vérification du joueur, saisir un
+nouveau code de quatre chiffres et le lui communiquer en privé. La réinitialisation
+conserve le même compte, ses pronos, ses points, son gouve et ses groupes.
+Les anciens appareils doivent saisir le nouveau code. Cette action est réservée
+au compte Google administrateur et nécessite la publication des règles Firestore.
+
 Le champ `players/{pid}.deleting` bloque les connexions et écritures pendant le nettoyage.
 Une opération interrompue se reprend depuis la liste. Chaque lot vérifie l’identité
 du compte dans une transaction pour protéger un compte recréé avec le même pseudo.

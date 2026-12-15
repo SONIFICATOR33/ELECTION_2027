@@ -38,7 +38,7 @@ export async function listAccounts(store) {
     for (const doc of docs) {
       const player = doc.data(), prono = predictions[doc.id] || {};
       accounts.push({ pid: doc.id, pseudo: player.pseudo, realName: names[doc.id] || '',
-        createdAt: millis(player.createdAt), identity: identity(player), deleting: Boolean(player.deleting),
+        createdAt: millis(player.createdAt), identity: identity(player), pinVersion: player.pinVersion || 0, deleting: Boolean(player.deleting),
         updatedAt: millis(prono.updatedAt), teamRoles: countTeamRoles(prono.team),
         pronos: Number(Boolean(prono.l2?.length)) + 2 * Number(Boolean(Object.keys(prono.weeks || {}).length)),
         bonuses: Object.keys(prono.weekly || {}).length });

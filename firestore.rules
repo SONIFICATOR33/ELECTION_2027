@@ -61,20 +61,26 @@ service cloud.firestore {
         && exists(/databases/$(db)/documents/admin/access)
         && request.auth.uid == get(/databases/$(db)/documents/admin/access).data.uid;
     }
+    function currentDevice(player, device) {
+      return player != null && !player.data.get('deleting', false)
+        && player.data.get('pinVersion', 0) == device.data.get('pinVersion', 0);
+    }
+    function currentSession(pid) {
+      return currentDevice(get(/databases/$(db)/documents/players/$(pid)), get(dev()));
+    }
     function registered() {
       return isAdmin() || (request.auth != null && exists(dev())
-        && get(dev()).data.pid != 'vince' && active(get(dev()).data.pid));
+        && get(dev()).data.pid != 'vince' && currentSession(get(dev()).data.pid));
     }
     function playerId() { return isAdmin() ? 'vince' : get(dev()).data.pid; }
     function owner(pid) {
       return pid == 'vince' ? isAdmin()
-        : request.auth != null && exists(dev()) && get(dev()).data.pid == pid && active(pid);
+        : request.auth != null && exists(dev()) && get(dev()).data.pid == pid && currentSession(pid);
     }
     function ownerAfter(pid) {
       return pid == 'vince' ? isAdmin()
         : request.auth != null && getAfter(dev()) != null && getAfter(dev()).data.pid == pid
-          && getAfter(/databases/$(db)/documents/players/$(pid)) != null
-          && !getAfter(/databases/$(db)/documents/players/$(pid)).data.get('deleting', false);
+          && currentDevice(getAfter(/databases/$(db)/documents/players/$(pid)), getAfter(dev()));
     }
     function validPid(pid) { return pid.matches('^[a-z0-9_-]{2,20}$'); }
 
@@ -99,6 +105,11 @@ service cloud.firestore {
       allow update: if isAdmin() && pid != 'vince'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleting'])
         && request.resource.data.deleting == true;
+      allow update: if isAdmin() && pid != 'vince' && !resource.data.get('deleting', false)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinVersion'])
+        && request.resource.data.pinVersion == resource.data.get('pinVersion', 0) + 1
+        && getAfter(/databases/$(db)/documents/secrets/$(pid)).data.pin
+          != get(/databases/$(db)/documents/secrets/$(pid)).data.pin;
       allow delete: if adminDeleting(pid);
     }
 
@@ -134,7 +145,11 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['pin','invitation'])
         && (!protectedLaunch() || !get(/databases/$(db)/documents/gameConfig/launch).data.open || (validCode(request.resource.data.invitation) && request.resource.data.invitation != commonGroup() && exists(groupDoc(request.resource.data.invitation))))
         && request.resource.data.pin is string && request.resource.data.pin.size() == 64;
-      allow update: if false;
+      allow update: if isAdmin() && validPid(pid) && pid != 'vince' && active(pid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pin'])
+        && request.resource.data.pin.matches('^[0-9a-f]{64}$')
+        && getAfter(/databases/$(db)/documents/players/$(pid)).data.pinVersion
+          == get(/databases/$(db)/documents/players/$(pid)).data.get('pinVersion', 0) + 1;
       allow delete: if adminDeleting(pid);
     }
 
@@ -143,7 +158,8 @@ service cloud.firestore {
       allow delete: if (request.auth != null && request.auth.uid == uid)
         || adminDeleting(resource.data.pid);
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['pid', 'pin'])
+        && request.resource.data.keys().hasOnly(['pid', 'pin', 'pinVersion'])
+        && request.resource.data.get('pinVersion', 0) == getAfter(/databases/$(db)/documents/players/$(request.resource.data.pid)).data.get('pinVersion', 0)
         && request.resource.data.pid != 'vince'
         && getAfter(/databases/$(db)/documents/players/$(request.resource.data.pid)) != null
         && !getAfter(/databases/$(db)/documents/players/$(request.resource.data.pid)).data.get('deleting', false)
