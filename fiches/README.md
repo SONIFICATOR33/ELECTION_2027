@@ -1,6 +1,6 @@
 # Les fiches des candidats
 
-25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 7 décembre 2026.
+25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 16 décembre 2026.
 
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
@@ -25,7 +25,7 @@
 | [Nicolas Dupont-Aignan](nda.md) | Debout la France | 66 ans | Candidature annoncée en mars 2025 |
 | [François Asselineau](asselineau.md) | UPR | 69 ans | Campagne lancée |
 | [Florian Philippot](philippot.md) | Les Patriotes | 45 ans | Candidature annoncée |
-| [Marine Le Pen](lepen.md) | Rassemblement national | 58 ans | Candidate déclarée le 7 juillet 2026 après l’arrêt d’appel qui la laisse éligible. La Cour de cassation examinera le 16 décembre les questions prioritaires de constitutionnalité. Si elle en transmet une au Conseil constitutionnel, l’examen du pourvoi pourrait avoir lieu début juin 2027. Sinon, la Cour envisage une audience le 4 mars 2027 et une décision environ quatre semaines plus tard. |
+| [Marine Le Pen](lepen.md) | Rassemblement national | 58 ans | Candidate déclarée le 7 juillet 2026 après l’arrêt d’appel qui la laisse éligible. Le 16 décembre 2026, la Cour de cassation a refusé de transmettre les questions prioritaires de constitutionnalité au Conseil constitutionnel. L’audience sur les pourvois est fixée au 4 mars 2027. La décision est attendue environ quatre semaines plus tard. |
 | [Éric Zemmour](zemmour.md) | Reconquête | 68 ans | Candidature officialisée le 10 novembre 2026 |
 | [Jean Lassalle](lassalle.md) | Résistons ! | 71 ans | Recherche des soutiens pour une troisième candidature. LCP le cite parmi les annonces, sans date de déclaration personnelle précisée. |
 | [Teddy Riner](riner.md) | Sans étiquette | 38 ans | Candidature annoncée le 9 novembre 2026. Il réaffirme le 29 novembre au journal de France 2 son intention de poursuivre sa campagne. |
