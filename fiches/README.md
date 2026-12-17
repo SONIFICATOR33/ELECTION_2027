@@ -1,11 +1,11 @@
 # Les fiches des candidats
 
-25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 16 décembre 2026.
+25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 17 décembre 2026.
 
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
 | [Nathalie Arthaud](arthaud.md) | Lutte ouvrière | 57 ans | Candidate de Lutte ouvrière |
-| [Jean-Luc Mélenchon](melenchon.md) | La France insoumise | 75 ans | Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. Les Écologistes soutiennent sa candidature après le vote de leurs militants du 13 décembre 2026. |
+| [Jean-Luc Mélenchon](melenchon.md) | La France insoumise | 75 ans | Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. Les Écologistes soutiennent sa candidature après le vote de leurs militants du 13 décembre 2026. Le 17 décembre 2026, L’Après appelle à voter pour lui après consultation de ses adhérents. |
 | [Juan Branco](branco.md) | Les Ruches | 37 ans | Candidature annoncée le 19 décembre 2025, soutenue par Les Ruches. |
 | [Fabien Roussel](roussel.md) | PCF | 58 ans | Désigné par les adhérents du PCF le 6 septembre 2026. Le 7 décembre, Fabien Roussel confirme qu’il maintient sa candidature malgré les appels au rassemblement à gauche. |
 | [Marine Tondelier](tondelier.md) | Les Écologistes | 40 ans | Marine Tondelier retire sa candidature le 13 décembre 2026. Les militants écologistes ont approuvé à 67 % des suffrages exprimés l’accord de coalition qui soutient Jean-Luc Mélenchon, avec 75 % de participation. |
