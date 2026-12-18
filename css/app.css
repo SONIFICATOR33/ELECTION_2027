@@ -1833,3 +1833,13 @@ input, select, textarea { font-size: var(--fs-input) !important; }
 #admin-activity :is([data-activity-summary],[data-score-report]) { white-space:pre-line; overflow-wrap:anywhere; line-height:1.6; margin:10px 0; }
 #admin-activity [data-score-report] p { border-top:1px solid var(--line); padding:10px 0; font-size:.875rem; }
 #admin-activity [data-check-visits] { color:var(--orC); min-height:44px; }
+
+/* Rattrapage du quiz : même action dorée sur l’accueil et après la correction. */
+#v-accueil #home-daily-catchup, .bonus-screen [data-catchup] {
+  width:100%; min-height:48px; margin:12px auto 0; padding:10px 14px;
+  background:#d5b97c; color:#15120c; border:1px solid #d5b97c; font-weight:700;
+}
+.bonus-screen [data-catchup-reminder] {
+  margin:0 0 16px; padding:10px 12px; border:1px solid #b89a5c; border-radius:10px;
+  text-align:center; font-weight:600; line-height:1.35;
+}
