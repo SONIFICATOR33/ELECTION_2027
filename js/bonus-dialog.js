@@ -1,6 +1,6 @@
 const cheers = ['El politico !', 'Trop trop fort !', 'Chapeau !', 'Bravo, énorme !', 'Trop bien !', 'po po pooooo !!'];
 export const quizPraise = day => cheers[((day % cheers.length) + cheers.length) % cheers.length];
-export const catchupButtonLabel = count => 'Jouer une question précédente (' + count + (count === 1 ? ' restante)' : ' restantes)');
+export const catchupButtonLabel = count => 'Répondre aux questions précédentes (' + count + (count === 1 ? ' restante)' : ' restantes)');
 export function canShowCatchupReminder({showCatchupReminder, guest, practice, expired, answer, catchup}) {
   return Boolean(showCatchupReminder && !guest && !practice && !expired && !Number.isInteger(answer) && catchup());
 }
@@ -47,8 +47,8 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
   box.setAttribute('aria-labelledby', 'bonus-question');
   box.innerHTML = `<div class="bonus-screen"><header><p data-title></p><button type="button" class="linkbtn" data-skip>Faire plus tard</button></header>
     <img class="bonus-marianne" src="img/marianne-filaire-v4.webp" width="480" height="643" alt="">
-    <p data-invitation hidden></p><h1 id="bonus-question"></h1><form><p data-catchup-reminder hidden>Tu peux aussi répondre aux questions des jours précédents !</p><fieldset aria-labelledby="bonus-question"></fieldset><p data-status role="status" aria-live="polite"></p><p data-error role="alert" tabindex="-1"></p><button type="submit" class="big" disabled>Valider</button></form>
-    <section data-result hidden><h2 tabindex="-1"></h2><p data-correct></p><details><summary>Pourquoi ?</summary><p data-explanation></p></details><p data-join-note hidden></p><p data-catchup-label hidden></p><button type="button" class="big" data-catchup hidden>Jouer une question précédente</button><button type="button" class="linkbtn" data-next>Continuer</button></section>
+    <p data-invitation hidden></p><h1 id="bonus-question"></h1><form><button type="button" data-catchup-reminder hidden>Répondre aux questions précédentes</button><fieldset aria-labelledby="bonus-question"></fieldset><p data-status role="status" aria-live="polite"></p><p data-error role="alert" tabindex="-1"></p><button type="submit" class="big" disabled>Valider</button></form>
+    <section data-result hidden><h2 tabindex="-1"></h2><p data-correct></p><details><summary>Pourquoi ?</summary><p data-explanation></p></details><p data-join-note hidden></p><p data-catchup-label hidden></p><button type="button" class="big" data-catchup hidden>Répondre aux questions précédentes</button><button type="button" class="linkbtn" data-next>Continuer</button></section>
     </div>`;
   box.querySelector('[data-title]').textContent = title;
   box.querySelector('h1').textContent = question.question;
@@ -58,9 +58,13 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
   }
   if (guest) box.querySelector('[data-skip]').textContent='Passer';
   if (groupName) { const intro=box.querySelector('[data-invitation]'); intro.hidden=false; intro.textContent=groupName+' t’invite'; const note=box.querySelector('[data-join-note]'); note.hidden=false; note.textContent='Crée ton compte pour garder ta réponse et rejoindre '+groupName+'.'; }
-  const form = box.querySelector('form'), button = form.querySelector('button');
+  const form = box.querySelector('form'), button = form.querySelector('button[type="submit"]');
   const reminder = form.querySelector('[data-catchup-reminder]');
   reminder.hidden = !canShowCatchupReminder({showCatchupReminder, guest, practice, expired, answer, catchup});
+  reminder.onclick = () => {
+    const offer = catchup();
+    if (offer) { box.close(); offer.open(); }
+  };
   question.options.forEach((text, value) => {
     const label = document.createElement('label'), input = document.createElement('input');
     input.type = 'radio'; input.name = 'answer'; input.value = String(value); input.required = true;
@@ -114,7 +118,7 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
     event.preventDefault();
     const input = form.querySelector('input:checked');
     if (!input || pending || blocked) return;
-    pending = true; button.disabled = true; form.querySelector('fieldset').disabled = true;
+    pending = true; reminder.disabled = true; button.disabled = true; form.querySelector('fieldset').disabled = true;
     button.textContent = 'Enregistrement…';
     box.querySelector('[data-skip]').textContent = 'Fermer';
     form.setAttribute('aria-busy','true');
@@ -134,7 +138,7 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
       const errorNote = box.querySelector('[data-error]');
       errorNote.textContent = failure.message;
       errorNote.focus();
-      form.querySelector('fieldset').disabled = button.disabled = blocked;
+      form.querySelector('fieldset').disabled = button.disabled = reminder.disabled = blocked;
       button.textContent = blocked ? 'Enregistrement impossible' : 'Réessayer';
     } finally { clearTimeout(slow); pending = false; form.removeAttribute('aria-busy'); status.textContent = ''; }
   };
