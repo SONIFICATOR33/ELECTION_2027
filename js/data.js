@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 17/12/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 18/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -47,9 +47,9 @@ export const C = [
   { id: 'roussel', p: 'Fabien', n: 'Roussel', party: 'PCF', col: '#B0101C', main: 1, poll: 1 },
   { id: 'tondelier', p: 'Marine', n: 'Tondelier', party: 'Les Écologistes · candidature retirée', col: '#2E9E4F', main: 1, poll: 2.5, note: 'Retrait le 13 déc. 2026 · soutien à Jean-Luc Mélenchon' },
   { id: 'batho', p: 'Delphine', n: 'Batho', party: 'Génération écologie', col: '#5E9A2E' },
-  { id: 'hollande', p: 'François', n: 'Hollande', party: 'PS', col: '#C24F86', main: 1, poll: 7, und: 1, note: 'Décision en janvier ou février' },
+  { id: 'hollande', p: 'François', n: 'Hollande', party: 'PS', col: '#C24F86', main: 1, poll: 7, und: 1, note: 'Décision attendue fin janvier 2027' },
   { id: 'bouamrane', p: 'Karim', n: 'Bouamrane', party: 'PS · candidature retirée', col: '#C7608F', note: 'Retrait le 3 déc. 2026 · soutien à Raphaël Glucksmann' },
-  { id: 'cazeneuve', p: 'Bernard', n: 'Cazeneuve', party: 'La Convention', col: '#A85C80' },
+  { id: 'cazeneuve', p: 'Bernard', n: 'Cazeneuve', party: 'La Convention', col: '#A85C80', note: 'Soutient Raphaël Glucksmann depuis le 18 décembre 2026' },
   { id: 'glucksmann', p: 'Raphaël', n: 'Glucksmann', party: 'Place publique', col: 'var(--c-rg)', main: 1, poll: 9.8 },
   { id: 'polony', p: 'Natacha', n: 'Polony', party: 'Nous sommes la France', col: 'var(--c-rg)' },
   { id: 'attal', p: 'Gabriel', n: 'Attal', party: 'Renaissance', col: '#C99700', main: 1, poll: 5 },

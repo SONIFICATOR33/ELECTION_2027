@@ -8,7 +8,7 @@ Photo [Bernard Cazeneuve, (42399145362) (cropped).jpg](https://commons.wikimedia
 
 ## Dans la course
 
-- **Statut** : « Lettre aux Français » le 16 juillet 2026, refuse la primaire du PS
+- **Statut** : Après sa lettre aux Français de juillet, il indique le 16 décembre 2026 que sa candidature n’est pas d’actualité. Le 18 décembre, il annonce son soutien à Raphaël Glucksmann.
 - **Présidentielles passées** : aucune
 
 ## Aujourd’hui
@@ -31,5 +31,7 @@ Fondateur du mouvement La Convention, avocat
 
 - [Wikipédia](https://fr.wikipedia.org/wiki/Bernard_Cazeneuve)
 - [LCP, 30 juil. 2026](https://lcp.fr/actualites/presidentielle-2027-l-objectif-de-bernard-cazeneuve-est-de-devenir-president-de-la)
+- [Ouest-France, 16 décembre 2026 · entretien avec Bernard Cazeneuve](https://www.ouest-france.fr/elections/presidentielle/presidentielle-2027-ma-candidature-nest-pas-dactualite-bernard-cazeneuve-officialisera-son-soutien-a-raphael-glucksmann-vendredi-9d193990-f96f-11f1-bc35-f5b0b2963f67)
+- [LCP, 18 décembre 2026 · conférence de presse de Bernard Cazeneuve et Raphaël Glucksmann](https://lcp.fr/actualites/presidentielle-2027-bernard-cazeneuve-officialise-son-soutien-a-la-candidature-de)
 
-*À jour le 24 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 18 décembre 2026. Le repère sondages suit `js/data.js`.*

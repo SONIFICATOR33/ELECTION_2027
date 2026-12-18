@@ -8,7 +8,7 @@ Photo [François Hollande - Ceremony of Honour for Jacques Delors - 2024.jpg](ht
 
 ## Dans la course
 
-- **Statut** : Candidature non déclarée. À Verdun, le 28 novembre 2026, il indique qu’une décision sera prise en janvier ou février 2027.
+- **Statut** : Candidature non déclarée. Interrogé le 16 décembre 2026 sur sa décision, il donne rendez-vous à la fin de janvier 2027.
 - **Présidentielles passées** : 2012 : 28,63 %, élu au 2nd tour avec 51,64 %
 
 ## Aujourd’hui
@@ -32,5 +32,6 @@ Député de la Corrèze depuis 2024
 - [Wikipédia](https://fr.wikipedia.org/wiki/Fran%C3%A7ois_Hollande)
 - [AFP via La Gazette France, nov. 2026](https://www.lagazettefrance.fr/article/presidentielle-hollande-ne-lache-rien-malgre-la-victoire-de-glucksmann)
 - [La Dépêche du Midi, 28 nov. 2026](https://www.ladepeche.fr/2026/11/28/presidentielle-2027-raphael-glucksmann-pret-a-soutenir-francois-hollande-si-lex-president-le-devance-dans-les-sondages-un-depute-du-ps-affirme-que-oui-13676118.php)
+- [BFMTV, 16 décembre 2026 · déclaration de François Hollande](https://www.bfmtv.com/politique/elections/presidentielle/direct-budget-2027-le-gouvernement-face-a-quatre-nouvelles-motions-de-censure-a-l-assemblee-nationale_LN-202612160113.html)
 
-*À jour le 29 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 18 décembre 2026. Le repère sondages suit `js/data.js`.*
