@@ -172,7 +172,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     $('#home-daily-open').disabled = false;
     const catchup = $('#home-daily-catchup'), missed = pendingQuestions(own.daily);
     catchup.hidden = !active || !missed.length;
-    catchup.textContent = missed.length ? '↶ ' + catchupLabel(missed.length) : '';
+    catchup.textContent = missed.length ? 'Jouer les questions précédentes (' + missed.length + ') ›' : '';
     catchup.onclick = () => openCatchup();
     for (const card of each('[data-prono-intro]')) {
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
@@ -260,8 +260,9 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
       catchup: () => {
         if (source !== getStore() || source.me()?.pid !== pid) return null;
         const missed = pendingQuestions(getGame()?.daily);
-        return missed.length ? {label:catchupLabel(missed.length), open:openCatchup} : null;
+        return missed.length ? {count:missed.length, label:catchupLabel(missed.length), open:openCatchup} : null;
       },
+      showCatchupReminder:day === currentDay(),
       title:day === currentDay() ? 'Question bonus du jour' : 'Question du ' + questionDate(day),
       save:async answer => {
         if (source !== getStore() || source.me()?.pid !== pid)
