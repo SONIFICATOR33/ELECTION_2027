@@ -400,7 +400,7 @@
     },
     "glucksmann": {
       "naissance": "1979-10-15",
-      "statut": "Candidature annoncée le 23 août 2026, vainqueur de la primaire PS-Place publique en octobre. Son équipe vise 2 500 parrainages, selon Le Monde du 27 novembre 2026. Karim Bouamrane lui apporte son soutien le 3 décembre 2026 après avoir retiré sa candidature.",
+      "statut": "Candidature annoncée le 23 août 2026, vainqueur de la primaire PS-Place publique en octobre. Son équipe vise 2 500 parrainages, selon Le Monde du 27 novembre 2026. Karim Bouamrane lui apporte son soutien le 3 décembre 2026 après avoir retiré sa candidature. Bernard Cazeneuve lui apporte son soutien le 18 décembre 2026.",
       "aujourdhui": "Cofondateur de Place publique et député européen depuis 2019, il siège au groupe des Socialistes et Démocrates (S&D).",
       "parcours": [
         [
@@ -447,6 +447,10 @@
         [
           "LCP, 3 décembre 2026 · soutien de Karim Bouamrane",
           "https://lcp.fr/actualites/presidentielle-2027-karim-bouamrane-le-maire-ps-de-saint-ouen-retire-sa-candidature-et"
+        ],
+        [
+          "LCP, 18 décembre 2026 · conférence de presse de Bernard Cazeneuve et Raphaël Glucksmann",
+          "https://lcp.fr/actualites/presidentielle-2027-bernard-cazeneuve-officialise-son-soutien-a-la-candidature-de"
         ]
       ],
       "portrait": {
@@ -463,11 +467,11 @@
         "detail": "Écologie · les 100 premiers jours",
         "checkedAt": "2026-11-25"
       },
-      "maj": "2026-12-03"
+      "maj": "2026-12-18"
     },
     "hollande": {
       "naissance": "1954-08-12",
-      "statut": "Candidature non déclarée. À Verdun, le 28 novembre 2026, il indique qu’une décision sera prise en janvier ou février 2027.",
+      "statut": "Candidature non déclarée. Interrogé le 16 décembre 2026 sur sa décision, il donne rendez-vous à la fin de janvier 2027.",
       "aujourdhui": "Député de la Corrèze depuis 2024",
       "parcours": [
         [
@@ -512,6 +516,10 @@
         [
           "La Dépêche du Midi, 28 nov. 2026",
           "https://www.ladepeche.fr/2026/11/28/presidentielle-2027-raphael-glucksmann-pret-a-soutenir-francois-hollande-si-lex-president-le-devance-dans-les-sondages-un-depute-du-ps-affirme-que-oui-13676118.php"
+        ],
+        [
+          "BFMTV, 16 décembre 2026 · déclaration de François Hollande",
+          "https://www.bfmtv.com/politique/elections/presidentielle/direct-budget-2027-le-gouvernement-face-a-quatre-nouvelles-motions-de-censure-a-l-assemblee-nationale_LN-202612160113.html"
         ]
       ],
       "portrait": {
@@ -522,7 +530,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Hollande_-_Ceremony_of_Honour_for_Jacques_Delors_-_2024.jpg",
         "titre": "François Hollande - Ceremony of Honour for Jacques Delors - 2024.jpg"
       },
-      "maj": "2026-11-29"
+      "maj": "2026-12-18"
     },
     "bouamrane": {
       "naissance": "1973-02-21",
@@ -585,7 +593,7 @@
     },
     "cazeneuve": {
       "naissance": "1963-06-02",
-      "statut": "« Lettre aux Français » le 16 juillet 2026, refuse la primaire du PS",
+      "statut": "Après sa lettre aux Français de juillet, il indique le 16 décembre 2026 que sa candidature n’est pas d’actualité. Le 18 décembre, il annonce son soutien à Raphaël Glucksmann.",
       "aujourdhui": "Fondateur du mouvement La Convention, avocat",
       "parcours": [
         [
@@ -620,6 +628,14 @@
         [
           "LCP, 30 juil. 2026",
           "https://lcp.fr/actualites/presidentielle-2027-l-objectif-de-bernard-cazeneuve-est-de-devenir-president-de-la"
+        ],
+        [
+          "Ouest-France, 16 décembre 2026 · entretien avec Bernard Cazeneuve",
+          "https://www.ouest-france.fr/elections/presidentielle/presidentielle-2027-ma-candidature-nest-pas-dactualite-bernard-cazeneuve-officialisera-son-soutien-a-raphael-glucksmann-vendredi-9d193990-f96f-11f1-bc35-f5b0b2963f67"
+        ],
+        [
+          "LCP, 18 décembre 2026 · conférence de presse de Bernard Cazeneuve et Raphaël Glucksmann",
+          "https://lcp.fr/actualites/presidentielle-2027-bernard-cazeneuve-officialise-son-soutien-a-la-candidature-de"
         ]
       ],
       "portrait": {
@@ -635,7 +651,8 @@
         "label": "Projet PDF",
         "detail": "Tenir la promesse de la France · juillet 2026",
         "checkedAt": "2026-11-25"
-      }
+      },
+      "maj": "2026-12-18"
     },
     "attal": {
       "naissance": "1989-03-16",
