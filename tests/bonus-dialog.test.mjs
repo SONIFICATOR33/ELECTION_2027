@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bonusEligible, quizPraise, bonusSaveError } from '../js/bonus-dialog.js';
+import { bonusEligible, quizPraise, bonusSaveError, catchupButtonLabel, canShowCatchupReminder } from '../js/bonus-dialog.js';
 test('le bonus accueille seulement les joueurs qui n’ont pas répondu ou passé', () => {
   assert.equal(bonusEligible({}, undefined, false),true);
   assert.equal(bonusEligible({}, 0, false),false);
@@ -57,4 +57,19 @@ test('une erreur de sauvegarde autorise un nouvel essai sans bloquer une autre q
   await assert.rejects(saveBonusOnce('bob:0', () => Promise.reject(Error('hors connexion'))));
   assert.equal(await saveBonusOnce('bob:0', () => 3), 3);
   assert.equal(await saveBonusOnce('bob:1', () => 2), 2);
+});
+
+test('le rappel est réservé au quiz du jour non répondu avec des questions précédentes disponibles', () => {
+  const options = {showCatchupReminder:true, catchup:() => ({count:3})};
+  assert.equal(canShowCatchupReminder(options),true);
+  for (const key of ['guest','practice','expired']) {
+    assert.equal(canShowCatchupReminder({...options,[key]:true}),false);
+  }
+  assert.equal(canShowCatchupReminder({...options,answer:0}),false);
+  assert.equal(canShowCatchupReminder({...options,showCatchupReminder:false}),false);
+  assert.equal(canShowCatchupReminder({...options,catchup:() => null}),false);
+});
+test('le bouton de rattrapage annonce le nombre restant au singulier ou au pluriel', () => {
+  assert.equal(catchupButtonLabel(1),'Jouer une question précédente (1 restante)');
+  assert.equal(catchupButtonLabel(5),'Jouer une question précédente (5 restantes)');
 });
