@@ -70,6 +70,6 @@ test('le rappel est réservé au quiz du jour non répondu avec des questions pr
   assert.equal(canShowCatchupReminder({...options,catchup:() => null}),false);
 });
 test('le bouton de rattrapage annonce le nombre restant au singulier ou au pluriel', () => {
-  assert.equal(catchupButtonLabel(1),'Jouer une question précédente (1 restante)');
-  assert.equal(catchupButtonLabel(5),'Jouer une question précédente (5 restantes)');
+  assert.equal(catchupButtonLabel(1),'Répondre aux questions précédentes (1 restante)');
+  assert.equal(catchupButtonLabel(5),'Répondre aux questions précédentes (5 restantes)');
 });

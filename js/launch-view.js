@@ -172,7 +172,7 @@ export function launchView({ getStore, getGame, updated, go, notify, preview, gu
     $('#home-daily-open').disabled = false;
     const catchup = $('#home-daily-catchup'), missed = pendingQuestions(own.daily);
     catchup.hidden = !active || !missed.length;
-    catchup.textContent = missed.length ? 'Jouer les questions précédentes (' + missed.length + ') ›' : '';
+    catchup.textContent = missed.length ? 'Répondre aux questions précédentes (' + missed.length + ') ›' : '';
     catchup.onclick = () => openCatchup();
     for (const card of each('[data-prono-intro]')) {
       const signatures = !own.l2?.length && Date.now() < +LOCK2;
