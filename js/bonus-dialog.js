@@ -1,5 +1,9 @@
 const cheers = ['El politico !', 'Trop trop fort !', 'Chapeau !', 'Bravo, énorme !', 'Trop bien !', 'po po pooooo !!'];
 export const quizPraise = day => cheers[((day % cheers.length) + cheers.length) % cheers.length];
+export const catchupButtonLabel = count => 'Jouer une question précédente (' + count + (count === 1 ? ' restante)' : ' restantes)');
+export function canShowCatchupReminder({showCatchupReminder, guest, practice, expired, answer, catchup}) {
+  return Boolean(showCatchupReminder && !guest && !practice && !expired && !Number.isInteger(answer) && catchup());
+}
 const seen = new Set();
 const storageKey = key => 'pdm-bonus-seen:' + key;
 export function bonusEligible(question, answer, dismissed, reopen=false) {
@@ -33,7 +37,7 @@ export function saveBonusOnce(key, save) {
 }
 let dialog;
 export function closeBonus() { if (dialog?.open) dialog.close(); }
-export function showBonus({key, day, question, answer, save, next = () => {}, practice = false, reopen = false, groupName = '', guest = false, expired = false, catchup = () => null, title = 'Question bonus du jour'}) {
+export function showBonus({key, day, question, answer, save, next = () => {}, practice = false, reopen = false, groupName = '', guest = false, expired = false, catchup = () => null, showCatchupReminder = false, title = 'Question bonus du jour'}) {
   if (dialog?.open || !bonusEligible(question,answer,dismissed(key),reopen)) return false;
   dismissBonus(key);
   dialog?.remove();
@@ -43,8 +47,8 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
   box.setAttribute('aria-labelledby', 'bonus-question');
   box.innerHTML = `<div class="bonus-screen"><header><p data-title></p><button type="button" class="linkbtn" data-skip>Faire plus tard</button></header>
     <img class="bonus-marianne" src="img/marianne-filaire-v4.webp" width="480" height="643" alt="">
-    <p data-invitation hidden></p><h1 id="bonus-question"></h1><form><fieldset aria-labelledby="bonus-question"></fieldset><p data-status role="status" aria-live="polite"></p><p data-error role="alert" tabindex="-1"></p><button type="submit" class="big" disabled>Valider</button></form>
-    <section data-result hidden><h2 tabindex="-1"></h2><p data-correct></p><details><summary>Pourquoi ?</summary><p data-explanation></p></details><p data-join-note hidden></p><p data-catchup-label hidden></p><button type="button" class="big" data-catchup hidden>Jouer une question manquée</button><button type="button" class="linkbtn" data-next>Continuer</button></section>
+    <p data-invitation hidden></p><h1 id="bonus-question"></h1><form><p data-catchup-reminder hidden>Tu peux aussi répondre aux questions des jours précédents !</p><fieldset aria-labelledby="bonus-question"></fieldset><p data-status role="status" aria-live="polite"></p><p data-error role="alert" tabindex="-1"></p><button type="submit" class="big" disabled>Valider</button></form>
+    <section data-result hidden><h2 tabindex="-1"></h2><p data-correct></p><details><summary>Pourquoi ?</summary><p data-explanation></p></details><p data-join-note hidden></p><p data-catchup-label hidden></p><button type="button" class="big" data-catchup hidden>Jouer une question précédente</button><button type="button" class="linkbtn" data-next>Continuer</button></section>
     </div>`;
   box.querySelector('[data-title]').textContent = title;
   box.querySelector('h1').textContent = question.question;
@@ -55,6 +59,8 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
   if (guest) box.querySelector('[data-skip]').textContent='Passer';
   if (groupName) { const intro=box.querySelector('[data-invitation]'); intro.hidden=false; intro.textContent=groupName+' t’invite'; const note=box.querySelector('[data-join-note]'); note.hidden=false; note.textContent='Crée ton compte pour garder ta réponse et rejoindre '+groupName+'.'; }
   const form = box.querySelector('form'), button = form.querySelector('button');
+  const reminder = form.querySelector('[data-catchup-reminder]');
+  reminder.hidden = !canShowCatchupReminder({showCatchupReminder, guest, practice, expired, answer, catchup});
   question.options.forEach((text, value) => {
     const label = document.createElement('label'), input = document.createElement('input');
     input.type = 'radio'; input.name = 'answer'; input.value = String(value); input.required = true;
@@ -92,6 +98,7 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
       catchupButton.hidden = catchupText.hidden = !offer;
       if (offer) {
         catchupText.textContent = offer.label;
+        catchupButton.textContent = catchupButtonLabel(offer.count);
         catchupButton.onclick = () => { box.close(); offer.open(); };
       }
       box.querySelector('[data-next]').className = offer ? 'linkbtn' : 'big';
