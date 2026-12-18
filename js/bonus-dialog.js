@@ -77,13 +77,15 @@ export function showBonus({key, day, question, answer, save, next = () => {}, pr
       const heading = box.querySelector('[data-result] h2');
       heading.textContent = !Number.isInteger(value) ? 'Question terminée' : value === question.correct ? quizPraise(day) : 'Bien tenté !';
       if (value === question.correct && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        // GritTV, « Clint Eastwood Nod »: https://giphy.com/gifs/Oo8Ly1JXZjrqm54qK4
+        // « For sure », GIF partagé via Tenor, converti en MP4 pour limiter les lectures.
+        // https://media.tenor.com/Sf3hVcpbRHoAAAAM/macron-french.gif
         const clip = document.createElement('video');
-        clip.width = clip.height = 128;
+        clip.width = 176;
+        clip.height = 132;
         clip.muted = true;
         clip.playsInline = true;
         clip.setAttribute('aria-hidden', 'true');
-        clip.src = 'img/clin-oeil-victoire.mp4';
+        clip.src = 'img/for-sure.mp4';
         heading.after(clip);
         const playClip = () => clip.play().catch(() => clip.remove());
         if (justAnswered) {
