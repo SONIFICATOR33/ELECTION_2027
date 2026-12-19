@@ -1,6 +1,6 @@
 # Les fiches des candidats
 
-25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 18 décembre 2026.
+25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 19 décembre 2026.
 
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
@@ -19,7 +19,7 @@
 | [Olivier Becht](becht.md) | Apparenté Ensemble pour la République | 50 ans | Candidature annoncée le 24 septembre 2026 |
 | [Édouard Philippe](philippe.md) | Horizons | 56 ans | Candidature annoncée le 3 septembre 2024 |
 | [Xavier Bertrand](bertrand.md) | Nous France | 62 ans | « Je le serai » le 27 août 2026, déclaration officielle prévue en fin d’année |
-| [Dominique de Villepin](villepin.md) | La France humaniste | 73 ans | Candidature officialisée le 20 novembre 2026 |
+| [Dominique de Villepin](villepin.md) | La France humaniste | 73 ans | Candidature officialisée le 20 novembre 2026. Dans Le Monde du 19 décembre 2026, Hugues Toussay, maire du Diamant (Martinique), annonce son soutien à Dominique de Villepin. |
 | [Bruno Retailleau](retailleau.md) | Les Républicains | 66 ans | Candidature annoncée le 12 février 2026 |
 | [David Lisnard](lisnard.md) | Nouvelle Énergie | 58 ans | Candidature annoncée en janvier 2025. Le député Guillaume Kasbarian annonce son soutien à David Lisnard le 6 décembre 2026 et rejoint Nouvelle Énergie. |
 | [Nicolas Dupont-Aignan](nda.md) | Debout la France | 66 ans | Candidature annoncée en mars 2025 |
