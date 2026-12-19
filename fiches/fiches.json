@@ -949,7 +949,7 @@
     },
     "villepin": {
       "naissance": "1953-11-14",
-      "statut": "Candidature officialisée le 20 novembre 2026",
+      "statut": "Candidature officialisée le 20 novembre 2026. Dans Le Monde du 19 décembre 2026, Hugues Toussay, maire du Diamant (Martinique), annonce son soutien à Dominique de Villepin.",
       "aujourdhui": "Fondateur de La France humaniste (juin 2025), avocat",
       "parcours": [
         [
@@ -988,6 +988,10 @@
         [
           "RTL, 26 nov. 2026",
           "https://www.rtl.fr/actu/politique/presidentielle-2027-ou-en-sont-les-candidats-dans-leur-quete-des-500-parrainages-necessaires-pour-s-aligner-au-premier-tour-7900700448"
+        ],
+        [
+          "Le Monde, 19 décembre 2026 · déclaration du maire du Diamant",
+          "https://www.lemonde.fr/politique/article/2026/12/19/presidentielle-2027-en-martinique-la-visite-au-pas-de-charge-de-dominique-de-villepin-en-quete-de-parrainages_6823406_823448.html"
         ]
       ],
       "portrait": {
@@ -1005,7 +1009,7 @@
         "checkedAt": "2026-11-25"
       },
       "parrainages": "L’équipe de Dominique de Villepin revendique plus de 330 promesses, selon RTL le 26 novembre 2026. Le Conseil constitutionnel validera les parrainages après l’ouverture du recueil officiel.",
-      "maj": "2026-11-26"
+      "maj": "2026-12-19"
     },
     "retailleau": {
       "naissance": "1960-11-20",
