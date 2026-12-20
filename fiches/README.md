@@ -1,11 +1,11 @@
 # Les fiches des candidats
 
-25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 19 décembre 2026.
+25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 20 décembre 2026.
 
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
 | [Nathalie Arthaud](arthaud.md) | Lutte ouvrière | 57 ans | Candidate de Lutte ouvrière |
-| [Jean-Luc Mélenchon](melenchon.md) | La France insoumise | 75 ans | Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. Les Écologistes soutiennent sa candidature après le vote de leurs militants du 13 décembre 2026. Le 17 décembre 2026, L’Après appelle à voter pour lui après consultation de ses adhérents. |
+| [Jean-Luc Mélenchon](melenchon.md) | La France insoumise | 75 ans | Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. Les Écologistes soutiennent sa candidature après le vote de leurs militants du 13 décembre 2026. Le 17 décembre 2026, L’Après appelle à voter pour lui après consultation de ses adhérents. Le 20 décembre, Matthieu Pigasse renonce à se présenter et appelle à une coalition autour de Jean-Luc Mélenchon. |
 | [Juan Branco](branco.md) | Les Ruches | 37 ans | Candidature annoncée le 19 décembre 2025, soutenue par Les Ruches. |
 | [Fabien Roussel](roussel.md) | PCF | 58 ans | Désigné par les adhérents du PCF le 6 septembre 2026. Le 7 décembre, Fabien Roussel confirme qu’il maintient sa candidature malgré les appels au rassemblement à gauche. |
 | [Marine Tondelier](tondelier.md) | Les Écologistes | 40 ans | Marine Tondelier retire sa candidature le 13 décembre 2026. Les militants écologistes ont approuvé à 67 % des suffrages exprimés l’accord de coalition qui soutient Jean-Luc Mélenchon, avec 75 % de participation. |
@@ -18,7 +18,7 @@
 | [Gabriel Attal](attal.md) | Renaissance | 38 ans | Candidature annoncée le 22 mai 2026. Il confirme à Verdun le 28 novembre 2026 qu’il maintient sa candidature. Le 14 décembre, il déclare au Figaro que la primaire de la droite et du centre qu’il souhaitait organiser n’aura pas lieu et qu’il poursuit sa campagne. |
 | [Olivier Becht](becht.md) | Apparenté Ensemble pour la République | 50 ans | Candidature annoncée le 24 septembre 2026 |
 | [Édouard Philippe](philippe.md) | Horizons | 56 ans | Candidature annoncée le 3 septembre 2024 |
-| [Xavier Bertrand](bertrand.md) | Nous France | 62 ans | « Je le serai » le 27 août 2026, déclaration officielle prévue en fin d’année |
+| [Xavier Bertrand](bertrand.md) | Nous France | 62 ans | Le 27 août 2026, il affirme vouloir être candidat. Selon RTL le 16 décembre, il reporte son annonce officielle à janvier 2027. |
 | [Dominique de Villepin](villepin.md) | La France humaniste | 73 ans | Candidature officialisée le 20 novembre 2026. Dans Le Monde du 19 décembre 2026, Hugues Toussay, maire du Diamant (Martinique), annonce son soutien à Dominique de Villepin. |
 | [Bruno Retailleau](retailleau.md) | Les Républicains | 66 ans | Candidature annoncée le 12 février 2026 |
 | [David Lisnard](lisnard.md) | Nouvelle Énergie | 58 ans | Candidature annoncée en janvier 2025. Le député Guillaume Kasbarian annonce son soutien à David Lisnard le 6 décembre 2026 et rejoint Nouvelle Énergie. |

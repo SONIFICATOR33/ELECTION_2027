@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 18/12/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 20/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -83,7 +83,9 @@ export const RETIRES = [
   // https://lcp.fr/actualites/presidentielle-2027-karim-bouamrane-le-maire-ps-de-saint-ouen-retire-sa-candidature-et
   { nom: 'Karim Bouamrane', quand: '3 déc. 2026' },
   // https://lesecologistes.fr/posts/548xK1CZVif6lgjPDXeTBP/les-ecologistes-approuvent-l-accord-de-coalition-avec-la-france-insoumise
-  { nom: 'Marine Tondelier', quand: '13 déc. 2026' }
+  { nom: 'Marine Tondelier', quand: '13 déc. 2026' },
+  // https://www.sudradio.fr/societe/presidentielle-matthieu-pigasse-prone-une-coalition-autour-de-melenchon
+  { nom: 'Matthieu Pigasse', quand: '20 déc. 2026' }
 ];
 
 /* ---------- Personnalités pour Matignon et les ministères (menus déroulants) ----------
@@ -104,13 +106,13 @@ export const PEOPLE_GROUPS = [
 export const POSTES = ['Intérieur', 'Économie et Finances', 'Affaires étrangères', 'Armées', 'Justice', 'Éducation nationale', 'Santé', 'Travail et Emploi', 'Écologie et Énergie', 'Agriculture', 'Culture'];
 
 /* ---------- Sondages (repris à la main chaque semaine) ---------- */
-export const POLL_UPDATE_DATE = new Date('2026-12-17T21:07:00Z');
-export const LAST_POLL_DATE = new Date('2026-12-17'); // date de publication YouGov
-export const PODIUM_DATE = new Date('2026-12-17T12:00:00Z');
+export const POLL_UPDATE_DATE = new Date('2026-12-20T21:15:00Z');
+export const LAST_POLL_DATE = new Date('2026-12-20'); // date de publication RTL
+export const PODIUM_DATE = new Date('2026-12-20T12:00:00Z');
 export const POLL_DATE = 'Moyenne Sondax · 15 sondages';
 // Moyennes pondérées au dixième, relevées sur https://sondax.fr/ et les
-// fiches individuelles du premier tour le 17/12/2026 (15 enquêtes).
-export const POD = [["lepen", 31.4], ["melenchon", 17.7], ["lisnard", 16.2], ["glucksmann", 11.5], ["philippe", 6.4]];
+// fiches individuelles du premier tour le 20/12/2026 (15 enquêtes).
+export const POD = [["lepen", 31.3], ["melenchon", 18.0], ["lisnard", 16.4], ["glucksmann", 11.1], ["philippe", 6.3]];
 // Moyennes dans la configuration de référence, à 28 jours exactement.
 export const FOUR_WEEK_TREND = {
   "start": "2026-11-18",
@@ -171,10 +173,15 @@ const YOUGOV_17 = 'https://www.commission-des-sondages.fr/files/notices/2026/dec
 const YOUGOV_17_LABEL = 'YouGov pour Le HuffPost';
 const YOUGOV_17_DATES = 'publié le 17 déc. 2026 · terrain du 9 au 15 déc.';
 const YOUGOV_17_SOURCE = YOUGOV_17_LABEL + ' · ' + YOUGOV_17_DATES + ' · marge indicative sur l’ensemble : ±1,4 à 3,1 points';
-export const LAST_SRC = YOUGOV_17_SOURCE + ' · 1 045 inscrits parmi 1 135 adultes interrogés';
-export const LAST_QUESTION = 'Premier tour, hypothèse 1 sur 6. Intentions exprimées et pondérées. Marine Tondelier figurait dans le questionnaire ouvert avant son retrait.';
-export const LAST_LINK = YOUGOV_17 + '#page=21';
-export const LAST = [["lepen",31],["melenchon",15],["lisnard",15],["glucksmann",12],["philippe",5],["attal",4],["retailleau",4],["roussel",3],["nda",3],["zemmour",3],["arthaud",2],["tondelier",2],["villepin",2]];
+const HARRIS_20 = 'https://www.rtl.fr/actu/politique/sondage-rtl-presidentielle-2027-melenchon-en-legere-progression-et-lisnard-solide-les-candidats-au-coude-a-coude-pour-le-second-tour-7900709381';
+const HARRIS_20_LABEL = 'Toluna Harris Interactive pour RTL, M6 et L’Express';
+const HARRIS_20_DATES = 'publié le 20 déc. 2026 · terrain du 15 au 17 déc.';
+const HARRIS_20_SOURCE = HARRIS_20_LABEL + ' · ' + HARRIS_20_DATES;
+const HARRIS_20_DUELS = 'https://www.loupepolitique.fr/tableau-de-bord/sondages/harris-2026-12-17';
+export const LAST_SRC = HARRIS_20_SOURCE + ' · enquête en ligne, 2 059 inscrits parmi 2 388 adultes';
+export const LAST_QUESTION = 'Intentions de vote au premier tour, hypothèse avec Gabriel Attal et Édouard Philippe. Trois configurations ont été testées.';
+export const LAST_LINK = HARRIS_20;
+export const LAST = [["lepen",31],["melenchon",19],["lisnard",17],["glucksmann",10],["philippe",6],["attal",5],["retailleau",3],["zemmour",3],["villepin",2],["arthaud",1],["roussel",1],["nda",1],["riner",1]];
 export const DUEL_QUESTION = 'Pour lequel des deux candidats voteriez-vous dans ce scénario de second tour ?';
 
 export const SER = ['lepen', 'melenchon', 'philippe', 'glucksmann', 'lisnard', 'retailleau'];
@@ -203,11 +210,13 @@ export const P = [
   ['12-11', 'Elabe · configuration 1', 30, 17, 6.5, 11.5, 14.5, 2.5],
   ['12-15', 'OpinionWay · CNews', 32, 19, 7, 12, 18, 3],
   ['12-15', 'YouGov · hypothèse 1', 31, 15, 5, 12, 15, 4],
-  ['12-16', 'Ifop · offre élargie', 31.5, 19, 6, 11.5, 17, 2.5]
+  ['12-16', 'Ifop · offre élargie', 31.5, 19, 6, 11.5, 17, 2.5],
+  ['12-17', 'Toluna Harris · Attal et Philippe', 31, 19, 6, 10, 17, 3]
 ];
 export const MO = ['07', '08', '09', '10', '11', '12'], ML = ['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 export const NOV = [
-  [YOUGOV_17_LABEL, YOUGOV_17_DATES, 'Hypothèse 1 : Le Pen 31, Mélenchon et Lisnard 15, Glucksmann 12, Philippe 5. Marge indicative sur l’ensemble : ±1,4 à 3,1 points.', LAST_LINK],
+  [HARRIS_20_LABEL, HARRIS_20_DATES, 'Avec Attal et Philippe : Le Pen 31, Mélenchon 19, Lisnard 17, Glucksmann 10, Philippe 6. Avec Attal seul au centre, Mélenchon et Lisnard sont à 18 chacun.', HARRIS_20],
+  [YOUGOV_17_LABEL, YOUGOV_17_DATES, 'Hypothèse 1 : Le Pen 31, Mélenchon et Lisnard 15, Glucksmann 12, Philippe 5. Marge indicative sur l’ensemble : ±1,4 à 3,1 points.', YOUGOV_17 + '#page=21'],
   [IFOP_16_LABEL, IFOP_16_DATES, 'Offre élargie : Le Pen 31,5, Mélenchon 19, Lisnard 17, Glucksmann 11,5 et Philippe 6.', IFOP_16 + '#page=8'],
   [OPINIONWAY_LABEL, 'notice du 15 déc. 2026 · terrain du 14 au 15 déc.', 'Premier tour, 703 intentions exprimées : Le Pen 32, Mélenchon 19, Lisnard 18, Glucksmann 12, Philippe 7.', 'https://www.commission-des-sondages.fr/files/notices/2026/decembre/10433-pres-iv-opinionway-cnews-15-decembre.pdf#page=12'],
   [ELABE_LABEL, ELABE_DATES, 'Configuration 1 : Le Pen 30, Mélenchon 17, Lisnard 14,5, Glucksmann 11,5, Philippe 6,5. Les cinq configurations sont détaillées dans le rapport.', ELABE_12 + '#page=7'],
@@ -234,8 +243,8 @@ export const NOV = [
 ];
 const IFOP_DUEL = 'Ifop-Fiducial pour LCI, Le Figaro et Sud Radio · publié le 1er déc. 2026 · terrain du 27 au 30 nov.';
 export const DUELS = [
-  ['lepen', 53, 'lisnard', YOUGOV_17_SOURCE, YOUGOV_17],
-  ['lepen', 67, 'melenchon', YOUGOV_17_SOURCE, YOUGOV_17],
+  ['lepen', 50, 'lisnard', HARRIS_20_SOURCE, HARRIS_20_DUELS],
+  ['lepen', 66, 'melenchon', HARRIS_20_SOURCE, HARRIS_20_DUELS],
   ['lepen', 58, 'philippe', YOUGOV_17_SOURCE, YOUGOV_17],
   ['lepen', 56, 'glucksmann', YOUGOV_17_SOURCE, YOUGOV_17],
   ['lepen', 60, 'attal', YOUGOV_17_SOURCE, YOUGOV_17],
