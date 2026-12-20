@@ -8,7 +8,7 @@ Photo [Xavier Bertrand - 2025 (cropped).jpg](https://commons.wikimedia.org/wiki/
 
 ## Dans la course
 
-- **Statut** : « Je le serai » le 27 août 2026, déclaration officielle prévue en fin d’année
+- **Statut** : Le 27 août 2026, il affirme vouloir être candidat. Selon RTL le 16 décembre, il reporte son annonce officielle à janvier 2027.
 - **Présidentielles passées** : aucune
 
 ## Aujourd’hui
@@ -31,5 +31,6 @@ Président de la région Hauts-de-France depuis 2016
 
 - [Wikipédia](https://fr.wikipedia.org/wiki/Xavier_Bertrand)
 - [LCP, 27 août 2026](https://lcp.fr/actualites/2027-figure-de-la-droite-xavier-bertrand-confirme-qu-il-sera-candidat-a-l-election)
+- [RTL, 16 décembre 2026 · calendrier de Xavier Bertrand](https://www.rtl.fr/actu/politique/decembre-c-est-le-mois-de-david-lisnard-pourquoi-xavier-bertrand-repousse-encore-son-entree-dans-la-presidentielle-2027-7900707404)
 
-*À jour le 24 novembre 2026. Le repère sondages suit `js/data.js`.*
+*À jour le 20 décembre 2026. Le repère sondages suit `js/data.js`.*

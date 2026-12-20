@@ -117,7 +117,7 @@
     },
     "melenchon": {
       "naissance": "1951-08-19",
-      "statut": "Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. Les Écologistes soutiennent sa candidature après le vote de leurs militants du 13 décembre 2026. Le 17 décembre 2026, L’Après appelle à voter pour lui après consultation de ses adhérents.",
+      "statut": "Candidat déclaré le 3 mai 2026. Génération·s lui apporte son soutien le 23 novembre 2026. Les Écologistes soutiennent sa candidature après le vote de leurs militants du 13 décembre 2026. Le 17 décembre 2026, L’Après appelle à voter pour lui après consultation de ses adhérents. Le 20 décembre, Matthieu Pigasse renonce à se présenter et appelle à une coalition autour de Jean-Luc Mélenchon.",
       "aujourdhui": "Fondateur de La France insoumise (2016), sans mandat électif depuis 2022",
       "parcours": [
         [
@@ -177,6 +177,10 @@
         [
           "Ouest-France, 17 décembre 2026 · appel de L’Après",
           "https://www.ouest-france.fr/elections/presidentielle/direct-presidentielle-2027-le-mouvement-lapres-fonde-par-des-personnalites-exclues-de-lfi-appelle-a-voter-pour-jean-luc-melenchon-be9587b9-fc3c-42a0-9603-fa14c9904553"
+        ],
+        [
+          "Sud Radio, 20 décembre 2026 · déclaration de Matthieu Pigasse",
+          "https://www.sudradio.fr/societe/presidentielle-matthieu-pigasse-prone-une-coalition-autour-de-melenchon"
         ]
       ],
       "portrait": {
@@ -193,7 +197,7 @@
         "detail": "L’Avenir en commun · édition 2027",
         "checkedAt": "2026-11-25"
       },
-      "maj": "2026-12-17"
+      "maj": "2026-12-20"
     },
     "roussel": {
       "naissance": "1969-04-16",
@@ -839,7 +843,7 @@
     },
     "bertrand": {
       "naissance": "1965-03-21",
-      "statut": "« Je le serai » le 27 août 2026, déclaration officielle prévue en fin d’année",
+      "statut": "Le 27 août 2026, il affirme vouloir être candidat. Selon RTL le 16 décembre, il reporte son annonce officielle à janvier 2027.",
       "aujourdhui": "Président de la région Hauts-de-France depuis 2016",
       "parcours": [
         [
@@ -874,6 +878,10 @@
         [
           "LCP, 27 août 2026",
           "https://lcp.fr/actualites/2027-figure-de-la-droite-xavier-bertrand-confirme-qu-il-sera-candidat-a-l-election"
+        ],
+        [
+          "RTL, 16 décembre 2026 · calendrier de Xavier Bertrand",
+          "https://www.rtl.fr/actu/politique/decembre-c-est-le-mois-de-david-lisnard-pourquoi-xavier-bertrand-repousse-encore-son-entree-dans-la-presidentielle-2027-7900707404"
         ]
       ],
       "portrait": {
@@ -883,7 +891,8 @@
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
         "source": "https://commons.wikimedia.org/wiki/File:Xavier_Bertrand_-_2025_(cropped).jpg",
         "titre": "Xavier Bertrand - 2025 (cropped).jpg"
-      }
+      },
+      "maj": "2026-12-20"
     },
     "riner": {
       "naissance": "1989-04-07",
