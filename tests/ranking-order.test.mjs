@@ -49,10 +49,10 @@ test('prono points and alphabetical options still work independently of the inpu
 });
 
 test('hors classement par identifiant, sans modifier les points, les ex æquo ni les anciennes photos', () => {
-  const admin = Object.freeze({ pid: 'vince', pseudo: 'Vince', total: 25, rank: 1 });
+  const admin = Object.freeze({ pid: 'vince', pseudo: 'Vince', e2: 15, total: 25, rank: 1 });
   const global = pronoStandings([admin, ...rows], 'vince');
   assert.deepEqual(global.map(r => r.rank), [1, 2, 2, 4, null]);
-  assert.deepEqual(global.at(-1), { ...admin, rank: null });
+  assert.deepEqual(global.at(-1), { ...admin, total: 15, rank: null });
   const group = pronoStandings(global.filter(r => r.pid !== 'alice'), 'vince');
   assert.deepEqual(group.map(r => r.rank), [1, 1, 3, null]);
   const tied = pronoStandings([{...admin, total: 20}, {...rows[0], pseudo: 'Vince'}, rows[1]], 'vince');

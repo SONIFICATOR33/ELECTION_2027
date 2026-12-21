@@ -90,3 +90,12 @@ test('an explicit retry supersedes a timed-out response from another player',asy
  await loader.start();await loader.start();assert.deepEqual(committed,['bob']);
  old.resolve({me:()=>player,loadAll:async()=>({})});await new Promise(r=>setImmediate(r));assert.deepEqual(committed,['bob']);
 });
+
+test('une ancienne session de Vince ne réaffiche pas son bonus en attendant le classement', () => {
+  const d = disk();
+  rememberSession({ ...source(), player: { pid:'vince', pseudo:'Admin' }, scores:{ points:3, thumbs:5 } }, d);
+  const saved = readSession(d);
+  assert.equal(saved.scores.points, 3);
+  d.setItem(SESSION_KEY, JSON.stringify({ ...saved, schema:1, scores:{ points:13, thumbs:5 } }));
+  assert.deepEqual(readSession(d).scores, { points:null, thumbs:5 });
+});

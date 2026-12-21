@@ -1,3 +1,5 @@
+import { GROUP_ADMIN } from './ranking-points.js';
+
 // Only the last confirmed public game state is kept here: no PIN or private profile.
 export const SESSION_KEY = 'pdm-session-v1';
 const SIGNED_OUT = 'pdm-signed-out';
@@ -41,10 +43,10 @@ export function readSession(supplied) {
     const raw = storage(supplied).getItem(SESSION_KEY);
     if (!raw || raw.length > 1000000) return null;
     const value = JSON.parse(raw), player = value?.player;
-    if (value.schema !== 1 || !/^[a-z0-9_-]{2,20}$/.test(player?.pid || '')
+    if (![1, 2].includes(value.schema) || !/^[a-z0-9_-]{2,20}$/.test(player?.pid || '')
       || typeof player.pseudo !== 'string' || !player.pseudo.trim() || player.pseudo.length > 24
       || !validProno(value.prono) || !validRounds(value.rounds) || !Number.isFinite(value.savedAt)) return null;
-    return { ...value, scores: { points: score(value.scores?.points), thumbs: score(value.scores?.thumbs) } };
+    return { ...value, scores: { points: value.schema === 1 && player.pid === GROUP_ADMIN ? null : score(value.scores?.points), thumbs: score(value.scores?.thumbs) } };
   } catch { return null; }
 }
 export function rememberSession({ player, prono, rounds, scores }, supplied) {
@@ -54,7 +56,7 @@ export function rememberSession({ player, prono, rounds, scores }, supplied) {
   for (const field of ['l1', 'l2', 'weeks', 'weekly', 'history', 'team']) {
     if (Object.hasOwn(prono || {}, field)) own[field] = prono[field];
   }
-  const value = { schema: 1, savedAt: Date.now(), player: { pid: player.pid, pseudo: player.pseudo },
+  const value = { schema: 2, savedAt: Date.now(), player: { pid: player.pid, pseudo: player.pseudo },
     prono: own, rounds: rounds || {}, scores: { points: score(scores?.points), thumbs: score(scores?.thumbs) } };
   try {
     const raw = JSON.stringify(value);
