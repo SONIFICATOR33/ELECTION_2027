@@ -1,3 +1,4 @@
+import { rankingTotal } from './ranking-points.js';
 const alphabetical = (a, b) => a.pseudo.localeCompare(b.pseudo, 'fr') || a.pid.localeCompare(b.pid);
 
 function millis(value) {
@@ -30,7 +31,8 @@ export function pronoStandings(sortedRows, excludedPid) {
   let outside;
   for (const row of sortedRows) {
     if (row.pid === excludedPid) {
-      outside = { ...row, rank: null };
+      // Les anciennes publications incluent encore le bonus dans leur total.
+      outside = { ...row, total: rankingTotal(row, 0), rank: null };
       continue;
     }
     const previous = ranked.at(-1);

@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="apple-mobile-web-app-title" content="Prône ton Président">
 <meta name="description" content="Pronostique la présidentielle 2027, compose ton gouvernement et vote pour les meilleurs. Vote de 0 à 3 pouces pour les gouvernements et compare les totaux.">
-<meta name="app-version" content="2026122001">
+<meta name="app-version" content="2026122101">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -37,7 +37,7 @@
     "./js/prono-autosave.js": "./js/prono-autosave.js?v=2026120712",
     "./js/bonus-dialog.js": "./js/bonus-dialog.js?v=2026121803",
     "./js/admin-access.js": "./js/admin-access.js?v=1",
-    "./js/admin-activity.js": "./js/admin-activity.js?v=2026121013",
+    "./js/admin-activity.js": "./js/admin-activity.js?v=2026122101",
     "./js/admin-accounts.js": "./js/admin-accounts.js?v=2026121501",
     "./js/admin-accounts-view.js": "./js/admin-accounts-view.js?v=2026121501",
     "./js/account-view.js": "./js/account-view.js?v=2026121013",
@@ -61,7 +61,7 @@
     "./js/config.js": "./js/config.js?v=147",
     "./js/data.js": "./js/data.js?v=2026122001",
     "./js/fiches.js": "./js/fiches.js?v=2026120607",
-    "./js/groups.js": "./js/groups.js?v=2026120604",
+    "./js/groups.js": "./js/groups.js?v=2026122101",
     "./js/guilloche.js": "./js/guilloche.js?v=147",
     "./js/history.js": "./js/history.js?v=147",
     "./js/home-dashboard.js": "./js/home-dashboard.js?v=2026120607",
@@ -69,15 +69,16 @@
     "./js/install.js": "./js/install.js?v=152",
     "./js/player-titles.js": "./js/player-titles.js?v=2026120714",
     "./js/player-portrait.js": "./js/player-portrait.js?v=157",
-    "./js/live-own-ranking.js": "./js/live-own-ranking.js?v=2026120720",
+    "./js/live-own-ranking.js": "./js/live-own-ranking.js?v=2026122101",
     "./js/players-view.js": "./js/players-view.js?v=2026121005",
     "./js/people-portraits.js": "./js/people-portraits.js?v=170",
     "./js/portrait-view.js": "./js/portrait-view.js?v=2026120712",
     "./js/prono-progress.js": "./js/prono-progress.js?v=147",
-    "./js/ranking-order.js": "./js/ranking-order.js?v=2026121005",
-    "./js/scoring.js": "./js/scoring.js?v=2026120502",
+    "./js/ranking-points.js": "./js/ranking-points.js?v=2026122101",
+    "./js/ranking-order.js": "./js/ranking-order.js?v=2026122101",
+    "./js/scoring.js": "./js/scoring.js?v=2026122101",
     "./js/sound.js": "./js/sound.js?v=147",
-    "./js/startup-session.js": "./js/startup-session.js?v=200",
+    "./js/startup-session.js": "./js/startup-session.js?v=2026122101",
     "./js/read-meter.js": "./js/read-meter.js?v=2026120716",
     "./js/store.js": "./js/store.js?v=2026121501",
     "./js/team-comments.js": "./js/team-comments.js?v=157",
@@ -96,7 +97,7 @@
   let returning = false;
   try {
     const saved = JSON.parse(localStorage.getItem('pdm-session-v1'));
-    returning = saved?.schema === 1 && Boolean(saved.player?.pid) && localStorage.getItem('pdm-signed-out') !== '1';
+    returning = [1, 2].includes(saved?.schema) && Boolean(saved.player?.pid) && localStorage.getItem('pdm-signed-out') !== '1';
     // Preserve the existing local demo mode as well.
     if (!returning && !saved) returning = Boolean(JSON.parse(localStorage.getItem('pdm-v2'))?.me);
   } catch {}

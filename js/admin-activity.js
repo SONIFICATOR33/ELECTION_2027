@@ -1,3 +1,4 @@
+import { rankingTotal } from './ranking-points.js';
 import { currentDay, questions } from './daily-questions.js';
 import { classement } from './scoring.js';
 import { RESULTS, U1, U2 } from './data.js';
@@ -43,7 +44,7 @@ export function auditScores(players, games, results, published, now = Date.now()
     const missed = days.filter(q => status[q.day] === false).length;
     const unanswered = days.length - correct - missed;
     const stored = registered[pid]?.quizPoints ?? 0;
-    const total = Math.round((row.e2 + row.t1 + row.fin + correct)*10)/10;
+    const total = rankingTotal(row, correct);
     const mismatch = correct !== stored || total !== row.total ||
       Object.keys(result.playedAt || {}).some(day => typeof status[day] !== 'boolean') ||
       Object.keys(status).some(day => !questions[day] || +day > today || !result.playedAt?.[day]);

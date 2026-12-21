@@ -26,3 +26,16 @@ test('static version and HTML metadata agree',async()=>{
   assert.match(version,/^[0-9]{10}$/);
   assert.equal(html.match(/<meta name="app-version" content="([^"]+)">/)?.[1],version);
 });
+
+test('les dix bonus de Vince restent personnels, y compris après un changement de pseudo', async () => {
+  const { buildRankingSnapshot } = await import('../js/ranking-snapshot.js');
+  const games = { vince: { quizPoints: 10 }, autre: { quizPoints: 10 } };
+  const players = { vince: { pseudo: 'Admin' }, autre: { pseudo: 'Vince' } };
+  const { rows } = buildRankingSnapshot(players, games, {}, []);
+  assert.deepEqual(rows.map(r => [r.pid, r.total]), [['autre', 10], ['vince', 0]]);
+  const published = [{ ...row('vince', 'Admin', 12.5), fin: 2.5 }];
+  const live = mergeOwnRankingRow(published, { pid: 'vince', pseudo: 'Admin' }, { quizPoints: 11 });
+  assert.equal(live[0].total, 2.5);
+  assert.equal(published[0].total, 12.5);
+  assert.equal(games.vince.quizPoints, 10);
+});

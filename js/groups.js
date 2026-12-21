@@ -7,7 +7,7 @@ import { normalizeTeam, hasTeam, sameTeam, sameLeaders } from './team-state.js';
 import { teamVotesStore } from './team-votes.js';
 
 export const GROUP_CODE = /^[a-f0-9]{32}$/;
-export const GROUP_ADMIN = 'vince';
+export { GROUP_ADMIN } from './ranking-points.js';
 export const COMMON_GROUP = 'e1ec7100202700000000000000000001';
 export const STAGES = [
   ['l1', 'Ancienne étape janvier · archive sans points', LOCK1],
