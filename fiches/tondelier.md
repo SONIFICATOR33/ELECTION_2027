@@ -1,6 +1,6 @@
 # Marine Tondelier
 
-**Les Écologistes** · 40 ans au 1er tour (18 avril 2027)
+**Les Écologistes · candidature retirée** · 40 ans au 1er tour (18 avril 2027)
 
 <img src="img/tondelier.webp" alt="" width="240">
 
