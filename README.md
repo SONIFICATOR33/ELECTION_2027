@@ -262,7 +262,7 @@ disponibles pour les sauvegardes antérieures.
   `firestore.rules`. Pour une modification de l’univers des pronostics, mettre
   à jour la liste autorisée par les règles et conserver les identifiants utilisés
   par les pronos existants.
-- Le [calendrier du Gouvernement](https://www.info.gouv.fr/grand-dossier/chacun-pour-tous/election-presidentielle-2027-comment-participer-au-vote), publié le 24 novembre 2026, indique la clôture des parrainages le 12 mars 2027 à 18 h et la publication de la liste officielle au plus tard le 26 mars. Les résultats des deux tours saisis pour le classement sont ceux proclamés par le Conseil constitutionnel.
+- Le [communiqué de l’Élysée du 23 décembre 2026](https://www.elysee.fr/emmanuel-macron/2026/12/23/communique-de-presse-1) annonce les scrutins des 11 et 25 avril. Le [recueil des parrainages](https://www.vie-publique.fr/eclairage/23872-parrainage-des-candidats-la-presidentielle-les-500-signatures) se termine le 5 mars à 18 h. La publication de la liste est attendue au plus tard le 19 mars. Les résultats des deux tours saisis pour le classement sont ceux proclamés par le Conseil constitutionnel.
 - `js/scoring.js` calcule les points, les classements et les titres.
 - `js/store.js` et `js/groups.js` gèrent le stockage et la synchronisation.
 - `manifest.webmanifest` et `icons/` définissent l’installation mobile.

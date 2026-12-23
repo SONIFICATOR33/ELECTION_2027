@@ -1,6 +1,6 @@
 # Karim Bouamrane
 
-**PS · candidature retirée** · 54 ans au 1er tour (18 avril 2027)
+**PS · candidature retirée** · 54 ans au 1er tour (11 avril 2027)
 
 <img src="img/bouamrane.webp" alt="" width="240">
 

@@ -1,6 +1,6 @@
 /* =====================================================================
    DONNÉES DU JEU — le seul fichier à mettre à jour chaque semaine
-   (candidats, sondages, résultats officiels). Dernière mise à jour : 20/12/2026
+   (candidats, sondages, résultats officiels). Dernière mise à jour : 23/12/2026
    ===================================================================== */
 
 /* Heure de Paris -> Date (CET jusqu'au 28 mars 2027 2h, CEST ensuite) */
@@ -17,25 +17,26 @@ export const LOCK1 = paris(2026, 12, 11, 23, 59); // étape 1 : qui sera là au 
 export const RES1 = paris(2026, 12, 31, 23, 59);
 export const LOCK2 = paris(2027, 2, 5, 23, 59);   // étape 2 : provisoire, calé avant la 1re publication des parrainages
 export const LOCK2_PROVISOIRE = true;
-export const DEPOT500 = paris(2027, 3, 12, 18);
-export const RES2 = paris(2027, 3, 26, 12);
+// Calendrier électoral du 23 décembre 2026 : https://www.elysee.fr/emmanuel-macron/2026/12/23/communique-de-presse-1
+export const DEPOT500 = paris(2027, 3, 5, 18);
+export const RES2 = paris(2027, 3, 19, 12);
 export const LOCKGP = paris(2027, 4, 17, 23, 59); // Grand Prono (1er tour + finale)
-export const TOUR1 = paris(2027, 4, 18, 20);
-export const TOUR2 = paris(2027, 5, 2, 20);
+export const TOUR1 = paris(2027, 4, 11, 20);
+export const TOUR2 = paris(2027, 4, 25, 20);
 export const NWEEKS = 21;                          // semaines 0 à 20 (23 nov. -> 18 avril)
 export const mult = w => Math.round((2 - w / (NWEEKS - 1)) * 100) / 100;
 
 export const MILESTONES = [
   { at: LOCK2, short: '5 févr.', label: 'Clôture du prono « 500 parrainages »' + (LOCK2_PROVISOIRE ? ' (date provisoire)' : ''), kind: 'lock' },
-  { at: DEPOT500, short: '12 mars', label: 'Dépôt des 500 parrainages, 18 h', kind: 'off' },
-  { at: RES2, short: '26 mars', label: 'Liste officielle attendue au plus tard', kind: 'res' },
-  { at: TOUR1, short: '18 avril', label: '1er tour', kind: 'tour' },
-  { at: TOUR2, short: '2 mai', label: '2nd tour', kind: 'tour' }
+  { at: DEPOT500, short: '5 mars', label: 'Dépôt des 500 parrainages, 18 h', kind: 'off' },
+  { at: RES2, short: '19 mars', label: 'Liste officielle attendue au plus tard', kind: 'res' },
+  { at: TOUR1, short: '11 avril', label: '1er tour', kind: 'tour' },
+  { at: TOUR2, short: '25 avril', label: '2nd tour', kind: 'tour' }
 ];
 
 /* Article 11 de la loi du 19 juillet 1977 (https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000032454547) : aucune nouvelle publication
    à partir du samedi à 0 h jusqu’à la fermeture du dernier bureau en métropole. */
-export const BLACKOUT = [[paris(2027, 4, 17), paris(2027, 4, 18, 20)], [paris(2027, 5, 1), paris(2027, 5, 2, 20)]];
+export const BLACKOUT = [[paris(2027, 4, 10), TOUR1], [paris(2027, 4, 24), TOUR2]];
 
 /* ---------- Candidats ----------
    Déclarés au 23/11/2026 (Toute l'Europe, recoupé avec France-Vote le 24/11), sans les candidatures confidentielles (retirées le 24/11 à la demande du club), rangés de gauche à droite.

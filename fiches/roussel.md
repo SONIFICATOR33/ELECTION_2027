@@ -1,6 +1,6 @@
 # Fabien Roussel
 
-**PCF** · 58 ans au 1er tour (18 avril 2027)
+**PCF** · 57 ans au 1er tour (11 avril 2027)
 
 <img src="img/roussel.webp" alt="" width="240">
 

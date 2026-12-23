@@ -1,6 +1,6 @@
 # Natacha Polony
 
-**Nous sommes la France** · 52 ans au 1er tour (18 avril 2027)
+**Nous sommes la France** · 51 ans au 1er tour (11 avril 2027)
 
 <img src="img/polony.webp" alt="" width="240">
 

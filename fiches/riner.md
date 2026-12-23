@@ -1,6 +1,6 @@
 # Teddy Riner
 
-**Sans étiquette** · 38 ans au 1er tour (18 avril 2027)
+**Sans étiquette** · 38 ans au 1er tour (11 avril 2027)
 
 <img src="img/riner.webp" alt="" width="240">
 

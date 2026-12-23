@@ -1,6 +1,6 @@
 # Bernard Cazeneuve
 
-**La Convention** · 63 ans au 1er tour (18 avril 2027)
+**La Convention** · 63 ans au 1er tour (11 avril 2027)
 
 <img src="img/cazeneuve.webp" alt="" width="240">
 

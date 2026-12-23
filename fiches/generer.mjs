@@ -31,7 +31,7 @@ for (const c of D.C) {
   const pic = f.portrait;
   const L = [];
   L.push(`# ${c.p} ${c.n}`, '');
-  L.push(`**${c.party}** · ${age} ans au 1er tour (18 avril 2027)`, '');
+  L.push(`**${c.party}** · ${age} ans au 1er tour (11 avril 2027)`, '');
   if (pic) L.push(`<img src="img/${pic.fichier}" alt="" width="240">`, '',
     `Photo [${pic.titre}](${pic.source}) · ${pic.auteur} · [${pic.licence}](${pic.licenceUrl}) · redimensionnée.`, '');
   L.push('## Dans la course', '');
@@ -64,7 +64,7 @@ const R = [
   '## Règles de rédaction', '',
   '- Les mêmes six rubriques pour tous : identité, dans la course, aujourd’hui, parcours, formation et métier, sources.',
   '- Des faits datés, sans adjectif ni appréciation.',
-  '- Âge calculé au 18 avril 2027 pour tout le monde.',
+  '- Âge calculé au 11 avril 2027 pour tout le monde.',
   '- Parcours : quatre étapes au plus, de la plus récente à la plus ancienne, avec la nature de chaque fonction (élu, nommé, parti, carrière, sport, candidature).',
   '- Formation : le diplôme ou l’établissement le plus élevé dont l’obtention est documentée, sinon « Non communiquée ».', ''
 ];

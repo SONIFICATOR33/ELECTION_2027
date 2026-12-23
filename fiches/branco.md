@@ -1,6 +1,6 @@
 # Juan Branco
 
-**Les Ruches** · 37 ans au 1er tour (18 avril 2027)
+**Les Ruches** · 37 ans au 1er tour (11 avril 2027)
 
 <img src="img/branco.webp" alt="" width="240">
 
