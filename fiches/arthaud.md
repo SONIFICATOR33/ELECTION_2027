@@ -1,6 +1,6 @@
 # Nathalie Arthaud
 
-**Lutte ouvrière** · 57 ans au 1er tour (18 avril 2027)
+**Lutte ouvrière** · 57 ans au 1er tour (11 avril 2027)
 
 <img src="img/arthaud.webp" alt="" width="240">
 

@@ -1,6 +1,6 @@
 # François Asselineau
 
-**UPR** · 69 ans au 1er tour (18 avril 2027)
+**UPR** · 69 ans au 1er tour (11 avril 2027)
 
 <img src="img/asselineau.webp" alt="" width="240">
 

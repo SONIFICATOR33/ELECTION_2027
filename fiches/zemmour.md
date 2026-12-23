@@ -1,6 +1,6 @@
 # Éric Zemmour
 
-**Reconquête** · 68 ans au 1er tour (18 avril 2027)
+**Reconquête** · 68 ans au 1er tour (11 avril 2027)
 
 <img src="img/zemmour.webp" alt="" width="240">
 
