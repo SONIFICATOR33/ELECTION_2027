@@ -479,7 +479,7 @@
     },
     "hollande": {
       "naissance": "1954-08-12",
-      "statut": "Candidature non déclarée. Interrogé le 16 décembre 2026 sur sa décision, il donne rendez-vous à la fin de janvier 2027.",
+      "statut": "Candidature non déclarée. Dans l’entretien Contrechamp du 27 décembre 2026, François Hollande évoque la fin janvier ou le mois de février 2027 pour apprécier les chances de qualification au second tour et décider de son éventuelle candidature.",
       "aujourdhui": "Député de la Corrèze depuis 2024",
       "parcours": [
         [
@@ -528,6 +528,14 @@
         [
           "BFMTV, 16 décembre 2026 · déclaration de François Hollande",
           "https://www.bfmtv.com/politique/elections/presidentielle/direct-budget-2027-le-gouvernement-face-a-quatre-nouvelles-motions-de-censure-a-l-assemblee-nationale_LN-202612160113.html"
+        ],
+        [
+          "Paris Match, Contrechamp, 27 décembre 2026 · entretien avec François Hollande",
+          "https://www.youtube.com/watch?v=qZZ7BYSJAME"
+        ],
+        [
+          "Le Monde, 28 décembre 2026 · calendrier évoqué par François Hollande",
+          "https://www.lemonde.fr/election-presidentielle-2027/article/2026/12/28/presidentielle-2027-je-vais-devoir-prendre-part-a-ce-match-affirme-francois-hollande-sans-pour-autant-annoncer-sa-candidature_6826061_6205049.html"
         ]
       ],
       "portrait": {
@@ -538,7 +546,7 @@
         "source": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Hollande_-_Ceremony_of_Honour_for_Jacques_Delors_-_2024.jpg",
         "titre": "François Hollande - Ceremony of Honour for Jacques Delors - 2024.jpg"
       },
-      "maj": "2026-12-18"
+      "maj": "2026-12-28"
     },
     "bouamrane": {
       "naissance": "1973-02-21",

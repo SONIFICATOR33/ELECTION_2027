@@ -1,6 +1,6 @@
 # Les fiches des candidats
 
-25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 22 décembre 2026.
+25 candidats, de gauche à droite puis hors axe, comme dans l’appli. Dernière mise à jour le 28 décembre 2026.
 
 | Candidat | Parti | Âge au 1er tour | Statut |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | [Fabien Roussel](roussel.md) | PCF | 57 ans | Désigné par les adhérents du PCF le 6 septembre 2026. Le 7 décembre, Fabien Roussel confirme qu’il maintient sa candidature malgré les appels au rassemblement à gauche. |
 | [Marine Tondelier](tondelier.md) | Les Écologistes · candidature retirée | 40 ans | Marine Tondelier retire sa candidature le 13 décembre 2026. Les militants écologistes ont approuvé à 67 % des suffrages exprimés l’accord de coalition qui soutient Jean-Luc Mélenchon, avec 75 % de participation. |
 | [Delphine Batho](batho.md) | Génération écologie | 54 ans | Candidature annoncée le 25 novembre 2025, investie par Génération écologie le 6 juin 2026 |
-| [François Hollande](hollande.md) | PS | 72 ans | Candidature non déclarée. Interrogé le 16 décembre 2026 sur sa décision, il donne rendez-vous à la fin de janvier 2027. |
+| [François Hollande](hollande.md) | PS | 72 ans | Candidature non déclarée. Dans l’entretien Contrechamp du 27 décembre 2026, François Hollande évoque la fin janvier ou le mois de février 2027 pour apprécier les chances de qualification au second tour et décider de son éventuelle candidature. |
 | [Karim Bouamrane](bouamrane.md) | PS · candidature retirée | 54 ans | Retrait annoncé le 3 décembre 2026 sur BFMTV/RMC ; soutien à Raphaël Glucksmann. Candidature initialement annoncée le 9 juin 2026, hors primaire du PS. |
 | [Bernard Cazeneuve](cazeneuve.md) | La Convention | 63 ans | Après sa lettre aux Français de juillet, il indique le 16 décembre 2026 que sa candidature n’est pas d’actualité. Le 18 décembre, il annonce son soutien à Raphaël Glucksmann. |
 | [Raphaël Glucksmann](glucksmann.md) | Place publique | 47 ans | Candidature annoncée le 23 août 2026, vainqueur de la primaire PS-Place publique en octobre. Son équipe vise 2 500 parrainages, selon Le Monde du 27 novembre 2026. Karim Bouamrane lui apporte son soutien le 3 décembre 2026 après avoir retiré sa candidature. Bernard Cazeneuve lui apporte son soutien le 18 décembre 2026. Le 22 décembre 2026 à Marseille, Amine Kessaci annonce son soutien à Raphaël Glucksmann après avoir quitté Les Écologistes. |
