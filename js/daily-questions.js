@@ -455,6 +455,470 @@ export const questions = [
     "correct": 3,
     "explanation": "Bruno Le Roux lui a succédé à l’Intérieur en décembre 2016.",
     "source": "https://www.info.gouv.fr/actualite/le-gouvernement-de-bernard-cazeneuve"
+  },
+  {
+    "day": 28,
+    "id": 207,
+    "category": "CV",
+    "question": "Le 5 février 2017, un candidat parle à Lyon. Au même instant, le public d’Aubervilliers le voit sur scène en hologramme. Qui s’est dédoublé ?",
+    "options": [
+      "François Fillon",
+      "Benoît Hamon",
+      "Jean-Luc Mélenchon",
+      "Emmanuel Macron",
+      "Nicolas Dupont-Aignan"
+    ],
+    "correct": 2,
+    "explanation": "Mélenchon était sur scène à Lyon. À Aubervilliers, le public suivait sa projection en direct.",
+    "source": "https://melenchon.fr/2017/02/05/double-meeting-a-lyon-paris-hologramme/"
+  },
+  {
+    "day": 29,
+    "id": 208,
+    "category": "Programme",
+    "question": "Dans son programme pour 2027, Gabriel Attal veut fixer un âge minimum pour accéder aux réseaux sociaux. À quel anniversaire pourrait-on ouvrir son compte ?",
+    "options": [
+      "12 ans",
+      "13 ans",
+      "14 ans",
+      "15 ans",
+      "16 ans"
+    ],
+    "correct": 3,
+    "explanation": "Son programme propose d’interdire l’accès aux réseaux sociaux avant quinze ans.",
+    "source": "https://attalpresident.fr/programme/publics/parents"
+  },
+  {
+    "day": 30,
+    "id": 209,
+    "category": "Punchline",
+    "question": "« Un bon vin, une bonne viande, un bon fromage ». Qui a servi ce menu sur France 3 pendant la campagne de 2022 ?",
+    "options": [
+      "Jean Lassalle",
+      "Fabien Roussel",
+      "Valérie Pécresse",
+      "Anne Hidalgo",
+      "Éric Zemmour"
+    ],
+    "correct": 1,
+    "explanation": "Roussel a employé cette formule le 9 janvier 2022 dans Dimanche en politique.",
+    "source": "https://www.ladepeche.fr/2022/01/10/un-bon-vin-une-bonne-viande-un-bon-fromage-le-candidat-pcf-fabien-roussel-tacle-apres-ses-propos-sur-la-gastronomie-francaise-10036902.php"
+  },
+  {
+    "day": 31,
+    "id": 210,
+    "category": "CV",
+    "question": "Avant Matignon, il imaginait déjà les coulisses d’une présidentielle. Qui a coécrit avec Gilles Boyer le roman Dans l’ombre, paru en 2011 ?",
+    "options": [
+      "Bernard Cazeneuve",
+      "Dominique de Villepin",
+      "Manuel Valls",
+      "Gabriel Attal",
+      "Édouard Philippe"
+    ],
+    "correct": 4,
+    "explanation": "Le roman de Gilles Boyer et Édouard Philippe est paru chez JC Lattès le 4 mai 2011.",
+    "source": "https://www.hachette.fr/livre/dans-lombre-le-roman-qui-inspire-la-serie-evenement-sur-france-tv-9782709637077/"
+  },
+  {
+    "day": 32,
+    "id": 211,
+    "category": "Programme",
+    "question": "À la cantine, à quelle fréquence Jean-Luc Mélenchon veut-il qu’un élève puisse choisir un repas végétarien ?",
+    "options": [
+      "Une fois par mois",
+      "Une semaine sur deux",
+      "Chaque jour",
+      "Deux jours par semaine",
+      "Seulement le vendredi"
+    ],
+    "correct": 2,
+    "explanation": "Son plan Santé de novembre 2026 prévoit un choix végétarien quotidien en restauration scolaire.",
+    "source": "https://melenchon2027.fr/wp-content/uploads/2026/11/plan_SANTE_lowres.pdf#page=29"
+  },
+  {
+    "day": 33,
+    "id": 212,
+    "category": "Punchline",
+    "question": "Au Bourget, en 2012, François Hollande décrit son « véritable adversaire ». Il n’a ni nom ni visage. Qui est-ce ?",
+    "options": [
+      "Le chômage",
+      "L’abstention",
+      "Le monde de la finance",
+      "La bureaucratie",
+      "La spéculation immobilière"
+    ],
+    "correct": 2,
+    "explanation": "Il désigne le monde de la finance lors de son meeting du 22 janvier 2012.",
+    "source": "https://www.lefigaro.fr/flash-eco/2012/01/22/97002-20120122FILWWW00135-mon-adversaire-la-finance-hollande.php"
+  },
+  {
+    "day": 34,
+    "id": 213,
+    "category": "Programme",
+    "question": "Dans son projet pour 2027, quel équipement Raphaël Glucksmann propose-t-il à un euro par jour ?",
+    "options": [
+      "Une borne de recharge",
+      "Un chauffe-eau solaire",
+      "Une batterie domestique",
+      "Une pompe à chaleur",
+      "Un vélo électrique"
+    ],
+    "correct": 3,
+    "explanation": "Son cahier de campagne de décembre vise un million de pompes à chaleur à ce tarif.",
+    "source": "https://cahierdenoel.glucks2027.fr/wp-content/plugins/cahierdenoel-contenu/fichiers/cahier-de-noel-glucks-2027.pdf#page=11"
+  },
+  {
+    "day": 35,
+    "id": 214,
+    "category": "Programme",
+    "question": "Pour les élèves qui en ont besoin, Édouard Philippe propose que les écoles volontaires puissent avancer la rentrée. De combien ?",
+    "options": [
+      "Deux jours",
+      "Une à deux semaines",
+      "Trois semaines",
+      "Un mois",
+      "Six semaines"
+    ],
+    "correct": 1,
+    "explanation": "Cette possibilité figure dans son projet d’école publique autonome présenté en novembre 2026.",
+    "source": "https://www.edouardphilippe.fr/programme/ecole"
+  },
+  {
+    "day": 36,
+    "id": 215,
+    "category": "Punchline",
+    "question": "À Fréjus, Marine Le Pen dévoile son slogan pour la présidentielle de 2017. Lequel ?",
+    "options": [
+      "La France forte",
+      "L’avenir en commun",
+      "La force tranquille",
+      "Ensemble, tout devient possible",
+      "Au nom du peuple"
+    ],
+    "correct": 4,
+    "explanation": "Elle explique son choix sur RTL le 20 septembre 2016, après les Estivales de Fréjus.",
+    "source": "https://www.rtl.fr/actu/politique/marine-le-pen-sur-rtl-au-nom-du-peuple-est-un-signal-que-nous-devons-revenir-aux-sources-de-la-republique-7784921579"
+  },
+  {
+    "day": 37,
+    "id": 216,
+    "category": "CV",
+    "question": "Bien avant de devenir ministre de l’Intérieur, Bruno Retailleau a défendu les couleurs du Puy du Fou à la télé. Dans quel jeu, en 1997 ?",
+    "options": [
+      "Fort Boyard",
+      "Intervilles",
+      "La Carte aux trésors",
+      "La Piste de Xapatan",
+      "Le Juste Prix"
+    ],
+    "correct": 1,
+    "explanation": "Il faisait partie de l’équipe du Puy du Fou dans l’émission du 2 juillet 1997.",
+    "source": "https://www.bfmtv.com/politique/gouvernement/bruno-retailleau-nouveau-ministre-de-l-interieur-a-t-il-vraiment-triche-a-intervilles_AN-202409240688.html"
+  },
+  {
+    "day": 38,
+    "id": 217,
+    "category": "Programme",
+    "question": "À Benfeld, en septembre 2026, David Lisnard annonce vouloir rendre aux Français une part des économies réalisées, sous forme de pouvoir d’achat. Quelle part ?",
+    "options": [
+      "20 %",
+      "40 %",
+      "50 %",
+      "60 %",
+      "80 %"
+    ],
+    "correct": 3,
+    "explanation": "À son meeting du 25 septembre, Lisnard chiffre cette part à 60 %.",
+    "source": "https://www.unenouvelleenergie.fr/questions/quel-candidat-veut-baisser-les-impots/"
+  },
+  {
+    "day": 39,
+    "id": 218,
+    "category": "Punchline",
+    "question": "En février 2003, à l’ONU, qui parle au nom d’« un vieux pays, la France » pour défendre la poursuite des inspections en Irak ?",
+    "options": [
+      "Hubert Védrine",
+      "Alain Juppé",
+      "Dominique de Villepin",
+      "Michel Barnier",
+      "Laurent Fabius"
+    ],
+    "correct": 2,
+    "explanation": "Ministre des Affaires étrangères, Villepin s’exprime le 14 février devant le Conseil de sécurité.",
+    "source": "https://www.youtube.com/watch?v=3bGfQYdBAQs"
+  },
+  {
+    "day": 40,
+    "id": 219,
+    "category": "CV",
+    "question": "En 2004, bien avant le Parlement européen, Raphaël Glucksmann coréalise un documentaire avec David Hazan et Pierre Mezerette. Sur quel événement porte-t-il ?",
+    "options": [
+      "La chute du mur de Berlin",
+      "La révolution des Œillets",
+      "La fin de l’apartheid",
+      "Le siège de Sarajevo",
+      "Le génocide des Tutsis au Rwanda"
+    ],
+    "correct": 4,
+    "explanation": "Le documentaire Tuez-les tous ! revient sur le génocide de 1994 au Rwanda.",
+    "source": "https://www.film-documentaire.fr/4DACTION/w_fiche_film/15616_0"
+  },
+  {
+    "day": 41,
+    "id": 220,
+    "category": "Programme",
+    "question": "Une entreprise reçoit de l’argent public. Dans son projet industriel pour 2027, que veut lui interdire Fabien Roussel ?",
+    "options": [
+      "De délocaliser",
+      "D’entrer en Bourse",
+      "De racheter un concurrent",
+      "De recourir à l’intérim",
+      "De changer de banque"
+    ],
+    "correct": 0,
+    "explanation": "Son projet industriel conditionne les aides publiques au maintien de la production dans le pays.",
+    "source": "https://www.fabienroussel2027.fr/pages/1rwsiNi7SAI0XvTGq0MO4N/nos-propositions"
+  },
+  {
+    "day": 42,
+    "id": 221,
+    "category": "Campagne",
+    "question": "À Hénin-Beaumont le 13 septembre 2026, quel sujet Marine Le Pen a-t-elle choisi pour son discours de rentrée ?",
+    "options": [
+      "Les retraites",
+      "Le logement",
+      "L’école",
+      "Les transports",
+      "La santé"
+    ],
+    "correct": 1,
+    "explanation": "Elle y a présenté ses orientations sur le logement, dont ses propositions d’attribution des logements sociaux.",
+    "source": "https://www.lemonde.fr/politique/article/2026/09/13/presidentielle-2027-a-henin-beaumont-marine-le-pen-lance-sa-campagne-sur-le-logement-avec-comme-cle-de-voute-la-priorite-nationale_6772949_823448.html"
+  },
+  {
+    "day": 43,
+    "id": 222,
+    "category": "Programme",
+    "question": "Édouard Philippe propose de construire 30 000 places de prison. À quelles peines veut-il les réserver ?",
+    "options": [
+      "Aux peines à perpétuité",
+      "Aux peines de plus de dix ans",
+      "Aux peines prononcées en appel",
+      "Aux peines courtes",
+      "Aux peines pour récidive"
+    ],
+    "correct": 3,
+    "explanation": "Son programme de décembre 2026 associe ces places à l’exécution des courtes peines.",
+    "source": "https://www.edouardphilippe.fr/programme/justice"
+  },
+  {
+    "day": 44,
+    "id": 223,
+    "category": "Campagne",
+    "question": "Le 22 décembre 2026, dans les quartiers nord de Marseille, à qui le militant anti-narcotrafic Amine Kessaci apporte-t-il son soutien ?",
+    "options": [
+      "Raphaël Glucksmann",
+      "Jean-Luc Mélenchon",
+      "David Lisnard",
+      "Édouard Philippe",
+      "Dominique de Villepin"
+    ],
+    "correct": 0,
+    "explanation": "Kessaci annonce son choix pendant le déplacement marseillais de Glucksmann.",
+    "source": "https://information.tv5monde.com/france/amine-kessaci-ex-les-ecologistes-annonce-son-soutien-raphael-glucksmann-2850073"
+  },
+  {
+    "day": 45,
+    "id": 224,
+    "category": "Programme",
+    "question": "Dans le projet de David Lisnard, à quel niveau pourrait-on négocier une durée de travail supérieure ou inférieure aux 35 heures ?",
+    "options": [
+      "Au conseil régional",
+      "À la préfecture",
+      "Dans l’entreprise",
+      "À la mairie",
+      "Au conseil départemental"
+    ],
+    "correct": 2,
+    "explanation": "Nouvelle Énergie prévoit qu’un accord d’entreprise puisse modifier la durée du travail dans les deux sens.",
+    "source": "https://www.unenouvelleenergie.fr/questions/quel-candidat-veut-assouplir-les-35-heures/"
+  },
+  {
+    "day": 46,
+    "id": 225,
+    "category": "Campagne",
+    "question": "Le 7 novembre 2026 au Bourget, quel programme Jean-Luc Mélenchon présente-t-il à ses militants ?",
+    "options": [
+      "La France en commun",
+      "Croire en nous",
+      "Réussir à nouveau",
+      "Les Jours heureux",
+      "L’Avenir en commun"
+    ],
+    "correct": 4,
+    "explanation": "Le meeting du Bourget est consacré à la nouvelle édition de L’Avenir en commun.",
+    "source": "https://www.youtube.com/watch?v=vPZdCClg92c"
+  },
+  {
+    "day": 47,
+    "id": 226,
+    "category": "Programme",
+    "question": "Pour l’impôt sur le revenu, à partir de quel enfant Marine Le Pen propose-t-elle d’accorder une part fiscale entière ?",
+    "options": [
+      "Le premier",
+      "Le deuxième",
+      "Le troisième",
+      "Le quatrième",
+      "Le cinquième"
+    ],
+    "correct": 1,
+    "explanation": "Elle défend cette mesure familiale dans un entretien publié le 3 décembre 2026.",
+    "source": "https://www.capital.fr/votre-argent/parents-de-deux-enfants-votre-impot-sur-le-revenu-baisserait-avec-cette-promesse-de-marine-le-pen-1532406"
+  },
+  {
+    "day": 48,
+    "id": 227,
+    "category": "Campagne",
+    "question": "Pour parler de politique en famille au réveillon de 2026, qu’a distribué l’équipe de Raphaël Glucksmann ?",
+    "options": [
+      "Un jeu de sept familles",
+      "Un calendrier de l’Avent sonore",
+      "Un album de vignettes",
+      "Un cahier de Noël avec jeux et bingo",
+      "Un jeu de l’oie"
+    ],
+    "correct": 3,
+    "explanation": "Son cahier de Noël propose des jeux, des quiz et des arguments pour le repas de famille.",
+    "source": "https://cahierdenoel.glucks2027.fr/"
+  },
+  {
+    "day": 49,
+    "id": 228,
+    "category": "Programme",
+    "question": "Quel impôt Dominique de Villepin propose-t-il de rétablir avec un barème proche de celui de 2016 ?",
+    "options": [
+      "La taxe d’habitation",
+      "La vignette automobile",
+      "L’impôt de solidarité sur la fortune",
+      "La redevance audiovisuelle",
+      "La taxe professionnelle"
+    ],
+    "correct": 2,
+    "explanation": "La proposition n° 10 de son programme porte sur le rétablissement de l’ISF.",
+    "source": "https://parti-humaniste.com/programme/reussir-a-nouveau/"
+  },
+  {
+    "day": 50,
+    "id": 229,
+    "category": "Campagne",
+    "question": "Le 13 décembre 2026, David Lisnard quitte Cannes pour un grand meeting de campagne. Dans quelle ville prend-il la parole ?",
+    "options": [
+      "Lille",
+      "Nantes",
+      "Strasbourg",
+      "Toulouse",
+      "Lyon"
+    ],
+    "correct": 4,
+    "explanation": "Nouvelle Énergie a publié la vidéo du meeting tenu à Lyon ce jour-là.",
+    "source": "https://www.unenouvelleenergie.fr/a-lyon-le-souffle-de-lespoir-15-000-francais-reunis-autour-de-david-lisnard/"
+  },
+  {
+    "day": 51,
+    "id": 230,
+    "category": "Programme",
+    "question": "Dans son plan Santé, Jean-Luc Mélenchon veut interdire aux annonceurs un type de publicité destinée aux enfants et aux adolescents. Lequel ?",
+    "options": [
+      "La publicité alimentaire",
+      "La publicité pour les vêtements",
+      "La publicité pour les jouets",
+      "La publicité pour les concerts",
+      "La publicité pour les voyages"
+    ],
+    "correct": 0,
+    "explanation": "Son plan de novembre 2026 vise les publicités alimentaires à la radio, à la télévision et sur les supports électroniques.",
+    "source": "https://melenchon2027.fr/wp-content/uploads/2026/11/plan_SANTE_lowres.pdf#page=29"
+  },
+  {
+    "day": 52,
+    "id": 231,
+    "category": "Campagne",
+    "question": "Quel titre lit-on sur la couverture du premier volume du programme présidentiel d’Édouard Philippe ?",
+    "options": [
+      "Réussir à nouveau",
+      "Croire en nous",
+      "Faire ensemble",
+      "Choisir la France",
+      "Le Temps d’agir"
+    ],
+    "correct": 1,
+    "explanation": "Le premier volume dévoilé en novembre 2026 porte le titre Croire en nous.",
+    "source": "https://www.edouardphilippe.fr/programme"
+  },
+  {
+    "day": 53,
+    "id": 232,
+    "category": "Programme",
+    "question": "En décembre 2026, Raphaël Glucksmann propose de porter le chèque énergie à quel montant pour les six millions de ménages déjà identifiés ?",
+    "options": [
+      "100 €",
+      "200 €",
+      "300 €",
+      "500 €",
+      "1 000 €"
+    ],
+    "correct": 3,
+    "explanation": "Son projet distingue ces foyers, pour lesquels il propose 500 €, des nouveaux bénéficiaires, pour lesquels il propose 200 €.",
+    "source": "https://cahierdenoel.glucks2027.fr/wp-content/plugins/cahierdenoel-contenu/fichiers/cahier-de-noel-glucks-2027.pdf#page=11"
+  },
+  {
+    "day": 54,
+    "id": 233,
+    "category": "Campagne",
+    "question": "Le 13 décembre 2026, les adhérents des Écologistes approuvent un accord de coalition. Avec quel mouvement ?",
+    "options": [
+      "Place publique",
+      "Le Parti socialiste",
+      "La France insoumise",
+      "Le Parti communiste français",
+      "La Convention"
+    ],
+    "correct": 2,
+    "explanation": "Les Écologistes annoncent que 67 % des suffrages exprimés approuvent l’accord avec LFI.",
+    "source": "https://www.lesecologistes.fr/posts/548xK1CZVif6lgjPDXeTBP/les-ecologistes-approuvent-l-accord-de-coalition-avec-la-france-insoumise"
+  },
+  {
+    "day": 55,
+    "id": 234,
+    "category": "Programme",
+    "question": "À Pomas, dans l’Aude, Marine Le Pen défend une mesure pour faire baisser les prix à la pompe. Laquelle ?",
+    "options": [
+      "Un prix unique par département",
+      "Un chèque carburant mensuel",
+      "La gratuité des péages",
+      "Un quota de litres subventionnés",
+      "Une baisse des taxes sur les carburants"
+    ],
+    "correct": 4,
+    "explanation": "Lors de ce déplacement de septembre 2026, elle défend une baisse de la fiscalité sur le carburant.",
+    "source": "https://www.tf1info.fr/politique/prix-du-carburant-la-seule-possibilite-c-est-de-baisser-les-taxes-estime-marine-le-pen-sans-quoi-le-gouvernement-risque-de-bloquer-l-ensemble-de-l-economie-2465013.html"
+  },
+  {
+    "day": 56,
+    "id": 235,
+    "category": "Campagne",
+    "question": "En lançant sa campagne présidentielle, Dominique de Villepin publie Réussir à nouveau. Combien de propositions le document rassemble-t-il ?",
+    "options": [
+      "58",
+      "108",
+      "158",
+      "258",
+      "508"
+    ],
+    "correct": 3,
+    "explanation": "Le projet comprend 258 propositions réparties en quatre grandes parties.",
+    "source": "https://lcp.fr/actualites/presidentielle-2027-que-retenir-des-258-propositions-du-programme-de-dominique-de"
   }
 ];
 
